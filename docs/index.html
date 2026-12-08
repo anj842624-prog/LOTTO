@@ -273,13 +273,14 @@
   }
   /* Mode Switcher */
   .mode-switch {
-    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
     background: var(--surface-2); padding: 4px; border-radius: 14px;
     margin-top: 12px; border: 1px solid var(--border);
   }
-  @media (max-width: 430px) {
-    .mode-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-    .mode-btn { font-size: 12px; padding: 10px 6px; }
+  @media (max-width: 620px) {
+    .mode-switch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+    .mode-btn { font-size: 11.5px; padding: 10px 4px; }
+    .mode-btn.span2 { grid-column: span 2; }
   }
   .mode-btn {
     border: none; background: transparent; color: var(--text-muted);
@@ -677,6 +678,18 @@
   }
   .apply-btn[disabled] { opacity: 0.5; }
   /* ── 내 슬립 채점 ── */
+  .plan-view { display: none; margin-top: 12px; }
+  .plan-view.open { display: block; }
+  .plan-lead {
+    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
+    margin: 0 0 10px; font-size: 11.5px; color: var(--text-muted); line-height: 1.5;
+  }
+  .plan-lead b { color: var(--text); }
+  .plan-lead button {
+    margin-left: auto; white-space: nowrap; cursor: pointer; font-family: inherit;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 9px;
+  }
   .review-view { display: none; margin-top: 12px; }
   .review-view.open { display: flex; flex-direction: column; gap: 11px; }
   .score-board {
@@ -1133,6 +1146,7 @@
 
   <div class="mode-switch" role="tablist">
     <button class="mode-btn active" id="modeCurrent" data-mode="current">🎯 이번 회차</button>
+    <button class="mode-btn span2" id="modePlan" data-mode="plan">✅ 체크리스트 · 독식</button>
     <button class="mode-btn" id="modeReview" data-mode="review">🧾 슬립 채점</button>
     <button class="mode-btn" id="modeHistory" data-mode="history">📚 지난 회차</button>
     <button class="mode-btn" id="modeSim" data-mode="sim">🎲 시뮬레이터</button>
@@ -1140,48 +1154,6 @@
 
   <div id="currentView">
   <div id="riskBanner"></div>
-
-  <div class="ck-card" id="checklistCard">
-    <div class="ck-head" id="ckHead">
-      <h3>✅ 1~14번 체크리스트 <span class="ck-count off" id="ckCount">0/14</span></h3>
-      <span class="ch-caret" id="ckCaret">접기 ▲</span>
-    </div>
-    <div class="ck-body open" id="ckBody">
-      <div class="ck-axis"><span>#</span><span>경기</span><span>여론 / 모형</span></div>
-      <div class="ck-rows" id="ckRows"></div>
-      <div class="ck-foot">
-        <div class="ck-tally" id="ckTally">
-          <b id="ckCombos">0조합 · 0원</b>
-          <span id="ckGames">0 / 14경기</span>
-        </div>
-        <div class="ck-presets">
-          <button class="primary" id="ckRec">✨ 추천 복식</button>
-          <button id="ckSingle">🎯 단통</button>
-          <button id="ckJackpot">🎰 독식형</button>
-          <button id="ckClear">초기화</button>
-        </div>
-        <div class="ck-acts">
-          <button class="ck-save" id="ckSave">🧾 슬립 채점에 저장</button>
-          <a href="prompt:승무패 74회차 체크리스트에서 고른 픽 검토해줘">진숙이에게 검토받기</a>
-          <button class="ghost" id="ckJumpJackpot">🎰 독식형 조합 보기</button>
-        </div>
-        <p class="ck-hintline">버튼 숫자는 <b>여론 / 모형</b> 확률이에요. 주황 점(·)은 모형이 여론보다 1.25배 이상 높게 보는 <b>이변 축</b>. 고른 픽은 아래 경기 카드·슬립 채점·시뮬레이터와 그대로 연결됩니다.</p>
-      </div>
-    </div>
-  </div>
-
-  <div class="jp-card" id="jackpotCard">
-    <div class="jp-head" id="jpHead">
-      <h3>🎰 혼자 독식 로또형 <span class="jp-badge">동석 1명 이하</span></h3>
-      <span class="ch-caret" id="jpCaret">접기 ▲</span>
-    </div>
-    <div class="jp-body open" id="jpBody">
-      <p class="jp-lead" id="jpLead">여론이 안 고른 이변만 모아 <b>「나 혼자 1등」</b>을 노리는 조합이에요. 0%·불가능 픽은 쓰지 않고, 가장 낮은 픽도 모형 30%대.</p>
-      <div class="jp-cmp" id="jpCmp"></div>
-      <div class="jp-opts" id="jpOpts"></div>
-      <p class="jp-foot" id="jpFoot">예상 1등 당첨자 수 = 여론 투표율 곱 × 판매량(마감 250만 장 기준 · 현재 165만 장 병기). 동석이 1명 아래면 맞았을 때 혼자 또는 거의 혼자 1등 상금을 가져가는 조합이에요.</p>
-    </div>
-  </div>
 
   <div class="controls">
     <div class="tabs" role="tablist" id="typeTabs">
@@ -1208,6 +1180,52 @@
   </div>
 
   <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="plan-view" id="planView">
+  <p class="plan-lead">오늘 마감 전에 14경기를 한 화면에서 탭하며 고르는 곳이에요. 고른 픽은 <b>🎯 경기 카드 · 🧾 슬립 채점 · 🎲 시뮬레이터</b>와 그대로 이어집니다.<button id="planToBoard">🎯 경기 카드 보기</button></p>
+
+  <div class="ck-card" id="checklistCard">
+    <div class="ck-head" id="ckHead">
+      <h3>✅ 1~14번 체크리스트 <span class="ck-count off" id="ckCount">0/14</span></h3>
+      <span class="ch-caret" id="ckCaret">접기 ▲</span>
+    </div>
+    <div class="ck-body open" id="ckBody">
+      <div class="ck-axis"><span>#</span><span>경기</span><span>여론 / 모형</span></div>
+      <div class="ck-rows" id="ckRows"></div>
+      <div class="ck-foot">
+        <div class="ck-tally" id="ckTally">
+          <b id="ckCombos">0조합 · 0원</b>
+          <span id="ckGames">0 / 14경기</span>
+        </div>
+        <div class="ck-presets">
+          <button class="primary" id="ckRec">✨ 추천 복식</button>
+          <button id="ckSingle">🎯 단통</button>
+          <button id="ckJackpot">🎰 독식형</button>
+          <button id="ckClear">초기화</button>
+        </div>
+        <div class="ck-acts">
+          <button class="ck-save" id="ckSave">🧾 슬립 채점에 저장</button>
+          <a href="prompt:승무패 74회차 체크리스트에서 고른 픽 검토해줘">진숙이에게 검토받기</a>
+          <button class="ghost" id="ckJumpJackpot">🎰 독식형 조합 보기</button>
+        </div>
+        <p class="ck-hintline">버튼 숫자는 <b>여론 / 모형</b> 확률이에요. 주황 점(·)은 모형이 여론보다 1.25배 이상 높게 보는 <b>이변 축</b>. 고른 픽은 🎯 경기 카드·🧾 슬립 채점·🎲 시뮬레이터와 그대로 연결됩니다.</p>
+      </div>
+    </div>
+  </div>
+
+  <div class="jp-card" id="jackpotCard">
+    <div class="jp-head" id="jpHead">
+      <h3>🎰 혼자 독식 로또형 <span class="jp-badge">동석 1명 이하</span></h3>
+      <span class="ch-caret" id="jpCaret">접기 ▲</span>
+    </div>
+    <div class="jp-body open" id="jpBody">
+      <p class="jp-lead" id="jpLead">여론이 안 고른 이변만 모아 <b>「나 혼자 1등」</b>을 노리는 조합이에요. 0%·불가능 픽은 쓰지 않고, 가장 낮은 픽도 모형 30%대.</p>
+      <div class="jp-cmp" id="jpCmp"></div>
+      <div class="jp-opts" id="jpOpts"></div>
+      <p class="jp-foot" id="jpFoot">예상 1등 당첨자 수 = 여론 투표율 곱 × 판매량(마감 250만 장 기준 · 현재 165만 장 병기). 동석이 1명 아래면 맞았을 때 혼자 또는 거의 혼자 1등 상금을 가져가는 조합이에요.</p>
+    </div>
+  </div>
   </div>
 
   <div class="review-view" id="reviewView"></div>
@@ -2425,7 +2443,10 @@ function ckPreset(kind) {
   toast(kind === "rec" ? "추천 복식 슬립을 채웠어요" : (kind === "single" ? "단통 슬립을 채웠어요" : "픽을 모두 지웠어요"));
 }
 
+/* 체크리스트·독식 카드는 전용 탭(plan) 안에 있으니, 다른 탭에서 부르면 먼저 탭을 바꾼다 */
+const PLAN_CARDS = { checklistCard: true, jackpotCard: true };
 function scrollToCard(id) {
+  if (PLAN_CARDS[id] && currentMode !== "plan") setMode("plan", true);
   const el = document.getElementById(id);
   if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
 }
@@ -2708,22 +2729,25 @@ function execSim() {
 }
 
 /* ───────────────────────────── 모드 전환 ───────────────────────────── */
-function setMode(mode) {
+function setMode(mode, keepScroll) {
   currentMode = mode;
   document.querySelectorAll(".mode-btn").forEach(x => x.classList.toggle("active", x.dataset.mode === mode));
   const isCur = mode === "current";
+  const isPlan = mode === "plan";
   const isHist = mode === "history";
   const isRev = mode === "review";
   const isSim = mode === "sim";
   document.getElementById("currentView").style.display = isCur ? "block" : "none";
+  document.getElementById("planView").classList.toggle("open", isPlan);
   document.getElementById("historyView").classList.toggle("open", isHist);
   document.getElementById("reviewView").classList.toggle("open", isRev);
   document.getElementById("simView").classList.toggle("open", isSim);
-  document.querySelector(".bottom-bar").style.display = isCur ? "block" : "none";
+  document.querySelector(".bottom-bar").style.display = (isCur || isPlan) ? "block" : "none";
+  if (isPlan) { renderChecklist(); renderJackpot(); }
   if (isHist) renderHistory();
   if (isRev) renderReview();
   if (isSim) { if (SIM.slip === "mine") SIM.result = null; renderSim(); }
-  window.scrollTo(0, 0);
+  if (!keepScroll) window.scrollTo(0, 0);
 }
 
 /* ───────────────────────────── 기타 UI ───────────────────────────── */
@@ -2780,6 +2804,7 @@ document.getElementById("clearAll").addEventListener("click", () => {
 });
 
 /* ── 체크리스트 카드 ── */
+document.getElementById("planToBoard").addEventListener("click", () => setMode("current"));
 document.getElementById("ckHead").addEventListener("click", () => {
   ckOpen = !ckOpen;
   renderChecklist();
