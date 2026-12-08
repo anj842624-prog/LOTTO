@@ -557,7 +557,7 @@ function afterLoad() {
   saved = loadSaved();
   $('#rnd').textContent = DATA.round + '회차';
   $('#dl').textContent = '마감 ' + DATA.deadline.replace('2026-', '').replace(/-/g, '.');
-  $('#cntTeams').textContent = DATA.matches.length + '경기 · 축구';
+  $('#cntTeams').textContent = '축구 ' + DATA.matches.length + '경기 (농구 2경기 제외)';
   renderBanner();
   renderBoard();
   renderAnalysis();
@@ -599,7 +599,7 @@ function renderBanner() {
     const label = best.mk === 'uo' ? best.pk : (best.mk === 'hc' ? '핸디 ' + best.pk : best.pk);
     $('#bVal').innerHTML = esc(shortName(best.m.home)) + ' <span class="m">' + label + ' ×' + best.r.toFixed(2) + '</span>';
   }
-  if (risk) $('#bRisk').innerHTML = esc(shortName(risk.m.home)) + 'vs' + esc(shortName(risk.m.away)) + ' <span class="m">' + Math.round(risk.m.model.pD*100) + '% 무</span>';
+  if (risk) $('#bRisk').innerHTML = esc(shortName(risk.m.home)) + 'vs' + esc(shortName(risk.m.away)) + ' <span class="m">' + Math.round(risk.m.model.pH*100) + '·' + Math.round(risk.m.model.pD*100) + '·' + Math.round(risk.m.model.pA*100) + '</span>';
   if (goals) $('#bGoals').innerHTML = esc(shortName(goals.m.home)) + 'vs' + esc(shortName(goals.m.away)) + ' <span class="m">' + goals.t.toFixed(1) + '골</span>';
 }
 function shortName(s) { return s.replace(/^J/, '').replace(/SC$/, '').slice(0, 7); }
