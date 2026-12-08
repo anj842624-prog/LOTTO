@@ -109,21 +109,6 @@
     border-radius: 999px; cursor: pointer; font-family: inherit;
   }
   .tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
-  .presets { display: flex; gap: 8px; flex-wrap: wrap; }
-  .preset-btn {
-    border: 1px solid var(--border); background: var(--surface); color: var(--text);
-    font-size: 12.5px; font-weight: 600; padding: 7px 11px;
-    border-radius: 10px; cursor: pointer; font-family: inherit;
-  }
-  .preset-btn.primary { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
-  .mini-row { display: flex; gap: 6px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
-  .mini-row .presets { min-width: 0; }
-  .ghost-btn {
-    border: 1px dashed var(--border); background: transparent; color: var(--text-muted);
-    font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 9px;
-    cursor: pointer; font-family: inherit;
-  }
-  .ghost-btn.on { border-style: solid; border-color: var(--tight); color: var(--tight); background: var(--tight-soft); }
   .grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
   @media (min-width: 740px) {
     .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
@@ -273,14 +258,16 @@
   }
   /* Mode Switcher */
   .mode-switch {
-    display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 4px;
+    display: flex; flex-direction: column; gap: 4px;
     background: var(--surface-2); padding: 4px; border-radius: 14px;
     margin-top: 12px; border: 1px solid var(--border);
   }
+  .ms-row { display: grid; gap: 4px; }
+  .ms-row.main { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .ms-row.sub { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   @media (max-width: 620px) {
-    .mode-switch { grid-template-columns: repeat(3, minmax(0, 1fr)); }
-    .mode-btn { font-size: 11.5px; padding: 10px 4px; }
-    .mode-btn.span2 { grid-column: span 2; }
+    .mode-btn { font-size: 11px; padding: 8px 4px; }
+    .mode-btn.lead { font-size: 12.5px; padding: 10px 6px; }
   }
   .mode-btn {
     border: none; background: transparent; color: var(--text-muted);
@@ -289,6 +276,7 @@
     transition: all 0.15s ease; white-space: nowrap;
     overflow: hidden; text-overflow: ellipsis;
   }
+  .mode-btn.lead { font-size: 13px; padding: 11px 6px; }
   .mode-btn.active {
     background: var(--surface); color: var(--text); box-shadow: var(--shadow);
   }
@@ -615,82 +603,24 @@
     font-size: 11.5px; font-weight: 700; color: var(--accent-text);
     margin-top: 8px;
   }
-  /* ── 예산 맞춤 조합 줄이기 ── */
-  .budget-card {
-    background: var(--surface); border: 1px solid var(--border);
-    border-radius: 14px; box-shadow: var(--shadow); overflow: hidden;
-  }
-  .budget-head {
-    display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    padding: 11px 13px; cursor: pointer;
-  }
-  .budget-head h3 { margin: 0; font-size: 13px; font-weight: 800; }
-  .budget-sum { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); }
-  .budget-body { display: none; padding: 0 13px 13px; }
-  .budget-body.open { display: block; }
-  .budget-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
-  .bchip {
-    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
-    font-family: var(--mono); font-size: 12px; font-weight: 700;
-    padding: 7px 10px; border-radius: 9px; cursor: pointer;
-  }
-  .bchip.on { background: var(--tight); border-color: var(--tight); color: #fff; }
-  .budget-custom { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
-  .budget-custom input {
-    flex: 1; min-width: 0; border: 1px solid var(--border); background: var(--surface-2);
-    color: var(--text); font-family: var(--mono); font-size: 13px;
-    padding: 8px 10px; border-radius: 9px;
-  }
-  .budget-state {
-    display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px;
-  }
-  .bstat { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; min-width: 0; }
-  .bstat .l { font-size: 10.5px; color: var(--text-muted); font-weight: 700; }
-  .bstat .v { font-family: var(--mono); font-size: 13px; font-weight: 800; margin-top: 1px; }
-  .bstat .v.ok { color: var(--accent-text); }
-  .bstat .v.over { color: var(--danger); }
-  .plan-list { display: flex; flex-direction: column; gap: 6px; }
-  .plan-row {
-    display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center;
-    background: var(--surface-2); border-radius: 10px; padding: 8px 10px;
-    font-size: 12px; min-width: 0;
-  }
-  .plan-row .st {
-    font-family: var(--mono); font-weight: 800; font-size: 11px;
-    color: var(--accent-text); text-align: center;
-  }
-  .plan-row .tx { min-width: 0; }
-  .plan-row .tx b { font-weight: 800; }
-  .plan-row .tx small {
-    display: block; color: var(--text-muted); font-size: 10.5px;
-    font-family: var(--mono); margin-top: 1px;
-    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
-  }
-  .plan-row .cb {
-    font-family: var(--mono); font-size: 11px; font-weight: 800;
-    color: var(--text-muted); white-space: nowrap;
-  }
   .plan-empty { font-size: 12px; color: var(--text-muted); line-height: 1.55; }
-  .apply-btn {
-    width: 100%; margin-top: 10px; border: none; border-radius: 11px;
-    background: var(--accent); color: #fff; font-family: inherit;
-    font-size: 13.5px; font-weight: 800; padding: 12px; cursor: pointer;
+  /* ── 경기별 상세 분석 구분선 ── */
+  .section-divider {
+    display: flex; align-items: center; gap: 9px;
+    margin: 16px 2px 9px;
   }
-  .apply-btn[disabled] { opacity: 0.5; }
+  .section-divider h2 {
+    margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -0.01em;
+    white-space: nowrap; display: flex; align-items: baseline; gap: 5px;
+  }
+  .section-divider h2 i {
+    font-style: normal; font-family: var(--mono); font-size: 11px;
+    font-weight: 700; color: var(--text-muted);
+  }
+  .section-divider .sd-line { flex: 1; height: 1px; background: var(--border); }
   /* ── 내 슬립 채점 ── */
   .plan-view { display: none; margin-top: 12px; }
   .plan-view.open { display: block; }
-  .plan-lead {
-    display: flex; align-items: center; gap: 8px; flex-wrap: wrap;
-    margin: 0 0 10px; font-size: 11.5px; color: var(--text-muted); line-height: 1.5;
-  }
-  .plan-lead .lead-txt { flex: 1 1 220px; min-width: 0; }
-  .plan-lead b { color: var(--text); }
-  .plan-lead button {
-    margin-left: auto; white-space: nowrap; cursor: pointer; font-family: inherit;
-    border: 1px solid var(--border); background: var(--surface); color: var(--text);
-    font-size: 11.5px; font-weight: 700; padding: 6px 10px; border-radius: 9px;
-  }
   .review-view { display: none; margin-top: 12px; }
   .review-view.open { display: flex; flex-direction: column; gap: 11px; }
   .score-board {
@@ -812,16 +742,25 @@
   /* ── 고위험 배너 ── */
   .risk-banner {
     background: var(--surface); border: 1px solid var(--border);
-    border-left: 4px solid var(--danger); border-radius: 14px;
-    padding: 11px 12px; box-shadow: var(--shadow); margin-bottom: 10px;
+    border-left: 4px solid var(--danger); border-radius: 12px;
+    padding: 8px 11px; box-shadow: var(--shadow); margin-bottom: 10px;
   }
   .rb-head {
     display: flex; align-items: center; justify-content: space-between; gap: 8px;
-    font-size: 12.5px; font-weight: 800;
+    font-size: 12px; font-weight: 800; min-width: 0;
   }
-  .rb-head .rb-nums { font-family: var(--mono); color: var(--danger); font-size: 12px; }
+  .rb-head span { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rb-head .rb-sub-dot { font-weight: 600; font-size: 10.5px; color: var(--text-muted); }
+  .rb-head .rb-nums { font-family: var(--mono); color: var(--danger); font-size: 12px; flex: 0 0 auto; }
+  .rb-more > summary {
+    cursor: pointer; list-style: none; margin-top: 3px;
+    font-size: 10.5px; font-weight: 700; color: var(--text-muted);
+  }
+  .rb-more > summary::-webkit-details-marker { display: none; }
+  .rb-more > summary::after { content: " \25BE"; }
+  .rb-more[open] > summary::after { content: " \25B4"; }
   .rb-sub { margin-top: 3px; font-size: 11px; color: var(--text-muted); line-height: 1.45; }
-  .rb-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .rb-list { display: flex; flex-direction: column; gap: 4px; margin-top: 6px; }
   .rb-item {
     display: flex; align-items: center; gap: 7px; width: 100%;
     border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
@@ -976,6 +915,8 @@
     background: var(--surface); border: 1px solid var(--border);
     border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 10px;
   }
+  .ck-card { scroll-margin-top: 10px; }
+  .jp-card { scroll-margin-top: 10px; }
   .ck-head, .jp-head {
     padding: 11px 13px; display: flex; align-items: center; justify-content: space-between;
     gap: 8px; cursor: pointer;
@@ -1146,49 +1087,23 @@
   </div>
 
   <div class="mode-switch" role="tablist">
-    <button class="mode-btn active" id="modeCurrent" data-mode="current">🎯 이번 회차</button>
-    <button class="mode-btn span2" id="modePlan" data-mode="plan">✅ 체크리스트 · 독식</button>
-    <button class="mode-btn" id="modeReview" data-mode="review">🧾 슬립 채점</button>
-    <button class="mode-btn" id="modeHistory" data-mode="history">📚 지난 회차</button>
-    <button class="mode-btn" id="modeSim" data-mode="sim">🎲 시뮬레이터</button>
+    <div class="ms-row main">
+      <button class="mode-btn lead active" id="modeCurrent" data-mode="current">🎯 74회차</button>
+      <button class="mode-btn lead" id="modePlan" data-mode="plan">🎰 독식 로또형</button>
+    </div>
+    <div class="ms-row sub">
+      <button class="mode-btn" id="modeReview" data-mode="review">🧾 슬립 채점</button>
+      <button class="mode-btn" id="modeHistory" data-mode="history">📚 지난 회차</button>
+      <button class="mode-btn" id="modeSim" data-mode="sim">🎲 시뮬레이터</button>
+    </div>
   </div>
 
   <div id="currentView">
   <div id="riskBanner"></div>
 
-  <div class="controls">
-    <div class="tabs" role="tablist" id="typeTabs">
-      <button class="tab active" data-filter="all">전체 14경기</button>
-      <button class="tab" data-filter="upset">🔥 이변 후보</button>
-      <button class="tab" data-filter="tight">⚖️ 초접전</button>
-      <button class="tab" data-filter="solid">🔒 정배 유력</button>
-    </div>
-    <div class="mini-row">
-      <div class="presets">
-        <button class="preset-btn primary" id="applyRec">✨ 추천 복식 슬립</button>
-        <button class="preset-btn" id="applySingle">🎯 단통 슬립</button>
-        <button class="preset-btn" id="clearAll">초기화</button>
-      </div>
-    </div>
-    <div class="budget-card">
-      <div class="budget-head" id="budgetHead">
-        <h3>💰 예산 맞춤 조합 줄이기</h3>
-        <span class="budget-sum" id="budgetSum">32,000원 기준</span>
-      </div>
-      <div class="budget-body" id="budgetBody"></div>
-    </div>
-    <div id="finalCombo"></div>
-  </div>
-
-  <div class="grid" id="grid"></div>
-  </div>
-
-  <div class="plan-view" id="planView">
-  <p class="plan-lead"><span class="lead-txt">14경기를 한 화면에서 고르면, 고른 픽이 <b>🎯 경기 카드 · 🧾 슬립 채점 · 🎲 시뮬레이터</b>에 그대로 이어집니다.</span><button id="planToBoard">🎯 경기 카드 보기</button></p>
-
   <div class="ck-card" id="checklistCard">
     <div class="ck-head" id="ckHead">
-      <h3>✅ 1~14번 체크리스트 <span class="ck-count off" id="ckCount">0/14</span></h3>
+      <h3>✅ 1~14번 픽 체크리스트 <span class="ck-count off" id="ckCount">0/14</span></h3>
       <span class="ch-caret" id="ckCaret">접기 ▲</span>
     </div>
     <div class="ck-body open" id="ckBody">
@@ -1210,18 +1125,37 @@
           <a href="prompt:승무패 74회차 체크리스트에서 고른 픽 검토해줘">진숙이에게 검토받기</a>
           <button class="ghost" id="ckJumpJackpot">🎰 독식형 조합 보기</button>
         </div>
-        <p class="ck-hintline">버튼 숫자는 <b>여론 / 모형</b> 확률이에요. 주황 점(·)은 모형이 여론보다 1.25배 이상 높게 보는 <b>이변 축</b>. 고른 픽은 🎯 경기 카드·🧾 슬립 채점·🎲 시뮬레이터와 그대로 연결됩니다.</p>
+        <p class="ck-hintline">버튼 숫자는 <b>여론 / 모형</b> 확률이에요. 주황 점(·)은 모형이 여론보다 1.25배 이상 높게 보는 <b>이변 축</b>. 고른 픽은 아래 🎯 경기 카드·🧾 슬립 채점·🎲 시뮬레이터와 그대로 연결됩니다.</p>
       </div>
     </div>
   </div>
 
+  <div class="section-divider">
+    <h2>📋 경기별 상세 분석 <i>(<span id="detailCount">14</span>경기)</i></h2>
+    <span class="sd-line"></span>
+  </div>
+
+  <div class="controls">
+    <div class="tabs" role="tablist" id="typeTabs">
+      <button class="tab active" data-filter="all">전체 14경기</button>
+      <button class="tab" data-filter="upset">🔥 이변 후보</button>
+      <button class="tab" data-filter="tight">⚖️ 초접전</button>
+      <button class="tab" data-filter="solid">🔒 정배 유력</button>
+    </div>
+    <div id="finalCombo"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="plan-view" id="planView">
   <div class="jp-card" id="jackpotCard">
     <div class="jp-head" id="jpHead">
       <h3>🎰 혼자 독식 로또형 <span class="jp-badge">동석 1명 이하</span></h3>
       <span class="ch-caret" id="jpCaret">접기 ▲</span>
     </div>
     <div class="jp-body open" id="jpBody">
-      <p class="jp-lead" id="jpLead">여론이 안 고른 이변만 모아 <b>「나 혼자 1등」</b>을 노리는 조합이에요. 0%·불가능 픽은 쓰지 않고, 가장 낮은 픽도 모형 30%대.</p>
+      <p class="jp-lead" id="jpLead">여론이 안 고른 이변만 모아 <b>「나 혼자 1등」</b>을 노리는 조합이에요. 0%·불가능 픽은 쓰지 않고, 가장 낮은 픽도 모형 30%대. <b>이 조합 체크리스트에 채우기</b>를 누르면 🎯 회차 탭으로 돌아가 1~14번 픽이 그대로 채워집니다.</p>
       <div class="jp-cmp" id="jpCmp"></div>
       <div class="jp-opts" id="jpOpts"></div>
       <p class="jp-foot" id="jpFoot">예상 1등 당첨자 수 = 여론 투표율 곱 × 판매량(마감 250만 장 기준 · 현재 165만 장 병기). 동석이 1명 아래면 맞았을 때 혼자 또는 거의 혼자 1등 상금을 가져가는 조합이에요.</p>
@@ -1306,7 +1240,6 @@ function lsJSON(k, fb) {
 function roundNow() { return BOARD.round || 74; }
 function slipKey(r) { return "betman_saved_slip_" + r; }
 function memoKey(id) { return "betman_memo_" + roundNow() + "_" + id; }
-const BUDGET_KEY = "betman_budget";
 
 /* ───────────────────────────── 픽 ───────────────────────────── */
 function getPick(id) {
@@ -1369,9 +1302,10 @@ function applyBoard(data) {
   if (data.prize) document.getElementById("heroPrize").textContent = data.prize;
   if (data.upsetSummary) document.getElementById("heroUpset").textContent = data.upsetSummary;
   if (data.tightSummary) document.getElementById("heroTight").textContent = data.tightSummary;
+  const dc = document.getElementById("detailCount");
+  if (dc) dc.textContent = MATCHES.length;
   renderTypeTabs();
   render();
-  renderBudget();
   renderRiskBanner();
   renderFinalCombo();
   renderJackpot();
@@ -1479,8 +1413,6 @@ function render() {
   });
   updateSlipBar();
   renderChecklist();
-  const bb = document.getElementById("budgetBody");
-  if (bb && bb.classList.contains("open")) renderBudget();
 }
 
 /* ───────────────────────────── 상세 ───────────────────────────── */
@@ -1926,136 +1858,6 @@ function renderDetail(id) {
   });
 }
 
-/* ───────────────────────────── 예산 맞춤 ───────────────────────────── */
-let budget = Number(lsGet(BUDGET_KEY)) || 32000;
-if (!(budget > 0)) budget = 32000;
-
-function pickProb(m, label) { return m.mkt[ORDER.indexOf(label)]; }
-
-function applyRecWithinBudget() {
-  MATCHES.forEach(m => setPick(m.id, (m.rec || []).slice()));
-  const p = planReduction(budget);
-  if (p.steps && p.feasible) p.steps.forEach(s => setPick(s.id, s.keep));
-  render();
-  renderBudget();
-  toast("추천 복식 슬립을 " + budget.toLocaleString() + "원에 맞췄어요 · " + Math.round(p.combos).toLocaleString() + "조합");
-}
-
-function planReduction(target) {
-  const picks = {};
-  let any = false, missing = 0;
-  MATCHES.forEach(m => {
-    const p = getPick(m.id).slice();
-    picks[m.id] = p;
-    if (p.length) any = true; else missing++;
-  });
-  let combos = 1;
-  MATCHES.forEach(m => { const p = picks[m.id]; if (p.length) combos *= p.length; });
-  if (!any) return { empty: true, missing };
-  const steps = [];
-  let guard = 0;
-  while (combos * COST_PER_COMBO > target && guard++ < 80) {
-    let best = null;
-    MATCHES.forEach(m => {
-      const p = picks[m.id];
-      if (p.length < 2) return;
-      const ranked = p.map(l => ({ l: l, v: pickProb(m, l) })).sort((a, b) => a.v - b.v);
-      const drop = ranked[0];
-      const keep = ranked.slice(1).map(x => x.l).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
-      if (!best || drop.v < best.loss) {
-        best = { id: m.id, m: m, drop: drop.l, loss: drop.v, keep: keep, from: p.length, keepLabels: p };
-      }
-    });
-    if (!best) break;
-    const before = combos;
-    picks[best.id] = best.keep;
-    combos = combos * best.keep.length / best.from;
-    best.before = before;
-    best.after = combos;
-    steps.push(best);
-  }
-  return { steps: steps, combos: combos, cost: combos * COST_PER_COMBO, feasible: combos * COST_PER_COMBO <= target, missing: missing };
-}
-
-function renderBudget() {
-  const body = document.getElementById("budgetBody");
-  document.getElementById("budgetSum").textContent = budget.toLocaleString() + "원 기준";
-  const { pickedGames, combos, cost } = calcSlip();
-  const plan = planReduction(budget);
-  const chips = [8000, 16000, 32000, 64000];
-
-  let html = '<div class="budget-chips">' +
-    chips.map(v => '<button class="bchip ' + (budget === v ? "on" : "") + '" data-budget="' + v + '">' + v.toLocaleString() + '원</button>').join("") +
-    '</div>' +
-    '<div class="budget-custom"><input id="budgetInput" type="number" inputmode="numeric" step="1000" min="1000" placeholder="직접 입력 (원)" value="' + budget + '">' +
-    '<button class="bchip" id="budgetApply">적용</button></div>' +
-    '<div class="budget-state">' +
-      '<div class="bstat"><div class="l">지금 내 슬립</div><div class="v">' + combos.toLocaleString() + '조합 · ' + cost.toLocaleString() + '원</div><div class="l">' + pickedGames + '/14경기 선택</div></div>' +
-      '<div class="bstat"><div class="l">줄인 뒤</div><div class="v ' + (plan.empty ? "" : (plan.feasible ? "ok" : "over")) + '">' +
-        (plan.empty ? "-" : (plan.combos.toLocaleString() + '조합 · ' + plan.cost.toLocaleString() + '원')) +
-      '</div><div class="l">' + (plan.empty ? "픽을 먼저 골라주세요" : (plan.feasible ? "예산 안에 들어와요" : "그래도 초과")) + '</div></div>' +
-    '</div>';
-
-  if (plan.empty) {
-    html += '<div class="plan-empty">아직 고른 경기가 없어요. 위에서 픽을 고르거나 <b>✨ 추천 복식 슬립</b>을 먼저 적용해 보세요.</div>' +
-      '<button class="apply-btn" id="recBudgetBtn" style="background:var(--tight)">✨ 추천 복식 슬립을 ' + budget.toLocaleString() + '원에 맞춰 적용</button>';
-  } else if (!plan.steps.length) {
-    html += plan.feasible
-      ? '<div class="plan-empty">지금 슬립이 이미 예산 안(' + cost.toLocaleString() + '원)이에요. 복식을 더 얹어 조합을 키울 여지가 있는지만 확인하세요.</div>' +
-        '<button class="apply-btn" id="recBudgetBtn" style="background:var(--tight)">✨ 추천 복식 슬립을 ' + budget.toLocaleString() + '원에 맞춰 적용</button>'
-      : '<div class="plan-empty">줄일 복식이 없어 이대로는 예산을 넘습니다(' + cost.toLocaleString() + '원). 예산을 늘리거나 복식을 줄여 주세요.</div>';
-  } else {
-    html += '<div class="plan-list">' +
-      plan.steps.map((s, i) =>
-        '<div class="plan-row">' +
-          '<span class="st">' + (i + 1) + '</span>' +
-          '<span class="tx"><b>' + s.id + '경기 ' + s.m.home + ' vs ' + s.m.away + '</b> ' +
-            s.keepLabels.join("/") + ' → <b>' + s.keep.join("/") + '</b>' +
-            '<small>버리는 픽 ' + s.drop + ' (시장 ' + s.loss + '%) · 시장 최고 ' +
-            Math.max.apply(null, s.keep.map(l => pickProb(s.m, l))) + '%</small></span>' +
-          '<span class="cb">' + Math.round(s.before) + '→' + Math.round(s.after) + '</span>' +
-        '</div>').join("") +
-      '</div>';
-    const applyLabel = plan.feasible
-      ? (plan.steps.length + "단계 적용 → " + plan.combos.toLocaleString() + "조합 · " + plan.cost.toLocaleString() + "원")
-      : "이대로는 예산에 못 들어와요 (줄일 복식이 없어요)";
-    html += '<button class="apply-btn" id="applyBudget"' + (plan.feasible ? "" : " disabled") + '>' + applyLabel + '</button>';
-  }
-
-  if (plan.missing) {
-    html += '<p class="plan-empty" style="margin-top:8px;">미선택 ' + plan.missing + '경기는 조합 계산에서 빠져 있어요. 실제 구매는 14경기 모두 선택해야 합니다.</p>';
-  }
-
-  body.innerHTML = html;
-
-  body.querySelectorAll("[data-budget]").forEach(b => b.addEventListener("click", () => {
-    budget = Number(b.dataset.budget);
-    lsSet(BUDGET_KEY, String(budget));
-    renderBudget();
-  }));
-  const inp = document.getElementById("budgetInput");
-  const ap = document.getElementById("budgetApply");
-  if (ap) ap.addEventListener("click", () => {
-    const v = Math.round(Number(inp.value) / 1000) * 1000;
-    if (!(v > 0)) { toast("1,000원 이상으로 입력해 주세요"); return; }
-    budget = v;
-    lsSet(BUDGET_KEY, String(budget));
-    renderBudget();
-    toast(budget.toLocaleString() + "원 기준으로 계산했어요");
-  });
-  const ab = document.getElementById("applyBudget");
-  if (ab) ab.addEventListener("click", () => {
-    const p = planReduction(budget);
-    if (!p.steps || !p.feasible) return;
-    p.steps.forEach(s => setPick(s.id, s.keep));
-    render();
-    renderBudget();
-    toast(p.steps.length + "곳을 단일 픽으로 줄였어요 · " + p.combos.toLocaleString() + "조합");
-  });
-  const rb = document.getElementById("recBudgetBtn");
-  if (rb) rb.addEventListener("click", applyRecWithinBudget);
-}
-
 /* ───────────────────────────── 내 슬립 채점 ───────────────────────────── */
 function savedSlip(round) { return lsJSON(slipKey(round), null); }
 
@@ -2326,15 +2128,15 @@ function renderRiskBanner() {
   if (!hi.length) { el.innerHTML = ""; return; }
   const medN = MATCHES.filter(m => m.riskLevel === "medium").length;
   el.innerHTML = '<div class="risk-banner">' +
-    '<div class="rb-head"><span>⚠️ 이번 회차 고위험 ' + hi.length + '경기' +
-      '<span style="font-weight:600;font-size:10.5px;color:var(--text-muted)"> · 중위험 ' + medN + '경기</span></span>' +
+    '<div class="rb-head"><span>⚠️ 고위험 ' + hi.length + '경기' +
+      '<span class="rb-sub-dot"> · 중위험 ' + medN + '경기</span></span>' +
       '<span class="rb-nums">' + hi.map(m => CIRCLED[m.id - 1]).join(" ") + '</span></div>' +
-    '<div class="rb-sub">여론·시장 괴리, 핵심 결장, 무승부 변동성이 겹친 경기예요. 복식으로 묶거나 과감히 덜어내는 편이 안전해요.</div>' +
-    '<div class="rb-list">' + hi.map(m =>
-      '<button class="rb-item" data-open="' + m.id + '"><span class="rb-id">' + CIRCLED[m.id - 1] + '</span>' +
-        '<span class="rb-tm">' + escText(m.home + " vs " + m.away) + '</span>' +
-        '<span class="rb-why">' + escText(String(m.riskReason || "").split(" · ")[0]) + '</span></button>').join("") +
-    '</div></div>';
+    '<details class="rb-more"><summary>고위험 경기 보기 · 복식으로 묶거나 덜어내기</summary>' +
+      '<div class="rb-list">' + hi.map(m =>
+        '<button class="rb-item" data-open="' + m.id + '"><span class="rb-id">' + CIRCLED[m.id - 1] + '</span>' +
+          '<span class="rb-tm">' + escText(m.home + " vs " + m.away) + '</span>' +
+          '<span class="rb-why">' + escText(String(m.riskReason || "").split(" · ")[0]) + '</span></button>').join("") +
+      '</div></details></div>';
   el.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openDetail(Number(b.dataset.open))));
 }
 
@@ -2348,7 +2150,6 @@ function applyCombo(key) {
   if (!opt) return;
   MATCHES.forEach(m => setPick(m.id, (opt.picks[String(m.id)] || []).slice()));
   render();
-  renderBudget();
   toast(opt.label + " 조합을 적용했어요");
 }
 
@@ -2440,16 +2241,25 @@ function ckPreset(kind) {
   });
   ckOpen = true;
   render();
-  renderBudget();
   toast(kind === "rec" ? "추천 복식 슬립을 채웠어요" : (kind === "single" ? "단통 슬립을 채웠어요" : "픽을 모두 지웠어요"));
 }
 
-/* 체크리스트·독식 카드는 전용 탭(plan) 안에 있으니, 다른 탭에서 부르면 먼저 탭을 바꾼다 */
-const PLAN_CARDS = { checklistCard: true, jackpotCard: true };
-function scrollToCard(id) {
-  if (PLAN_CARDS[id] && currentMode !== "plan") setMode("plan", true);
-  const el = document.getElementById(id);
-  if (el && el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" });
+/* 체크리스트는 🎯 회차 탭, 독식형 카드는 🎰 로토형 탭에 있으니 탭을 옮겨 다니며 스크롤한다 */
+function scrollToChecklist() {
+  if (currentMode !== "current") setMode("current", true);
+  const el = document.getElementById("checklistCard");
+  if (!el) return;
+  ckOpen = true;
+  renderChecklist();
+  window.setTimeout(() => { if (el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 40);
+}
+
+function scrollToJackpot() {
+  jpOpen = true;
+  renderJackpot();
+  if (currentMode !== "plan") setMode("plan", true);
+  const el = document.getElementById("jackpotCard");
+  if (el) window.setTimeout(() => { if (el.scrollIntoView) el.scrollIntoView({ behavior: "smooth", block: "start" }); }, 40);
 }
 
 /* ───────────────────────────── 혼자 독식 로또형 ───────────────────────────── */
@@ -2510,9 +2320,8 @@ function applySolo(key) {
   MATCHES.forEach(m => setPick(m.id, (p.picks[String(m.id)] || []).slice()));
   ckOpen = true;
   render();
-  renderBudget();
-  toast(p.label + " 조합을 체크리스트에 채웠어요");
-  scrollToCard("checklistCard");
+  toast(p.label + " 조합으로 1~14번 픽을 채웠어요");
+  scrollToChecklist();
 }
 
 /* ───────────────────────────── 몬테카를로 시뮬레이터 ───────────────────────────── */
@@ -2744,7 +2553,8 @@ function setMode(mode, keepScroll) {
   document.getElementById("reviewView").classList.toggle("open", isRev);
   document.getElementById("simView").classList.toggle("open", isSim);
   document.querySelector(".bottom-bar").style.display = (isCur || isPlan) ? "block" : "none";
-  if (isPlan) { renderChecklist(); renderJackpot(); }
+  if (isCur) renderChecklist();
+  if (isPlan) renderJackpot();
   if (isHist) renderHistory();
   if (isRev) renderReview();
   if (isSim) { if (SIM.slip === "mine") SIM.result = null; renderSim(); }
@@ -2783,29 +2593,7 @@ document.querySelectorAll(".mode-btn").forEach(btn => {
   btn.addEventListener("click", () => setMode(btn.dataset.mode));
 });
 
-document.getElementById("applyRec").addEventListener("click", () => {
-  MATCHES.forEach(m => setPick(m.id, (m.rec || []).slice()));
-  render();
-  renderBudget();
-  toast("추천 복식 슬립을 적용했어요");
-});
-
-document.getElementById("applySingle").addEventListener("click", () => {
-  MATCHES.forEach(m => setPick(m.id, m.rec && m.rec.length ? [m.rec[0]] : []));
-  render();
-  renderBudget();
-  toast("단통 슬립을 적용했어요");
-});
-
-document.getElementById("clearAll").addEventListener("click", () => {
-  MATCHES.forEach(m => setPick(m.id, []));
-  render();
-  renderBudget();
-  toast("픽을 모두 지웠어요");
-});
-
-/* ── 체크리스트 카드 ── */
-document.getElementById("planToBoard").addEventListener("click", () => setMode("current"));
+/* ── 체크리스트 카드 (🎯 회차 탭 맨 위) ── */
 document.getElementById("ckHead").addEventListener("click", () => {
   ckOpen = !ckOpen;
   renderChecklist();
@@ -2816,11 +2604,7 @@ document.getElementById("ckClear").addEventListener("click", () => ckPreset("cle
 document.getElementById("ckJackpot").addEventListener("click", () => {
   applySolo("solo1");
 });
-document.getElementById("ckJumpJackpot").addEventListener("click", () => {
-  jpOpen = true;
-  renderJackpot();
-  scrollToCard("jackpotCard");
-});
+document.getElementById("ckJumpJackpot").addEventListener("click", scrollToJackpot);
 document.getElementById("ckSave").addEventListener("click", () => {
   const before = ckTally();
   if (!before.picked) { toast("먼저 픽을 골라주세요"); return; }
@@ -2839,12 +2623,6 @@ document.getElementById("ckSave").addEventListener("click", () => {
 document.getElementById("jpHead").addEventListener("click", () => {
   jpOpen = !jpOpen;
   renderJackpot();
-});
-
-document.getElementById("budgetHead").addEventListener("click", () => {
-  const body = document.getElementById("budgetBody");
-  body.classList.toggle("open");
-  if (body.classList.contains("open")) renderBudget();
 });
 
 document.getElementById("openSlip").addEventListener("click", () => {
