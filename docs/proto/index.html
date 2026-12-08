@@ -160,7 +160,7 @@
   .mbars .w { background: var(--orange); }
   .mbars .d { background: var(--faint); }
   .mbars .l { background: var(--line); }
-  .mprobs { display: flex; gap: 8px; font-family: var(--mono); font-size: 9.5px; color: var(--muted); margin: -4px 0 6px; }
+  .mprobs { display: flex; gap: 8px; font-family: var(--mono); font-size: 10px; color: var(--muted); margin: -4px 0 6px; }
   .mprobs b { color: var(--ink); font-weight: 600; }
 
   .mk { margin-top: 5px; }
@@ -177,7 +177,7 @@
   .pick:active { transform: scale(.985); }
   .pick .pk { font-size: 10.5px; font-weight: 800; color: var(--ink); }
   .pick .od { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
-  .pick .pc { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--faint); }
+  .pick .pc { margin-left: auto; font-family: var(--mono); font-size: 9.5px; color: var(--muted); }
   .pick.on { background: var(--orange); border-color: var(--orange); color: #fff; }
   .pick.on .pk, .pick.on .od, .pick.on .pc { color: #fff; }
   .pick.on .pc { opacity: .8; }
@@ -362,7 +362,7 @@
   </div>
 
   <nav class="tabs" id="tabs">
-    <button class="tab on" data-tab="1"><span class="n">1</span>🎯 회차 축구</button>
+    <button class="tab on" data-tab="1"><span class="n">1</span><span id="t1">🎯 회차 축구</span></button>
     <button class="tab" data-tab="2"><span class="n">2</span>🎰 고배당 · 독식</button>
     <button class="tab" data-tab="3"><span class="n">3</span>🧾 내 조합 · 채점</button>
     <button class="tab" data-tab="4"><span class="n">4</span>🎲 포아송 시뮬</button>
@@ -557,6 +557,7 @@ function afterLoad() {
   saved = loadSaved();
   $('#rnd').textContent = DATA.round + '회차';
   $('#dl').textContent = '마감 ' + DATA.deadline.replace('2026-', '').replace(/-/g, '.');
+  $('#t1').textContent = '🎯 ' + DATA.round + '회차 축구';
   $('#cntTeams').textContent = '축구 ' + DATA.matches.length + '경기 (농구 2경기 제외)';
   renderBanner();
   renderBoard();
