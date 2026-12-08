@@ -1,0 +1,2497 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>승무패 라이브 보드</title>
+<link rel="manifest" href="manifest.json">
+<style>
+  :root {
+    --bg: #f3f5f1;
+    --surface: #ffffff;
+    --surface-2: #ecf0e9;
+    --border: #dce3d8;
+    --text: #131914;
+    --text-muted: #58645a;
+    --accent: #0f8a4b;
+    --accent-soft: #e2f5ea;
+    --accent-text: #086334;
+    --upset: #c85a08;
+    --upset-soft: #fff0e4;
+    --tight: #3b5bdb;
+    --tight-soft: #edf2ff;
+    --danger: #c92a2a;
+    --danger-soft: #ffe9e9;
+    --win: #1c7ed6;
+    --draw: #868e96;
+    --loss: #e8590c;
+    --bar-bg: rgba(255, 255, 255, 0.94);
+    --shadow: 0 2px 12px rgba(19, 25, 20, 0.05);
+    --mono: 'JetBrains Mono', 'Pretendard', monospace;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --bg: #0c110e;
+      --surface: #151c18;
+      --surface-2: #1d2621;
+      --border: #2a362f;
+      --text: #edf2ee;
+      --text-muted: #98a69b;
+      --accent: #25b86c;
+      --accent-soft: #133121;
+      --accent-text: #6ce3a2;
+      --upset: #ff922b;
+      --upset-soft: #33200f;
+      --tight: #748ffc;
+      --tight-soft: #1a213d;
+      --danger: #ff6b6b;
+      --danger-soft: #3a1a1a;
+      --win: #4dabf7;
+      --draw: #adb5bd;
+      --loss: #ff922b;
+      --bar-bg: rgba(21, 28, 24, 0.94);
+      --shadow: 0 2px 14px rgba(0, 0, 0, 0.38);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--text);
+    font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+    overflow-x: hidden;
+  }
+  .wrap {
+    max-width: 1020px;
+    margin: 0 auto;
+    padding: 16px 14px calc(132px + env(safe-area-inset-bottom));
+  }
+  .hero {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 18px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+    margin-bottom: 12px;
+  }
+  .kicker {
+    font-size: 11.5px; font-weight: 700;
+    color: var(--accent-text); background: var(--accent-soft);
+    display: inline-block; padding: 3px 9px; border-radius: 999px; margin-bottom: 6px;
+  }
+  h1 { margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -0.02em; }
+  .sub { margin: 4px 0 0; font-size: 13px; color: var(--text-muted); }
+  .hero-stats {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px; margin-top: 12px;
+  }
+  .stat-box {
+    background: var(--surface-2); border-radius: 10px; padding: 8px 10px; min-width: 0;
+  }
+  .stat-label { font-size: 11px; color: var(--text-muted); }
+  .stat-val {
+    font-family: var(--mono);
+    font-size: 13.5px; font-weight: 700; margin-top: 2px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .legend {
+    display: flex; align-items: center; gap: 12px; flex-wrap: wrap;
+    margin-top: 10px; font-size: 11.5px; color: var(--text-muted);
+  }
+  .dot { display: inline-block; width: 8px; height: 8px; border-radius: 999px; margin-right: 4px; }
+  .controls { display: flex; flex-direction: column; gap: 8px; margin-bottom: 12px; }
+  .tabs { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; scrollbar-width: none; }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 0 0 auto; border: 1px solid var(--border);
+    background: var(--surface); color: var(--text-muted);
+    font-size: 13px; font-weight: 600; padding: 7px 12px;
+    border-radius: 999px; cursor: pointer; font-family: inherit;
+  }
+  .tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .presets { display: flex; gap: 8px; flex-wrap: wrap; }
+  .preset-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 12.5px; font-weight: 600; padding: 7px 11px;
+    border-radius: 10px; cursor: pointer; font-family: inherit;
+  }
+  .preset-btn.primary { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+  .mini-row { display: flex; gap: 6px; align-items: center; justify-content: space-between; flex-wrap: wrap; }
+  .mini-row .presets { min-width: 0; }
+  .ghost-btn {
+    border: 1px dashed var(--border); background: transparent; color: var(--text-muted);
+    font-size: 12px; font-weight: 700; padding: 6px 10px; border-radius: 9px;
+    cursor: pointer; font-family: inherit;
+  }
+  .ghost-btn.on { border-style: solid; border-color: var(--tight); color: var(--tight); background: var(--tight-soft); }
+  .grid { display: grid; grid-template-columns: 1fr; gap: 10px; }
+  @media (min-width: 740px) {
+    .grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  }
+  .card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 15px; padding: 14px; box-shadow: var(--shadow);
+    min-width: 0; display: flex; flex-direction: column; gap: 9px;
+  }
+  .card.upset-card { border-left: 4px solid var(--upset); }
+  .card.tight-card { border-left: 4px solid var(--tight); }
+  .card-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .match-meta {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12px; color: var(--text-muted);
+    font-family: var(--mono);
+  }
+  .num-badge {
+    font-weight: 800; color: var(--text); background: var(--surface-2);
+    padding: 2px 7px; border-radius: 6px;
+  }
+  .tag {
+    font-size: 11px; font-weight: 700; padding: 2px 8px;
+    border-radius: 999px; white-space: nowrap;
+  }
+  .tag.upset { background: var(--upset-soft); color: var(--upset); }
+  .tag.tight { background: var(--tight-soft); color: var(--tight); }
+  .tag.solid { background: var(--accent-soft); color: var(--accent-text); }
+  .teams {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 16px; font-weight: 800; letter-spacing: -0.02em;
+  }
+  .team { flex: 1; min-width: 0; }
+  .team.away { text-align: right; }
+  .team-sub {
+    display: block; font-size: 11px; font-weight: 600;
+    color: var(--text-muted); margin-top: 2px;
+    font-family: var(--mono);
+  }
+  .vs { font-size: 11px; font-weight: 700; color: var(--text-muted); padding: 0 4px; }
+  .prob-block {
+    background: var(--surface-2); border-radius: 10px; padding: 8px 10px; font-size: 11.5px;
+  }
+  .prob-row { display: flex; align-items: center; gap: 8px; }
+  .prob-row + .prob-row { margin-top: 5px; }
+  .prob-label { width: 30px; font-weight: 700; color: var(--text-muted); flex-shrink: 0; }
+  .bar-track {
+    flex: 1; height: 7px; border-radius: 999px; overflow: hidden;
+    display: flex; background: var(--border);
+  }
+  .bar-w { background: var(--win); }
+  .bar-d { background: var(--draw); }
+  .bar-l { background: var(--loss); }
+  .prob-nums {
+    width: 108px; text-align: right; font-family: var(--mono);
+    font-size: 11px; color: var(--text-muted); flex-shrink: 0;
+  }
+  .picks { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .pick-btn {
+    border: 1.5px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 10px; padding: 8px 6px; cursor: pointer; font-family: inherit;
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    transition: transform 0.08s ease;
+  }
+  .pick-btn:active { transform: scale(0.97); }
+  .pick-btn .p-main { font-size: 14px; font-weight: 800; }
+  .pick-btn .p-sub { font-size: 10.5px; color: var(--text-muted); font-family: var(--mono); }
+  .pick-btn.selected { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .pick-btn.selected .p-sub { color: rgba(255,255,255,0.88); }
+  .rec-row {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .rec-line { font-size: 12px; color: var(--accent-text); font-weight: 700; }
+  .detail-toggle {
+    border: none; background: transparent; color: var(--text-muted);
+    font-size: 11.5px; font-weight: 600; cursor: pointer; padding: 2px 4px;
+    font-family: inherit; text-decoration: underline;
+  }
+  .note { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
+  .note b { color: var(--text); }
+  .detail-box {
+    display: none;
+    background: var(--surface-2); border-radius: 10px; padding: 9px 11px;
+    font-size: 12px; color: var(--text-muted); line-height: 1.55;
+  }
+  .detail-box.open { display: block; }
+  .detail-box div + div { margin-top: 4px; }
+  .detail-box b { color: var(--text); }
+  /* Bottom sticky bar */
+  .bottom-bar {
+    position: fixed; left: 0; right: 0; bottom: 0;
+    background: var(--bar-bg);
+    backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-top: 1px solid var(--border);
+    padding: 10px 14px calc(10px + env(safe-area-inset-bottom));
+    z-index: 20;
+  }
+  .bottom-inner {
+    max-width: 1020px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .slip-info { min-width: 0; }
+  .slip-top { font-size: 12px; color: var(--text-muted); }
+  .slip-cost { font-family: var(--mono); font-size: 15.5px; font-weight: 800; }
+  .slip-cost.over { color: var(--danger); }
+  .bar-actions { display: flex; gap: 6px; flex-shrink: 0; }
+  .bar-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    font-size: 12.5px; font-weight: 700; padding: 9px 11px;
+    border-radius: 11px; cursor: pointer; font-family: inherit;
+    text-decoration: none; white-space: nowrap;
+  }
+  .bar-btn.dark { background: var(--text); color: var(--bg); border-color: var(--text); }
+  /* Modal */
+  .modal-bg {
+    display: none; position: fixed; inset: 0;
+    background: rgba(0,0,0,0.5); z-index: 50;
+    align-items: flex-end; justify-content: center; padding: 12px;
+  }
+  .modal-bg.open { display: flex; }
+  @media (min-width: 640px) { .modal-bg { align-items: center; } }
+  .modal {
+    width: 100%; max-width: 520px; max-height: 82vh; overflow-y: auto;
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 18px; padding: 16px; box-shadow: var(--shadow);
+  }
+  .modal-head {
+    display: flex; align-items: center; justify-content: space-between;
+    margin-bottom: 10px;
+  }
+  .modal-head h2 { margin: 0; font-size: 17px; font-weight: 800; }
+  .close-btn {
+    border: none; background: var(--surface-2); color: var(--text);
+    border-radius: 8px; padding: 5px 10px; font-weight: 700; cursor: pointer;
+  }
+  .slip-list {
+    font-family: var(--mono);
+    font-size: 12.5px; background: var(--surface-2);
+    border-radius: 10px; padding: 10px 12px; white-space: pre-wrap; line-height: 1.6;
+    user-select: text; -webkit-user-select: text;
+  }
+  .slip-hint {
+    margin-top: 8px; font-size: 12px; color: var(--text-muted); text-align: center;
+  }
+  .disclaimer {
+    margin-top: 14px; font-size: 11.5px; color: var(--text-muted); text-align: center;
+  }
+  /* Mode Switcher */
+  .mode-switch {
+    display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px;
+    background: var(--surface-2); padding: 4px; border-radius: 14px;
+    margin-top: 12px; border: 1px solid var(--border);
+  }
+  @media (max-width: 430px) {
+    .mode-switch { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .mode-btn { font-size: 12px; padding: 10px 6px; }
+  }
+  .mode-btn {
+    border: none; background: transparent; color: var(--text-muted);
+    font-family: inherit; font-size: 11.5px; font-weight: 800;
+    padding: 9px 4px; border-radius: 10px; cursor: pointer;
+    transition: all 0.15s ease; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis;
+  }
+  .mode-btn.active {
+    background: var(--surface); color: var(--text); box-shadow: var(--shadow);
+  }
+  /* Match Detail Page */
+  .detail-page {
+    display: none; position: fixed; inset: 0; z-index: 40;
+    background: var(--bg); overflow-y: auto;
+    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+  }
+  .detail-page.open { display: block; }
+  .detail-topbar {
+    position: sticky; top: 0; z-index: 5;
+    background: var(--bar-bg); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    padding: 10px 14px;
+  }
+  .detail-topbar-inner {
+    max-width: 720px; margin: 0 auto;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .back-btn {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 10px; padding: 6px 11px; font-size: 12.5px; font-weight: 700;
+    cursor: pointer; font-family: inherit;
+  }
+  .nav-arrows { display: flex; gap: 6px; }
+  .detail-body {
+    max-width: 720px; margin: 0 auto; padding: 14px;
+    display: flex; flex-direction: column; gap: 11px;
+  }
+  .deep-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 14px; box-shadow: var(--shadow);
+  }
+  .deep-card h3 {
+    margin: 0 0 8px; font-size: 13.5px; font-weight: 800;
+    display: flex; align-items: center; gap: 6px;
+  }
+  .deep-card p {
+    margin: 0; font-size: 13px; line-height: 1.6; color: var(--text-muted);
+  }
+  .deep-card p + p { margin-top: 6px; }
+  .deep-card b { color: var(--text); }
+  .gap-grid {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px;
+    margin-top: 10px;
+  }
+  .gap-cell {
+    background: var(--surface-2); border-radius: 10px; padding: 8px;
+    text-align: center; font-size: 11.5px;
+  }
+  .gap-cell .g-lbl { color: var(--text-muted); font-weight: 700; }
+  .gap-cell .g-val {
+    font-family: var(--mono); font-weight: 800; font-size: 13px; margin-top: 2px;
+  }
+  .gap-cell .g-diff {
+    font-family: var(--mono); font-size: 11px; font-weight: 700; margin-top: 2px;
+  }
+  .g-diff.pos { color: var(--upset); }
+  .g-diff.neg { color: var(--accent-text); }
+  .memo-area {
+    width: 100%; min-height: 92px; box-sizing: border-box;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 10px; padding: 10px 12px; font-family: inherit;
+    font-size: 13px; line-height: 1.5; resize: vertical;
+  }
+  .memo-head {
+    display: flex; align-items: center; justify-content: space-between; margin-bottom: 8px;
+  }
+  .memo-saved { font-size: 11.5px; color: var(--accent-text); font-weight: 700; }
+  /* ── 예상 라인업 · 포메이션 피치 ── */
+  .lu-badge {
+    font-size: 10px; font-weight: 800; letter-spacing: 0.02em;
+    color: var(--upset); background: var(--upset-soft);
+    padding: 2px 7px; border-radius: 999px;
+  }
+  .pitch-teamline {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin: 8px 0 5px; font-size: 12.5px; font-weight: 800; min-width: 0;
+  }
+  .pitch-teamline.away { margin: 5px 0 0; }
+  .pitch-teamline .ptl-name {
+    display: flex; align-items: center; gap: 6px;
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .ptl-dot { flex: 0 0 9px; width: 9px; height: 9px; border-radius: 999px; }
+  .ptl-dot.home { background: #2563eb; }
+  .ptl-dot.away { background: #d97706; }
+  .pitch-teamline .ptl-form {
+    flex: 0 0 auto; font-family: var(--mono); font-size: 10.5px; font-weight: 800;
+    padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  }
+  .pitch-teamline.home .ptl-form { background: var(--tight-soft); color: var(--tight); }
+  .pitch-teamline.away .ptl-form { background: var(--upset-soft); color: var(--upset); }
+  .pitch-wrap { max-width: 440px; margin: 0 auto; min-width: 0; }
+  .pitch {
+    position: relative; width: 100%; min-width: 0;
+    aspect-ratio: 100 / 158; border-radius: 12px; overflow: hidden;
+    background-image:
+      repeating-linear-gradient(180deg, rgba(255,255,255,0.06) 0 7.14%, rgba(0,0,0,0.04) 7.14% 14.28%),
+      linear-gradient(180deg, #37995f 0%, #2b7f4d 100%);
+    box-shadow: inset 0 0 0 2px rgba(255,255,255,0.88), 0 1px 6px rgba(19,25,20,0.14);
+  }
+  .pitch .pl-half {
+    position: absolute; left: 0; right: 0; top: 50%; height: 1.5px;
+    margin-top: -0.75px; background: rgba(255,255,255,0.82);
+  }
+  .pitch .pl-circle {
+    position: absolute; left: 50%; top: 50%; width: 30%; aspect-ratio: 1;
+    transform: translate(-50%, -50%); border-radius: 999px;
+    border: 1.5px solid rgba(255,255,255,0.82);
+  }
+  .pitch .pl-spot {
+    position: absolute; left: 50%; top: 50%; width: 4px; height: 4px;
+    margin: -2px 0 0 -2px; border-radius: 999px; background: rgba(255,255,255,0.9);
+  }
+  .pitch .pl-box {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    width: 58%; height: 13.5%;
+    border: 1.5px solid rgba(255,255,255,0.82); border-radius: 1px;
+  }
+  .pitch .pl-box.top { top: 0; }
+  .pitch .pl-box.bottom { bottom: 0; }
+  .pitch .pl-goal {
+    position: absolute; left: 50%; transform: translateX(-50%);
+    width: 30%; height: 5.5%;
+    border: 1.5px solid rgba(255,255,255,0.82); border-radius: 1px;
+  }
+  .pitch .pl-goal.top { top: 0; }
+  .pitch .pl-goal.bottom { bottom: 0; }
+  .pitch-half {
+    position: absolute; left: 0; right: 0; height: 50%;
+    display: flex; flex-direction: column; justify-content: space-between;
+    padding: 3.4% 3% 2.2%; z-index: 1;
+  }
+  .pitch-half.home { top: 0; }
+  .pitch-half.away { bottom: 0; }
+  .pitch-row {
+    display: flex; align-items: flex-start; justify-content: space-around;
+    gap: 2px; min-width: 0;
+  }
+  .pitch-player {
+    display: flex; flex-direction: column; align-items: center; gap: 2px;
+    flex: 1 1 0; min-width: 0; max-width: 23%;
+  }
+  .pp-dot {
+    width: 22px; height: 22px; border-radius: 999px;
+    display: flex; align-items: center; justify-content: center;
+    font-family: var(--mono); font-size: 10px; font-weight: 800; color: #fff;
+    box-shadow: 0 0 0 2px rgba(255,255,255,0.95), 0 2px 4px rgba(0,0,0,0.28);
+  }
+  .pp-dot.home { background: #2563eb; }
+  .pp-dot.away { background: #d97706; }
+  .pp-name {
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical;
+    overflow: hidden; word-break: break-word; text-align: center;
+    max-width: 100%; font-size: 8.8px; font-weight: 700; line-height: 1.12;
+    color: #fff; background: rgba(12, 24, 16, 0.55);
+    border-radius: 5px; padding: 1px 4px;
+  }
+  .pitch-none {
+    display: flex; align-items: center; justify-content: center;
+    aspect-ratio: 100 / 60; padding: 12px; text-align: center;
+    color: #fff; font-size: 12px; font-weight: 700;
+  }
+  .lu-list { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 9px; }
+  .lu-list > summary {
+    cursor: pointer; list-style: none; font-size: 11.5px; font-weight: 800;
+    color: var(--text-muted);
+  }
+  .lu-list > summary::-webkit-details-marker { display: none; }
+  .lu-list > summary::after { content: " \25BE"; }
+  .lu-list[open] > summary::after { content: " \25B4"; }
+  .lu-list .lu-cols { margin-top: 8px; }
+  .lu-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; min-width: 0; }
+  .lu-col { min-width: 0; }
+  .lu-col h4 {
+    margin: 0 0 6px; font-size: 11.5px; font-weight: 800; color: var(--text-muted);
+    letter-spacing: 0.02em;
+  }
+  .xi { list-style: none; margin: 0; padding: 0; }
+  .xi li {
+    display: flex; align-items: center; gap: 6px;
+    font-size: 12.5px; padding: 3px 0; min-width: 0;
+  }
+  .xi li .n {
+    flex: 0 0 16px; text-align: center;
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    color: var(--text-muted);
+  }
+  .xi li span.nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .miss-block { margin-top: 12px; border-top: 1px dashed var(--border); padding-top: 10px; }
+  .miss-title {
+    font-size: 11.5px; font-weight: 800; margin: 6px 0 5px;
+    color: var(--danger);
+  }
+  .miss-title.yellow { color: var(--upset); margin-top: 10px; }
+  .chips { display: flex; flex-wrap: wrap; gap: 5px; min-width: 0; }
+  .chip {
+    font-size: 11.5px; font-weight: 600; line-height: 1.35;
+    padding: 3px 8px; border-radius: 8px;
+    background: var(--danger-soft); color: var(--danger);
+  }
+  .chip.doubt { background: var(--upset-soft); color: var(--upset); }
+  .lu-note { margin-top: 10px !important; font-size: 11px !important; }
+  /* ── 팀별 결장·의심 상세 ── */
+  .abs-legend {
+    margin: -2px 0 6px; font-size: 10.5px; font-weight: 600; color: var(--text-muted);
+  }
+  .abs-team { margin-top: 10px; }
+  .abs-team + .abs-team { margin-top: 14px; border-top: 1px dashed var(--border); padding-top: 12px; }
+  .abs-team-head {
+    display: flex; align-items: center; gap: 6px; min-width: 0;
+    font-size: 12.5px; font-weight: 800; margin-bottom: 7px;
+  }
+  .abs-team-head .tn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .abs-count {
+    margin-left: auto; flex: 0 0 auto; font-family: var(--mono); font-size: 10.5px;
+    font-weight: 700; color: var(--text-muted);
+  }
+  .abs-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 5px; }
+  .abs-item {
+    display: grid; grid-template-columns: 16px minmax(0, 1fr); gap: 6px;
+    background: var(--surface-2); border-radius: 9px; padding: 6px 8px;
+    border-left: 3px solid var(--danger); min-width: 0;
+  }
+  .abs-item.doubt { border-left-color: var(--upset); }
+  .abs-item .st { font-size: 10.5px; line-height: 1.45; }
+  .abs-body { min-width: 0; }
+  .abs-line1 { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; min-width: 0; }
+  .abs-nm { font-size: 12.5px; font-weight: 800; }
+  .abs-pos {
+    font-family: var(--mono); font-size: 10px; font-weight: 700;
+    color: var(--text-muted); background: var(--surface); border: 1px solid var(--border);
+    border-radius: 5px; padding: 0 4px; line-height: 1.5;
+  }
+  .imp {
+    font-size: 10px; font-weight: 800; border-radius: 999px; padding: 1px 7px; line-height: 1.5;
+    background: var(--surface); color: var(--text-muted); border: 1px solid var(--border);
+  }
+  .imp.core { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+  .imp.starter { background: var(--tight-soft); color: var(--tight); border-color: transparent; }
+  .imp.rot { background: var(--surface); color: var(--text-muted); }
+  .imp.bench { background: var(--surface); color: var(--text-muted); opacity: 0.75; }
+  .abs-rs { display: block; margin-top: 2px; font-size: 11px; color: var(--text-muted); line-height: 1.35; }
+  /* ── 최근 5경기 · xG 지표 ── */
+  .st-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 9px; margin-top: 4px; }
+  .st-col { min-width: 0; background: var(--surface-2); border-radius: 11px; padding: 9px 10px; }
+  .st-team {
+    display: flex; align-items: center; gap: 6px; font-size: 12.5px; font-weight: 800;
+    min-width: 0; margin-bottom: 7px;
+  }
+  .st-team .tn { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st-chips { display: flex; flex-direction: column; gap: 3px; }
+  .st-chip {
+    display: flex; align-items: center; gap: 5px; min-width: 0;
+    font-size: 11px; font-weight: 600; color: var(--text);
+    background: var(--surface); border-radius: 7px; padding: 2px 6px;
+  }
+  .st-chip .r {
+    flex: 0 0 14px; text-align: center; font-family: var(--mono);
+    font-size: 9.5px; font-weight: 800; border-radius: 4px; color: #fff; line-height: 1.6;
+  }
+  .st-chip .r.w { background: var(--accent); }
+  .st-chip .r.d { background: var(--draw); }
+  .st-chip .r.l { background: var(--loss); }
+  .st-chip .sc { font-family: var(--mono); font-weight: 700; }
+  .st-chip .op { color: var(--text-muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st-bars { margin-top: 11px; display: flex; flex-direction: column; gap: 9px; }
+  .st-bar-head {
+    display: flex; align-items: baseline; justify-content: space-between;
+    font-size: 11px; font-weight: 700; color: var(--text-muted); margin-bottom: 4px;
+  }
+  .st-bar-head .hint { font-weight: 600; font-size: 10px; opacity: 0.85; }
+  .st-bar-row { display: grid; grid-template-columns: 52px minmax(0, 1fr) 42px; align-items: center; gap: 7px; margin-bottom: 3px; }
+  .st-bar-row .who { font-size: 11px; font-weight: 700; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .st-track { height: 9px; border-radius: 999px; background: var(--surface-2); overflow: hidden; }
+  .st-fill { height: 100%; border-radius: 999px; }
+  .st-fill.home { background: #2563eb; }
+  .st-fill.away { background: #d97706; }
+  .st-val { font-family: var(--mono); font-size: 11.5px; font-weight: 800; text-align: right; }
+  @media (max-width: 360px) { .st-grid { grid-template-columns: 1fr; } }
+  /* History View */
+  .history-view { display: none; margin-top: 12px; }
+  .history-view.open { display: flex; flex-direction: column; gap: 11px; }
+  .round-pills { display: flex; gap: 6px; overflow-x: auto; padding-bottom: 2px; }
+  .round-pill {
+    border: 1px solid var(--border); background: var(--surface); color: var(--text);
+    border-radius: 999px; padding: 7px 14px; font-size: 12.5px; font-weight: 800;
+    cursor: pointer; font-family: inherit; white-space: nowrap;
+  }
+  .round-pill.active {
+    background: var(--text); color: var(--bg); border-color: var(--text);
+  }
+  .hist-table {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; box-shadow: var(--shadow);
+  }
+  .hist-row {
+    display: grid; grid-template-columns: 28px 1fr 48px 34px auto;
+    align-items: center; gap: 8px; padding: 10px 12px;
+    border-bottom: 1px solid var(--border); font-size: 12.5px;
+  }
+  .hist-row:last-child { border-bottom: none; }
+  .hist-num {
+    font-family: var(--mono); font-weight: 700;
+    color: var(--text-muted); font-size: 11.5px; text-align: center;
+  }
+  .hist-teams { font-weight: 700; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .hist-score { font-family: var(--mono); font-weight: 800; text-align: center; }
+  .res-badge {
+    text-align: center; font-weight: 800; font-size: 11.5px;
+    padding: 3px 0; border-radius: 6px; color: #fff;
+  }
+  .res-badge.win { background: var(--win); }
+  .res-badge.draw { background: var(--draw); }
+  .res-badge.loss { background: var(--loss); }
+  .res-badge.none { background: var(--surface-2); color: var(--text-muted); }
+  .hist-tag {
+    font-size: 11px; font-weight: 700; color: var(--upset);
+    white-space: nowrap;
+  }
+  .hist-mine {
+    font-size: 11.5px; font-weight: 700; color: var(--accent-text);
+    margin-top: 8px;
+  }
+  /* ── 예산 맞춤 조합 줄이기 ── */
+  .budget-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; box-shadow: var(--shadow); overflow: hidden;
+  }
+  .budget-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    padding: 11px 13px; cursor: pointer;
+  }
+  .budget-head h3 { margin: 0; font-size: 13px; font-weight: 800; }
+  .budget-sum { font-family: var(--mono); font-size: 11.5px; color: var(--text-muted); }
+  .budget-body { display: none; padding: 0 13px 13px; }
+  .budget-body.open { display: block; }
+  .budget-chips { display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0 8px; }
+  .bchip {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-family: var(--mono); font-size: 12px; font-weight: 700;
+    padding: 7px 10px; border-radius: 9px; cursor: pointer;
+  }
+  .bchip.on { background: var(--tight); border-color: var(--tight); color: #fff; }
+  .budget-custom { display: flex; gap: 6px; align-items: center; margin-bottom: 10px; }
+  .budget-custom input {
+    flex: 1; min-width: 0; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text); font-family: var(--mono); font-size: 13px;
+    padding: 8px 10px; border-radius: 9px;
+  }
+  .budget-state {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-bottom: 10px;
+  }
+  .bstat { background: var(--surface-2); border-radius: 10px; padding: 8px 10px; min-width: 0; }
+  .bstat .l { font-size: 10.5px; color: var(--text-muted); font-weight: 700; }
+  .bstat .v { font-family: var(--mono); font-size: 13px; font-weight: 800; margin-top: 1px; }
+  .bstat .v.ok { color: var(--accent-text); }
+  .bstat .v.over { color: var(--danger); }
+  .plan-list { display: flex; flex-direction: column; gap: 6px; }
+  .plan-row {
+    display: grid; grid-template-columns: 22px 1fr auto; gap: 8px; align-items: center;
+    background: var(--surface-2); border-radius: 10px; padding: 8px 10px;
+    font-size: 12px; min-width: 0;
+  }
+  .plan-row .st {
+    font-family: var(--mono); font-weight: 800; font-size: 11px;
+    color: var(--accent-text); text-align: center;
+  }
+  .plan-row .tx { min-width: 0; }
+  .plan-row .tx b { font-weight: 800; }
+  .plan-row .tx small {
+    display: block; color: var(--text-muted); font-size: 10.5px;
+    font-family: var(--mono); margin-top: 1px;
+    overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+  }
+  .plan-row .cb {
+    font-family: var(--mono); font-size: 11px; font-weight: 800;
+    color: var(--text-muted); white-space: nowrap;
+  }
+  .plan-empty { font-size: 12px; color: var(--text-muted); line-height: 1.55; }
+  .apply-btn {
+    width: 100%; margin-top: 10px; border: none; border-radius: 11px;
+    background: var(--accent); color: #fff; font-family: inherit;
+    font-size: 13.5px; font-weight: 800; padding: 12px; cursor: pointer;
+  }
+  .apply-btn[disabled] { opacity: 0.5; }
+  /* ── 내 슬립 채점 ── */
+  .review-view { display: none; margin-top: 12px; }
+  .review-view.open { display: flex; flex-direction: column; gap: 11px; }
+  .score-board {
+    display: grid; grid-template-columns: 1fr 1fr; gap: 8px;
+  }
+  .score-cell {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; padding: 12px; box-shadow: var(--shadow); min-width: 0;
+  }
+  .score-cell .l { font-size: 11px; color: var(--text-muted); font-weight: 700; }
+  .score-cell .v {
+    font-family: var(--mono); font-size: 24px; font-weight: 800;
+    letter-spacing: -0.02em; margin-top: 2px;
+  }
+  .score-cell .v.good { color: var(--accent-text); }
+  .score-cell .v.bad { color: var(--danger); }
+  .score-cell .s { font-size: 11px; color: var(--text-muted); font-family: var(--mono); }
+  .grade-table {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; overflow: hidden; box-shadow: var(--shadow);
+  }
+  .grade-row {
+    display: grid; grid-template-columns: 24px 1fr auto auto 22px;
+    gap: 7px; align-items: center; padding: 9px 11px;
+    border-bottom: 1px solid var(--border); font-size: 12px;
+  }
+  .grade-row:last-child { border-bottom: none; }
+  .grade-row .gid {
+    font-family: var(--mono); font-size: 11px; font-weight: 700;
+    color: var(--text-muted); text-align: center;
+  }
+  .grade-row .gteam {
+    min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+    font-weight: 700;
+  }
+  .mine-chips { display: flex; gap: 3px; }
+  .mine-chips i {
+    font-style: normal; font-family: var(--mono); font-size: 10.5px; font-weight: 800;
+    padding: 2px 5px; border-radius: 5px; background: var(--surface-2);
+    color: var(--text-muted); border: 1px solid var(--border);
+  }
+  .mine-chips i.hit { background: var(--accent); color: #fff; border-color: var(--accent); }
+  .mine-chips i.miss { background: var(--danger-soft); color: var(--danger); border-color: transparent; }
+  .mine-chips i.none { opacity: 0.45; }
+  .grade-row .gmark { text-align: center; font-size: 13px; font-weight: 800; }
+  .grade-row .gmark.hit { color: var(--accent-text); }
+  .grade-row .gmark.miss { color: var(--danger); }
+  .grade-row .gmark.none { color: var(--text-muted); }
+  .sec-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    margin-bottom: 8px;
+  }
+  .sec-head h3 { margin: 0; font-size: 13.5px; font-weight: 800; }
+  .sec-head .hint { font-size: 11.5px; color: var(--text-muted); font-family: var(--mono); }
+  .review-actions { display: flex; gap: 7px; flex-wrap: wrap; }
+  .slip-wait {
+    background: var(--surface); border: 1px dashed var(--border);
+    border-radius: 14px; padding: 12px 14px; font-size: 12.5px;
+    color: var(--text-muted); line-height: 1.55;
+  }
+  .slip-wait b { display: block; color: var(--text); font-size: 13px; margin-bottom: 3px; }
+  .toast {
+    position: fixed; left: 50%; bottom: calc(90px + env(safe-area-inset-bottom));
+    transform: translateX(-50%) translateY(8px);
+    background: var(--text); color: var(--bg); font-size: 12.5px; font-weight: 700;
+    padding: 9px 14px; border-radius: 10px; opacity: 0; pointer-events: none;
+    transition: all 0.18s ease; z-index: 60; max-width: 88vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  /* ── 평점 배지 · 평균 평점 ── */
+  .pp-wrap { position: relative; display: inline-flex; }
+  .pitch-player { position: relative; }
+  .rt {
+    position: absolute; right: -10px; bottom: -4px;
+    font-family: var(--mono); font-size: 8px; font-weight: 800; line-height: 1.35;
+    padding: 0 3px; border-radius: 5px; background: #fff; color: #10160f;
+    border: 1px solid rgba(0, 0, 0, 0.18); box-shadow: 0 1px 2px rgba(0,0,0,0.25);
+  }
+  .rt.hi { background: #ffe066; color: #4a3600; }
+  .rt.mid { background: #e9f7ef; color: #14603a; }
+  .rt.low { background: #eef0ef; color: #4d564d; }
+  .xi li .xi-rt {
+    margin-left: auto; flex: 0 0 auto; font-family: var(--mono);
+    font-size: 10px; font-weight: 800; padding: 0 5px; border-radius: 5px;
+    background: var(--surface-2); color: var(--text-muted);
+  }
+  .xi li .xi-rt.hi { background: #fff3bf; color: #7a5c00; }
+  .xi li .xi-rt.mid { background: var(--accent-soft); color: var(--accent-text); }
+  .avg-box { margin-top: 10px; background: var(--surface-2); border-radius: 11px; padding: 9px 10px; }
+  .avg-head {
+    display: flex; justify-content: space-between; align-items: baseline;
+    font-size: 10.5px; font-weight: 800; color: var(--text-muted); margin-bottom: 6px;
+  }
+  .avg-row { display: grid; grid-template-columns: 64px minmax(0, 1fr) 34px; gap: 7px; align-items: center; margin-bottom: 3px; }
+  .avg-row .an { font-size: 11px; font-weight: 800; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .avg-row .at { height: 9px; border-radius: 999px; background: var(--surface); overflow: hidden; }
+  .avg-row .at i { display: block; height: 100%; border-radius: 999px; }
+  .avg-row.home .at i { background: #2563eb; }
+  .avg-row.away .at i { background: #d97706; }
+  .avg-row .av { font-family: var(--mono); font-size: 12px; font-weight: 800; text-align: right; }
+  .avg-diff { margin-top: 5px; font-size: 11px; font-weight: 700; color: var(--text-muted); }
+  .avg-diff b { color: var(--text); }
+  /* ── 카드 위 빠른 정보 ── */
+  .quick-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .score-pill {
+    display: inline-flex; align-items: center; gap: 4px;
+    font-family: var(--mono); font-size: 12px; font-weight: 800;
+    background: var(--tight-soft); color: var(--tight);
+    border-radius: 999px; padding: 3px 9px;
+  }
+  .score-pill.soft { background: var(--surface-2); color: var(--text-muted); font-size: 10.5px; }
+  .risk-chip {
+    display: inline-flex; align-items: center; gap: 3px;
+    font-size: 10.5px; font-weight: 800; border-radius: 999px; padding: 3px 8px;
+    background: var(--surface-2); color: var(--text-muted);
+  }
+  .risk-chip.high { background: var(--danger-soft); color: var(--danger); }
+  .risk-chip.medium { background: var(--upset-soft); color: var(--upset); }
+  /* ── 고위험 배너 ── */
+  .risk-banner {
+    background: var(--surface); border: 1px solid var(--border);
+    border-left: 4px solid var(--danger); border-radius: 14px;
+    padding: 11px 12px; box-shadow: var(--shadow); margin-bottom: 10px;
+  }
+  .rb-head {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 12.5px; font-weight: 800;
+  }
+  .rb-head .rb-nums { font-family: var(--mono); color: var(--danger); font-size: 12px; }
+  .rb-sub { margin-top: 3px; font-size: 11px; color: var(--text-muted); line-height: 1.45; }
+  .rb-list { display: flex; flex-direction: column; gap: 4px; margin-top: 8px; }
+  .rb-item {
+    display: flex; align-items: center; gap: 7px; width: 100%;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    border-radius: 9px; padding: 6px 8px; font-family: inherit; font-size: 11.5px;
+    font-weight: 700; cursor: pointer; text-align: left; min-width: 0;
+  }
+  .rb-item .rb-id { font-family: var(--mono); font-weight: 800; color: var(--danger); flex: 0 0 auto; }
+  .rb-item .rb-tm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .rb-item .rb-why { flex: 0 0 auto; font-size: 10px; color: var(--text-muted); font-weight: 600; }
+  /* ── 홈/원정 분리 ── */
+  .split-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-top: 4px; }
+  .split-col { background: var(--surface-2); border-radius: 11px; padding: 9px 10px; min-width: 0; }
+  .split-col .sc-team {
+    display: flex; align-items: center; gap: 5px; font-size: 12px; font-weight: 800;
+    margin-bottom: 5px; min-width: 0;
+  }
+  .split-col .sc-team span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .split-col .sc-rec {
+    font-family: var(--mono); font-size: 12px; font-weight: 800; color: var(--text);
+  }
+  .split-col .sc-note { margin-top: 4px; font-size: 10.5px; color: var(--text-muted); line-height: 1.45; }
+  @media (max-width: 380px) { .split-grid { grid-template-columns: 1fr; } }
+  /* ── 무승부 확률 ── */
+  .draw-hero { display: flex; align-items: baseline; gap: 8px; margin-bottom: 6px; }
+  .draw-num { font-family: var(--mono); font-size: 30px; font-weight: 800; letter-spacing: -0.02em; }
+  .draw-vs { font-size: 11.5px; font-weight: 700; color: var(--text-muted); }
+  .draw-track { height: 10px; border-radius: 999px; background: var(--surface-2); overflow: hidden; display: flex; }
+  .draw-track .dm { background: var(--draw); }
+  .draw-track .dd { background: var(--tight); opacity: 0.55; }
+  .draw-legend { display: flex; gap: 10px; margin-top: 5px; font-size: 10.5px; color: var(--text-muted); }
+  .draw-legend i { display: inline-block; width: 8px; height: 8px; border-radius: 2px; margin-right: 3px; }
+  /* ── 배당 비교 ── */
+  .odds-table { width: 100%; border-collapse: collapse; font-size: 11.5px; margin-top: 4px; }
+  .odds-table th, .odds-table td { padding: 5px 4px; text-align: right; border-bottom: 1px solid var(--border); }
+  .odds-table th { font-size: 10px; color: var(--text-muted); font-weight: 700; }
+  .odds-table td:first-child, .odds-table th:first-child { text-align: left; font-weight: 800; }
+  .odds-table .od { font-family: var(--mono); }
+  .odds-table .mv.up { color: var(--danger); }
+  .odds-table .mv.down { color: var(--accent-text); }
+  .odds-trend {
+    margin-top: 8px; font-size: 11.5px; font-weight: 700; color: var(--text);
+    background: var(--surface-2); border-radius: 9px; padding: 7px 9px; line-height: 1.45;
+  }
+  /* ── 포아송 ── */
+  .pois-xg { display: flex; gap: 8px; margin-bottom: 8px; }
+  .pois-xg .px {
+    flex: 1; background: var(--surface-2); border-radius: 9px; padding: 7px 9px;
+    font-size: 10.5px; color: var(--text-muted); font-weight: 700;
+  }
+  .pois-xg .px b { display: block; font-family: var(--mono); font-size: 16px; color: var(--text); }
+  .pois-top { display: flex; gap: 6px; margin-top: 8px; }
+  .pois-top .pt {
+    flex: 1; background: var(--surface-2); border-radius: 9px; padding: 7px 6px;
+    text-align: center; min-width: 0;
+  }
+  .pois-top .pt b { display: block; font-family: var(--mono); font-size: 15px; }
+  .pois-top .pt span { font-size: 10px; color: var(--text-muted); font-weight: 700; }
+  .pois-top .pt.first { background: var(--tight-soft); }
+  .pois-top .pt.first b { color: var(--tight); }
+  /* ── 최종 추천 조합 ── */
+  .combo-card {
+    background: var(--surface); border: 1px solid var(--border);
+    border-radius: 14px; box-shadow: var(--shadow); overflow: hidden; margin-bottom: 10px;
+  }
+  .combo-head { padding: 12px 13px; cursor: pointer; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .combo-head h3 { margin: 0; font-size: 13px; font-weight: 800; }
+  .combo-head .ch-hint { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); }
+  .combo-body { display: none; padding: 0 13px 13px; }
+  .combo-body.open { display: block; }
+  .combo-opts { display: flex; flex-direction: column; gap: 7px; }
+  .combo-opt {
+    border: 1px solid var(--border); border-radius: 10px; padding: 9px 10px;
+    background: var(--surface-2);
+  }
+  .combo-opt-head { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .combo-opt-head b { font-size: 12.5px; }
+  .combo-opt-head span { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); }
+  .combo-opt .opt-note { margin-top: 3px; font-size: 10.5px; color: var(--text-muted); line-height: 1.4; }
+  .combo-opt button {
+    width: 100%; margin-top: 7px; border: none; border-radius: 9px;
+    background: var(--accent); color: #fff; font-family: inherit; font-size: 12px;
+    font-weight: 800; padding: 9px; cursor: pointer;
+  }
+  .combo-reason { margin-top: 11px; display: flex; flex-direction: column; gap: 5px; }
+  .cr-row {
+    display: grid; grid-template-columns: 22px 40px minmax(0, 1fr); gap: 7px;
+    font-size: 11.5px; line-height: 1.45; align-items: start;
+    background: var(--surface-2); border-radius: 8px; padding: 6px 8px;
+  }
+  .cr-row .cr-id { font-family: var(--mono); font-weight: 800; color: var(--text-muted); }
+  .cr-row .cr-pick { font-weight: 800; }
+  .cr-row .cr-pick.dbl { color: var(--tight); }
+  .cr-row .cr-why { color: var(--text-muted); min-width: 0; }
+  /* ── 시뮬레이터 ── */
+  .sim-view { display: none; margin-top: 12px; }
+  .sim-view.open { display: flex; flex-direction: column; gap: 11px; }
+  .sim-hero { background: var(--surface); border: 1px solid var(--border); border-radius: 14px; padding: 14px; box-shadow: var(--shadow); }
+  .sim-hero h2 { margin: 0 0 4px; font-size: 17px; font-weight: 800; letter-spacing: -0.02em; }
+  .sim-hero p { margin: 0; font-size: 12px; color: var(--text-muted); line-height: 1.55; }
+  .sim-lab { font-size: 11px; font-weight: 800; color: var(--text-muted); margin: 12px 0 5px; }
+  .sim-chips { display: flex; gap: 6px; flex-wrap: wrap; }
+  .sim-chip {
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+    font-family: inherit; font-size: 12px; font-weight: 700;
+    padding: 7px 11px; border-radius: 9px; cursor: pointer;
+  }
+  .sim-chip.on { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .sim-chip[disabled] { opacity: 0.4; cursor: not-allowed; }
+  .sim-run {
+    width: 100%; margin-top: 13px; border: none; border-radius: 12px;
+    background: var(--accent); color: #fff; font-family: inherit;
+    font-size: 15px; font-weight: 800; padding: 14px; cursor: pointer;
+    box-shadow: 0 4px 12px rgba(15, 138, 75, 0.25);
+  }
+  .sim-run[disabled] { opacity: 0.6; }
+  .sim-meta { margin-top: 7px; font-size: 10.5px; color: var(--text-muted); text-align: center; font-family: var(--mono); }
+  .sim-stats { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sim-stat {
+    background: var(--surface); border: 1px solid var(--border); border-radius: 13px;
+    padding: 11px 12px; box-shadow: var(--shadow); min-width: 0;
+  }
+  .sim-stat .l { font-size: 10.5px; font-weight: 800; color: var(--text-muted); }
+  .sim-stat .v { font-family: var(--mono); font-size: 21px; font-weight: 800; margin-top: 2px; letter-spacing: -0.02em; }
+  .sim-stat .s { font-family: var(--mono); font-size: 10.5px; color: var(--text-muted); }
+  .sim-stat.p1 .v { color: var(--accent-text); }
+  .sim-stat.p3 .v { color: var(--tight); }
+  .sim-dist { display: flex; align-items: flex-end; gap: 3px; height: 118px; padding: 6px 2px 0; }
+  .sim-bar { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; height: 100%; }
+  .sim-bar .bx {
+    width: 100%; border-radius: 3px 3px 0 0; background: var(--surface-2);
+    min-height: 2px; position: relative;
+  }
+  .sim-bar.hot .bx { background: var(--accent); }
+  .sim-bar .bl { font-family: var(--mono); font-size: 8.5px; color: var(--text-muted); margin-top: 3px; }
+  .sim-bar .bv { font-family: var(--mono); font-size: 7.5px; color: var(--text-muted); margin-bottom: 2px; }
+  .sim-miss { display: flex; flex-direction: column; gap: 6px; }
+  .sim-miss-row {
+    display: grid; grid-template-columns: 20px minmax(0, 1fr) 46px; gap: 7px;
+    align-items: center; background: var(--surface-2); border-radius: 9px; padding: 7px 9px;
+    font-size: 11.5px; min-width: 0;
+  }
+  .sim-miss-row .mn { font-family: var(--mono); font-weight: 800; color: var(--danger); }
+  .sim-miss-row .mt { min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-weight: 700; }
+  .sim-miss-row .mt small { display: block; font-size: 10px; color: var(--text-muted); font-weight: 600; }
+  .sim-miss-row .mp { font-family: var(--mono); font-weight: 800; text-align: right; }
+  @media (max-width: 340px) { .sim-stats { grid-template-columns: 1fr; } }
+  @media (min-width: 640px) {
+    .plan-list { gap: 7px; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero">
+    <span class="kicker" id="heroKicker">⚽ 2026-27 UCL 6차전 · 1회 이월</span>
+    <h1 id="heroTitle">축구토토 승무패 74회차</h1>
+    <p class="sub" id="heroSub">오늘(12.08 화) 23:00 마감 · 14경기 여론 vs 해외시장 비교</p>
+    <div class="hero-stats">
+      <div class="stat-box">
+        <div class="stat-label">1등 예상적중금</div>
+        <div class="stat-val" id="heroPrize">7.94억 원</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">이변 핵심 3곳</div>
+        <div class="stat-val" id="heroUpset">④ ⑦ ⑫</div>
+      </div>
+      <div class="stat-box">
+        <div class="stat-label">초접전 4곳</div>
+        <div class="stat-val" id="heroTight">⑩ ⑪ ⑧ ⑭</div>
+      </div>
+    </div>
+    <div class="legend">
+      <span><i class="dot" style="background:var(--win)"></i>홈 승</span>
+      <span><i class="dot" style="background:var(--draw)"></i>무승부</span>
+      <span><i class="dot" style="background:var(--loss)"></i>원정 승(패)</span>
+    </div>
+  </div>
+
+  <div class="mode-switch" role="tablist">
+    <button class="mode-btn active" id="modeCurrent" data-mode="current">🎯 이번 회차</button>
+    <button class="mode-btn" id="modeReview" data-mode="review">🧾 슬립 채점</button>
+    <button class="mode-btn" id="modeHistory" data-mode="history">📚 지난 회차</button>
+    <button class="mode-btn" id="modeSim" data-mode="sim">🎲 시뮬레이터</button>
+  </div>
+
+  <div id="currentView">
+  <div id="riskBanner"></div>
+  <div class="controls">
+    <div class="tabs" role="tablist" id="typeTabs">
+      <button class="tab active" data-filter="all">전체 14경기</button>
+      <button class="tab" data-filter="upset">🔥 이변 후보</button>
+      <button class="tab" data-filter="tight">⚖️ 초접전</button>
+      <button class="tab" data-filter="solid">🔒 정배 유력</button>
+    </div>
+    <div class="mini-row">
+      <div class="presets">
+        <button class="preset-btn primary" id="applyRec">✨ 추천 복식 슬립</button>
+        <button class="preset-btn" id="applySingle">🎯 단통 슬립</button>
+        <button class="preset-btn" id="clearAll">초기화</button>
+      </div>
+    </div>
+    <div class="budget-card">
+      <div class="budget-head" id="budgetHead">
+        <h3>💰 예산 맞춤 조합 줄이기</h3>
+        <span class="budget-sum" id="budgetSum">32,000원 기준</span>
+      </div>
+      <div class="budget-body" id="budgetBody"></div>
+    </div>
+    <div id="finalCombo"></div>
+  </div>
+
+  <div class="grid" id="grid"></div>
+  </div>
+
+  <div class="review-view" id="reviewView"></div>
+  <div class="history-view" id="historyView"></div>
+  <div class="sim-view" id="simView"></div>
+
+  <p class="disclaimer">
+    여론 = 베트맨 12/8 17:12 기준 투표율 · 시장 = 해외 배당 마진 제거 확률(12/5~6).<br>
+    배당 추이 = Pinnacle 1X2 개장(11/25) → 12/8 현재 · 홈/원정 성적 = UCL 26/27 벤뉴별 기록(Statosphere·ESPN).<br>
+    예상 스코어·확률 = 포아송 모형(xG·홈/원정·결장·선발 평점) 60% + 시장 40% · 평점은 분석가 평가(1~10).<br>
+    예상 라인업·결장은 12/7~8 예상 XI 기준이며 킥오프 1시간 전 공식 선발로 확정됩니다 · 건전한 범위에서 이용하세요.
+  </p>
+</div>
+
+<div class="bottom-bar">
+  <div class="bottom-inner">
+    <div class="slip-info">
+      <div class="slip-top" id="slipStatus">0 / 14경기 선택 중</div>
+      <div class="slip-cost" id="slipCost">0조합 · 0원</div>
+    </div>
+    <div class="bar-actions">
+      <button class="bar-btn" id="openSlip">슬립 요약</button>
+      <a class="bar-btn dark" href="prompt:승무패 74회차 내가 고른 픽 검토해줘">진숙이 검토</a>
+    </div>
+  </div>
+</div>
+
+<div class="detail-page" id="detailPage">
+  <div class="detail-topbar">
+    <div class="detail-topbar-inner">
+      <button class="back-btn" id="detailBack">← 목록</button>
+      <span id="detailTopTitle" style="font-size:13px;font-weight:800;"></span>
+      <div class="nav-arrows">
+        <button class="back-btn" id="detailPrev">‹ 이전</button>
+        <button class="back-btn" id="detailNext">다음 ›</button>
+      </div>
+    </div>
+  </div>
+  <div class="detail-body" id="detailBody"></div>
+</div>
+
+<div class="modal-bg" id="modalBg">
+  <div class="modal">
+    <div class="modal-head">
+      <h2>📋 내 슬립 요약</h2>
+      <button class="close-btn" id="closeModal">닫기</button>
+    </div>
+    <div class="slip-list" id="slipSummary"></div>
+    <div class="slip-hint">위 텍스트를 길게 눌러 전체 복사하실 수 있어요.</div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+/* ───────────────────────────── 데이터 ───────────────────────────── */
+const FALLBACK_BOARD = {"round":74,"title":"축구토토 승무패 74회차","kicker":"⚽ 2026-27 UCL 6차전 · 1회 이월","subtitle":"오늘(12.08 화) 23:00 마감 · 14경기 여론 vs 해외시장 비교","updatedAt":"26.12.08 17:12 기준","prize":"7.94억 원","upsetSummary":"④ ⑦ ⑫","tightSummary":"⑩ ⑪ ⑧ ⑭","matches":[{"id":1,"time":"12.09 02:45","home":"비킹FK","away":"페예노르","homeSub":"노르웨이 2위 · UCL 4점","awaySub":"네덜란드 6위 · UCL 3점","type":"solid","badge":"🔒 홈 강세","pub":[54.6,23.1,22.3],"mkt":[42,25,33],"rec":["승"],"recText":"추천: 승 ★★ (여론 과열 주의)","note":"<b>비킹</b> UCL 홈 3경기 무패(3-1 디나모·3-3 바이에른·4-1 사바). <b>페예노르</b> 최근 5경기 승점 2·원정 2연패.","form":"비킹 홈 유럽대회 최근 8경기 모두 3골+ · 페예노르 최근 5경기 L D L L D","absences":"페예노르 결장 5명(보스·하즈 무사·니우쿱·생테스트·베셀스)","deepDive":{"rankMotivation":"비킹은 UCL 4점(탈락권)이라 홈에서 반드시 승점 3점이 필요해요. 페예노르는 3점으로 역시 벼랑 끝이지만 원정 2연패 중이에요.","h2h":"비킹은 홈 유럽대회 최근 8경기 모두 3골 이상 난타전 흐름이고, UCL 홈 3경기 무패(3-1 디나모, 3-3 바이에른, 4-1 사바)예요.","gapReason":"여론(54.6%)이 시장(42%)보다 12.6%p 더 비킹 쪽으로 쏠려 있어요. 페예노르 결장 5명 악재가 반영된 결과지만 배당 대비 과열 구간이에요.","strategy":"홈 강세를 믿고 '승' 축으로 두되, 예산 여유가 있다면 무승부 보험을 고려할 만한 자리예요."},"lineup":{"homeFormation":"4-3-3","awayFormation":"4-3-3","homeXI":["외스트뵈","헤르만 하우겐","달란","스텐스네스","헤그헤임","아스킬센","모이","뵈르달","트리피치","보테임","크리스티안센"],"awayXI":["카스텐마이어","리드","크라이벨트","마르몰","로페스","반하우테","제히엘","타갈린","넬슨","페리","발렌테"],"absences":{"home":{"out":[{"name":"헨리크 팔케네르","pos":"CB","importance":"주전","reason":"퇴장 누적 출전정지","rating":6.5},{"name":"켈빈 프림퐁","pos":"LW","importance":"백업","reason":"스쿼드 제외(18세 유망주)","rating":5.5},{"name":"마르틴 로세트","pos":"CB","importance":"로테이션","reason":"무릎 부상(12월 초)","rating":6.0},{"name":"손드레 비외르숄","pos":"RB","importance":"주전","reason":"무릎 부상(12월 초)","rating":6.5}],"doubt":[{"name":"닉 다고스티노","pos":"ST","importance":"로테이션","reason":"무릎 부상(출전 의심)","rating":6.5}]},"away":{"out":[{"name":"안와르 엘 하지 무사","pos":"RW","importance":"주전","reason":"부상","rating":7.0},{"name":"바르트 니우쿱","pos":"RB","importance":"주전","reason":"무릎 부상","rating":7.0},{"name":"요르단 보스","pos":"LB","importance":"로테이션","reason":"무릎 부상","rating":6.5},{"name":"제레미 생테스트","pos":"CB","importance":"주전","reason":"다리 부상","rating":7.0},{"name":"토마스 베일런","pos":"CB","importance":"주전","reason":"골절","rating":6.5},{"name":"팀 베셀스","pos":"GK","importance":"백업","reason":"무릎 부상","rating":6.0}],"doubt":[]}},"src":"lineupstoday 12/7 · GOAL 페예노르 예상 XI 12/7 · FotMob 부상 리포트 12/8","homeRatings":[7.0,6.5,7.0,7.0,6.5,6.5,6.5,6.5,7.5,7.5,7.0],"awayRatings":[7.0,7.0,6.5,7.0,6.5,7.0,7.0,7.0,7.0,6.5,7.0],"homeAvgRating":6.86,"awayAvgRating":6.86,"ratingNote":"1~10 평점 · 2026-27 현재 위상·폼 기준 분석가 평가"},"recentStats":{"home":{"recent":["5-3 승(몰데)","7-2 승(볼레렌가)","0-2 패(AT마드리드)","2-3 패(트롬쇠)","5-1 승(KFUM)"],"xg":"1.16","xga":"2.34","xgNote":"UCL 5경기 평균 · 합계 xG 5.8 / xGA 11.7 · The90Pro"},"away":{"recent":["0-1 패(빌럼II)","1-1 무(아약스)","0-1 패(포르투)","2-3 패(엑셀시오르)","3-5 패(헤렌벤)"],"xg":"0.74","xga":"1.52","xgNote":"UCL 5경기 평균 · 합계 xG 3.7 / xGA 7.6 · The90Pro"}},"homeAwaySplit":{"homeRecord":"UCL 홈 1승 1무 0패 · 7득 4실","homeNote":"홈 2경기 사바 4-1·바이에른 3-3. 유럽대회 홈 8경기 연속 3골 이상, 스타방에르 홈 무패 행진","awayRecord":"UCL 원정 0승 0무 2패 · 1득 6실","awayNote":"원정 2연패(베티스 0-1·바르사 1-5). UCL 최근 3경기 무득점, 전 대회 9경기 무승","src":"Statosphere·ESPN·TipsterGrid·SportBot 12/7~8 (UCL 26/27 홈/원정 기준)"},"oddsCompare":{"open":[2.61,3.9,2.39],"current":[2.18,4.09,3.05],"openImplied":[36.2,24.2,39.5],"currentImplied":[44.5,23.7,31.8],"trend":"홈 승 확률 36.2% → 44.5% (+8.3%p) · 홈 쪽으로 자금 유입","marketImplied":[42,25,33],"src":"Pinnacle 1X2 개장(11/25 22:34 UK 첫 기록) → 12/8 현재 · oddshistory.io"},"modelProb":[39.4,24.7,35.9],"predictedScore":"2-1","expectedGoals":[1.47,1.48],"modelNote":"Poisson(xG·홈/원정·결장) 60% + 시장 40% · 최근 UCL 5경기 xG/xGA · 기대득점 1.47-1.48","drawModel":{"prob":25.2,"marketDraw":25,"recentDraws":1,"factors":"시장 무승부 25% · 양팀 최근 5경기 무승부 1/10 · xG 차 0.42 · 시장 양면 격차 9%p · 핵심 주전 결장 0명 → +0.2%p 보정"},"riskScore":38.1,"riskReason":"여론·시장 최대 괴리 12.6%p · 무승부 확률 25.2% · 주전 결장 비중 큼 · 개장 대비 홈 승 확률 +8.3%p 이동 · 양팀 최근 5경기 합산 3승 · 홈 여론 과열 +12.6%p","riskLevel":"high","poissonProb":[37.6,24.6,37.8],"topScores":[{"score":"1-1","prob":11.4},{"score":"1-2","prob":8.4},{"score":"2-1","prob":8.4}],"poissonXg":{"lambdaH":1.474,"lambdaA":1.478}},{"id":2,"time":"12.09 05:00","home":"바르셀로나","away":"맨시티","homeSub":"라리가 1위 · UCL 12점","awaySub":"PL 2위 · UCL 10점","type":"upset","badge":"🔥 여론 과열","pub":[65.1,18.9,16.0],"mkt":[50,21,29],"rec":["승","무"],"recText":"추천: 승무 복식 (이변: 무 ★★)","note":"<b>바르사</b> 야말·페드리·더용 결장. <b>맨시티</b> 결장 0명이나 캄프누 무승·최근 6경기 1승.","form":"바르사 리그 15승1패(62골) · 맨시티 최근 6경기 1승","absences":"바르사: 야말(연내 불가)·페드리·더용·에스파르트 결장 / 맨시티: 0명","deepDive":{"rankMotivation":"바르사(12점·16강 직행권)와 맨시티(10점·직행권 추격)의 상위권 맞대결이에요.","h2h":"맨시티는 캄프누 원정에서 한 번도 이긴 적이 없고(영국 클럽 20년 무승), 바르사는 리그 15승 1패(62골)로 화력이 압도적이에요.","gapReason":"바르사는 야말(연내 복귀 불가)·페드리·더용·에스파르트 등 창조진 핵심이 대거 빠졌는데 여론은 65.1%까지 쏠렸어요(시장 50%).","strategy":"바르사 승이 유력하지만 결장 변수 때문에 무승부 가치가 높아요. 단통보다 승·무 복식을 권해요."},"lineup":{"homeFormation":"4-2-3-1","awayFormation":"4-2-3-1","homeXI":["J. 가르시아","쿤데","쿠바르시","E. 가르시아","캉셀루","로드리","가비","아데예미","올모","고든","하피냐"],"awayXI":["도나룸마","누네스","디아스","게히","그바르디올","앤더슨","부아디","은디아예","페르난데스","도쿠","홀란"],"absences":{"home":{"out":[{"name":"라민 야말","pos":"RW","importance":"핵심 주전","reason":"햄스트링 부상(연내 복귀 불가)","rating":9.0},{"name":"페드리","pos":"CM","importance":"핵심 주전","reason":"사타구니 부상","rating":8.5},{"name":"프렝키 더 용","pos":"CM","importance":"주전","reason":"종아리 부상","rating":7.5},{"name":"로니 바르그지","pos":"RW","importance":"로테이션","reason":"부상","rating":6.5},{"name":"알바로 에스파르트","pos":"CB","importance":"백업","reason":"발목 부상","rating":6.0},{"name":"안드레아스 크리스텐센","pos":"CB","importance":"로테이션","reason":"부상","rating":6.5}],"doubt":[{"name":"주앙 캉셀루","pos":"RB","importance":"주전","reason":"타박상(선발 예상)","rating":7.5},{"name":"마르크 베르날","pos":"DM","importance":"로테이션","reason":"고관절 통증","rating":6.5}]},"away":{"out":[],"doubt":[{"name":"마테오 코바치치","pos":"CM","importance":"주전","reason":"사두근 부상(출전 의심)","rating":7.0}]}},"src":"Standard 12/8 · Sporting News 12/8 · Squawka 12/7 · FotMob 12/8","homeRatings":[7.5,8.0,8.0,7.5,7.5,9.0,7.5,7.5,8.0,7.5,8.5],"awayRatings":[8.5,7.5,8.0,7.5,8.0,7.5,7.5,7.5,8.0,7.5,9.5],"homeAvgRating":7.86,"awayAvgRating":7.91,"ratingNote":"1~10 평점 · 2026-27 현재 위상·폼 기준 분석가 평가"},"recentStats":{"home":{"recent":["4-1 승(셀타)","2-1 승(AT마드리드)","5-1 승(데포르티보)","4-1 승(사바)","3-2 승(비야레알)"],"xg":"2.84","xga":"1.30","xgNote":"UCL 5경기 평균 · 합계 xG 14.2 / xGA 6.5 · The90Pro"},"away":{"recent":["1-1 무(브렌트퍼드)","2-0 승(리즈)","2-2 무(아스널)","2-2 무(나폴리)","1-1 무(풀럼)"],"xg":"2.30","xga":"0.98","xgNote":"UCL 5경기 평균 · 합계 xG 11.5 / xGA 4.9 · The90Pro"}},"homeAwaySplit":{"homeRecord":"UCL 홈 2승 0무 0패 · 8득 1실","homeNote":"홈 2경기 빌라 3-0·페예노르트 5-1. 리그 홈도 7승 1무, 캄프누 무패","awayRecord":"UCL 원정 2승 0무 0패","awayNote":"원정 2경기 전승. 다만 최근 5경기(전 대회) 1승 4무로 흐름은 정체","src":"Statosphere·ESPN·TipsterGrid·SportBot 12/7~8 (UCL 26/27 홈/원정 기준)"},"oddsCompare":{"open":[1.8,4.48,3.53],"current":[2.02,4.27,3.31],"openImplied":[52.3,21.0,26.7],"currentImplied":[48.0,22.7,29.3],"trend":"홈 승 확률 52.3% → 48.0% (-4.3%p) · 원정 쪽으로 라인 이동","marketImplied":[50,21,29],"src":"Pinnacle 1X2 개장(11/25 22:34 UK 첫 기록) → 12/8 현재 · oddshistory.io"},"modelProb":[47.0,21.2,31.8],"predictedScore":"2-1","expectedGoals":[2.01,1.73],"modelNote":"Poisson(xG·홈/원정·결장) 60% + 시장 40% · 최근 UCL 5경기 xG/xGA · 기대득점 2.01-1.73","drawModel":{"prob":23.7,"marketDraw":21,"recentDraws":4,"factors":"시장 무승부 21% · 양팀 최근 5경기 무승부 4/10 · xG 차 0.54 · 시장 양면 격차 21%p · 핵심 주전 결장 2명 → +2.7%p 보정"},"riskScore":37.7,"riskReason":"여론·시장 최대 괴리 15.1%p · 주전 결장 비중 큼 · 개장 대비 홈 승 확률 -4.3%p 이동 · 홈 여론 과열 +15.1%p","riskLevel":"high","poissonProb":[44.9,21.4,33.7],"topScores":[{"score":"2-1","prob":8.4},{"score":"1-1","prob":8.3},{"score":"2-2","prob":7.2}],"poissonXg":{"lambdaH":2.015,"lambdaA":1.73}},{"id":3,"time":"12.09 05:00","home":"AS로마","away":"스포르팅","homeSub":"세리에A 2위 · UCL 5점","awaySub":"포르투갈 3위 · UCL 10점","type":"solid","badge":"🔒 핵심 축","pub":[67.2,19.1,13.7],"mkt":[64,21,15],"rec":["승"],"recText":"추천: 승 ★★★","note":"<b>로마</b> 홈 6승1무, 말렌 4경기 연속골. 25위(5점)라 탈락 면하려면 무조건 승리 필요.","form":"로마 세리에A 홈 6승1무 · 스포르팅 UCL 원정 3경기 무패","absences":"로마: 웨슬리·펠레그리니·렌시 / 스포르팅: 이오아니디스·누누 산투스","deepDive":{"rankMotivation":"로마는 25위(5점)라 이기지 못하면 사실상 탈락이에요. 스포르팅은 9위(10점)로 비교적 여유가 있어요.","h2h":"로마는 세리에A 홈 6승 1무(40득점 12실점)로 극강이고, 말렌이 UCL 4경기 연속 득점 중이에요.","gapReason":"여론(67.2%)과 시장(64%)이 거의 일치하는 이번 회차 가장 탄탄한 정배 축이에요.","strategy":"14경기 중 가장 믿을 만한 '승' 단통 축으로 가져가기 좋아요."},"lineup":{"homeFormation":"3-4-2-1","awayFormation":"4-3-3","homeXI":["스빌라르","발레르디","은디카","에르모소","룰리","코네","크리스탄테","몰리나","솔레","모라","말렌"],"awayXI":["카이키","프레스네다","쿠아레스마","이나시우","아라우주","둠비아","알티미라","안데르센","카타모","수아레스","길례르메"],"absences":{"home":{"out":[{"name":"웨슬리","pos":"RB","importance":"주전","reason":"부상","rating":7.0},{"name":"로렌초 펠레그리니","pos":"CM","importance":"주전","reason":"부상","rating":7.0},{"name":"데빈 렌시","pos":"RB","importance":"로테이션","reason":"근육 부상","rating":6.5}],"doubt":[{"name":"지안루카 만치니","pos":"CB","importance":"주전","reason":"로테이션(발레르디 선발 예상)","rating":6.5},{"name":"파울로 디발라","pos":"AM","importance":"핵심 주전","reason":"후반 교체 투입 예상","rating":7.5}]},"away":{"out":[{"name":"포티스 이오아니디스","pos":"ST","importance":"주전","reason":"부상","rating":7.0},{"name":"누누 산투스","pos":"LW","importance":"주전","reason":"무릎 부상","rating":6.5}],"doubt":[]}},"src":"Sky Sport Italia 12/7 · FotMob 예상 XI · lineupstoday 12/7","homeRatings":[7.5,7.0,7.5,7.0,7.0,7.5,7.0,7.0,7.5,6.5,7.5],"awayRatings":[6.5,6.5,7.0,7.5,7.0,7.0,6.5,7.0,6.5,7.5,7.0],"homeAvgRating":7.18,"awayAvgRating":6.91,"ratingNote":"1~10 평점 · 2026-27 현재 위상·폼 기준 분석가 평가"},"recentStats":{"home":{"recent":["0-1 패(볼로냐)","4-0 승(몬차)","2-2 무(PSG)","5-1 승(파르마)","3-0 승(사수올로)"],"xg":"1.86","xga":"1.50","xgNote":"UCL 5경기 평균 · 합계 xG 9.3 / xGA 7.5 · The90Pro"},"away":{"recent":["3-2 승(마리티무)","0-2 패(포르투)","2-2 무(맨유)","4-0 승(UD다세라)","1-0 승(모레이렌스)"],"xg":"2.14","xga":"1.32","xgNote":"UCL 5경기 평균 · 합계 xG 10.7 / xGA 6.6 · The90Pro"}},"homeAwaySplit":{"homeRecord":"UCL 홈 1승 0무 1패 · 7득 4실","homeNote":"홈 2경기 슬로반 4-0·레알 3-4. 홈에서 경기당 3.5득점이지만 실점도 2.0","awayRecord":"UCL 원정 2승 0무 0패 · 3득 0실","awayNote":"원정 2경기 무실점(샤흐타르 1-0·랑스 2-0). 원정 경기당 1.5득점·0실점","src":"Statosphere·ESPN·TipsterGrid·SportBot 12/7~8 (UCL 26/27 홈/원정 기준)"},"oddsCompare":{"open":[1.591,4.31,4.89],"current":[1.549,4.7,5.66],"openImplied":[59.0,21.8,19.2],"currentImplied":[62.4,20.6,17.1],"trend":"홈 승 확률 59.0% → 62.4% (+3.4%p) · 홈 쪽으로 자금 유입","marketImplied":[64,21,15],"src":"Pinnacle 1X2 개장(11/25 22:34 UK 첫 기록) → 12/8 현재 · oddshistory.io"},"modelProb":[49.2,21.8,29.0],"predictedScore":"2-1","expectedGoals":[1.76,1.74],"modelNote":"Poisson(xG·홈/원정·결장) 60% + 시장 40% · 최근 UCL 5경기 xG/xGA · 기대득점 1.76-1.74","drawModel":{"prob":20.5,"marketDraw":21,"recentDraws":3,"factors":"시장 무승부 21% · 양팀 최근 5경기 무승부 3/10 · xG 차 0.28 · 시장 양면 격차 49%p · 핵심 주전 결장 0명 → -0.5%p 보정"},"riskScore":22.9,"riskReason":"여론·시장 최대 괴리 3.2%p · 주전 결장 비중 큼 · 개장 대비 홈 승 확률 +3.4%p 이동 · 모형·시장 홈 확률 -14.8%p 차","riskLevel":"medium","poissonProb":[39.2,22.4,38.4],"topScores":[{"score":"1-1","prob":9.3},{"score":"2-1","prob":8.2},{"score":"1-2","prob":8.1}],"poissonXg":{"lambdaH":1.758,"lambdaA":1.738}},{"id":4,"time":"12.09 05:00","home":"A빌라","away":"PSG","homeSub":"PL · UCL 9점","awaySub":"리그1 · UCL 13점(2위)","type":"upset","badge":"🔥 최대 이변 1순위","pub":[12.0,15.0,73.0],"mkt":[26,23,50],"rec":["승","무"],"recText":"추천: 빌라 승무 (강수: 승 ★★)","note":"<b>빌라</b> 유럽 홈 15경기 무패(14승1무)·지난 시즌 PSG 3-2 격파 구장. <b>PSG</b> 두에·크바라츠헬리아·파비안 결장.","form":"빌라 유럽 홈 14승1무 · PSG 공식 15경기 무패이나 핵심 2명 이탈","absences":"빌라: 0명(밍스·루제리 의심) / PSG: 두에·크바라츠헬리아·파비안 루이스·롱고니","deepDive":{"rankMotivation":"빌라는 9점(플레이오프권, 직행권 추격), PSG는 13점(2위)으로 직행권 수성이 목표예요.","h2h":"빌라는 유럽대회 홈 15경기 무패(14승 1무)에, 지난 시즌 UCL 8강에서 PSG를 3-2로 꺾은 바로 그 구장이에요.","gapReason":"여론은 PSG 이름값에 73% 몰렸지만, 시장은 PSG 핵심 공격수 두에·크바라츠헬리아·파비안 루이스 결장을 반영해 50%로만 봐요.","strategy":"이번 회차 최대 이변 1순위! 1등 고배당을 노린다면 과감히 빌라 승/무, 복식이면 승·무로 받치세요."},"lineup":{"homeFormation":"4-2-3-1","awayFormation":"4-3-3","homeXI":["스즈키","캐시","린델뢰프","토레스","마첸","카마라","고메스","맥긴","만잠비","알리송","잭슨"],"awayXI":["사포노프","하키미","자바르니","파초","멘데스","네베스","비티냐","자이르-에메리","아클리우슈","뎀벨레","마율루"],"absences":{"home":{"out":[{"name":"루제리","pos":"LB","importance":"주전","reason":"햄스트링 부상","rating":6.5},{"name":"아마두 오나나","pos":"CM","importance":"주전","reason":"십자인대 부상","rating":6.5}],"doubt":[{"name":"타이론 밍스","pos":"CB","importance":"주전","reason":"햄스트링(출전 의심)","rating":7.0}]},"away":{"out":[{"name":"흐비차 크바라츠헬리아","pos":"LW","importance":"핵심 주전","reason":"십자인대 부상(시즌 아웃)","rating":8.5},{"name":"데지레 두에","pos":"RW","importance":"핵심 주전","reason":"십자인대 부상(시즌 아웃)","rating":7.0},{"name":"알레산드로 롱고니","pos":"GK","importance":"백업","reason":"허벅지 부상","rating":6.5}],"doubt":[{"name":"파비안 루이스","pos":"CM","importance":"주전","reason":"허벅지(원정 명단 제외)","rating":7.5}]}},"src":"Sports Mole 12/7 · GiveMeSport 12/8 · PSG 메디컬 업데이트 12/7","note":"빌라 마조·하우드-벨리스·시세는 UCL 명단 미등록으로 출전 불가","homeRatings":[7.5,7.0,7.0,7.5,7.0,7.0,7.0,7.5,6.5,7.0,7.0],"awayRatings":[7.0,8.0,7.5,7.5,7.5,7.5,8.0,8.0,7.0,8.5,7.0],"homeAvgRating":7.09,"awayAvgRating":7.59,"ratingNote":"1~10 평점 · 2026-27 현재 위상·폼 기준 분석가 평가"},"recentStats":{"home":{"recent":["3-3 무(크리스털 팰리스)","2-1 승(에버턴)","2-2 무(입스위치)","0-1 패(갈라타사라이)","0-0 무(선덜랜드)"],"xg":"2.06","xga":"1.26","xgNote":"UCL 5경기 평균 · 합계 xG 10.3 / xGA 6.3 · The90Pro"},"away":{"recent":["2-0 승(툴루즈)","2-0 승(로리앙)","2-2 무(로마)","3-2 승(니스)","1-0 승(트루아)"],"xg":"2.84","xga":"1.84","xgNote":"UCL 5경기 평균 · 합계 xG 14.2 / xGA 9.2 · The90Pro"}},"homeAwaySplit":{"homeRecord":"UCL 홈 2승 0무 0패 · 9득 1실","homeNote":"빌라파크 2경기 9득 1실(경기당 4.5득점). 리그 홈도 3-3·2-1·0-0으로 안정","awayRecord":"UCL 원정 2승 0무 0패 · 10득 2실","awayNote":"원정 2경기 10득 2실(경기당 5.0득점). 5경기 모두 3.5골 이상","src":"Statosphere·ESPN·TipsterGrid·SportBot 12/7~8 (UCL 26/27 홈/원정 기준)"},"oddsCompare":{"open":[3.77,4.07,1.819],"current":[3.63,3.97,1.98],"openImplied":[25.0,23.2,51.8],"currentImplied":[26.7,24.4,48.9],"trend":"홈 승 확률 25.0% → 26.7% (+1.7%p) · 홈 쪽으로 자금 유입","marketImplied":[26,23,50],"src":"Pinnacle 1X2 개장(11/25 22:34 UK 첫 기록) → 12/8 현재 · oddshistory.io"},"modelProb":[36.7,21.5,41.8],"predictedScore":"1-2","expectedGoals":[2.12,1.91],"modelNote":"Poisson(xG·홈/원정·결장) 60% + 시장 40% · 최근 UCL 5경기 xG/xGA · 기대득점 2.12-1.91","drawModel":{"prob":25.1,"marketDraw":23,"recentDraws":4,"factors":"시장 무승부 23% · 양팀 최근 5경기 무승부 4/10 · xG 차 0.78 · 시장 양면 격차 24%p · 핵심 주전 결장 2명 → +2.1%p 보정"},"riskScore":44.2,"riskReason":"여론·시장 최대 괴리 23.0%p · 무승부 확률 25.1% · 주전 결장 비중 큼 · 모형·시장 홈 확률 +10.7%p 차 · 원정 여론 과열 +23.0%p","riskLevel":"high","poissonProb":[43.7,20.7,35.6],"topScores":[{"score":"2-1","prob":7.7},{"score":"2-2","prob":7.4},{"score":"1-1","prob":7.3}],"poissonXg":{"lambdaH":2.124,"lambdaA":1.908}},{"id":5,"time":"12.09 05:00","home":"맨유","away":"라이프치히","homeSub":"PL 19위 · UCL 7점","awaySub":"분데스 5위 · UCL 6점","type":"solid","badge":"🔒 독일전 강세","pub":[50.5,22.7,26.8],"mkt":[49,22,29],"rec":["승"],"recText":"추천: 승 ★★ (대안 무)","note":"<b>맨유</b> 리그 부진이나 UCL 홈 독일 클럽전 12경기 1패(OT 라이프치히전 5-0). <b>라이프치히</b> 직전 마인츠전 1-3 패.","form":"맨유 최근 6경기 D L L L W · 라이프치히 W W W D L","absences":"맨유: 결장 6명(티엘레만스 정지, 셰슈코 등), 매과이어·래시퍼드 의심 / 라이프치히: 3명","deepDive":{"rankMotivation":"맨유(7점)와 라이프치히(6점) 모두 플레이오프 안정권을 위해 승점이 필요한 매치예요.","h2h":"맨유가 리그는 19위로 부진하지만, 올드트래퍼드 UCL 독일 클럽전 최근 12경기 1패(8승 3무, 라이프치히전 5-0 포함)로 강해요.","gapReason":"여론(50.5%)과 시장(49%)이 거의 같은 전형적인 홈 우위 경기예요. 다만 맨유 결장 6명 변수가 있어요.","strategy":"맨유 승을 기본으로 보되, 6명 결장 리스크 때문에 무승부가 대안이에요."},"lineup":{"homeFormation":"4-2-3-1","awayFormation":"4-2-3-1","homeXI":["라멘스","달롯","더 리흐트","헤븐","쇼","산투스","마운트","아마드","페르난데스","음베우모","쿠냐"],"awayXI":["판데보르트","바쿠","오르반","루케바","라움","반주지","엘 아이나우이","그루다","바움가르트너","누사","호물루"],"absences":{"home":{"out":[{"name":"유리 틸레만스","pos":"CM","importance":"주전","reason":"경고 누적 출전정지","rating":7.0},{"name":"카를로스 발레바","pos":"DM","importance":"주전","reason":"햄스트링 부상","rating":6.5},{"name":"마커스 래시퍼드","pos":"LW","importance":"주전","reason":"고관절 부상","rating":7.0},{"name":"벤야민 셰슈코","pos":"ST","importance":"주전","reason":"다리 부상","rating":7.0},{"name":"마누엘 우가르테","pos":"DM","importance":"로테이션","reason":"십자인대 부상","rating":7.0}],"doubt":[{"name":"코비 마이누","pos":"CM","importance":"로테이션","reason":"병증(출전 의심)","rating":7.5},{"name":"리산드로 마르티네스","pos":"CB","importance":"주전","reason":"타박상","rating":7.5},{"name":"해리 매과이어","pos":"CB","importance":"로테이션","reason":"몸 상태","rating":6.5},{"name":"레니 요로","pos":"CB","importance":"주전","reason":"햄스트링","rating":7.0}]},"away":{"out":[{"name":"마르크 기우","pos":"ST","importance":"로테이션","reason":"근육 부상","rating":6.5},{"name":"아산 우에드라오고","pos":"AM","importance":"주전","reason":"어깨 부상","rating":6.5}],"doubt":[{"name":"니콜라스 자이발트","pos":"CM","importance":"주전","reason":"종아리 부상","rating":6.5},{"name":"막상 에스테브","pos":"CB","importance":"주전","reason":"뇌진탕","rating":7.0}]}},"src":"Sports Mole 12/7 · Standard 12/8 · FotMob 예상 XI","homeRatings":[7.0,7.0,7.5,6.5,7.0,6.5,7.0,7.0,8.0,7.5,7.5],"awayRatings":[7.5,7.0,7.0,7.0,7.5,6.5,6.5,7.0,7.0,7.0,7.0],"homeAvgRating":7.14,"awayAvgRating":7.0,"ratingNote":"1~10 평점 · 2026-27 현재 위상·폼 기준 분석가 평가"},"recentStats":{"home":{"recent":["3-1 승(코번트리)","1-2 패(뉴캐슬)","0-4 패(브렌트퍼드)","2-2 무(스포르팅)","0-4 패(리버풀)"],"xg":"1.92","xga":"1.76","xgNote":"UCL 5경기 평균 · 합계 xG 9.6 / xGA 8.8 · The90Pro"},"away":{"recent":["1-3 패(마인츠)","3-3 무(레버쿠젠)","2-2 무(프라이부르크)","3-1 승(랑스)","5-1 승(우니온 베를린)"],"xg":"1.52","xga":"2.26","xgNote":"UCL 5경기 평균 · 합계 xG 7.6 / xGA 11.3 · The90Pro"}},"homeAwaySplit":{"homeRecord":"UCL 홈 2승 0무 0패 · 7득 2실","homeNote":"올드트래퍼드 2경기 로마 3-2·사바 4-0. 홈 7득점","awayRecord":"UCL 원정 0승 1무 2패 · 3득 8실","awayNote":"원정 2패(레알 1-4·코모 1-4)에 AT마드리드 0-2. 최근 5경기 1승 1무 3패","src":"Statosphere·ESPN·TipsterGrid·SportBot 12/7~8 (UCL 26/27 홈/원정 기준)"},"oddsCompare":{"open":[1.699,4.43,4.03],"current":[2.02,4.23,3.32],"openImplied":[55.4,21.2,23.4],"currentImplied":[47.9,22.9,29.2],"trend":"홈 승 확률 55.4% → 47.9% (-7.5%p) · 원정 쪽으로 라인 이동","marketImplied":[49,22,29],"src":"Pinnacle 1X2 개장(11/25 22:34 UK 첫 기록) → 12/8 현재 · oddshistory.io"},"modelProb":[52.1,20.7,27.2],"predictedScore":"2-1","expectedGoals":[2.31,1.57],"modelNote":"Poisson(xG·홈/원정·결장) 60% + 시장 40% · 최근 UCL 5경기 xG/xGA · 기대득점 2.31-1.57","drawModel":{"prob":23.6,"marketDraw":22,"recentDraws":3,"factors":"시장 무승부 22% · 양팀 최근 5경기 무승부 3/10 · xG 차 0.40 · 시장 양면 격차 20%p · 핵심 주전 결장 0명 → +1.6%p 보정"},"riskScore":27.0,"riskReason":"여론·시장 최대 괴리 2.2%p · 주전 결장 비중 큼 · 개장 대비 홈 승 확률 -7.5%p 이동 · 양팀 최근 5경기 합산 3승","riskLevel":"medium","poissonProb":[53.9,20.0,26.1],"topScores":[{"score":"2-1","prob":8.7},{"score":"1-1","prob":7.6},{"score":"2-2","prob":6.9}],"poissonXg":{"lambdaH":2.305,"lambdaA":1.57}},{"id":6,"time":"12.09 05:00","home":"나폴리","away":"클뤼브뤼헤","homeSub":"세리에A 9위 · UCL 4점","awaySub":"벨기에 2위 · UCL 9점","type":"upset","badge":"🔥 부상·부진 위험","pub":[53.7,22.4,23.9],"mkt":[54,22,24],"rec":["무"],"recText":"이변 추천: 무 ★★ / 패(뤼헤)","note":"<b>나폴리</b> 최근 5경기 1승·감독 경질 위기, 주전 5명 결장. <b>뤼헤</b> 리그 13경기 연속 득점.","form":"나폴리 L D W D L(레체전 0-1) · 뤼헤 W W D W L","absences":"나폴리: 메레·부온조르노·로보트카 등 5명(더 브라위너 의심) / 뤼헤: 오르도녜스","deepDive":{"rankMotivation":"나폴리는 28위(4점)라 무조건 이겨야 탈락을 면하고, 뤼헤는 9점으로 플레이오프권에 자리 잡고 있어요.","h2h":"나폴리는 최근 5경기 1승에 감독 경질설까지 겹쳤고, 뤼헤는 리그 13경기 연속 득점으로 기세가 좋아요.","gapReason":"여론(53.7%)과 시장(54%) 모두 나폴리를 보지만, 실제 부상자 5명(메레·부온조르노·로보트카 등)과 팀 분위기를 감안하면 위험해요.","strategy":"역배·이변을 노린다면 무승부(★★)나 뤼헤 패까지 열어둘 만한 대표적인 함정 경기예요."},"lineup":{"homeFormation":"4-3-3","awayFormation":"4-3-3","homeXI":["밀린코비치-사비치","디 로렌초","베우케마","라흐마니","스피나촐라","더 브라위너","길모어","맥토미나이","폴리타노","회이룬드","노아 랑"],"awayXI":["조머","사베","스필레르스","메헬레","세이스","베틀레센","포츠","판아켄","포르브스","트레솔디","르마레샬"],"absences":{"home":{"out":[{"name":"알렉스 메레트","pos":"GK","importance":"주전","reason":"등 부상(1월 초 복귀)","rating":6.5},{"name":"스타니슬라프 로보트카","pos":"DM","importance":"주전","reason":"발목 부상(12월 말 복귀)","rating":7.0},{"name":"안토니오 베르가라","pos":"AM","importance":"로테이션","reason":"허벅지 부상(12월 중순 복귀)","rating":6.0}],"doubt":[{"name":"알레산드로 부온조르노","pos":"CB","importance":"주전","reason":"반월상연골(출전 의심)","rating":7.0},{"name":"다비드 네레스","pos":"RW","importance":"주전","reason":"근육 부상(출전 의심)","rating":7.0},{"name":"알리송 산투스","pos":"LW","importance":"로테이션","reason":"허벅지(출전 의심)","rating":6.5}]},"away":{"out":[{"name":"호엘 오르도녜스","pos":"CB","importance":"주전","reason":"발 부상","rating":6.5}],"doubt":[]}},"src":"tuttonapoli 12/8 · Nieuwsblad 12/8 · FotMob 12/8","note":"나폴리 파바술리·마리아누치는 UCL 명단 미등록","homeRatings":[7.5,7.0,7.5,7.5,7.0,8.0,7.0,8.0,7.0,7.5,7.0],"awayRatings":[7.0,7.0,6.5,6.5,7.0,6.5,7.0,6.5,7.0,7.5,6.5],"homeAvgRating":7.36,"awayAvgRating":6.82,"ratingNote":"1~10 평점 · 2026-27 현재 위상·폼 기준 분석가 평가"},"recentStats":{"home":{"recent":["0-1 패(레체)","0-0 무(사수올로)","2-2 무(맨시티)","1-0 승(토리노)","1-1 무(라치오)"],"xg":"1.18","xga":"2.52","xgNote":"UCL 5경기 평균 · 합계 xG 5.9 / xGA 12.6 · The90Pro"},"away":{"recent":["1-3 패(스탕다르)","0-3 패(리버풀)","5-1 승(메헬렌)","1-1 무(안더레흐트)","2-1 승(PSV)"],"xg":"2.40","xga":"2.92","xgNote":"UCL 5경기 평균 · 합계 xG 12.0 / xGA 14.6 · The90Pro"}},"homeAwaySplit":{"homeRecord":"UCL 홈 1승 0무 1패 · 4득 4실","homeNote":"홈 2경기 보도 4-3 승·아스널 0-1 패. 홈에서도 실점이 많음","awayRecord":"UCL 원정 2승 0무 0패 · 6득 4실","awayNote":"원정 2경기 PSV 2-1·인테르 4-3 승. 원정에서 오히려 강함","src":"Statosphere·ESPN·TipsterGrid·SportBot 12/7~8 (UCL 26/27 홈/원정 기준)"},"oddsCompare":{"open":[1.751,4.22,3.93],"current":[1.833,4.34,3.88],"openImplied":[53.7,22.3,23.9],"currentImplied":[52.8,22.3,24.9],"trend":"홈 승 확률 53.7% → 52.8% (-0.9%p)로 사실상 보합","marketImplied":[54,22,24],"src":"Pinnacle 1X2 개장(11/25 22:34 UK 첫 기록) → 12/8 현재 · oddshistory.io"},"modelProb":[45.2,20.3,34.5],"predictedScore":"2-1","expectedGoals":[2.28,2.34],"modelNote":"Poisson(xG·홈/원정·결장) 60% + 시장 40% · 최근 UCL 5경기 xG/xGA · 기대득점 2.28-2.34","drawModel":{"prob":23.4,"marketDraw":22,"recentDraws":4,"factors":"시장 무승부 22% · 양팀 최근 5경기 무승부 4/10 · xG 차 1.22 · 시장 양면 격차 30%p · 핵심 주전 결장 0명 → +1.4%p 보정"},"riskScore":19.1,"riskReason":"여론·시장 최대 괴리 0.4%p · 주전 결장 비중 큼 · 모형·시장 홈 확률 -8.8%p 차 · 양팀 최근 5경기 합산 3승","riskLevel":"medium","poissonProb":[39.3,19.5,41.2],"topScores":[{"score":"2-2","prob":7.2},{"score":"1-2","prob":6.3},{"score":"2-1","prob":6.1}],"poissonXg":{"lambdaH":2.279,"lambdaA":2.336}},{"id":7,"time":"12.09 05:00","home":"AEK아테네","away":"갈라타사라이","homeSub":"그리스 3위 · UCL 3점","awaySub":"튀르키예 1위 · UCL 9점","type":"upset","badge":"🔥 최대 이변 2순위","pub":[20.5,23.5,56.0],"mkt":[36,27,37],"rec":["승","무"],"recText":"추천: AEK 승무 (시장 36:27:37)","note":"<b>갈라</b> 원정에 오시멘·레앙 동시 결장. <b>AEK</b> 레알 홈 2-3 접전, UCL 3점 벼랑 끝 총력전.","form":"AEK 리그 8승2무1패 · 갈라 UCL 3연승(2경기 1-0 승)","absences":"갈라타사라이: 오시멘(무릎)·하파엘 레앙(햄스트링) 동시 결장","deepDive":{"rankMotivation":"AEK는 3점으로 벼랑 끝 총력전, 갈라타사라이는 9점으로 3연승 중이에요.","h2h":"AEK는 홈에서 레알 마드리드와 2-3 접전을 벌였고, 갈라타사라이는 최근 UCL 2경기를 1-0으로 겨우 이겼어요.","gapReason":"갈라타사라이 원정에 오시멘(무릎)과 하파엘 레앙(햄스트링)이 동시 결장해요. 시장은 36:27:37 완전 반반인데 여론만 56% 갈라타사라이예요.","strategy":"최대 이변 2순위! 여론을 거슬러 AEK 승·무 쪽에 엄청난 가치가 있어요."},"lineup":{"homeFormation":"4-3-1-2","awayFormation":"4-2-3-1","homeXI":["스트라코샤","로타","무쿠디","렐바스","필리오스","마예르","마린","비탈리시","가치노비치","요비치","쿠테사"],"awayXI":["차크르","싱고","산체스","바르다크즈","야콥스","레미나","토레이라","아크귄","바트라코프","엘말르","일마즈"],"absences":{"home":{"out":[{"name":"버르너바시 바르가","pos":"ST","importance":"핵심 주전","reason":"무릎 부상(팀내 리그 6골)","rating":7.0},{"name":"케르빈 아리아가","pos":"DM","importance":"주전","reason":"쇄골 골절(2월 초 복귀)","rating":6.5},{"name":"올렉산드르 주브코프","pos":"RW","importance":"주전","reason":"다리 골절(12월 말 복귀)","rating":6.5},{"name":"아부바카리 코이타","pos":"LW","importance":"주전","reason":"출전정지","rating":6.5}],"doubt":[]},"away":{"out":[{"name":"빅터 오시멘","pos":"ST","importance":"핵심 주전","reason":"무릎 부상","rating":8.5},{"name":"라파엘 레앙","pos":"LW","importance":"핵심 주전","reason":"햄스트링 부상","rating":8.0}],"doubt":[]}},"src":"FotMob 예상 XI·부상 리포트 12/8 · WhoScored 12/7 · Squawka 12/7","homeRatings":[7.0,6.5,6.5,6.5,6.5,7.0,6.5,6.5,6.5,7.0,6.5],"awayRatings":[7.0,7.0,7.0,6.5,7.0,7.0,7.5,7.0,7.5,6.5,7.0],"homeAvgRating":6.64,"awayAvgRating":7.0,"ratingNote":"1~10 평점 · 2026-27 현재 위상·폼 기준 분석가 평가"},"recentStats":{"home":{"recent":["3-2 승(PAOK)","0-1 패(코모)","1-0 승(칼라마타)","2-1 승(레바디아코스)","2-3 패(레알)"],"xg":"1.12","xga":"2.02","xgNote":"UCL 5경기 평균 · 합계 xG 5.6 / xGA 10.1 · The90Pro"},"away":{"recent":["3-2 승(리제스포르)","1-1 무(베식타스)","1-0 승(빌라)","2-1 승(삼순스포르)","4-3 승(아메드)"],"xg":"0.92","xga":"1.86","xgNote":"UCL 5경기 평균 · 합계 xG 4.6 / xGA 9.3 · The90Pro"}},"homeAwaySplit":{"homeRecord":"UCL 홈 1승 0무 1패 · 3득 3실","homeNote":"홈 2경기 LASK 1-0 승·레알 2-3 패. 홈 득실 균형","awayRecord":"UCL 원정 1승 0무 1패 · 5득 5실","awayNote":"원정 릴 4-2 승·스포르팅 1-3 패. 원정 2경기 5골씩 주고받음","src":"Statosphere·ESPN·TipsterGrid·SportBot 12/7~8 (UCL 26/27 홈/원정 기준)"},"oddsCompare":{"open":[2.59,3.7,2.49],"current":[2.51,3.56,2.85],"openImplied":[36.5,25.5,38.0],"currentImplied":[38.7,27.3,34.1],"trend":"홈 승 확률 36.5% → 38.7% (+2.2%p) · 홈 쪽으로 자금 유입","marketImplied":[36,27,37],"src":"Pinnacle 1X2 개장(11/25 22:34 UK 첫 기록) → 12/8 현재 · oddshistory.io"},"modelProb":[40.2,25.4,34.4],"predictedScore":"2-1","expectedGoals":[1.59,1.36],"modelNote":"Poisson(xG·홈/원정·결장) 60% + 시장 40% · 최근 UCL 5경기 xG/xGA · 기대득점 1.59-1.36","drawModel":{"prob":30.1,"marketDraw":27,"recentDraws":1,"factors":"시장 무승부 27% · 양팀 최근 5경기 무승부 1/10 · xG 차 0.20 · 시장 양면 격차 1%p · 핵심 주전 결장 3명 → +3.1%p 보정"},"riskScore":43.9,"riskReason":"여론·시장 최대 괴리 19.0%p · 무승부 확률 30.1% · 주전 결장 비중 큼 · 개장 대비 홈 승 확률 +2.2%p 이동 · 원정 여론 과열 +19.0%p","riskLevel":"high","poissonProb":[42.9,24.4,32.7],"topScores":[{"score":"1-1","prob":11.3},{"score":"2-1","prob":9.0},{"score":"1-0","prob":8.3}],"poissonXg":{"lambdaH":1.595,"lambdaA":1.365}},{"id":8,"time":"12.10 02:45","home":"베티스","away":"코모1907","homeSub":"라리가 4위 · UCL 12점","awaySub":"세리에A 5위 · UCL 12점","type":"tight","badge":"⚖️ 초접전","pub":[41.8,28.5,29.7],"mkt":[36,25,39],"rec":["무"],"recText":"추천: 무 ★★ (시장 코모 근소 우위)","note":"<b>베티스</b> AT마드 6-5 승 여파·수비 불안. <b>코모</b> UCL 3위(12점)이나 직전 리그 2연패(0-2).","form":"베티스 W L D W W · 코모 UCL 3연승 vs 리그 2연패","absences":"베티스: 로 셀소(무릎) / 코모: 키안·밀라","deepDive":{"rankMotivation":"베티스(12점)와 코모(12점) 모두 16강 직행권(1~8위)을 다투는 6점짜리 경기예요.","h2h":"베티스는 주말 AT마드리드 원정 6-5 난타전 여파로 수비가 흔들리고, 코모는 UCL 3연승(9-1 포함) vs 리그 2연패(0-2)로 온도차가 커요.","gapReason":"시장은 오히려 코모 근소 우위(36:25:39)로 보는데 여론은 베티스(41.8%)에 쏠려 있어요.","strategy":"홈팀 승 단통은 위험해요. 무승부(★★) 중심으로 보고 코모 패까지 열어두는 게 좋아요."},"lineup":{"homeFormation":"4-2-3-1","awayFormation":"4-2-3-1","homeXI":["바예스","오르티스","요렌테","V. 고메스","F. 가르시아","데오사","베르날","안토니","이스코","에자르줄리","에르난데스"],"awayXI":["R. 산체스","쿠투","라몬","찰로바","바예","페로네","리치","다 쿠냐","파스","바투리나","두비카스"],"absences":{"home":{"out":[{"name":"지오바니 로 셀소","pos":"AM","importance":"주전","reason":"무릎 부상","rating":7.0}],"doubt":[]},"away":{"out":[{"name":"모이제 케안","pos":"ST","importance":"핵심 주전","reason":"허벅지 부상(1월 초 복귀)","rating":7.5},{"name":"루이스 미야","pos":"CM","importance":"주전","reason":"근육 부상(12월 중순 복귀)","rating":6.5},{"name":"헤수스 로드리게스","pos":"LW","importance":"주전","reason":"근육 부상(12월 중순 복귀)","rating":6.0},{"name":"리카르도 카사노","pos":"MF","importance":"백업","reason":"U19 대표팀 차출","rating":6.0}],"doubt":[]}},"src":"Sports Mole 12/7 · FotMob 예상 XI·부상 리포트 12/8","homeRatings":[7.0,7.0,6.5,7.0,7.0,6.5,6.5,7.5,7.5,7.0,7.5],"awayRatings":[6.5,6.5,6.5,6.5,6.5,6.5,6.5,6.5,8.0,7.0,7.5],"homeAvgRating":7.0,"awayAvgRating":6.77,"ratingNote":"1~10 평점 · 2026-27 현재 위상·폼 기준 분석가 평가"},"recentStats":{"home":{"recent":["6-5 승(AT마드리드)","3-1 승(에스트레마두라)","0-1 패(라요)","2-0 승(슬로반)","1-1 무(세비야)"],"xg":"1.60","xga":"1.22","xgNote":"UCL 5경기 평균 · 합계 xG 8.0 / xGA 6.1 · The90Pro"},"away":{"recent":["0-2 패(몬차)","0-2 패(크레모네세)","3-0 승(유벤투스)","1-0 승(AEK)","2-0 승(칼리아리)"],"xg":"2.50","xga":"0.90","xgNote":"UCL 5경기 평균 · 합계 xG 12.5 / xGA 4.5 · The90Pro"}},"homeAwaySplit":{"homeRecord":"UCL 홈 2승 0무 0패 · 4득 2실","homeNote":"라 카르투하 2경기 페예노르트 1-0·포르투 3-2. 홈 2연승","awayRecord":"UCL 원정 1승 0무 1패 · 11득 4실","awayNote":"원정 랑스 9-1 대승·페예노르트 2-3 패. 원정 득점 폭발력 최고","src":"Statosphere·ESPN·TipsterGrid·SportBot 12/7~8 (UCL 26/27 홈/원정 기준)"},"oddsCompare":{"open":[2.67,3.73,2.41],"current":[2.6,3.89,2.57],"openImplied":[35.4,25.4,39.2],"currentImplied":[37.3,24.9,37.7],"trend":"홈 승 확률 35.4% → 37.3% (+1.9%p) · 홈 쪽으로 자금 유입","marketImplied":[36,25,39],"src":"Pinnacle 1X2 개장(11/25 22:34 UK 첫 기록) → 12/8 현재 · oddshistory.io"},"modelProb":[32.7,24.0,43.3],"predictedScore":"1-2","expectedGoals":[1.38,1.74],"modelNote":"Poisson(xG·홈/원정·결장) 60% + 시장 40% · 최근 UCL 5경기 xG/xGA · 기대득점 1.38-1.74","drawModel":{"prob":23.7,"marketDraw":25,"recentDraws":1,"factors":"시장 무승부 25% · 양팀 최근 5경기 무승부 1/10 · xG 차 0.90 · 시장 양면 격차 3%p · 핵심 주전 결장 1명 → -1.3%p 보정"},"riskScore":22.3,"riskReason":"여론·시장 최대 괴리 9.3%p · 주전 결장 비중 큼","riskLevel":"medium","poissonProb":[30.6,23.4,46.0],"topScores":[{"score":"1-1","prob":10.6},{"score":"1-2","prob":9.2},{"score":"0-1","prob":7.7}],"poissonXg":{"lambdaH":1.381,"lambdaA":1.742}},{"id":9,"time":"12.10 02:45","home":"슬로반브","away":"샤흐타르","homeSub":"슬로바키아 2위 · UCL 0점","awaySub":"우크라이나 2위 · UCL 4점","type":"solid","badge":"🔒 최약체 상대","pub":[11.0,19.7,69.4],"mkt":[19,23,58],"rec":["패"],"recText":"추천: 패 ★★ (여론 과열)","note":"<b>슬로반</b> UCL 0점·홈 6전 전패(1득점 19실점). <b>샤흐타르</b> 원정 약세(11전 1승)지만 상대가 최약체.","form":"슬로반 13경기 연속 전반 실점 · 샤흐타르 최근 D D D D W","absences":"슬로반: 0명 / 샤흐타르: 카우앙 엘리아스","deepDive":{"rankMotivation":"슬로반은 0점(36위 꼴찌)으로 이미 탈락권이고, 샤흐타르는 4점(26위)이라 동기부여가 확실해요.","h2h":"슬로반은 UCL 홈 6전 전패(1득점 19실점), 13경기 연속 전반 실점 중이에요. 샤흐타르는 원정 11경기 1승으로 약하지만 상대가 최약체예요.","gapReason":"여론(69.4%)이 시장(58%)보다 11.4%p 과열된 상태예요.","strategy":"샤흐타르 패가 정배지만, 원정 약세 때문에 소액 무승부 함정만 조심하면 돼요."},"lineup":{"homeFormation":"4-1-4-1","awayFormation":"4-1-4-1","homeXI":["타카치","크루즈","마르코비치","바이리치","블랙먼","포코르니","마르첼리","이브라힘","마쓰오카","바르세갼","슈포라르"],"awayXI":["리즈니크","토비아스","본다르","마트비옌코","엔리케","나자리나","네웨르톤","고메스","오체레트코","알리송","트라오레"],"absences":{"home":{"out":[{"name":"알렌 무스타피치","pos":"CM","importance":"주전","reason":"무릎 부상(1월 중순 복귀)","rating":6.0}],"doubt":[{"name":"케빈 비머","pos":"CB","importance":"로테이션","reason":"타박상(출전 의심)","rating":6.0},{"name":"술레이만 카마라","pos":"LW","importance":"로테이션","reason":"발목 부상(출전 의심)","rating":6.5},{"name":"아르투르 가이도시","pos":"AM","importance":"로테이션","reason":"타박상(출전 의심)","rating":6.0}]},"away":{"out":[{"name":"카우앙 엘리아스","pos":"ST","importance":"주전","reason":"발 부상(1월 말 복귀)","rating":6.5},{"name":"페드리뉴","pos":"LW","importance":"로테이션","reason":"근육 부상","rating":6.5}],"doubt":[{"name":"에기날두","pos":"LW","importance":"주전","reason":"어깨 부상(출전 의심)","rating":6.0},{"name":"멘도사","pos":"LB","importance":"로테이션","reason":"발목 부상(출전 의심)","rating":6.5}]}},"src":"Sports Mole 12/7 · Squawka 12/7 · FotMob 부상 리포트 12/8","homeRatings":[6.0,6.0,6.0,6.0,6.5,6.0,6.0,6.0,6.0,6.0,6.5],"awayRatings":[6.5,6.5,6.0,6.5,6.5,6.5,6.5,6.5,6.5,6.5,6.5],"homeAvgRating":6.09,"awayAvgRating":6.45,"ratingNote":"1~10 평점 · 2026-27 현재 위상·폼 기준 분석가 평가"},"recentStats":{"home":{"recent":["0-2 패(베티스)","0-4 패(LASK)","0-4 패(로마)","0-3 패(슈투트가르트)","1-6 패(PSG)"],"xg":"0.58","xga":"3.20","xgNote":"UCL 5경기 평균 · 합계 xG 2.9 / xGA 16.0 · The90Pro"},"away":{"recent":["0-1 패(페네르바흐체)","0-1 패(스포르팅)","0-1 패(인테르)","3-1 승(AEK)","1-1 무(PSV)"],"xg":"0.96","xga":"1.22","xgNote":"UCL 5경기 평균 · 합계 xG 4.8 / xGA 6.1 · The90Pro"}},"homeAwaySplit":{"homeRecord":"UCL 홈 0승 0무 2패 · 0득 5실","homeNote":"홈 2경기 베티스 0-2·슈투트가르트 0-3. 홈 무득점","awayRecord":"UCL 원정 0승 1무 1패 · 1득 2실","awayNote":"원정 PSV 1-1 무·인테르 0-1 패. 원정 실점은 적지만 득점력도 낮음","src":"Statosphere·ESPN·TipsterGrid·SportBot 12/7~8 (UCL 26/27 홈/원정 기준)"},"oddsCompare":{"open":[4.05,3.88,1.793],"current":[5.21,4.29,1.641],"openImplied":[23.2,24.3,52.5],"currentImplied":[18.6,22.5,58.9],"trend":"홈 승 확률 23.2% → 18.6% (-4.6%p) · 원정 쪽으로 라인 이동","marketImplied":[19,23,58],"src":"Pinnacle 1X2 개장(11/25 22:34 UK 첫 기록) → 12/8 현재 · oddshistory.io"},"modelProb":[18.3,21.8,59.9],"predictedScore":"0-2","expectedGoals":[0.98,2.01],"modelNote":"Poisson(xG·홈/원정·결장) 60% + 시장 40% · 최근 UCL 5경기 xG/xGA · 기대득점 0.98-2.01","drawModel":{"prob":21.2,"marketDraw":23,"recentDraws":1,"factors":"시장 무승부 23% · 양팀 최근 5경기 무승부 1/10 · xG 차 0.38 · 시장 양면 격차 39%p · 핵심 주전 결장 0명 → -1.8%p 보정"},"riskScore":28.8,"riskReason":"여론·시장 최대 괴리 11.4%p · 개장 대비 홈 승 확률 -4.6%p 이동 · 양팀 최근 5경기 합산 1승 · 원정 여론 과열 +11.4%p","riskLevel":"medium","poissonProb":[17.8,21.1,61.1],"topScores":[{"score":"0-2","prob":10.2},{"score":"0-1","prob":10.1},{"score":"1-2","prob":10.0}],"poissonXg":{"lambdaH":0.983,"lambdaA":2.011}},{"id":10,"time":"12.10 05:00","home":"아스널","away":"레알마드리드","homeSub":"PL 1위 · UCL 11점","awaySub":"라리가 2위 · UCL 15점(1위)","type":"tight","badge":"⚖️ 빅매치 접전","pub":[33.2,33.8,33.0],"mkt":[43,24,33],"rec":["승","무"],"recText":"추천: 승무 복식 (핵심 무 ★★★)","note":"<b>아스널</b> 최근 5경기 무 4·사카/수비미엔도 결장. <b>레알</b> 5전 전승이나 음바페 의심·호드리구 결장.","form":"아스널 W D D D D(4월 이후 홈 무패) · 레알 D W L W W","absences":"아스널: 사카·수비미엔도 / 레알: 호드리구·아센시오(음바페·콩테 의심)","deepDive":{"rankMotivation":"아스널(11점·7위)과 레알(15점·1위)의 빅매치! 레알은 무리뉴 체제 UCL 5전 전승 중이에요.","h2h":"아스널은 4월 이후 홈 무패이자 스페인 클럽전 UCL 9경기 무패(8승 1무)예요. 지난 시즌 8강에서도 레알을 3-0, 2-1로 잡았어요.","gapReason":"아스널은 사카·수비미엔도 결장, 레알은 호드리구 결장에 음바페 출전 의심이라 양 팀 득점원이 모두 불투명해요.","strategy":"이번 회차 최고의 무승부(★★★) 추천 경기! 복식이면 아스널 승·무가 가장 안전해요."},"lineup":{"homeFormation":"4-2-3-1","awayFormation":"4-2-3-1","homeXI":["라야","팀버","살리바","가브리에우","인카피에","라이스","메리노","마두에케","외데고르","에제","요케레스"],"awayXI":["쿠르투아","발베르데","뤼디거","하위선","쿠쿠레야","카마빙가","추아메니","디오만데","벨링엄","귈레르","비니시우스"],"absences":{"home":{"out":[{"name":"부카요 사카","pos":"RW","importance":"핵심 주전","reason":"허벅지 부상(12/20 복귀 예정)","rating":8.5},{"name":"마르틴 수비멘디","pos":"DM","importance":"주전","reason":"햄스트링(12/13 복귀 예정)","rating":7.5}],"doubt":[{"name":"마르틴 외데고르","pos":"AM","importance":"핵심 주전","reason":"병증(선발 예상·출전 의심)","rating":8.5}]},"away":{"out":[{"name":"호드리구","pos":"RW","importance":"주전","reason":"십자인대 부상","rating":8.0},{"name":"라울 아센시오","pos":"CB","importance":"로테이션","reason":"정강이 부상","rating":6.5}],"doubt":[{"name":"킬리안 음바페","pos":"ST","importance":"핵심 주전","reason":"왼쪽 허벅지(출전 의심)","rating":9.5},{"name":"이브라힘 코나테","pos":"CB","importance":"주전","reason":"종아리(팀 훈련 복귀)","rating":7.5}]}},"src":"thefalse9 12/8 · RotoWire 12/7 · Sports Mole 12/7","note":"레알 추아메니는 라리가 퇴장이지만 UCL 출전 가능","homeRatings":[8.0,8.0,8.5,8.0,7.5,8.5,7.5,7.5,8.5,8.0,8.0],"awayRatings":[9.0,8.5,8.0,8.0,7.5,8.0,8.0,8.0,9.0,8.0,9.0],"homeAvgRating":8.0,"awayAvgRating":8.27,"ratingNote":"1~10 평점 · 2026-27 현재 위상·폼 기준 분석가 평가"},"recentStats":{"home":{"recent":["1-1 무(토트넘)","1-1 무(브렌트퍼드)","2-2 무(맨시티)","1-1 무(도르트문트)","2-2 무(뉴캐슬)"],"xg":"2.34","xga":"1.22","xgNote":"UCL 5경기 평균 · 합계 xG 11.7 / xGA 6.1 · The90Pro"},"away":{"recent":["1-1 무(아틀레틱)","4-0 승(레알소시에다드)","1-2 패(알라베스)","5-1 승(PSV)","2-1 승(셀타)"],"xg":"3.36","xga":"1.46","xgNote":"UCL 5경기 평균 · 합계 xG 16.8 / xGA 7.3 · The90Pro"}},"homeAwaySplit":{"homeRecord":"UCL 홈 1승 1무 0패 · 4득 1실","homeNote":"에미레이츠 2경기 릴 3-0·도르트문트 1-1. 홈 13경기 무패(10승 3무)","awayRecord":"UCL 원정 2승 0무 0패 · 7득 5실","awayNote":"원정 2경기 전승(경기당 3.5득점·2.5실점). 리그 원정 6승 1무 2패","src":"Statosphere·ESPN·TipsterGrid·SportBot 12/7~8 (UCL 26/27 홈/원정 기준)"},"oddsCompare":{"open":[1.917,3.89,3.55],"current":[2.15,4.17,3.07],"openImplied":[49.2,24.2,26.6],"currentImplied":[45.1,23.3,31.6],"trend":"홈 승 확률 49.2% → 45.1% (-4.1%p) · 원정 쪽으로 라인 이동","marketImplied":[43,24,33],"src":"Pinnacle 1X2 개장(11/25 22:34 UK 첫 기록) → 12/8 현재 · oddshistory.io"},"modelProb":[39.3,21.6,39.1],"predictedScore":"2-1","expectedGoals":[2.04,2.21],"modelNote":"Poisson(xG·홈/원정·결장) 60% + 시장 40% · 최근 UCL 5경기 xG/xGA · 기대득점 2.04-2.21","drawModel":{"prob":30.9,"marketDraw":24,"recentDraws":6,"factors":"시장 무승부 24% · 양팀 최근 5경기 무승부 6/10 · xG 차 1.02 · 시장 양면 격차 10%p · 핵심 주전 결장 1명 → +6.9%p 보정"},"riskScore":35.6,"riskReason":"여론·시장 최대 괴리 9.8%p · 무승부 확률 30.9% · 주전 결장 비중 큼 · 개장 대비 홈 승 확률 -4.1%p 이동 · 양팀 최근 5경기 합산 3승","riskLevel":"high","poissonProb":[36.7,20.2,43.1],"topScores":[{"score":"2-2","prob":7.3},{"score":"1-2","prob":7.2},{"score":"2-1","prob":6.6}],"poissonXg":{"lambdaH":2.037,"lambdaA":2.21}},{"id":11,"time":"12.10 05:00","home":"도르트문트","away":"인테르","homeSub":"분데스 1위 · UCL 10점","awaySub":"세리에A 3위 · UCL 9점","type":"tight","badge":"⚖️ 홈 강세 접전","pub":[35.4,31.2,33.4],"mkt":[38,26,36],"rec":["승"],"recText":"추천: 승 ★★ (대안 무)","note":"<b>도르트문트</b> UCL 홈 최근 11경기 1패. <b>인테르</b> 바스토니·찰하노을루·아우구스투 결장 + 직전 4-4 난타전.","form":"도르트문트 D W W L W · 인테르 D W D W L(14G 21실점)","absences":"도르트문트: 이나시우·카바·레지아니 / 인테르: 바스토니·찰하노을루·아우구스투","deepDive":{"rankMotivation":"도르트문트(10점)와 인테르(9점) 모두 직행권 진입을 위해 꺾여선 안 되는 경기예요.","h2h":"도르트문트는 UCL 홈 최근 11경기 1패로 극강이에요(그 1패가 지난 시즌 인테르전 0-2).","gapReason":"인테르는 바스토니·찰하노을루·카를루스 아우구스투가 빠졌고 직전 경기 4-4 난타전으로 수비가 헐거워졌어요.","strategy":"도르트문트 홈 강세 + 인테르 핵심 이탈을 믿고 승(★★)을 우선 보되, 무승부도 열려 있어요."},"lineup":{"homeFormation":"3-4-2-1","awayFormation":"3-5-2","homeXI":["코벨","가두","슐로터베크","안톤","리예르손","은메차","페르만","스벤손","벨링엄","바이어","귀라시"],"awayXI":["J. 마르티네스","파바르","아칸지","비섹","스펜스","바렐라","수치치","미키타리안","디마르코","라우타로","튀람"],"absences":{"home":{"out":[{"name":"엠레 잔","pos":"DM","importance":"주전","reason":"장기 부상","rating":7.0},{"name":"콘스탄텔리아스","pos":"AM","importance":"로테이션","reason":"장기 부상","rating":7.0},{"name":"곤살루 이나시우","pos":"CB","importance":"주전","reason":"무릎 부상","rating":6.5}],"doubt":[{"name":"스벤손","pos":"RB","importance":"로테이션","reason":"고관절 통증","rating":6.5},{"name":"카레차스","pos":"AM","importance":"백업","reason":"발목 부상","rating":6.5},{"name":"발데마르 안톤","pos":"CB","importance":"주전","reason":"병증(선발 예상)","rating":7.5},{"name":"율리안 리예르손","pos":"RB","importance":"주전","reason":"병증(선발 예상)","rating":7.0}]},"away":{"out":[{"name":"알레산드로 바스토니","pos":"CB","importance":"핵심 주전","reason":"부상","rating":8.0},{"name":"하칸 찰하노을루","pos":"DM","importance":"핵심 주전","reason":"부상","rating":8.0},{"name":"카를루스 아우구스투","pos":"LB","importance":"로테이션","reason":"종아리 부상","rating":6.5}],"doubt":[{"name":"얀 비섹","pos":"CB","importance":"주전","reason":"막 복귀(선발 예상)","rating":7.5}]}},"src":"linterista 12/8 · tuttospor 12/8 · Sports Mole 12/7","note":"인테르는 에스포지토 대신 라우타로-튀람 선발 전망(매체별 차이)","homeRatings":[7.5,7.0,8.0,7.5,7.0,7.5,7.0,6.5,7.5,7.5,7.5],"awayRatings":[7.5,7.5,8.0,7.5,7.0,7.5,7.5,8.0,8.0,8.5,8.0],"homeAvgRating":7.32,"awayAvgRating":7.73,"ratingNote":"1~10 평점 · 2026-27 현재 위상·폼 기준 분석가 평가"},"recentStats":{"home":{"recent":["1-0 승(샬케)","2-5 패(프랑크푸르트)","1-2 패(레버쿠젠)","1-1 무(아스널)","1-0 승(글라트바흐)"],"xg":"2.24","xga":"1.54","xgNote":"UCL 5경기 평균 · 합계 xG 11.2 / xGA 7.7 · The90Pro"},"away":{"recent":["4-4 무(프로시노네)","1-0 승(제노아)","4-0 승(제노아)","2-0 승(슈투트가르트)","4-4 무(아탈란타)"],"xg":"2.24","xga":"2.06","xgNote":"UCL 5경기 평균 · 합계 xG 11.2 / xGA 10.3 · The90Pro"}},"homeAwaySplit":{"homeRecord":"UCL 홈 2승 0무 0패 · 5득 3실","homeNote":"지그날 이두나 2경기 베티스 2-1·비야레알 3-2. 홈 2연승","awayRecord":"UCL 원정 1승 0무 1패 · 4득 2실","awayNote":"원정 페예노르트 3-0 승·레알 1-2 패. 원정 수비는 단단","src":"Statosphere·ESPN·TipsterGrid·SportBot 12/7~8 (UCL 26/27 홈/원정 기준)"},"oddsCompare":{"open":[2.52,3.69,2.56],"current":[2.5,3.88,2.68],"openImplied":[37.5,25.6,36.9],"currentImplied":[38.8,25.0,36.2],"trend":"홈 승 확률 37.5% → 38.8% (+1.3%p) · 홈 쪽으로 자금 유입","marketImplied":[38,26,36],"src":"Pinnacle 1X2 개장(11/25 22:34 UK 첫 기록) → 12/8 현재 · oddshistory.io"},"modelProb":[46.0,22.2,31.8],"predictedScore":"2-1","expectedGoals":[2.35,1.76],"modelNote":"Poisson(xG·홈/원정·결장) 60% + 시장 40% · 최근 UCL 5경기 xG/xGA · 기대득점 2.35-1.76","drawModel":{"prob":29.4,"marketDraw":26,"recentDraws":3,"factors":"시장 무승부 26% · 양팀 최근 5경기 무승부 3/10 · xG 차 0.00 · 시장 양면 격차 2%p · 핵심 주전 결장 2명 → +3.4%p 보정"},"riskScore":29.3,"riskReason":"여론·시장 최대 괴리 5.2%p · 무승부 확률 29.4% · 주전 결장 비중 큼 · 모형·시장 홈 확률 +8.0%p 차","riskLevel":"medium","poissonProb":[50.9,19.9,29.2],"topScores":[{"score":"2-1","prob":8.1},{"score":"2-2","prob":7.1},{"score":"1-1","prob":6.9}],"poissonXg":{"lambdaH":2.346,"lambdaA":1.756}},{"id":12,"time":"12.10 05:00","home":"PSV","away":"AT마드리드","homeSub":"네덜란드 1위 · UCL 4점","awaySub":"라리가 · UCL 7점","type":"upset","badge":"🔥 최대 이변 3순위","pub":[15.9,19.1,65.0],"mkt":[28,24,48],"rec":["승","무"],"recText":"추천: PSV 승무 (무 ★★)","note":"<b>AT마드</b> UCL 원정 최근 7경기 1승·주말 5-6 패·룩만/쇨로트 결장. <b>PSV</b> 리그 1위 5연승(단 5명 결장).","form":"PSV 최근 5전 전승(15G 50골) · AT마드 UCL 원정 1승3무3패","absences":"PSV: 미야난스·스하우턴 등 5명 / AT마드: 룩만·쇨로트(시메오네 의심)","deepDive":{"rankMotivation":"PSV(4점)는 탈락 위기 총력전, AT마드리드(7점)는 원정 부진 탈출이 과제예요.","h2h":"AT마드리드는 UCL 원정 최근 7경기 1승(1승 3무 3패)이고 주말 베티스전 5-6으로 무너졌어요. PSV는 최근 5전 전승(15G 50골) 화력이에요.","gapReason":"여론 65%가 AT마드리드를 찍었지만 시장은 48%로 봐요. 단, PSV도 5명 결장이라 일방적 패배보단 무·승이 유력해요.","strategy":"최대 이변 3순위! PSV 승·무 복식이 가장 값어치 높아요."},"lineup":{"homeFormation":"4-4-2","awayFormation":"4-4-2","homeXI":["코바르시","데스트","헤이르트라위다","오비스포","코스티치","페리시치","바너","사노","판 보멜","틸","페피"],"awayXI":["오블라크","요렌테","르 노르망","한츠코","그리말도","시메오네","코케","바리오스","바에나","다비드","알바레스"],"absences":{"home":{"out":[{"name":"스벤 미이난스","pos":"AM","importance":"핵심 주전","reason":"연내 복귀 불가(10골 6도움)","rating":7.0},{"name":"예르디 스하우턴","pos":"DM","importance":"주전","reason":"인대 부상","rating":6.5},{"name":"알라산 플레아","pos":"ST","importance":"로테이션","reason":"부상","rating":6.5},{"name":"나갈로","pos":"CB","importance":"로테이션","reason":"부상","rating":6.0},{"name":"마우루 주니오르","pos":"LB","importance":"로테이션","reason":"부상","rating":6.0},{"name":"우아이사","pos":"LW","importance":"백업","reason":"부상","rating":6.0}],"doubt":[]},"away":{"out":[{"name":"아데몰라 룩만","pos":"LW","importance":"주전","reason":"부상","rating":7.5},{"name":"알렉산더 쇨로트","pos":"ST","importance":"로테이션","reason":"부상","rating":7.5}],"doubt":[]}},"src":"Sports Mole 12/7 · roundtable 12/8 · FotMob 12/8","homeRatings":[7.0,7.0,6.5,6.5,7.0,7.5,6.5,7.0,7.5,7.0,6.5],"awayRatings":[8.5,7.5,7.5,8.0,7.5,7.0,8.0,7.0,7.5,7.5,8.5],"homeAvgRating":6.91,"awayAvgRating":7.68,"ratingNote":"1~10 평점 · 2026-27 현재 위상·폼 기준 분석가 평가"},"recentStats":{"home":{"recent":["2-1 승(AZ)","4-0 승(고어헤드)","1-5 패(레알)","4-1 승(NEC)","5-2 승(캄뷔르)"],"xg":"1.64","xga":"2.12","xgNote":"UCL 5경기 평균 · 합계 xG 8.2 / xGA 10.6 · The90Pro"},"away":{"recent":["5-6 패(베티스)","1-2 패(바르사)","3-2 승(엘체)","2-0 승(비킹)","3-0 승(헤타페)"],"xg":"1.30","xga":"1.32","xgNote":"UCL 5경기 평균 · 합계 xG 6.5 / xGA 6.6 · The90Pro"}},"homeAwaySplit":{"homeRecord":"UCL 홈 0승 1무 1패 · 2득 3실","homeNote":"필립스 2경기 샤흐타르 1-1·클뤼브뤼헤 1-2. 홈 무승","awayRecord":"UCL 원정 0승 1무 1패 · 2득 3실","awayNote":"원정 2경기 1무 1패(경기당 1.0득점·1.5실점). 원정 xG 0.90으로 낮음","src":"Statosphere·ESPN·TipsterGrid·SportBot 12/7~8 (UCL 26/27 홈/원정 기준)"},"oddsCompare":{"open":[3.27,4.23,1.934],"current":[3.36,4.22,2.01],"openImplied":[28.9,22.3,48.8],"currentImplied":[28.8,23.0,48.2],"trend":"홈 승 확률 28.9% → 28.8% (-0.1%p)로 사실상 보합","marketImplied":[28,24,48],"src":"Pinnacle 1X2 개장(11/25 22:34 UK 첫 기록) → 12/8 현재 · oddshistory.io"},"modelProb":[33.0,23.5,43.5],"predictedScore":"1-2","expectedGoals":[1.57,1.67],"modelNote":"Poisson(xG·홈/원정·결장) 60% + 시장 40% · 최근 UCL 5경기 xG/xGA · 기대득점 1.57-1.67","drawModel":{"prob":21.0,"marketDraw":24,"recentDraws":0,"factors":"시장 무승부 24% · 양팀 최근 5경기 무승부 0/10 · xG 차 0.34 · 시장 양면 격차 20%p · 핵심 주전 결장 1명 → -3.0%p 보정"},"riskScore":31.1,"riskReason":"여론·시장 최대 괴리 17.0%p · 주전 결장 비중 큼 · 원정 여론 과열 +17.0%p","riskLevel":"high","poissonProb":[36.3,23.3,40.4],"topScores":[{"score":"1-1","prob":10.3},{"score":"1-2","prob":8.6},{"score":"2-1","prob":8.1}],"poissonXg":{"lambdaH":1.571,"lambdaA":1.667}},{"id":13,"time":"12.10 05:00","home":"슈투트가르트","away":"릴OSC","homeSub":"분데스 12위 · UCL 7점","awaySub":"리그1 6위 · UCL 4점","type":"upset","badge":"🔥 여론 10%p 과열","pub":[63.4,21.3,15.3],"mkt":[53,23,24],"rec":["승"],"recText":"추천: 승 ★★ (무 리스크 있음)","note":"<b>슈투트가르트</b> UCL 홈 6경기 무패이나 주말 2-5 패·수비 4명 이탈. <b>릴</b> 5차전 바이에른 2-1 승, 수비 3명 결장.","form":"슈투트 주말 2-5 패 · 릴 W W L L D","absences":"슈투트: 샤보·슈팔트(미텔슈테트·옐치 의심) / 릴: 니안주·티아구 산투스·이감안","deepDive":{"rankMotivation":"슈투트가르트(7점)는 플레이오프 굳히기, 릴(4점·29위)은 이겨야 사는 경기예요.","h2h":"슈투트가르트는 UCL 홈 6경기 무패(5승 1무)지만 주말 리그에서 2-5로 대패했고 수비 4명이 이탈했어요. 릴은 5차전에서 바이에른을 2-1로 잡았어요.","gapReason":"여론(63.4%)이 시장(53%)보다 10.4%p 더 슈투트가르트에 쏠려 있어요.","strategy":"슈투트 승이 기본이지만 수비 이탈 변수 때문에 무승부 리스크가 꽤 커요."},"lineup":{"homeFormation":"3-4-2-1","awayFormation":"4-3-3","homeXI":["자이멘","자케스","알-다킬","헨드릭스","바그노만","카라조르","슈틸러","퓌리히","엘 카누스","운다프","데미로비치"],"awayXI":["외제르","고피","은고이","알렉산드루","베르동크","앙드레","벤탈레브","무카우","하랄드손","우에다","음바페"],"absences":{"home":{"out":[{"name":"제프 샤보","pos":"CB","importance":"주전","reason":"허벅지 부상","rating":6.0},{"name":"슈팔트","pos":"CB","importance":"로테이션","reason":"고관절 부상","rating":6.0},{"name":"옐치","pos":"CB","importance":"주전","reason":"근육 부상","rating":6.0},{"name":"디엘","pos":"LW","importance":"로테이션","reason":"장기 부상","rating":6.5},{"name":"자가두","pos":"CB","importance":"로테이션","reason":"스쿼드 제외","rating":6.0},{"name":"스테르기우","pos":"RB","importance":"로테이션","reason":"스쿼드 제외","rating":6.0}],"doubt":[{"name":"막시밀리안 미텔슈테트","pos":"LB","importance":"주전","reason":"근육 부상(출전 의심)","rating":7.0}]},"away":{"out":[{"name":"이감안","pos":"ST","importance":"주전","reason":"십자인대 부상","rating":7.0},{"name":"니안주","pos":"CB","importance":"주전","reason":"다리 부상","rating":6.5},{"name":"티아구 산투스","pos":"RB","importance":"주전","reason":"십자인대 부상(시즌 아웃)","rating":6.0}],"doubt":[]}},"src":"Sports Mole 12/7 · lineupstoday 12/7 · WhoScored","homeRatings":[6.5,6.5,6.5,6.5,7.0,6.5,7.5,7.5,7.5,7.5,7.5],"awayRatings":[7.0,6.5,6.5,7.0,6.5,6.5,7.0,6.5,6.5,7.0,7.5],"homeAvgRating":7.0,"awayAvgRating":6.77,"ratingNote":"1~10 평점 · 2026-27 현재 위상·폼 기준 분석가 평가"},"recentStats":{"home":{"recent":["2-5 패(엘버스베르크)","2-1 승(디나모 드레스덴)","2-2 무(프랑크푸르트)","0-2 패(인테르)","0-0 무(샬케)"],"xg":"1.86","xga":"1.18","xgNote":"UCL 5경기 평균 · 합계 xG 9.3 / xGA 5.9 · The90Pro"},"away":{"recent":["1-1 무(오세르)","1-2 패(르망)","2-1 승(바이에른)","0-1 패(리옹)","2-1 승(렌)"],"xg":"1.18","xga":"1.34","xgNote":"UCL 5경기 평균 · 합계 xG 5.9 / xGA 6.7 · The90Pro"}},"homeAwaySplit":{"homeRecord":"UCL 홈 1승 1무 0패 · 4득 2실","homeNote":"MHP 아레나 2경기 비킹 3-1·AT마드리드 1-1. 홈 무패","awayRecord":"UCL 원정 0승 1무 1패 · 0득 3실","awayNote":"원정 2경기 보도 0-0·아스널 0-3. 원정 무득점","src":"Statosphere·ESPN·TipsterGrid·SportBot 12/7~8 (UCL 26/27 홈/원정 기준)"},"oddsCompare":{"open":[1.675,4.31,4.25],"current":[1.833,4.19,4.03],"openImplied":[56.1,21.8,22.1],"currentImplied":[52.8,23.1,24.0],"trend":"홈 승 확률 56.1% → 52.8% (-3.3%p) · 원정 쪽으로 라인 이동","marketImplied":[53,23,24],"src":"Pinnacle 1X2 개장(11/25 22:34 UK 첫 기록) → 12/8 현재 · oddshistory.io"},"modelProb":[52.6,23.2,24.2],"predictedScore":"1-0","expectedGoals":[1.77,1.13],"modelNote":"Poisson(xG·홈/원정·결장) 60% + 시장 40% · 최근 UCL 5경기 xG/xGA · 기대득점 1.77-1.13","drawModel":{"prob":23.3,"marketDraw":23,"recentDraws":3,"factors":"시장 무승부 23% · 양팀 최근 5경기 무승부 3/10 · xG 차 0.68 · 시장 양면 격차 29%p · 핵심 주전 결장 0명 → +0.3%p 보정"},"riskScore":28.8,"riskReason":"여론·시장 최대 괴리 10.4%p · 주전 결장 비중 큼 · 개장 대비 홈 승 확률 -3.3%p 이동 · 양팀 최근 5경기 합산 3승 · 홈 여론 과열 +10.4%p","riskLevel":"medium","poissonProb":[52.3,23.5,24.2],"topScores":[{"score":"1-1","prob":11.0},{"score":"1-0","prob":9.8},{"score":"2-1","prob":9.8}],"poissonXg":{"lambdaH":1.768,"lambdaA":1.128}},{"id":14,"time":"12.10 05:00","home":"LASK","away":"페네르바흐체","homeSub":"오스트리아 3위 · UCL 6점","awaySub":"튀르키예 · UCL 8점","type":"tight","badge":"⚖️ 홈 텃세 접전","pub":[23.4,28.0,48.6],"mkt":[33,25,41],"rec":["무"],"recText":"추천: 무 ★★ / 강수 승(LASK)","note":"<b>LASK</b> 유럽 홈 18경기 3패(8승7무)·리그 3위 상승세. <b>페네르</b> 원정 기복·아센시오 결장.","form":"LASK 최근 6경기 4승1무1패 · 페네르 리그 원정 3승3무2패","absences":"페네르바흐체: 아센시오(무릎) 결장","deepDive":{"rankMotivation":"LASK(6점)와 페네르바흐체(8점)의 플레이오프권 순위 싸움이에요.","h2h":"LASK는 유럽대회 홈 최근 18경기 3패(8승 7무)로 홈 텃세가 대단해요. 페네르는 원정 득점력이 떨어지고 아센시오가 빠져요.","gapReason":"여론은 페네르(48.6%) 우세지만 시장은 33:25:41로 훨씬 팽팽하게 봐요.","strategy":"무승부(★★) 가치가 매우 높고, 강수를 둔다면 LASK 홈 승까지 노릴 만해요."},"lineup":{"homeFormation":"3-5-2","awayFormation":"4-2-3-1","homeXI":["융비르트","음부얌바","토르니치","프레클턴","요르겐센","보하르데","류비치치","호르바트","디방고","크리스토프 랑","아데니란"],"awayXI":["에데르송","세메두","슈크리니아르","오퐁","브라운","위크셰크","캉테","아이든","그린우드","악튀르코을루","무리키"],"absences":{"home":{"out":[{"name":"안드레스 안드라데","pos":"CB","importance":"주전","reason":"발목 부상(약 1주)","rating":6.5},{"name":"라미즈 아라카테","pos":"ST","importance":"로테이션","reason":"무릎 십자인대(장기)","rating":6.0}],"doubt":[{"name":"루카스 융비르트","pos":"GK","importance":"핵심 주전","reason":"허벅지(선발 예상·출전 의심)","rating":6.5}]},"away":{"out":[{"name":"마르코 아센시오","pos":"AM","importance":"주전","reason":"무릎 부상(연내 복귀 불가)","rating":7.0}],"doubt":[{"name":"디우프","pos":"LW","importance":"로테이션","reason":"근육 부상(출전 의심)","rating":6.5}]}},"src":"Sports Mole 12/7 · Daily Sabah 12/8 · The Stats Zone 12/7 · FotMob 12/8","homeRatings":[6.5,6.5,6.0,6.5,6.5,6.0,6.5,6.5,6.5,7.0,6.5],"awayRatings":[7.5,7.0,7.5,7.5,6.5,7.0,7.5,6.5,7.5,7.5,7.5],"homeAvgRating":6.45,"awayAvgRating":7.23,"ratingNote":"1~10 평점 · 2026-27 현재 위상·폼 기준 분석가 평가"},"recentStats":{"home":{"recent":["1-0 승(라피드 빈)","1-1 무(잘츠부르크)","0-1 패(뵈되/글림트)","2-1 승(하르트베르크)","4-2 승(리트)"],"xg":"1.74","xga":"1.98","xgNote":"UCL 5경기 평균 · 합계 xG 8.7 / xGA 9.9 · The90Pro"},"away":{"recent":["2-2 무(바샥셰히르)","3-0 승(에르주룸스포르)","1-0 승(샤흐타르)","2-2 무(코자엘리스포르)","5-0 승(초룸)"],"xg":"1.58","xga":"1.50","xgNote":"UCL 5경기 평균 · 합계 xG 7.9 / xGA 7.5 · The90Pro"}},"homeAwaySplit":{"homeRecord":"UCL 홈 1승 0무 1패 · 7득 6실","homeNote":"라이파이젠 2경기 슬로반 4-0·리버풀 3-6. 홈 10경기 평균 2.9득점·1.9실점","awayRecord":"UCL 원정 1승 0무 1패 · 1득 6실","awayNote":"원정 샤흐타르 1-0 승·빌라 0-6 참패. 원정 10경기 평균 1.8득점·1.3실점","src":"Statosphere·ESPN·TipsterGrid·SportBot 12/7~8 (UCL 26/27 홈/원정 기준)"},"oddsCompare":{"open":[2.56,3.61,2.57],"current":[2.89,3.78,2.38],"openImplied":[37.0,26.2,36.8],"currentImplied":[33.6,25.7,40.8],"trend":"홈 승 확률 37.0% → 33.6% (-3.4%p) · 원정 쪽으로 라인 이동","marketImplied":[33,25,41],"src":"Pinnacle 1X2 개장(11/25 22:34 UK 첫 기록) → 12/8 현재 · oddshistory.io"},"modelProb":[36.7,23.4,39.9],"predictedScore":"1-2","expectedGoals":[1.75,1.74],"modelNote":"Poisson(xG·홈/원정·결장) 60% + 시장 40% · 최근 UCL 5경기 xG/xGA · 기대득점 1.75-1.74","drawModel":{"prob":28.0,"marketDraw":25,"recentDraws":3,"factors":"시장 무승부 25% · 양팀 최근 5경기 무승부 3/10 · xG 차 0.16 · 시장 양면 격차 8%p · 핵심 주전 결장 0명 → +3.0%p 보정"},"riskScore":25.4,"riskReason":"여론·시장 최대 괴리 9.6%p · 무승부 확률 28.0% · 개장 대비 홈 승 확률 -3.4%p 이동","riskLevel":"medium","finalCombo":{"summary":"본선 32조합(32,000원) 기준 · 16조합은 2경기에서 '무'를 덜어내고, 단통은 14경기 1픽","options":[{"key":"c32","label":"32조합 · 32,000원","picks":{"1":["승"],"2":["승","무"],"3":["승"],"4":["승","무"],"5":["승"],"6":["무"],"7":["승","무"],"8":["무"],"9":["패"],"10":["승","무"],"11":["승"],"12":["승","무"],"13":["승"],"14":["무"]},"note":"추천 복식 5곳 유지 · 적중 시 1등 도전"},{"key":"c16","label":"16조합 · 16,000원","picks":{"1":["승"],"2":["승"],"3":["승"],"4":["승","무"],"5":["승"],"6":["무"],"7":["승","무"],"8":["무"],"9":["패"],"10":["승","무"],"11":["승"],"12":["승","무"],"13":["승"],"14":["무"]},"note":"2경기 '무' 제외(시장 확률 가장 낮은 보험 픽)"},{"key":"single","label":"단통 14경기 · 1,000원","picks":{"1":["승"],"2":["승"],"3":["승"],"4":["승"],"5":["승"],"6":["무"],"7":["승"],"8":["무"],"9":["패"],"10":["승"],"11":["승"],"12":["승"],"13":["승"],"14":["무"]},"note":"전 경기 1픽 · 소액 재미용"}],"reasoning":[{"id":1,"picks":["승"],"why":"비킹 홈 1승1무(7득 4실)·페예노르트 원정 2패(1득 6실)에 결장 6명. 시장 42%로 홈 우위지만 여론 54.6%는 과열 → 단일 승","riskLevel":"high"},{"id":2,"picks":["승","무"],"why":"여론 65.1% vs 시장 50%(+15.1%p) 과열에 라민 야말·페드리 결장. 그래도 바르사 홈 2승(8득 1실)이라 승 축에 무 보험","riskLevel":"high"},{"id":3,"picks":["승"],"why":"로마 홈 7득점·스포르팅 원정 3득 0실. 시장 64% vs 여론 67.2%로 괴리가 작아 단일 승으로 조합을 지킴","riskLevel":"medium"},{"id":4,"picks":["승","무"],"why":"여론 73.0%가 PSG에 쏠렸지만 시장은 50%. 빌라 홈 2승(9득 1실)·PSG 원정 2승(10득 2실)이라 역방향 승+무 복식","riskLevel":"high"},{"id":5,"picks":["승"],"why":"맨유 홈 2승(7득 2실)·라이프치히 원정 0승1무2패(3득 8실). 시장 49%로 홈 우위 → 단일 승","riskLevel":"medium"},{"id":6,"picks":["무"],"why":"나폴리 홈 1승1패·브뤼헤 원정 2승으로 홈 우위가 아니야. 시장 54%가 홈에 쏠린 틈을 무 단일로","riskLevel":"medium"},{"id":7,"picks":["승","무"],"why":"여론 56.0%가 갈라타사라이에 몰렸지만 시장은 36/27/37 접전. AEK 홈 1승1패·갈라타사라이 원정 1승1패 → 승+무 복식","riskLevel":"high"},{"id":8,"picks":["무"],"why":"시장 36/25/39 초접전에 베티스 홈 2승·코모 원정 1승1패(11득 4실). 무승부 확률 높아 무 단일","riskLevel":"medium"},{"id":9,"picks":["패"],"why":"슬로반 홈 0득 5실·샤흐타르 원정 0승1무1패. 시장 58% 원정 우위 → 원정 승(패) 단일","riskLevel":"medium"},{"id":10,"picks":["승","무"],"why":"아스널 홈 1승1무(4득 1실)·레알 원정 2승(7득 5실). 시장 43/24/33 접전이라 홈 승+무 복식","riskLevel":"high"},{"id":11,"picks":["승"],"why":"도르트문트 홈 2승(5득 3실)·인테르 원정 1승1패. 시장 38/26/36에서 홈 1%p 우위 → 단일 승","riskLevel":"medium"},{"id":12,"picks":["승","무"],"why":"여론 65.0%가 AT마드리드에 쏠렸지만 시장 48%. PSV 홈 0승1무1패·AT 원정 0승1무1패로 어느 쪽도 못 믿어 승+무","riskLevel":"high"},{"id":13,"picks":["승"],"why":"슈투트가르트 홈 1승1무(4득 2실)·릴 원정 0득 3실. 여론 63.4% vs 시장 53%로 10.4%p 과열 → 단일 승","riskLevel":"medium"},{"id":14,"picks":["무"],"why":"LASK 홈 1승1패(7득 6실)·페네르바흐체 원정 1승1패(1득 6실). 시장 33/25/41로 팽팽해 무 단일","riskLevel":"medium"}]},"poissonProb":[39.2,22.4,38.4],"topScores":[{"score":"1-1","prob":9.3},{"score":"2-1","prob":8.2},{"score":"1-2","prob":8.1}],"poissonXg":{"lambdaH":1.754,"lambdaA":1.735}}],"history":[{"round":73,"date":"26.12.05 마감 · 12.07 발표","prize":"1등 이월 (0명) · 이월금 5억 3,658만 원","detail":"총 발매 21.46억 원 · 2등 2명(각 1억 731만 원) · 3등 32명(335만 원)","summary":"승 5 · 무 5 · 패 4 | 무승부 5경기 + 헐시티·선덜랜드·베티스 원정 이변 속출로 1등 이월!","matches":[{"id":1,"home":"A빌라","away":"크리스털","score":"3:3","result":"무","tag":"난타전 무"},{"id":2,"home":"본머스","away":"헐시티","score":"0:2","result":"패","tag":"🔥 이변"},{"id":3,"home":"리즈U","away":"입스위치","score":"2:1","result":"승","tag":""},{"id":4,"home":"맨체스U","away":"코번트리","score":"3:1","result":"승","tag":""},{"id":5,"home":"라요바예","away":"레반테","score":"2:1","result":"승","tag":""},{"id":6,"home":"비야레알","away":"소시에다","score":"3:1","result":"승","tag":""},{"id":7,"home":"브렌트퍼","away":"맨체스C","score":"1:1","result":"무","tag":"🔥 이변 무"},{"id":8,"home":"오사수나","away":"엘체","score":"2:0","result":"승","tag":""},{"id":9,"home":"에버턴","away":"풀럼","score":"2:2","result":"무","tag":""},{"id":10,"home":"뉴캐슬U","away":"선덜랜드","score":"0:1","result":"패","tag":"🔥 이변"},{"id":11,"home":"A빌바오","away":"레알마드","score":"1:1","result":"무","tag":"🔥 이변 무"},{"id":12,"home":"토트넘","away":"아스널","score":"1:1","result":"무","tag":"더비 무"},{"id":13,"home":"헤타페","away":"발렌시아","score":"0:3","result":"패","tag":""},{"id":14,"home":"AT마드","away":"베티스","score":"5:6","result":"패","tag":"🔥 11골 난타"}]},{"round":72,"date":"26.11.28 마감 · 11.30 발표","prize":"1등 1명 (4억 7,983만 원)","detail":"총 발매 19.19억 원 · 2등 61명(314만 원) · 3등 907명(10만 원)","summary":"승 1 · 무 4 · 패 9 | 홈 승이 단 1경기(리즈U)뿐인 역대급 원정 강세 회차!","matches":[{"id":1,"home":"리즈U","away":"코번트리","score":"3:0","result":"승","tag":"유일한 승"},{"id":2,"home":"맨체스U","away":"브렌트퍼","score":"0:4","result":"패","tag":"🔥 대참패"},{"id":3,"home":"말라가","away":"A빌바오","score":"3:4","result":"패","tag":""},{"id":4,"home":"입스위치","away":"A빌라","score":"2:2","result":"무","tag":""},{"id":5,"home":"엘체","away":"AT마드","score":"2:3","result":"패","tag":""},{"id":6,"home":"에버턴","away":"리버풀","score":"1:1","result":"무","tag":"🔥 더비 무"},{"id":7,"home":"발렌시아","away":"오사수나","score":"1:1","result":"무","tag":""},{"id":8,"home":"브라이턴","away":"뉴캐슬U","score":"0:1","result":"패","tag":""},{"id":9,"home":"크리스털","away":"헐시티","score":"2:3","result":"패","tag":"🔥 이변"},{"id":10,"home":"풀럼","away":"본머스","score":"1:2","result":"패","tag":""},{"id":11,"home":"선덜랜드","away":"토트넘","score":"0:2","result":"패","tag":""},{"id":12,"home":"아스널","away":"맨체스C","score":"2:2","result":"무","tag":"빅매치 무"},{"id":13,"home":"셀타비고","away":"비야레알","score":"1:2","result":"패","tag":""},{"id":14,"home":"소시에다","away":"세비야","score":"2:4","result":"패","tag":""}]},{"round":71,"date":"26.11.24 마감 · 11.26 발표","prize":"1등 4명 (각 2억 8,426만 원)","detail":"총 발매 24.53억 원(이월 5.23억 포함) · 2등 119명(206만 원) · 3등 1,904명","summary":"승 6 · 무 3 · 패 5 | UCL 5차전 회차 · 릴의 뮌헨 격파와 맨시티/아스널 무승부가 갈랐다!","matches":[{"id":1,"home":"보되글림","away":"LASK","score":"1:0","result":"승","tag":""},{"id":2,"home":"갈라타사","away":"A빌라","score":"1:0","result":"승","tag":"🔥 이변"},{"id":3,"home":"맨체스C","away":"나폴리","score":"2:2","result":"무","tag":"🔥 이변 무"},{"id":4,"home":"아스널","away":"도르트문","score":"1:1","result":"무","tag":""},{"id":5,"home":"페예노르","away":"포르투","score":"0:1","result":"패","tag":""},{"id":6,"home":"라이프치","away":"RC랑스","score":"3:1","result":"승","tag":""},{"id":7,"home":"슬로반브","away":"베티스","score":"0:2","result":"패","tag":""},{"id":8,"home":"코모1907","away":"AEK아테","score":"1:0","result":"승","tag":""},{"id":9,"home":"슬라프라","away":"비야레알","score":"0:1","result":"패","tag":""},{"id":10,"home":"인테르","away":"슈투트가","score":"2:0","result":"승","tag":""},{"id":11,"home":"스포르CP","away":"맨체스U","score":"2:2","result":"무","tag":""},{"id":12,"home":"클뤼브뤼","away":"리버풀","score":"0:3","result":"패","tag":""},{"id":13,"home":"릴OSC","away":"바이뮌헨","score":"2:1","result":"승","tag":"🔥 대이변"},{"id":14,"home":"SH도네츠","away":"페네르SK","score":"0:1","result":"패","tag":""}]},{"round":70,"date":"26.11.21 마감 · 11.23 발표","prize":"1등 이월 (0명) · 이월금 5억 2,371만 원","detail":"총 발매 20.95억 원 · 2등 10명(각 2,095만 원) · 3등 138명(75.9만 원) · 4등 1,789명(11.7만 원)","summary":"승 8 · 무 3 · 패 3 | 첼시 홈 1-4 참패·라요바예 홈 패배 등으로 1등 0명 이월(5.2억)!","matches":[{"id":1,"home":"A빌라","away":"선덜랜드","score":"0:0","result":"무","tag":""},{"id":2,"home":"본머스","away":"노팅엄F","score":"2:0","result":"승","tag":""},{"id":3,"home":"첼시","away":"리즈U","score":"1:4","result":"패","tag":"🔥 홈 참패"},{"id":4,"home":"코번트리","away":"크리스털","score":"3:2","result":"승","tag":"난타 승"},{"id":5,"home":"토트넘","away":"입스위치","score":"2:0","result":"승","tag":""},{"id":6,"home":"라요바예","away":"발렌시아","score":"0:1","result":"패","tag":"홈 패"},{"id":7,"home":"뉴캐슬U","away":"아스널","score":"2:2","result":"무","tag":"빅매치 무"},{"id":8,"home":"세비야","away":"베티스","score":"1:1","result":"무","tag":"더비 무"},{"id":9,"home":"레알마드","away":"셀타비고","score":"2:1","result":"승","tag":""},{"id":10,"home":"헐시티","away":"브라이턴","score":"2:0","result":"승","tag":""},{"id":11,"home":"라싱산탄","away":"소시에다","score":"3:2","result":"승","tag":"난타 승"},{"id":12,"home":"리버풀","away":"맨체스U","score":"4:0","result":"승","tag":"4골 대승"},{"id":13,"home":"오사수나","away":"말라가","score":"1:0","result":"승","tag":""},{"id":14,"home":"헤타페","away":"AT마드","score":"0:3","result":"패","tag":""}]},{"round":69,"date":"26.11.16 마감 · 11.18 발표","prize":"1등 164명 (각 597만 원)","detail":"총 발매 23.17억 원(이월 3.99억 포함) · 2등 2,662명(8.7만 원) · 3등 19,619명(5,910원) · 4등 83,602명(2,780원)","summary":"승 8 · 무 3 · 패 3 | A매치 회차 — 독일 5-0 대승·카타르 0-1 한국·덴마크 2-3 노르웨이 이변","matches":[{"id":1,"home":"페로제도","away":"몰도바","score":"1:0","result":"승","tag":""},{"id":2,"home":"아이슬란","away":"룩셈부르","score":"3:0","result":"승","tag":""},{"id":3,"home":"에스토니","away":"불가리아","score":"2:1","result":"승","tag":""},{"id":4,"home":"지브롤터","away":"몰타","score":"1:1","result":"무","tag":""},{"id":5,"home":"독일","away":"네덜란드","score":"5:0","result":"승","tag":"5골 대승"},{"id":6,"home":"그리스","away":"세르비아","score":"1:0","result":"승","tag":""},{"id":7,"home":"북마케도","away":"슬로베니","score":"0:3","result":"패","tag":"원정 완승"},{"id":8,"home":"카타르","away":"한국","score":"0:1","result":"패","tag":"원정 승"},{"id":9,"home":"보스니아","away":"루마니아","score":"2:1","result":"승","tag":""},{"id":10,"home":"우크라이","away":"조지아","score":"1:0","result":"승","tag":""},{"id":11,"home":"덴마크","away":"노르웨이","score":"2:3","result":"패","tag":"🔥 이변"},{"id":12,"home":"헝가리","away":"북아일랜","score":"1:1","result":"무","tag":""},{"id":13,"home":"폴란드","away":"스웨덴","score":"1:1","result":"무","tag":""},{"id":14,"home":"아일랜드","away":"코소보","score":"3:0","result":"승","tag":""}]}],"lineupUpdatedAt":"26.12.08 예상 XI 기준","statsUpdatedAt":"26.12.08 최근 5경기·UCL xG 기준","riskSummary":"① ② ④ ⑦ ⑩ ⑫","riskBanner":{"high":[1,2,4,7,10,12],"medium":[3,5,6,8,9,11,13,14],"text":"고위험 6경기(① ② ④ ⑦ ⑩ ⑫) · 중위험 8경기 · 고위험은 복식 또는 제외 권장"},"analyticsUpdatedAt":"26.12.08 18:50 기준 · 배당 Pinnacle 개장~현재, 성적 UCL 26/27","schemaVersion":2,"finalCombo":{"summary":"본선 32조합(32,000원) 기준 · 16조합은 2경기에서 '무'를 덜어내고, 단통은 14경기 1픽","options":[{"key":"c32","label":"32조합 · 32,000원","picks":{"1":["승"],"2":["승","무"],"3":["승"],"4":["승","무"],"5":["승"],"6":["무"],"7":["승","무"],"8":["무"],"9":["패"],"10":["승","무"],"11":["승"],"12":["승","무"],"13":["승"],"14":["무"]},"note":"추천 복식 5곳 유지 · 적중 시 1등 도전"},{"key":"c16","label":"16조합 · 16,000원","picks":{"1":["승"],"2":["승"],"3":["승"],"4":["승","무"],"5":["승"],"6":["무"],"7":["승","무"],"8":["무"],"9":["패"],"10":["승","무"],"11":["승"],"12":["승","무"],"13":["승"],"14":["무"]},"note":"2경기 '무' 제외(시장 확률 가장 낮은 보험 픽)"},{"key":"single","label":"단통 14경기 · 1,000원","picks":{"1":["승"],"2":["승"],"3":["승"],"4":["승"],"5":["승"],"6":["무"],"7":["승"],"8":["무"],"9":["패"],"10":["승"],"11":["승"],"12":["승"],"13":["승"],"14":["무"]},"note":"전 경기 1픽 · 소액 재미용"}],"reasoning":[{"id":1,"picks":["승"],"why":"비킹 홈 1승1무(7득 4실)·페예노르트 원정 2패(1득 6실)에 결장 6명. 시장 42%로 홈 우위지만 여론 54.6%는 과열 → 단일 승","riskLevel":"high"},{"id":2,"picks":["승","무"],"why":"여론 65.1% vs 시장 50%(+15.1%p) 과열에 라민 야말·페드리 결장. 그래도 바르사 홈 2승(8득 1실)이라 승 축에 무 보험","riskLevel":"high"},{"id":3,"picks":["승"],"why":"로마 홈 7득점·스포르팅 원정 3득 0실. 시장 64% vs 여론 67.2%로 괴리가 작아 단일 승으로 조합을 지킴","riskLevel":"medium"},{"id":4,"picks":["승","무"],"why":"여론 73.0%가 PSG에 쏠렸지만 시장은 50%. 빌라 홈 2승(9득 1실)·PSG 원정 2승(10득 2실)이라 역방향 승+무 복식","riskLevel":"high"},{"id":5,"picks":["승"],"why":"맨유 홈 2승(7득 2실)·라이프치히 원정 0승1무2패(3득 8실). 시장 49%로 홈 우위 → 단일 승","riskLevel":"medium"},{"id":6,"picks":["무"],"why":"나폴리 홈 1승1패·브뤼헤 원정 2승으로 홈 우위가 아니야. 시장 54%가 홈에 쏠린 틈을 무 단일로","riskLevel":"medium"},{"id":7,"picks":["승","무"],"why":"여론 56.0%가 갈라타사라이에 몰렸지만 시장은 36/27/37 접전. AEK 홈 1승1패·갈라타사라이 원정 1승1패 → 승+무 복식","riskLevel":"high"},{"id":8,"picks":["무"],"why":"시장 36/25/39 초접전에 베티스 홈 2승·코모 원정 1승1패(11득 4실). 무승부 확률 높아 무 단일","riskLevel":"medium"},{"id":9,"picks":["패"],"why":"슬로반 홈 0득 5실·샤흐타르 원정 0승1무1패. 시장 58% 원정 우위 → 원정 승(패) 단일","riskLevel":"medium"},{"id":10,"picks":["승","무"],"why":"아스널 홈 1승1무(4득 1실)·레알 원정 2승(7득 5실). 시장 43/24/33 접전이라 홈 승+무 복식","riskLevel":"high"},{"id":11,"picks":["승"],"why":"도르트문트 홈 2승(5득 3실)·인테르 원정 1승1패. 시장 38/26/36에서 홈 1%p 우위 → 단일 승","riskLevel":"medium"},{"id":12,"picks":["승","무"],"why":"여론 65.0%가 AT마드리드에 쏠렸지만 시장 48%. PSV 홈 0승1무1패·AT 원정 0승1무1패로 어느 쪽도 못 믿어 승+무","riskLevel":"high"},{"id":13,"picks":["승"],"why":"슈투트가르트 홈 1승1무(4득 2실)·릴 원정 0득 3실. 여론 63.4% vs 시장 53%로 10.4%p 과열 → 단일 승","riskLevel":"medium"},{"id":14,"picks":["무"],"why":"LASK 홈 1승1패(7득 6실)·페네르바흐체 원정 1승1패(1득 6실). 시장 33/25/41로 팽팽해 무 단일","riskLevel":"medium"}]}};
+
+let BOARD = (window.initialData && Array.isArray(window.initialData.matches) && window.initialData.matches.length)
+  ? window.initialData
+  : FALLBACK_BOARD;
+
+const MATCHES = [];
+const ORDER = ["승", "무", "패"];
+const COST_PER_COMBO = 1000;
+const PICK_PREFIX = "betman74_pick_";
+
+/* ───────────────────────────── 저장소 ───────────────────────────── */
+function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
+function lsSet(k, v) { try { localStorage.setItem(k, v); return true; } catch (e) { return false; } }
+function lsDel(k) { try { localStorage.removeItem(k); } catch (e) {} }
+function lsJSON(k, fb) {
+  const raw = lsGet(k);
+  if (!raw) return fb;
+  try { const v = JSON.parse(raw); return v == null ? fb : v; } catch (e) { return fb; }
+}
+function roundNow() { return BOARD.round || 74; }
+function slipKey(r) { return "betman_saved_slip_" + r; }
+function memoKey(id) { return "betman_memo_" + roundNow() + "_" + id; }
+const BUDGET_KEY = "betman_budget";
+
+/* ───────────────────────────── 픽 ───────────────────────────── */
+function getPick(id) {
+  const v = lsJSON(PICK_PREFIX + id, []);
+  return Array.isArray(v) ? v.filter(x => ORDER.indexOf(x) >= 0) : [];
+}
+function setPick(id, arr) {
+  if (!arr.length) lsDel(PICK_PREFIX + id);
+  else lsSet(PICK_PREFIX + id, JSON.stringify(arr));
+}
+function togglePick(id, val) {
+  const cur = getPick(id);
+  const i = cur.indexOf(val);
+  if (i >= 0) cur.splice(i, 1); else cur.push(val);
+  cur.sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+  setPick(id, cur);
+  render();
+  if (activeDetailId !== null) renderDetail(activeDetailId);
+}
+function calcSlip() {
+  let pickedGames = 0, combos = 1;
+  MATCHES.forEach(m => {
+    const p = getPick(m.id);
+    if (p.length) { pickedGames++; combos *= p.length; }
+  });
+  if (!pickedGames) combos = 0;
+  return { pickedGames, combos, cost: combos * COST_PER_COMBO };
+}
+function updateSlipBar() {
+  const { pickedGames, combos, cost } = calcSlip();
+  document.getElementById("slipStatus").textContent =
+    pickedGames === MATCHES.length ? MATCHES.length + " / " + MATCHES.length + "경기 선택 완료!" : pickedGames + " / " + MATCHES.length + "경기 선택 중";
+  const costEl = document.getElementById("slipCost");
+  costEl.textContent = combos.toLocaleString() + "조합 · " + cost.toLocaleString() + "원" + (cost > 100000 ? " (10만 원 초과)" : "");
+  costEl.classList.toggle("over", cost > 100000);
+}
+
+/* ───────────────────────────── 메모 ───────────────────────────── */
+function getMemo(id) { return lsGet(memoKey(id)) || ""; }
+function setMemo(id, text) {
+  if (!text.trim()) lsDel(memoKey(id)); else lsSet(memoKey(id), text);
+}
+
+/* ───────────────────────────── 보드 반영 ───────────────────────────── */
+function applyBoard(data) {
+  if (!data || !Array.isArray(data.matches) || !data.matches.length) return;
+  BOARD = data;
+  MATCHES.length = 0;
+  data.matches.forEach(m => MATCHES.push(m));
+  const mc = document.getElementById("modeCurrent");
+  if (mc) mc.textContent = "🎯 " + (data.round || 74) + "회차";
+  const mh = document.getElementById("modeHistory");
+  if (mh) mh.textContent = "📚 지난 " + ((data.history && data.history.length) || 0) + "회차";
+  if (data.kicker) document.getElementById("heroKicker").textContent = data.kicker;
+  if (data.title) document.getElementById("heroTitle").textContent = data.title;
+  if (data.subtitle) {
+    document.getElementById("heroSub").textContent =
+      data.updatedAt ? data.subtitle + " · " + data.updatedAt + (data.lineupUpdatedAt ? " · " + data.lineupUpdatedAt : "") : data.subtitle;
+  }
+  if (data.prize) document.getElementById("heroPrize").textContent = data.prize;
+  if (data.upsetSummary) document.getElementById("heroUpset").textContent = data.upsetSummary;
+  if (data.tightSummary) document.getElementById("heroTight").textContent = data.tightSummary;
+  renderTypeTabs();
+  render();
+  renderBudget();
+  renderRiskBanner();
+  renderFinalCombo();
+  if (activeDetailId !== null) renderDetail(activeDetailId);
+  if (currentMode === "history") renderHistory();
+  if (currentMode === "review") renderReview();
+  if (currentMode === "sim") { SIM.result = null; renderSim(); }
+}
+
+/* ───────────────────────────── 필터 ───────────────────────────── */
+let currentFilter = "all";
+let currentMode = "current";
+let activeDetailId = null;
+let selectedHistIdx = 0;
+let reviewRound = null;
+
+function countByType(t) {
+  if (t === "all") return MATCHES.length;
+  if (t === "risk") return MATCHES.filter(m => m.riskLevel === "high").length;
+  return MATCHES.filter(m => m.type === t).length;
+}
+
+function renderTypeTabs() {
+  const labels = { all: "전체", upset: "🔥 이변 후보", tight: "⚖️ 초접전", solid: "🔒 정배 유력", risk: "⚠️ 고위험" };
+  const keys = ["all", "upset", "tight", "solid", "risk"];
+  const tabs = document.getElementById("typeTabs");
+  tabs.innerHTML = keys.map(k => {
+    const n = countByType(k);
+    const txt = k === "all" ? "전체 " + n + "경기" : labels[k] + " (" + n + ")";
+    return '<button class="tab ' + (currentFilter === k ? "active" : "") + '" data-filter="' + k + '">' + txt + "</button>";
+  }).join("");
+  tabs.querySelectorAll(".tab").forEach(b => b.addEventListener("click", () => {
+    currentFilter = b.dataset.filter;
+    renderTypeTabs();
+    render();
+  }));
+}
+
+/* ───────────────────────────── 카드 렌더 ───────────────────────────── */
+function cardHTML(m) {
+  const picked = getPick(m.id);
+  const hasMemo = getMemo(m.id).trim().length > 0;
+  const cls = m.type === "upset" ? "upset-card" : (m.type === "tight" ? "tight-card" : "");
+  const tagCls = m.type === "upset" ? "upset" : (m.type === "tight" ? "tight" : "solid");
+  const lu = m.lineup;
+  return '<div class="card ' + cls + '">' +
+    '<div class="card-head">' +
+      '<div class="match-meta">' +
+        '<span class="num-badge">' + m.id + '경기</span>' +
+        '<span>' + m.time + '</span>' +
+        (hasMemo ? '<span class="num-badge" style="background:var(--accent-soft);color:var(--accent-text);">📝</span>' : '') +
+      '</div>' +
+      '<span class="tag ' + tagCls + '">' + m.badge + '</span>' +
+    '</div>' +
+    '<div class="teams" data-open="' + m.id + '" style="cursor:pointer;">' +
+      '<div class="team">' + m.home + '<span class="team-sub">' + m.homeSub + '</span></div>' +
+      '<div class="vs">VS</div>' +
+      '<div class="team away">' + m.away + '<span class="team-sub">' + m.awaySub + '</span></div>' +
+    '</div>' +
+    '<div class="prob-block">' +
+      '<div class="prob-row"><span class="prob-label">여론</span>' +
+        '<div class="bar-track"><div class="bar-w" style="width:' + m.pub[0] + '%"></div><div class="bar-d" style="width:' + m.pub[1] + '%"></div><div class="bar-l" style="width:' + m.pub[2] + '%"></div></div>' +
+        '<span class="prob-nums">' + m.pub[0] + ' / ' + m.pub[1] + ' / ' + m.pub[2] + '</span></div>' +
+      '<div class="prob-row"><span class="prob-label">시장</span>' +
+        '<div class="bar-track"><div class="bar-w" style="width:' + m.mkt[0] + '%"></div><div class="bar-d" style="width:' + m.mkt[1] + '%"></div><div class="bar-l" style="width:' + m.mkt[2] + '%"></div></div>' +
+        '<span class="prob-nums">' + m.mkt[0] + ' / ' + m.mkt[1] + ' / ' + m.mkt[2] + '</span>' +
+      '</div>' +
+    '</div>' +
+    '<div class="quick-row">' +
+      '<span class="score-pill">🎯 예상 ' + (m.predictedScore || "-") + '</span>' +
+      '<span class="score-pill soft">모형 ' + (m.modelProb ? m.modelProb.join("/") + "%" : "-") + '</span>' +
+      '<span class="score-pill soft">평점 ' + r1(m.lineup && m.lineup.homeAvgRating) + ' · ' + r1(m.lineup && m.lineup.awayAvgRating) + '</span>' +
+      (m.drawModel && m.drawModel.prob >= 26 ? '<span class="risk-chip medium">⚖️ 무 ' + m.drawModel.prob.toFixed(1) + '%</span>' : '') +
+      (m.riskLevel === "high" ? '<span class="risk-chip high">⚠️ 고위험</span>' : (m.riskLevel === "medium" ? '<span class="risk-chip medium">주의</span>' : '')) +
+    '</div>' +
+    '<div class="picks">' +
+      ORDER.map((lbl, i) =>
+        '<button class="pick-btn ' + (picked.indexOf(lbl) >= 0 ? "selected" : "") + '" data-id="' + m.id + '" data-val="' + lbl + '">' +
+          '<span class="p-main">' + lbl + '</span><span class="p-sub">여론 ' + m.pub[i] + '%</span></button>').join("") +
+    '</div>' +
+    '<div class="rec-row">' +
+      '<span class="rec-line">' + m.recText + '</span>' +
+      '<button class="detail-toggle" data-open="' + m.id + '">' + (lu ? "라인업 · " : "") + '상세 ›</button>' +
+    '</div>' +
+    '<div class="note">' + m.note + '</div>' +
+  '</div>';
+}
+
+function visibleMatches() {
+  if (currentFilter === "risk") return MATCHES.filter(m => m.riskLevel === "high");
+  return MATCHES.filter(m => currentFilter === "all" || m.type === currentFilter);
+}
+
+function render() {
+  const grid = document.getElementById("grid");
+  const list = visibleMatches();
+  let html = list.map(cardHTML).join("");
+  if (!list.length) html = '<div class="deep-card"><p>이 조건에 맞는 경기가 없어요.</p></div>';
+  grid.innerHTML = html;
+  grid.querySelectorAll(".pick-btn").forEach(btn => {
+    btn.addEventListener("click", () => togglePick(Number(btn.dataset.id), btn.dataset.val));
+  });
+  grid.querySelectorAll("[data-open]").forEach(el => {
+    el.addEventListener("click", () => openDetail(Number(el.dataset.open)));
+  });
+  updateSlipBar();
+  const bb = document.getElementById("budgetBody");
+  if (bb && bb.classList.contains("open")) renderBudget();
+}
+
+/* ───────────────────────────── 상세 ───────────────────────────── */
+function openDetail(id) {
+  activeDetailId = id;
+  renderDetail(id);
+  document.getElementById("detailPage").classList.add("open");
+  document.getElementById("detailPage").scrollTop = 0;
+}
+function closeDetail() {
+  activeDetailId = null;
+  document.getElementById("detailPage").classList.remove("open");
+  render();
+}
+
+function playerName(n) {
+  return String(n == null ? "" : n).replace(/\s*\([^)]*\)\s*$/, "").trim();
+}
+function playerInitial(n) {
+  const s = playerName(n);
+  return s ? s.charAt(0).toUpperCase() : "?";
+}
+function r1(v) {
+  return (typeof v === "number" && isFinite(v)) ? v.toFixed(1) : "-";
+}
+function rtCls(v) {
+  if (v >= 8.5) return "hi";
+  if (v >= 7.2) return "mid";
+  return "low";
+}
+function ratingOf(lu, side, name) {
+  const xi = lu[side + "XI"] || [];
+  const rt = lu[side + "Ratings"] || [];
+  const i = xi.indexOf(name);
+  return (i >= 0 && typeof rt[i] === "number") ? rt[i] : null;
+}
+function avgBoxHTML(m) {
+  const lu = m.lineup || {};
+  const h = lu.homeAvgRating, a = lu.awayAvgRating;
+  if (typeof h !== "number" || typeof a !== "number") return "";
+  const diff = h - a;
+  const lead = Math.abs(diff) < 0.15
+    ? "선발 전력 <b>팽팽</b>"
+    : escText(diff > 0 ? m.home : m.away) + " 선발이 <b>+" + Math.abs(diff).toFixed(1) + "</b> 우위";
+  return '<div class="avg-box">' +
+    '<div class="avg-head"><span>선발 11명 평균 평점</span><span>10점 만점</span></div>' +
+    '<div class="avg-row home"><span class="an">' + escText(m.home) + '</span>' +
+      '<span class="at"><i style="width:' + (h / 10 * 100) + '%"></i></span><span class="av">' + r1(h) + '</span></div>' +
+    '<div class="avg-row away"><span class="an">' + escText(m.away) + '</span>' +
+      '<span class="at"><i style="width:' + (a / 10 * 100) + '%"></i></span><span class="av">' + r1(a) + '</span></div>' +
+    '<div class="avg-diff">' + lead + '</div>' +
+  '</div>';
+}
+
+/* 포메이션 문자열("4-2-3-1")을 GK + 라인별 인원으로 나눈다 (XI는 GK→수비→미드→공격 순) */
+function formationRows(formation, xi) {
+  const list = Array.isArray(xi) ? xi : [];
+  const parts = String(formation || "").split(/[^0-9]+/).filter(s => s !== "").map(Number).filter(n => n > 0);
+  if (parts.length && parts.reduce((a, b) => a + b, 0) === 10 && list.length === 11) {
+    const rows = [];
+    let i = 1;
+    parts.forEach(n => { rows.push(list.slice(i, i + n)); i += n; });
+    if (i === list.length) return rows;
+  }
+  if (list.length === 11) return [list.slice(1, 5), list.slice(5, 8), list.slice(8, 11)];
+  return null;
+}
+
+function lineupHTML(m) {
+  const lu = m.lineup;
+  if (!lu) {
+    return '<div class="deep-card"><h3>👥 예상 라인업</h3><p>이 경기의 예상 라인업은 아직 정리되지 않았어요.</p></div>';
+  }
+  const homeXI = lu.homeXI || [];
+  const awayXI = lu.awayXI || [];
+  const homeRows = formationRows(lu.homeFormation, homeXI);
+  const awayRows = formationRows(lu.awayFormation, awayXI);
+
+  const xiList = (arr, side) => '<ol class="xi">' + arr.map((n, i) => {
+    const rv = ratingOf(lu, side, n);
+    return '<li><span class="n">' + (i + 1) + '</span><span class="nm">' + escText(playerName(n)) + '</span>' +
+      (rv !== null ? '<span class="xi-rt ' + rtCls(rv) + '">' + r1(rv) + '</span>' : '') + '</li>';
+  }).join("") + "</ol>";
+
+  const rowHTML = (row, side) => '<div class="pitch-row">' + row.map(n => {
+    const rv = ratingOf(lu, side, n);
+    return '<div class="pitch-player"><span class="pp-wrap"><span class="pp-dot ' + side + '">' + escText(playerInitial(n)) + '</span>' +
+      (rv !== null ? '<span class="rt ' + rtCls(rv) + '">' + r1(rv) + '</span>' : '') + '</span>' +
+      '<span class="pp-name">' + escText(playerName(n)) + '</span></div>';
+  }).join("") + '</div>';
+
+  /* 홈은 GK가 위 → 공격진이 중앙선 쪽, 원정은 반대로 뒤집어 GK가 아래 */
+  const halfHTML = (rows, xi, side, reverse) => {
+    if (!rows || !xi.length) return "";
+    const full = [[xi[0]]].concat(rows);
+    const ordered = reverse ? full.slice().reverse() : full;
+    return '<div class="pitch-half ' + side + '">' + ordered.map(r => rowHTML(r, side)).join("") + '</div>';
+  };
+
+  const pitchInner = (homeRows && awayRows)
+    ? '<div class="pl-half"></div><div class="pl-circle"></div><div class="pl-spot"></div>' +
+      '<div class="pl-box top"></div><div class="pl-box bottom"></div>' +
+      '<div class="pl-goal top"></div><div class="pl-goal bottom"></div>' +
+      halfHTML(homeRows, homeXI, "home", false) + halfHTML(awayRows, awayXI, "away", true)
+    : '<div class="pitch-none">포메이션 정보가 아직 없어요</div>';
+
+  return '<div class="deep-card">' +
+    '<h3>👥 예상 라인업 <span class="lu-badge">예상 XI</span></h3>' +
+    '<div class="pitch-wrap">' +
+      '<div class="pitch-teamline home"><span class="ptl-name"><i class="ptl-dot home"></i>' + escText(m.home) + '</span>' +
+        '<span class="ptl-form">홈 ' + escText(lu.homeFormation || "-") + '</span></div>' +
+      '<div class="pitch" role="img" aria-label="' + escText(m.home + " vs " + m.away + " 예상 포메이션") + '">' + pitchInner + '</div>' +
+      '<div class="pitch-teamline away"><span class="ptl-name"><i class="ptl-dot away"></i>' + escText(m.away) + '</span>' +
+        '<span class="ptl-form">원정 ' + escText(lu.awayFormation || "-") + '</span></div>' +
+    '</div>' +
+    avgBoxHTML(m) +
+    '<details class="lu-list"><summary>선발 11명 명단으로 보기</summary>' +
+      '<div class="lu-cols"><div class="lu-col"><h4>' + escText(m.home) + '</h4>' + xiList(homeXI, "home") + '</div>' +
+      '<div class="lu-col"><h4>' + escText(m.away) + '</h4>' + xiList(awayXI, "away") + '</div></div>' +
+    '</details>' +
+    '<p class="lu-note">예상 라인업 · 킥오프 1시간 전 공식 발표로 확정 · 출처: ' + escText(lu.src || "예상 XI") + '</p>' +
+    (lu.note ? '<p class="lu-note">※ ' + escText(lu.note) + '</p>' : '') +
+  '</div>';
+}
+
+/* 팀별 결장·의심 상세 (홈팀 / 원정팀 분리) */
+const IMP_CLS = { "핵심 주전": "core", "주전": "starter", "로테이션": "rot", "백업": "bench" };
+
+function absItemHTML(p, status) {
+  const cls = status === "doubt" ? " doubt" : "";
+  return '<li class="abs-item' + cls + '">' +
+    '<span class="st">' + (status === "doubt" ? "🟡" : "🔴") + '</span>' +
+    '<span class="abs-body">' +
+      '<span class="abs-line1">' +
+        '<span class="abs-nm">' + escText(p.name) + '</span>' +
+        '<span class="abs-pos">' + escText(p.pos) + '</span>' +
+        '<span class="imp ' + (IMP_CLS[p.importance] || "rot") + '">' + escText(p.importance) + '</span>' +
+        (typeof p.rating === "number" ? '<span class="xi-rt ' + rtCls(p.rating) + '">' + r1(p.rating) + '</span>' : '') +
+      '</span>' +
+      '<span class="abs-rs">' + escText(p.reason) + '</span>' +
+    '</span></li>';
+}
+
+function absTeamHTML(m, side, block) {
+  const out = (block && block.out) || [];
+  const doubt = (block && block.doubt) || [];
+  const name = side === "home" ? m.home : m.away;
+  const items = out.map(p => absItemHTML(p, "out")).concat(doubt.map(p => absItemHTML(p, "doubt")));
+  const count = (out.length ? "결장 " + out.length : "결장 0") + " · " + (doubt.length ? "의심 " + doubt.length : "의심 0");
+  return '<div class="abs-team">' +
+    '<div class="abs-team-head"><i class="ptl-dot ' + side + '"></i>' +
+      '<span class="tn">' + escText(name) + '</span>' +
+      '<span class="abs-count">' + count + '</span></div>' +
+    (items.length
+      ? '<ul class="abs-list">' + items.join("") + '</ul>'
+      : '<div class="plan-empty">결장·의심 선수 없음</div>') +
+    '</div>';
+}
+
+function absencesHTML(m) {
+  const lu = m.lineup;
+  const ab = lu && lu.absences;
+  if (!ab) return "";
+  const n = ["home", "away"].reduce((a, s) => a + ((ab[s].out || []).length + (ab[s].doubt || []).length), 0);
+  return '<div class="deep-card">' +
+    '<h3>🏥 팀별 결장·의심 <span class="lu-badge">' + n + '명</span></h3>' +
+    '<div class="abs-legend">🔴 결장 확정 · 🟡 출전 의심 · 배지 = 팀 내 비중</div>' +
+    absTeamHTML(m, "home", ab.home) +
+    absTeamHTML(m, "away", ab.away) +
+    '<p class="lu-note">출처: ' + escText(lu.src || "부상 리포트") + ' · 포지션·중요도는 현재 리그/UCL 출전 비중 기준</p>' +
+  '</div>';
+}
+
+/* 최근 5경기 & xG/xGA 비교 */
+function resLetter(chip) {
+  const m = String(chip || "").match(/(승|무|패)/);
+  if (!m) return "d";
+  return m[1] === "승" ? "w" : (m[1] === "패" ? "l" : "d");
+}
+
+function recentChipsHTML(list) {
+  const arr = Array.isArray(list) ? list : [];
+  if (!arr.length) return '<div class="plan-empty">최근 전적 미집계</div>';
+  return '<div class="st-chips">' + arr.map(c => {
+    const r = resLetter(c);
+    const txt = String(c).replace(/^\s*/, "");
+    const sp = txt.match(/^([0-9]+-[0-9]+)\s*(승|무|패)\s*\(([^)]*)\)/);
+    const sc = sp ? sp[1] : txt;
+    const op = sp ? sp[3] : "";
+    return '<span class="st-chip"><i class="r ' + r + '">' + (r === "w" ? "W" : (r === "l" ? "L" : "D")) + '</i>' +
+      '<span class="sc">' + escText(sc) + '</span>' +
+      (op ? '<span class="op">' + escText(op) + '</span>' : "") + '</span>';
+  }).join("") + '</div>';
+}
+
+function statBarRow(label, side, val, max, cls) {
+  const w = max > 0 ? Math.max(4, Math.round((val / max) * 100)) : 0;
+  return '<div class="st-bar-row"><span class="who">' + escText(label) + '</span>' +
+    '<span class="st-track"><span class="st-fill ' + cls + '" style="display:block;width:' + w + '%"></span></span>' +
+    '<span class="st-val">' + escText(val.toFixed(2)) + '</span></div>';
+}
+
+function statsHTML(m) {
+  const rs = m.recentStats;
+  if (!rs || !rs.home || !rs.away) return "";
+  const hXg = parseFloat(rs.home.xg), aXg = parseFloat(rs.away.xg);
+  const hXga = parseFloat(rs.home.xga), aXga = parseFloat(rs.away.xga);
+  const xgMax = Math.max(hXg, aXg, 0.5);
+  const xgaMax = Math.max(hXga, aXga, 0.5);
+  return '<div class="deep-card">' +
+    '<h3>📊 최근 경기 & xG 지표 <span class="lu-badge">UCL 26/27</span></h3>' +
+    '<div class="st-grid">' +
+      '<div class="st-col"><div class="st-team"><i class="ptl-dot home"></i><span class="tn">' + escText(m.home) + '</span></div>' + recentChipsHTML(rs.home.recent) + '</div>' +
+      '<div class="st-col"><div class="st-team"><i class="ptl-dot away"></i><span class="tn">' + escText(m.away) + '</span></div>' + recentChipsHTML(rs.away.recent) + '</div>' +
+    '</div>' +
+    '<div class="st-bars">' +
+      '<div><div class="st-bar-head"><span>xG 기대득점 / 경기</span><span class="hint">높을수록 좋음</span></div>' +
+        statBarRow(m.home, "home", hXg, xgMax, "home") + statBarRow(m.away, "away", aXg, xgMax, "away") + '</div>' +
+      '<div><div class="st-bar-head"><span>xGA 기대실점 / 경기</span><span class="hint">낮을수록 좋음</span></div>' +
+        statBarRow(m.home, "home", hXga, xgaMax, "home") + statBarRow(m.away, "away", aXga, xgaMax, "away") + '</div>' +
+    '</div>' +
+    '<p class="lu-note">최근 5경기 = 최신순·모든 대회(출처 FootInsights 12/8) · 홈: ' + escText(rs.home.xgNote) + '</p>' +
+    '<p class="lu-note">원정: ' + escText(rs.away.xgNote) + ' · 집계 기관별 편차 있음</p>' +
+  '</div>';
+}
+
+/* ── 예상 스코어 & 확률 ── */
+function modelHTML(m) {
+  if (!m.modelProb) return "";
+  const mp = m.modelProb, pp = m.poissonProb || mp;
+  const eg = m.expectedGoals || [];
+  return '<div class="deep-card">' +
+    '<h3>🎯 예상 스코어 & 승무패 확률</h3>' +
+    '<div class="draw-hero"><span class="draw-num" style="font-size:34px;">' + escText(m.predictedScore || "-") + '</span>' +
+      '<span class="draw-vs">예상 스코어 · 기대득점 ' + r1(eg[0]) + ' - ' + r1(eg[1]) + '</span></div>' +
+    '<div class="prob-block">' +
+      '<div class="prob-row"><span class="prob-label">모형</span>' +
+        '<div class="bar-track"><div class="bar-w" style="width:' + mp[0] + '%"></div><div class="bar-d" style="width:' + mp[1] + '%"></div><div class="bar-l" style="width:' + mp[2] + '%"></div></div>' +
+        '<span class="prob-nums">' + mp[0] + ' / ' + mp[1] + ' / ' + mp[2] + '</span></div>' +
+      '<div class="prob-row"><span class="prob-label">시장</span>' +
+        '<div class="bar-track"><div class="bar-w" style="width:' + m.mkt[0] + '%"></div><div class="bar-d" style="width:' + m.mkt[1] + '%"></div><div class="bar-l" style="width:' + m.mkt[2] + '%"></div></div>' +
+        '<span class="prob-nums">' + m.mkt[0] + ' / ' + m.mkt[1] + ' / ' + m.mkt[2] + '</span></div>' +
+    '</div>' +
+    '<p class="lu-note">' + escText(m.modelNote || "") + '</p>' +
+    '<p class="lu-note">포아송 단독 확률 ' + pp[0] + ' / ' + pp[1] + ' / ' + pp[2] + ' · 홈/무/원정</p>' +
+  '</div>';
+}
+
+/* ── 포아송 모델 상세 ── */
+function poissonHTML(m) {
+  const pp = m.poissonProb, ts = m.topScores, xg = m.poissonXg;
+  if (!pp || !ts || !xg) return "";
+  return '<div class="deep-card">' +
+    '<h3>🧮 포아송 모델 <span class="lu-badge">0~6곱 행렬</span></h3>' +
+    '<div class="pois-xg">' +
+      '<div class="px">홈 기대득점 λ<b>' + r1(xg.lambdaH) + '</b></div>' +
+      '<div class="px">원정 기대득점 λ<b>' + r1(xg.lambdaA) + '</b></div>' +
+    '</div>' +
+    '<div class="prob-block">' +
+      '<div class="prob-row"><span class="prob-label">홈 승</span>' +
+        '<div class="bar-track"><div class="bar-w" style="width:' + pp[0] + '%"></div></div>' +
+        '<span class="prob-nums">' + pp[0] + '%</span></div>' +
+      '<div class="prob-row"><span class="prob-label">무승부</span>' +
+        '<div class="bar-track"><div class="bar-d" style="width:' + pp[1] + '%"></div></div>' +
+        '<span class="prob-nums">' + pp[1] + '%</span></div>' +
+      '<div class="prob-row"><span class="prob-label">원정 승</span>' +
+        '<div class="bar-track"><div class="bar-l" style="width:' + pp[2] + '%"></div></div>' +
+        '<span class="prob-nums">' + pp[2] + '%</span></div>' +
+    '</div>' +
+    '<div class="pois-top">' +
+      ts.map((t, i) => '<div class="pt' + (i === 0 ? " first" : "") + '"><b>' + escText(t.score) + '</b><span>' + t.prob.toFixed(1) + '%</span></div>').join("") +
+    '</div>' +
+    '<p class="lu-note">가장 확률 높은 스코어 3개 · λ는 최근 5경기 xG/xGA·홈/원정·결장·선발 평점으로 산정</p>' +
+  '</div>';
+}
+
+/* ── 홈/원정 분리 성적 ── */
+function splitHTML(m) {
+  const sp = m.homeAwaySplit;
+  if (!sp) return "";
+  return '<div class="deep-card">' +
+    '<h3>🏟️ 홈 vs 원정 분리 성적 <span class="lu-badge">UCL 26/27</span></h3>' +
+    '<div class="split-grid">' +
+      '<div class="split-col"><div class="sc-team"><i class="ptl-dot home"></i><span>' + escText(m.home) + ' 홈</span></div>' +
+        '<div class="sc-rec">' + escText(sp.homeRecord) + '</div>' +
+        '<div class="sc-note">' + escText(sp.homeNote) + '</div></div>' +
+      '<div class="split-col"><div class="sc-team"><i class="ptl-dot away"></i><span>' + escText(m.away) + ' 원정</span></div>' +
+        '<div class="sc-rec">' + escText(sp.awayRecord) + '</div>' +
+        '<div class="sc-note">' + escText(sp.awayNote) + '</div></div>' +
+    '</div>' +
+    '<p class="lu-note">출처: ' + escText(sp.src) + '</p>' +
+  '</div>';
+}
+
+/* ── 독립 무승부 확률 ── */
+function drawHTML(m) {
+  const dm = m.drawModel;
+  if (!dm) return "";
+  const diff = dm.prob - dm.marketDraw;
+  const maxV = 40;
+  return '<div class="deep-card">' +
+    '<h3>⚖️ 독립 무승부 확률 <span class="lu-badge">모델 계산</span></h3>' +
+    '<div class="draw-hero"><span class="draw-num">' + dm.prob.toFixed(1) + '%</span>' +
+      '<span class="draw-vs">시장 ' + dm.marketDraw.toFixed(1) + '% 대비 ' + (diff >= 0 ? "+" : "") + diff.toFixed(1) + '%p</span></div>' +
+    '<div class="st-bar-row"><span class="who">시장</span>' +
+      '<span class="st-track"><span class="st-fill" style="display:block;background:var(--tight);opacity:.55;width:' + (dm.marketDraw / maxV * 100) + '%"></span></span>' +
+      '<span class="st-val">' + dm.marketDraw.toFixed(1) + '%</span></div>' +
+    '<div class="st-bar-row"><span class="who">모델</span>' +
+      '<span class="st-track"><span class="st-fill" style="display:block;background:var(--draw);width:' + (dm.prob / maxV * 100) + '%"></span></span>' +
+      '<span class="st-val">' + dm.prob.toFixed(1) + '%</span></div>' +
+    '<p style="margin-top:8px;">' + escText(dm.factors) + '</p>' +
+  '</div>';
+}
+
+/* ── 초기 vs 현재 배당 ── */
+function oddsHTML(m) {
+  const oc = m.oddsCompare;
+  if (!oc) return "";
+  const labels = ["홈 승", "무승부", "원정 승"];
+  let rows = "";
+  for (let i = 0; i < 3; i++) {
+    const o = oc.open ? oc.open[i] : null;
+    const oi = oc.openImplied ? oc.openImplied[i] : null;
+    const ci = oc.currentImplied ? oc.currentImplied[i] : null;
+    const mv = (oi !== null && ci !== null) ? ci - oi : null;
+    rows += '<tr><td>' + labels[i] + '</td>' +
+      '<td class="od">' + (o !== null ? o.toFixed(2) : "-") + '</td>' +
+      '<td class="od">' + oc.current[i].toFixed(2) + '</td>' +
+      '<td class="od">' + (ci !== null ? ci + '%' : "-") + '</td>' +
+      '<td class="mv ' + (mv === null ? "" : (mv > 0 ? "up" : (mv < 0 ? "down" : ""))) + '">' +
+        (mv === null ? "-" : (mv > 0 ? "+" : "") + mv.toFixed(1) + "%p") + '</td></tr>';
+  }
+  return '<div class="deep-card">' +
+    '<h3>📈 초기 vs 현재 배당 <span class="lu-badge">1X2</span></h3>' +
+    '<table class="odds-table"><thead><tr><th>결과</th><th>초기</th><th>현재</th><th>현재 확률</th><th>확률 변화</th></tr></thead>' +
+    '<tbody>' + rows + '</tbody></table>' +
+    '<div class="odds-trend">' + escText(oc.trend) + '</div>' +
+    '<p class="lu-note">' + escText(oc.src) + '</p>' +
+  '</div>';
+}
+
+function escText(s) {
+  return String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+}
+
+function renderDetail(id) {
+  const m = MATCHES.find(x => x.id === id);
+  if (!m) return;
+  const picked = getPick(m.id);
+  const dd = m.deepDive || {};
+  const tagCls = m.type === "upset" ? "upset" : (m.type === "tight" ? "tight" : "solid");
+  document.getElementById("detailTopTitle").textContent = m.id + "경기 · " + m.time;
+  document.getElementById("detailPrev").disabled = (m.id <= 1);
+  document.getElementById("detailNext").disabled = (m.id >= MATCHES.length);
+
+  const diffs = [0, 1, 2].map(i => +(m.pub[i] - m.mkt[i]).toFixed(1));
+  const labels = ["홈 승", "무승부", "원정 승(패)"];
+
+  document.getElementById("detailBody").innerHTML =
+    '<div class="deep-card">' +
+      '<div class="card-head" style="margin-bottom:8px;">' +
+        '<span class="num-badge">' + m.id + '경기</span>' +
+        '<span class="tag ' + tagCls + '">' + m.badge + '</span>' +
+      '</div>' +
+      '<div class="teams" style="margin-bottom:10px;">' +
+        '<div class="team" style="font-size:18px;">' + m.home + '<span class="team-sub">' + m.homeSub + '</span></div>' +
+        '<div class="vs">VS</div>' +
+        '<div class="team away" style="font-size:18px;">' + m.away + '<span class="team-sub">' + m.awaySub + '</span></div>' +
+      '</div>' +
+      '<div class="picks">' +
+        ORDER.map((lbl, i) =>
+          '<button class="pick-btn ' + (picked.indexOf(lbl) >= 0 ? "selected" : "") + '" data-dpick="' + lbl + '">' +
+            '<span class="p-main">' + lbl + '</span>' +
+            '<span class="p-sub">여론 ' + m.pub[i] + '% · 시장 ' + m.mkt[i] + '%</span></button>').join("") +
+      '</div>' +
+    '</div>' +
+
+    '<div class="deep-card">' +
+      '<h3>📊 여론 vs 해외시장 괴리</h3>' +
+      '<div class="prob-block">' +
+        '<div class="prob-row"><span class="prob-label">여론</span>' +
+          '<div class="bar-track"><div class="bar-w" style="width:' + m.pub[0] + '%"></div><div class="bar-d" style="width:' + m.pub[1] + '%"></div><div class="bar-l" style="width:' + m.pub[2] + '%"></div></div>' +
+          '<span class="prob-nums">' + m.pub[0] + ' / ' + m.pub[1] + ' / ' + m.pub[2] + '</span></div>' +
+        '<div class="prob-row"><span class="prob-label">시장</span>' +
+          '<div class="bar-track"><div class="bar-w" style="width:' + m.mkt[0] + '%"></div><div class="bar-d" style="width:' + m.mkt[1] + '%"></div><div class="bar-l" style="width:' + m.mkt[2] + '%"></div></div>' +
+          '<span class="prob-nums">' + m.mkt[0] + ' / ' + m.mkt[1] + ' / ' + m.mkt[2] + '</span></div>' +
+      '</div>' +
+      '<div class="gap-grid">' +
+        labels.map((l, i) => {
+          const d = diffs[i];
+          const sign = d > 0 ? "+" + d + "%p" : d + "%p";
+          const cls = d > 5 ? "pos" : (d < -5 ? "neg" : "");
+          return '<div class="gap-cell"><div class="g-lbl">' + l + '</div>' +
+            '<div class="g-val">' + m.pub[i] + '% / ' + m.mkt[i] + '%</div>' +
+            '<div class="g-diff ' + cls + '">여론 ' + sign + '</div></div>';
+        }).join("") +
+      '</div>' +
+      (dd.gapReason ? '<p style="margin-top:10px;">' + dd.gapReason + '</p>' : "") +
+    '</div>' +
+
+    modelHTML(m) +
+    splitHTML(m) +
+    drawHTML(m) +
+    oddsHTML(m) +
+    poissonHTML(m) +
+
+    lineupHTML(m) +
+    absencesHTML(m) +
+    statsHTML(m) +
+
+    '<div class="deep-card">' +
+      '<h3>🎯 진숙이 추천 & 공략 포인트</h3>' +
+      '<p><b>' + m.recText + '</b></p>' +
+      (dd.strategy ? '<p>' + dd.strategy + '</p>' : '<p>' + m.note + '</p>') +
+    '</div>' +
+
+    '<div class="deep-card">' +
+      '<h3>📈 최근 폼 & 순위 동기</h3>' +
+      '<p><b>최근 흐름:</b> ' + m.form + '</p>' +
+      (dd.rankMotivation ? '<p>' + dd.rankMotivation + '</p>' : "") +
+      (dd.h2h ? '<p><b>특이사항:</b> ' + dd.h2h + '</p>' : "") +
+    '</div>' +
+
+    '<div class="deep-card">' +
+      '<div class="memo-head">' +
+        '<h3 style="margin:0;">📝 내 분석 메모</h3>' +
+        '<span class="memo-saved" id="memoSaved"></span>' +
+      '</div>' +
+      '<textarea class="memo-area" id="detailMemo" placeholder="선발 라인업, 배당 변화, 나만의 감 등 자유롭게 메모해 두세요...">' + escText(getMemo(m.id)) + '</textarea>' +
+    '</div>';
+
+  document.querySelectorAll("[data-dpick]").forEach(btn => {
+    btn.addEventListener("click", () => togglePick(m.id, btn.dataset.dpick));
+  });
+
+  const memoEl = document.getElementById("detailMemo");
+  const savedEl = document.getElementById("memoSaved");
+  memoEl.addEventListener("input", () => {
+    setMemo(m.id, memoEl.value);
+    savedEl.textContent = "자동 저장됨 ✓";
+    clearTimeout(window._memoTimer);
+    window._memoTimer = setTimeout(() => { if (savedEl) savedEl.textContent = ""; }, 1200);
+  });
+}
+
+/* ───────────────────────────── 예산 맞춤 ───────────────────────────── */
+let budget = Number(lsGet(BUDGET_KEY)) || 32000;
+if (!(budget > 0)) budget = 32000;
+
+function pickProb(m, label) { return m.mkt[ORDER.indexOf(label)]; }
+
+function applyRecWithinBudget() {
+  MATCHES.forEach(m => setPick(m.id, (m.rec || []).slice()));
+  const p = planReduction(budget);
+  if (p.steps && p.feasible) p.steps.forEach(s => setPick(s.id, s.keep));
+  render();
+  renderBudget();
+  toast("추천 복식 슬립을 " + budget.toLocaleString() + "원에 맞췄어요 · " + Math.round(p.combos).toLocaleString() + "조합");
+}
+
+function planReduction(target) {
+  const picks = {};
+  let any = false, missing = 0;
+  MATCHES.forEach(m => {
+    const p = getPick(m.id).slice();
+    picks[m.id] = p;
+    if (p.length) any = true; else missing++;
+  });
+  let combos = 1;
+  MATCHES.forEach(m => { const p = picks[m.id]; if (p.length) combos *= p.length; });
+  if (!any) return { empty: true, missing };
+  const steps = [];
+  let guard = 0;
+  while (combos * COST_PER_COMBO > target && guard++ < 80) {
+    let best = null;
+    MATCHES.forEach(m => {
+      const p = picks[m.id];
+      if (p.length < 2) return;
+      const ranked = p.map(l => ({ l: l, v: pickProb(m, l) })).sort((a, b) => a.v - b.v);
+      const drop = ranked[0];
+      const keep = ranked.slice(1).map(x => x.l).sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
+      if (!best || drop.v < best.loss) {
+        best = { id: m.id, m: m, drop: drop.l, loss: drop.v, keep: keep, from: p.length, keepLabels: p };
+      }
+    });
+    if (!best) break;
+    const before = combos;
+    picks[best.id] = best.keep;
+    combos = combos * best.keep.length / best.from;
+    best.before = before;
+    best.after = combos;
+    steps.push(best);
+  }
+  return { steps: steps, combos: combos, cost: combos * COST_PER_COMBO, feasible: combos * COST_PER_COMBO <= target, missing: missing };
+}
+
+function renderBudget() {
+  const body = document.getElementById("budgetBody");
+  document.getElementById("budgetSum").textContent = budget.toLocaleString() + "원 기준";
+  const { pickedGames, combos, cost } = calcSlip();
+  const plan = planReduction(budget);
+  const chips = [8000, 16000, 32000, 64000];
+
+  let html = '<div class="budget-chips">' +
+    chips.map(v => '<button class="bchip ' + (budget === v ? "on" : "") + '" data-budget="' + v + '">' + v.toLocaleString() + '원</button>').join("") +
+    '</div>' +
+    '<div class="budget-custom"><input id="budgetInput" type="number" inputmode="numeric" step="1000" min="1000" placeholder="직접 입력 (원)" value="' + budget + '">' +
+    '<button class="bchip" id="budgetApply">적용</button></div>' +
+    '<div class="budget-state">' +
+      '<div class="bstat"><div class="l">지금 내 슬립</div><div class="v">' + combos.toLocaleString() + '조합 · ' + cost.toLocaleString() + '원</div><div class="l">' + pickedGames + '/14경기 선택</div></div>' +
+      '<div class="bstat"><div class="l">줄인 뒤</div><div class="v ' + (plan.empty ? "" : (plan.feasible ? "ok" : "over")) + '">' +
+        (plan.empty ? "-" : (plan.combos.toLocaleString() + '조합 · ' + plan.cost.toLocaleString() + '원')) +
+      '</div><div class="l">' + (plan.empty ? "픽을 먼저 골라주세요" : (plan.feasible ? "예산 안에 들어와요" : "그래도 초과")) + '</div></div>' +
+    '</div>';
+
+  if (plan.empty) {
+    html += '<div class="plan-empty">아직 고른 경기가 없어요. 위에서 픽을 고르거나 <b>✨ 추천 복식 슬립</b>을 먼저 적용해 보세요.</div>' +
+      '<button class="apply-btn" id="recBudgetBtn" style="background:var(--tight)">✨ 추천 복식 슬립을 ' + budget.toLocaleString() + '원에 맞춰 적용</button>';
+  } else if (!plan.steps.length) {
+    html += plan.feasible
+      ? '<div class="plan-empty">지금 슬립이 이미 예산 안(' + cost.toLocaleString() + '원)이에요. 복식을 더 얹어 조합을 키울 여지가 있는지만 확인하세요.</div>' +
+        '<button class="apply-btn" id="recBudgetBtn" style="background:var(--tight)">✨ 추천 복식 슬립을 ' + budget.toLocaleString() + '원에 맞춰 적용</button>'
+      : '<div class="plan-empty">줄일 복식이 없어 이대로는 예산을 넘습니다(' + cost.toLocaleString() + '원). 예산을 늘리거나 복식을 줄여 주세요.</div>';
+  } else {
+    html += '<div class="plan-list">' +
+      plan.steps.map((s, i) =>
+        '<div class="plan-row">' +
+          '<span class="st">' + (i + 1) + '</span>' +
+          '<span class="tx"><b>' + s.id + '경기 ' + s.m.home + ' vs ' + s.m.away + '</b> ' +
+            s.keepLabels.join("/") + ' → <b>' + s.keep.join("/") + '</b>' +
+            '<small>버리는 픽 ' + s.drop + ' (시장 ' + s.loss + '%) · 시장 최고 ' +
+            Math.max.apply(null, s.keep.map(l => pickProb(s.m, l))) + '%</small></span>' +
+          '<span class="cb">' + Math.round(s.before) + '→' + Math.round(s.after) + '</span>' +
+        '</div>').join("") +
+      '</div>';
+    const applyLabel = plan.feasible
+      ? (plan.steps.length + "단계 적용 → " + plan.combos.toLocaleString() + "조합 · " + plan.cost.toLocaleString() + "원")
+      : "이대로는 예산에 못 들어와요 (줄일 복식이 없어요)";
+    html += '<button class="apply-btn" id="applyBudget"' + (plan.feasible ? "" : " disabled") + '>' + applyLabel + '</button>';
+  }
+
+  if (plan.missing) {
+    html += '<p class="plan-empty" style="margin-top:8px;">미선택 ' + plan.missing + '경기는 조합 계산에서 빠져 있어요. 실제 구매는 14경기 모두 선택해야 합니다.</p>';
+  }
+
+  body.innerHTML = html;
+
+  body.querySelectorAll("[data-budget]").forEach(b => b.addEventListener("click", () => {
+    budget = Number(b.dataset.budget);
+    lsSet(BUDGET_KEY, String(budget));
+    renderBudget();
+  }));
+  const inp = document.getElementById("budgetInput");
+  const ap = document.getElementById("budgetApply");
+  if (ap) ap.addEventListener("click", () => {
+    const v = Math.round(Number(inp.value) / 1000) * 1000;
+    if (!(v > 0)) { toast("1,000원 이상으로 입력해 주세요"); return; }
+    budget = v;
+    lsSet(BUDGET_KEY, String(budget));
+    renderBudget();
+    toast(budget.toLocaleString() + "원 기준으로 계산했어요");
+  });
+  const ab = document.getElementById("applyBudget");
+  if (ab) ab.addEventListener("click", () => {
+    const p = planReduction(budget);
+    if (!p.steps || !p.feasible) return;
+    p.steps.forEach(s => setPick(s.id, s.keep));
+    render();
+    renderBudget();
+    toast(p.steps.length + "곳을 단일 픽으로 줄였어요 · " + p.combos.toLocaleString() + "조합");
+  });
+  const rb = document.getElementById("recBudgetBtn");
+  if (rb) rb.addEventListener("click", applyRecWithinBudget);
+}
+
+/* ───────────────────────────── 내 슬립 채점 ───────────────────────────── */
+function savedSlip(round) { return lsJSON(slipKey(round), null); }
+
+function saveSlip() {
+  const picks = {};
+  MATCHES.forEach(m => { const p = getPick(m.id); if (p.length) picks[m.id] = p; });
+  const { pickedGames, combos, cost } = calcSlip();
+  if (!pickedGames) { toast("먼저 픽을 골라주세요"); return; }
+  const obj = { round: roundNow(), savedAt: new Date().toISOString(), picks: picks, games: pickedGames, combos: combos, cost: cost };
+  if (!lsSet(slipKey(roundNow()), JSON.stringify(obj))) { toast("저장에 실패했어요"); return; }
+  toast(pickedGames + "경기 슬립을 저장했어요 · " + combos.toLocaleString() + "조합");
+  renderReview();
+}
+
+/* 결과 소스: 지난 회차 = history(베트맨 공식 결과), 이번 회차 = matches[].actualResult(자동 업데이트가 채움) */
+function resultMap(round) {
+  const h = (BOARD.history || []).find(x => x.round === round);
+  if (h && Array.isArray(h.matches) && h.matches.length) {
+    const map = {};
+    let n = 0;
+    h.matches.forEach(m => { if (ORDER.indexOf(m.result) >= 0) { map[m.id] = m.result; n++; } });
+    if (n) return { map: map, source: "공식", resolved: n };
+  }
+  if (round === roundNow()) {
+    const map = {};
+    let n = 0;
+    MATCHES.forEach(m => { if (ORDER.indexOf(m.actualResult) >= 0) { map[m.id] = m.actualResult; n++; } });
+    if (n) return { map: map, source: "보드", resolved: n };
+  }
+  return { map: {}, source: "없음", resolved: 0 };
+}
+
+function matchesForRound(r) {
+  if (r === roundNow()) return MATCHES.map(m => ({ id: m.id, home: m.home, away: m.away, time: m.time }));
+  const h = (BOARD.history || []).find(x => x.round === r);
+  if (h && Array.isArray(h.matches)) return h.matches.map(m => ({ id: m.id, home: m.home, away: m.away, time: m.time || "" }));
+  return [];
+}
+
+function gradeSlip(slip, round) {
+  const res = resultMap(round);
+  const list = matchesForRound(round);
+  const rows = [];
+  let hits = 0, alive = 1, resolved = 0;
+  list.forEach(m => {
+    const picks = (slip.picks && slip.picks[m.id]) ? slip.picks[m.id] : [];
+    const actual = res.map[m.id] || null;
+    if (actual) resolved++;
+    const hit = actual ? picks.indexOf(actual) >= 0 : null;
+    if (hit === true) hits++;
+    if (picks.length) alive = (hit === false) ? 0 : alive * picks.length;
+    rows.push({ m: m, picks: picks, actual: actual, hit: hit });
+  });
+  return {
+    rows: rows, hits: hits, total: list.length, alive: alive,
+    resolved: resolved, source: res.source, complete: list.length > 0 && resolved === list.length
+  };
+}
+
+function savedSlipRounds() {
+  const top = roundNow();
+  const out = [];
+  if (savedSlip(top)) out.push(top);
+  (BOARD.history || []).slice().sort((a, b) => b.round - a.round).forEach(h => {
+    if (h.round !== top && savedSlip(h.round)) out.push(h.round);
+  });
+  if (out.indexOf(top) < 0) out.unshift(top);
+  return out;
+}
+
+function historyRangeLabel() {
+  const rs = (BOARD.history || []).map(h => h.round).sort((a, b) => a - b);
+  if (!rs.length) return "";
+  return rs.length > 1 ? (rs[0] + "~" + rs[rs.length - 1] + "회차") : (rs[0] + "회차");
+}
+
+function sourceLabel(g) {
+  if (g.source === "공식") return "베트맨 공식 결과";
+  if (g.source === "보드") return "자동 반영 결과";
+  return g.resolved ? "일부 반영" : "결과 발표 대기";
+}
+
+function renderReview() {
+  const view = document.getElementById("reviewView");
+  const rounds = savedSlipRounds();
+  if (reviewRound === null || rounds.indexOf(reviewRound) < 0) reviewRound = rounds[0];
+  const round = reviewRound;
+  const isCurrent = round === roundNow();
+  const slip = savedSlip(round);
+  const list = matchesForRound(round);
+  const range = historyRangeLabel();
+
+  let html = "";
+
+  if (rounds.length > 1) {
+    html += '<div class="round-pills">' + rounds.map(r =>
+      '<button class="round-pill ' + (r === round ? "active" : "") + '" data-rr="' + r + '">' + r + '회차</button>').join("") + '</div>';
+  }
+
+  html += '<div class="deep-card">' +
+    '<div class="sec-head"><h3>🧾 ' + round + '회차 내 슬립</h3>' +
+      '<span class="hint">' + (slip ? "저장 " + slipTime(slip) : "저장 안 됨") + '</span></div>' +
+    (slip
+      ? '<p>' + slip.games + '경기 · ' + Number(slip.combos).toLocaleString() + '조합 · ' + Number(slip.cost).toLocaleString() + '원으로 저장되어 있어요. 결과가 나오면 아래에서 바로 채점됩니다.</p>'
+      : (isCurrent
+        ? '<p>아직 저장한 슬립이 없어요. 지금 고른 픽을 저장해 두면 결과 발표 후 <b>적중 X / 14</b>로 자동 채점되고 복기 기록에 남습니다.</p>'
+        : '<p>이 회차에 저장된 슬립이 없어요.</p>')) +
+    (isCurrent
+      ? '<div class="review-actions" style="margin-top:10px;">' +
+          '<button class="bar-btn dark" id="saveSlipBtn">' + (slip ? "현재 픽으로 다시 저장" : "현재 픽 저장") + '</button>' +
+          (slip ? '<button class="bar-btn" id="clearSlipBtn">슬립 지우기</button>' : "") +
+        '</div>'
+      : "") +
+  '</div>';
+
+  if (slip) {
+    const g = gradeSlip(slip, round);
+    const total = g.total || MATCHES.length;
+    const scored = g.resolved > 0;
+    const scoreCls = !scored ? "" : (g.hits >= 10 ? "good" : (g.hits <= 6 ? "bad" : ""));
+    html += '<div class="score-board">' +
+      '<div class="score-cell"><div class="l">적중 (' + total + '경기 중)</div>' +
+        '<div class="v ' + scoreCls + '">' + (scored ? g.hits : "–") + ' <span style="font-size:13px;color:var(--text-muted);">/ ' + total + '</span></div>' +
+        '<div class="s">' + sourceLabel(g) + (scored && !g.complete ? " " + g.resolved + "/" + total : "") + '</div></div>' +
+      '<div class="score-cell"><div class="l">살아남은 조합</div>' +
+        '<div class="v">' + Math.round(g.alive).toLocaleString() + ' <span style="font-size:13px;color:var(--text-muted);">/ ' + Number(slip.combos).toLocaleString() + '</span></div>' +
+        '<div class="s">' + (!scored ? "결과 발표 대기" : (g.alive > 0 ? (g.complete ? "1등 후보 유지!" : "결과 반영 중") : "전멸")) + '</div></div>' +
+    '</div>';
+
+    html += '<div class="grade-table">' +
+      g.rows.map(r => {
+        const mark = r.hit === true ? "✓" : (r.hit === false ? "✗" : "·");
+        const markCls = r.hit === true ? "hit" : (r.hit === false ? "miss" : "none");
+        const chips = r.picks.length
+          ? r.picks.map(l => '<i class="' + (r.actual ? (l === r.actual ? "hit" : "miss") : "") + '">' + l + '</i>').join("")
+          : '<i class="none">-</i>';
+        const badgeCls = r.actual === "승" ? "win" : (r.actual === "무" ? "draw" : (r.actual === "패" ? "loss" : "none"));
+        return '<div class="grade-row">' +
+          '<span class="gid">' + r.m.id + '</span>' +
+          '<span class="gteam">' + r.m.home + ' vs ' + r.m.away + '</span>' +
+          '<span class="mine-chips">' + chips + '</span>' +
+          '<span class="res-badge ' + badgeCls + '">' + (r.actual || "-") + '</span>' +
+          '<span class="gmark ' + markCls + '">' + mark + '</span>' +
+        '</div>';
+      }).join("") +
+    '</div>';
+
+    if (!g.complete) {
+      html += '<div class="slip-wait"><b>⏳ 경기 결과 발표 후 자동으로 채점됩니다</b>' +
+        (g.resolved
+          ? g.resolved + "/" + total + " 경기 결과가 이미 반영됐어요. 나머지 경기도 발표되는 대로 자동으로 채워집니다."
+          : "저장해 둔 픽은 그대로 두시면 베트맨 공식 결과가 들어오는 순간 채점돼요. 직접 입력하지 않으셔도 됩니다.") +
+        (range ? " (직전 " + range + "는 바로 채점 가능)" : "") + '</div>';
+    }
+  }
+
+  view.innerHTML = html;
+
+  view.querySelectorAll("[data-rr]").forEach(b => b.addEventListener("click", () => {
+    reviewRound = Number(b.dataset.rr);
+    renderReview();
+  }));
+  const sb = document.getElementById("saveSlipBtn");
+  if (sb) sb.addEventListener("click", saveSlip);
+  const cb = document.getElementById("clearSlipBtn");
+  if (cb) cb.addEventListener("click", () => {
+    if (cb.dataset.armed === "1") {
+      lsDel(slipKey(reviewRound));
+      toast("슬립을 지웠어요");
+      renderReview();
+    } else {
+      cb.dataset.armed = "1";
+      cb.textContent = "정말 지울까요? 한 번 더 누르기";
+      cb.style.color = "var(--danger)";
+    }
+  });
+}
+
+function slipTime(slip) {
+  if (!slip.savedAt) return "";
+  const d = new Date(slip.savedAt);
+  if (isNaN(d.getTime())) return "";
+  const p = n => (n < 10 ? "0" : "") + n;
+  return p(d.getMonth() + 1) + "." + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
+}
+
+/* ───────────────────────────── 지난 회차 ───────────────────────────── */
+function renderHistory() {
+  const hv = document.getElementById("historyView");
+  const hist = Array.isArray(BOARD.history) ? BOARD.history : [];
+  if (!hist.length) {
+    hv.innerHTML = '<div class="deep-card"><p>아직 저장된 지난 회차 기록이 없어요.</p></div>';
+    return;
+  }
+  if (selectedHistIdx >= hist.length) selectedHistIdx = 0;
+
+  let totW = 0, totD = 0, totL = 0;
+  hist.forEach(h => (h.matches || []).forEach(m => {
+    if (m.result === "승") totW++;
+    else if (m.result === "무") totD++;
+    else totL++;
+  }));
+  const totAll = totW + totD + totL || 1;
+  const pctW = ((totW / totAll) * 100).toFixed(1);
+  const pctD = ((totD / totAll) * 100).toFixed(1);
+  const pctL = ((totL / totAll) * 100).toFixed(1);
+
+  const cur = hist[selectedHistIdx];
+  const resCls = r => (r === "승" ? "win" : (r === "무" ? "draw" : "loss"));
+  const mySlip = savedSlip(cur.round);
+  const myGrade = mySlip ? gradeSlip(mySlip, cur.round) : null;
+
+  hv.innerHTML =
+    '<div class="deep-card">' +
+      '<h3>📊 최근 ' + hist.length + '회차 통합 흐름 (' + totAll + '경기)</h3>' +
+      '<div class="prob-block">' +
+        '<div class="prob-row"><span class="prob-label">비율</span>' +
+          '<div class="bar-track" style="height:10px;">' +
+            '<div class="bar-w" style="width:' + pctW + '%"></div>' +
+            '<div class="bar-d" style="width:' + pctD + '%"></div>' +
+            '<div class="bar-l" style="width:' + pctL + '%"></div>' +
+          '</div>' +
+          '<span class="prob-nums" style="width:128px;">' + pctW + '% / ' + pctD + '% / ' + pctL + '%</span>' +
+        '</div>' +
+      '</div>' +
+      '<p style="margin-top:8px;"><b>승 ' + totW + '경기 · 무 ' + totD + '경기 · 패 ' + totL + '경기</b> (회차당 평균 무승부 ' + (totD / hist.length).toFixed(1) + '경기)</p>' +
+    '</div>' +
+
+    '<div class="round-pills">' +
+      hist.map((h, i) =>
+        '<button class="round-pill ' + (i === selectedHistIdx ? "active" : "") + '" data-hidx="' + i + '">' + h.round + '회차</button>').join("") +
+    '</div>' +
+
+    '<div class="deep-card">' +
+      '<h3>🏆 축구토토 승무패 ' + cur.round + '회차</h3>' +
+      '<p><b>' + cur.prize + '</b></p>' +
+      '<p>' + cur.date + ' · ' + cur.detail + '</p>' +
+      '<p style="margin-top:6px;color:var(--text);"><b>' + cur.summary + '</b></p>' +
+      (myGrade ? '<p class="hist-mine">내 슬립 적중 ' + myGrade.hits + ' / ' + (myGrade.total || MATCHES.length) + ' · 살아남은 조합 ' + Math.round(myGrade.alive).toLocaleString() + '</p>' : "") +
+    '</div>' +
+
+    '<div class="hist-table">' +
+      (cur.matches || []).map(m =>
+        '<div class="hist-row">' +
+          '<span class="hist-num">' + m.id + '</span>' +
+          '<span class="hist-teams">' + m.home + ' vs ' + m.away + '</span>' +
+          '<span class="hist-score">' + m.score + '</span>' +
+          '<span class="res-badge ' + resCls(m.result) + '">' + m.result + '</span>' +
+          '<span class="hist-tag">' + (m.tag || "") + '</span>' +
+        '</div>').join("") +
+    '</div>';
+
+  hv.querySelectorAll("[data-hidx]").forEach(btn => {
+    btn.addEventListener("click", () => {
+      selectedHistIdx = Number(btn.dataset.hidx);
+      renderHistory();
+    });
+  });
+}
+
+/* ───────────────────────────── 고위험 배너 ───────────────────────────── */
+const CIRCLED = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩", "⑪", "⑫", "⑬", "⑭"];
+
+function renderRiskBanner() {
+  const el = document.getElementById("riskBanner");
+  if (!el) return;
+  const hi = MATCHES.filter(m => m.riskLevel === "high").sort((a, b) => a.id - b.id);
+  if (!hi.length) { el.innerHTML = ""; return; }
+  const medN = MATCHES.filter(m => m.riskLevel === "medium").length;
+  el.innerHTML = '<div class="risk-banner">' +
+    '<div class="rb-head"><span>⚠️ 이번 회차 고위험 ' + hi.length + '경기' +
+      '<span style="font-weight:600;font-size:10.5px;color:var(--text-muted)"> · 중위험 ' + medN + '경기</span></span>' +
+      '<span class="rb-nums">' + hi.map(m => CIRCLED[m.id - 1]).join(" ") + '</span></div>' +
+    '<div class="rb-sub">여론·시장 괴리, 핵심 결장, 무승부 변동성이 겹친 경기예요. 복식으로 묶거나 과감히 덜어내는 편이 안전해요.</div>' +
+    '<div class="rb-list">' + hi.map(m =>
+      '<button class="rb-item" data-open="' + m.id + '"><span class="rb-id">' + CIRCLED[m.id - 1] + '</span>' +
+        '<span class="rb-tm">' + escText(m.home + " vs " + m.away) + '</span>' +
+        '<span class="rb-why">' + escText(String(m.riskReason || "").split(" · ")[0]) + '</span></button>').join("") +
+    '</div></div>';
+  el.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openDetail(Number(b.dataset.open))));
+}
+
+/* ───────────────────────────── 최종 추천 조합 ───────────────────────────── */
+let comboOpen = false;
+
+function applyCombo(key) {
+  const fc = BOARD.finalCombo;
+  if (!fc) return;
+  const opt = fc.options.find(o => o.key === key);
+  if (!opt) return;
+  MATCHES.forEach(m => setPick(m.id, (opt.picks[String(m.id)] || []).slice()));
+  render();
+  renderBudget();
+  toast(opt.label + " 조합을 적용했어요");
+}
+
+function renderFinalCombo() {
+  const el = document.getElementById("finalCombo");
+  if (!el) return;
+  const fc = BOARD.finalCombo;
+  if (!fc) { el.innerHTML = ""; return; }
+  el.innerHTML = '<div class="combo-card">' +
+    '<div class="combo-head" id="comboHead"><h3>🎯 최종 추천 조합 & 근거</h3>' +
+      '<span class="ch-hint">' + (comboOpen ? "접기 ▲" : "펼치기 ▼") + '</span></div>' +
+    '<div class="combo-body ' + (comboOpen ? "open" : "") + '">' +
+      '<p class="plan-empty" style="margin-bottom:9px;">' + escText(fc.summary) + '</p>' +
+      '<div class="combo-opts">' + fc.options.map(o =>
+        '<div class="combo-opt"><div class="combo-opt-head"><b>' + escText(o.label) + '</b>' +
+          '<span>' + (o.key === "single" ? "1조합" : (o.key === "c32" ? "32조합" : "16조합")) + '</span></div>' +
+          '<div class="opt-note">' + escText(o.note) + '</div>' +
+          '<button data-combo="' + o.key + '">이 조합 바로 적용</button></div>').join("") + '</div>' +
+      '<div class="combo-reason">' + fc.reasoning.map(r =>
+        '<div class="cr-row"><span class="cr-id">' + CIRCLED[r.id - 1] + '</span>' +
+          '<span class="cr-pick ' + (r.picks.length > 1 ? "dbl" : "") + '">' + r.picks.join("/") + '</span>' +
+          '<span class="cr-why">' + escText(r.why) + '</span></div>').join("") + '</div>' +
+    '</div></div>';
+  const head = document.getElementById("comboHead");
+  if (head) head.addEventListener("click", () => { comboOpen = !comboOpen; renderFinalCombo(); });
+  el.querySelectorAll("[data-combo]").forEach(b => b.addEventListener("click", () => applyCombo(b.dataset.combo)));
+}
+
+/* ───────────────────────────── 몬테카를로 시뮬레이터 ───────────────────────────── */
+const SIM_RUNS = [100000, 500000, 1000000];
+const SIM_SOURCES = [{ k: "poisson", n: "포아송 모델" }, { k: "market", n: "해외 시장" }, { k: "blend", n: "블렌드 50:50" }];
+const SIM = { runs: 100000, source: "poisson", slip: "mine", result: null, busy: false };
+
+function simMineComplete() {
+  return MATCHES.every(m => getPick(m.id).length > 0);
+}
+
+function simPicks(key) {
+  const p = {};
+  if (key === "mine" && simMineComplete()) {
+    MATCHES.forEach(m => { p[m.id] = getPick(m.id).slice(); });
+    return p;
+  }
+  const fc = BOARD.finalCombo;
+  if (!fc) { MATCHES.forEach(m => { p[m.id] = getPick(m.id).slice(); }); return p; }
+  const opt = fc.options.find(o => o.key === key) || fc.options[0];
+  MATCHES.forEach(m => { p[m.id] = (opt.picks[String(m.id)] || []).slice(); });
+  return p;
+}
+
+function simProbs(m, src) {
+  const msum = m.mkt[0] + m.mkt[1] + m.mkt[2];
+  const mk = m.mkt.map(x => x / msum);
+  if (src === "market") return mk;
+  const base = (m.poissonProb || m.modelProb || m.mkt).map(x => x / 100);
+  if (src === "poisson") return base;
+  return [0, 1, 2].map(i => (base[i] + mk[i]) / 2);
+}
+
+/* 누적확률·픽 마스크를 미리 계산해 두고 단일 루프로 돌린다.
+   Math.random 대신 32비트 LCG를 인라인해 100만 회도 빠르게 끝낸다. */
+function runSimulation(runs, picks, src, seed) {
+  const n = MATCHES.length;
+  const c0 = new Float64Array(n);
+  const c1 = new Float64Array(n);
+  const phit = new Float64Array(n);   // 연속 구간 픽이면 한 번의 비교로 적중 판정
+  const hh = new Uint8Array(n * 3);
+  for (let i = 0; i < n; i++) {
+    const p = simProbs(MATCHES[i], src);
+    c0[i] = p[0];
+    c1[i] = p[0] + p[1];
+    let mm = 0;
+    const arr = picks[MATCHES[i].id] || [];
+    for (let k = 0; k < arr.length; k++) {
+      const oi = ORDER.indexOf(arr[k]);
+      if (oi >= 0) mm |= (1 << oi);
+    }
+    if (!mm) mm = 7;
+    hh[i * 3] = (mm >> 0) & 1;
+    hh[i * 3 + 1] = (mm >> 1) & 1;
+    hh[i * 3 + 2] = (mm >> 2) & 1;
+    if (mm === 1) phit[i] = p[0];
+    else if (mm === 2) phit[i] = p[1];
+    else if (mm === 4) phit[i] = p[2];
+    else if (mm === 3) phit[i] = p[0] + p[1];
+    else if (mm === 6) phit[i] = p[1] + p[2];
+    else if (mm === 7) phit[i] = 1;
+    else phit[i] = -1;              // 승+패처럼 떨어진 픽은 3분기 판정
+  }
+  const hits = new Uint32Array(n + 1);
+  const miss = new Uint32Array(n);
+  let st = (seed === undefined ? ((Date.now() ^ 0x9e3779b9) >>> 0) : seed) >>> 0;
+  if (!st) st = 2463534242;
+  for (let r = 0; r < runs; r++) {
+    let h = 0;
+    for (let i = 0; i < n; i++) {
+      st = (Math.imul(st, 1664525) + 1013904223) >>> 0;
+      const u = st / 4294967296;
+      const ph = phit[i];
+      if (ph >= 0) {
+        if (u < ph) h++; else miss[i]++;
+      } else {
+        const o = u < c0[i] ? 0 : (u < c1[i] ? 1 : 2);
+        if (hh[i * 3 + o]) h++; else miss[i]++;
+      }
+    }
+    hits[h]++;
+  }
+  return { runs: runs, hits: hits, miss: miss };
+}
+
+function fmtPct(v) {
+  if (v >= 10) return v.toFixed(1) + "%";
+  if (v >= 0.01) return v.toFixed(2) + "%";
+  if (v > 0) return v.toFixed(4) + "%";
+  return "0%";
+}
+
+function simSlipLabel(key) {
+  if (key === "mine") return "내 픽";
+  if (key === "c32") return "추천 32조합";
+  if (key === "c16") return "16조합";
+  return "단통";
+}
+
+function simSourceLabel(k) {
+  const s = SIM_SOURCES.find(x => x.k === k);
+  return s ? s.n : k;
+}
+
+function simResultHTML() {
+  const R = SIM.result;
+  if (!R) return "";
+  const res = R.res;
+  const runs = res.runs;
+  const pctOf = k => res.hits[k] / runs * 100;
+  const grade = [[14, "1등 · 14경기", "p1"], [13, "2등 · 13경기", "p2"], [12, "3등 · 12경기", "p3"], [11, "4등 · 11경기", "p4"]];
+  let sum = 0;
+  for (let i = 0; i <= 14; i++) sum += i * res.hits[i];
+  const avgHits = sum / runs;
+
+  let html = '<div class="sim-stats">' + grade.map(g =>
+    '<div class="sim-stat ' + g[2] + '"><div class="l">' + g[1] + '</div>' +
+      '<div class="v">' + fmtPct(pctOf(g[0])) + '</div>' +
+      '<div class="s">' + res.hits[g[0]].toLocaleString() + '회' +
+        (res.hits[g[0]] > 0 ? ' · 1/' + Math.round(runs / res.hits[g[0]]).toLocaleString() : "") + '</div></div>').join("") + '</div>' +
+    '<p class="lu-note" style="margin-top:7px;">14경기 전부 적중은 확률상 수만~수십만 회에 한 번 수준이에요. 11~13경기 분포로 슬립 위험도를 보세요.</p>';
+
+  const max = Math.max.apply(null, Array.prototype.slice.call(res.hits));
+  html += '<div class="deep-card"><h3>📊 적중 경기 수 분포 <span class="lu-badge">0~14</span></h3>' +
+    '<div class="sim-dist">' + Array.prototype.slice.call(res.hits).map((v, i) => {
+      const h = max > 0 ? Math.sqrt(v / max) * 100 : 0;
+      const p = v / runs * 100;
+      return '<div class="sim-bar ' + (i >= 11 ? "hot" : "") + '" title="' + i + '경기 ' + fmtPct(p) + '">' +
+        '<span class="bv">' + (i >= 11 ? fmtPct(p) : "") + '</span>' +
+        '<span class="bx" style="height:' + Math.max(h, 2) + '%"></span>' +
+        '<span class="bl">' + i + '</span></div>';
+    }).join("") + '</div>' +
+    '<p class="lu-note">기대 적중 <b>' + avgHits.toFixed(2) + '</b>경기 · ' + runs.toLocaleString() + '회 · ' +
+      escText(simSourceLabel(R.source)) + ' · ' + escText(simSlipLabel(R.slip)) +
+      (R.full ? "" : " (빠른 미리보기 2만 회)") + '</p></div>';
+
+  const misses = MATCHES.map((m, i) => ({ m: m, n: res.miss[i], p: res.miss[i] / runs * 100 }))
+    .sort((a, b) => b.n - a.n).slice(0, 3);
+  html += '<div class="deep-card"><h3>🔥 가장 자주 틀리는 위험 경기 TOP 3</h3><div class="sim-miss">' +
+    misses.map(x => '<div class="sim-miss-row"><span class="mn">' + CIRCLED[x.m.id - 1] + '</span>' +
+      '<span class="mt">' + escText(x.m.home + " vs " + x.m.away) +
+        '<small>' + escText((R.picks[x.m.id] || []).join("/") || "미선택") + ' · 예상 ' + escText(x.m.predictedScore || "-") + '</small></span>' +
+      '<span class="mp">' + fmtPct(x.p) + '</span></div>').join("") + '</div>' +
+    '<p class="lu-note">담은 픽이 실제로 빗나갈 확률이 큰 순서예요. 복식 보험을 넣을 자리를 고를 때 참고하세요.</p></div>';
+
+  return html;
+}
+
+function simMetaText(mineOk) {
+  if (SIM.busy) return "계산 중...";
+  if (SIM.result) {
+    const r = SIM.result;
+    return r.res.runs.toLocaleString() + "회 · " + (SIM.ms ? SIM.ms + "ms · " : "") +
+      simSourceLabel(r.source) + " · " + simSlipLabel(r.slip) + (r.full ? "" : " (미리보기)");
+  }
+  return mineOk ? "내 픽 14경기 기준" : "내 픽이 미완성이라 추천 32조합으로 보여줘요";
+}
+
+function renderSim() {
+  const view = document.getElementById("simView");
+  if (!view) return;
+  const mineOk = simMineComplete();
+  if (SIM.slip === "mine" && !mineOk) SIM.slip = "c32";
+  if (!SIM.result) {
+    const picks = simPicks(SIM.slip);
+    SIM.result = { res: runSimulation(100000, picks, SIM.source), picks: picks, source: SIM.source, slip: SIM.slip, full: false };
+    SIM.ms = 0;
+  }
+  view.innerHTML = '<div class="sim-hero">' +
+    '<h2>🎲 몬테카를로 시뮬레이터</h2>' +
+    '<p>이번 회차 14경기를 확률 모형으로 수십만 번 돌려서, 고른 슬립이 몇 경기 맞을지 분포를 봐요. 실제 결과를 예측하는 게 아니라 확률을 반복 추출하는 계산이에요.</p>' +
+    '<div class="sim-lab">시뮬레이션 횟수</div><div class="sim-chips">' +
+      SIM_RUNS.map(r => '<button class="sim-chip ' + (SIM.runs === r ? "on" : "") + '" data-runs="' + r + '">' + (r / 10000) + '만 회</button>').join("") + '</div>' +
+    '<div class="sim-lab">확률 소스</div><div class="sim-chips">' +
+      SIM_SOURCES.map(x => '<button class="sim-chip ' + (SIM.source === x.k ? "on" : "") + '" data-src="' + x.k + '">' + x.n + '</button>').join("") + '</div>' +
+    '<div class="sim-lab">시뮬레이션할 슬립</div><div class="sim-chips">' +
+      '<button class="sim-chip ' + (SIM.slip === "mine" ? "on" : "") + '" data-slip="mine"' + (mineOk ? "" : " disabled") + '>내 픽' + (mineOk ? "" : " (미완성)") + '</button>' +
+      ["c32", "c16", "single"].map(k => '<button class="sim-chip ' + (SIM.slip === k ? "on" : "") + '" data-slip="' + k + '">' + simSlipLabel(k) + '</button>').join("") + '</div>' +
+    '<button class="sim-run" id="simRun">▶ ' + SIM.runs.toLocaleString() + '회 시뮬레이션</button>' +
+    '<div class="sim-meta" id="simMeta">' + simMetaText(mineOk) + '</div>' +
+  '</div><div id="simResult">' + simResultHTML() + '</div>';
+
+  view.querySelectorAll("[data-runs]").forEach(b => b.addEventListener("click", () => {
+    SIM.runs = Number(b.dataset.runs); SIM.result = null; SIM.ms = 0; renderSim();
+  }));
+  view.querySelectorAll("[data-src]").forEach(b => b.addEventListener("click", () => {
+    SIM.source = b.dataset.src; SIM.result = null; SIM.ms = 0; renderSim();
+  }));
+  view.querySelectorAll("[data-slip]").forEach(b => b.addEventListener("click", () => {
+    if (b.disabled) return;
+    SIM.slip = b.dataset.slip; SIM.result = null; SIM.ms = 0; renderSim();
+  }));
+  const runBtn = document.getElementById("simRun");
+  if (runBtn) runBtn.addEventListener("click", execSim);
+}
+
+function execSim() {
+  if (SIM.busy) return;
+  const btn = document.getElementById("simRun");
+  const meta = document.getElementById("simMeta");
+  const picks = simPicks(SIM.slip);
+  SIM.busy = true;
+  if (btn) { btn.disabled = true; btn.textContent = "⏳ " + SIM.runs.toLocaleString() + "회 계산 중..."; }
+  if (meta) meta.textContent = "계산 중...";
+  setTimeout(() => {
+    const t0 = Date.now();
+    const res = runSimulation(SIM.runs, picks, SIM.source);
+    const ms = Date.now() - t0;
+    SIM.result = { res: res, picks: picks, source: SIM.source, slip: SIM.slip, full: true };
+    SIM.busy = false;
+    SIM.ms = ms;
+    renderSim();
+    toast(SIM.runs.toLocaleString() + "회 시뮬레이션 완료 · " + ms + "ms");
+  }, 40);
+}
+
+/* ───────────────────────────── 모드 전환 ───────────────────────────── */
+function setMode(mode) {
+  currentMode = mode;
+  document.querySelectorAll(".mode-btn").forEach(x => x.classList.toggle("active", x.dataset.mode === mode));
+  const isCur = mode === "current";
+  const isHist = mode === "history";
+  const isRev = mode === "review";
+  const isSim = mode === "sim";
+  document.getElementById("currentView").style.display = isCur ? "block" : "none";
+  document.getElementById("historyView").classList.toggle("open", isHist);
+  document.getElementById("reviewView").classList.toggle("open", isRev);
+  document.getElementById("simView").classList.toggle("open", isSim);
+  document.querySelector(".bottom-bar").style.display = isCur ? "block" : "none";
+  if (isHist) renderHistory();
+  if (isRev) renderReview();
+  if (isSim) { if (SIM.slip === "mine") SIM.result = null; renderSim(); }
+  window.scrollTo(0, 0);
+}
+
+/* ───────────────────────────── 기타 UI ───────────────────────────── */
+function toast(msg) {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  clearTimeout(window._toastTimer);
+  window._toastTimer = setTimeout(() => t.classList.remove("show"), 2000);
+}
+
+function buildSlipText() {
+  const { pickedGames, combos, cost } = calcSlip();
+  const lines = ["⚽ 축구토토 승무패 " + roundNow() + "회차 (" + pickedGames + "/" + MATCHES.length + "경기 · " + combos.toLocaleString() + "조합 · " + cost.toLocaleString() + "원)", ""];
+  MATCHES.forEach(m => {
+    const p = getPick(m.id);
+    lines.push(String(m.id).padStart(2, "0") + ". " + m.home + " vs " + m.away + " → " + (p.length ? p.join("/") : "미선택"));
+  });
+  return lines.join("\n");
+}
+
+/* ───────────────────────────── 이벤트 연결 ───────────────────────────── */
+document.getElementById("detailBack").addEventListener("click", closeDetail);
+document.getElementById("detailPrev").addEventListener("click", () => {
+  if (activeDetailId > 1) openDetail(activeDetailId - 1);
+});
+document.getElementById("detailNext").addEventListener("click", () => {
+  if (activeDetailId < MATCHES.length) openDetail(activeDetailId + 1);
+});
+
+document.querySelectorAll(".mode-btn").forEach(btn => {
+  btn.addEventListener("click", () => setMode(btn.dataset.mode));
+});
+
+document.getElementById("applyRec").addEventListener("click", () => {
+  MATCHES.forEach(m => setPick(m.id, (m.rec || []).slice()));
+  render();
+  renderBudget();
+  toast("추천 복식 슬립을 적용했어요");
+});
+
+document.getElementById("applySingle").addEventListener("click", () => {
+  MATCHES.forEach(m => setPick(m.id, m.rec && m.rec.length ? [m.rec[0]] : []));
+  render();
+  renderBudget();
+  toast("단통 슬립을 적용했어요");
+});
+
+document.getElementById("clearAll").addEventListener("click", () => {
+  MATCHES.forEach(m => setPick(m.id, []));
+  render();
+  renderBudget();
+  toast("픽을 모두 지웠어요");
+});
+
+document.getElementById("budgetHead").addEventListener("click", () => {
+  const body = document.getElementById("budgetBody");
+  body.classList.toggle("open");
+  if (body.classList.contains("open")) renderBudget();
+});
+
+document.getElementById("openSlip").addEventListener("click", () => {
+  document.getElementById("slipSummary").textContent = buildSlipText();
+  document.getElementById("modalBg").classList.add("open");
+});
+
+document.getElementById("closeModal").addEventListener("click", () => {
+  document.getElementById("modalBg").classList.remove("open");
+});
+
+document.getElementById("modalBg").addEventListener("click", (e) => {
+  if (e.target.id === "modalBg") document.getElementById("modalBg").classList.remove("open");
+});
+
+document.addEventListener("keydown", (e) => {
+  if (e.key === "Escape") {
+    document.getElementById("detailPage").classList.remove("open");
+    document.getElementById("modalBg").classList.remove("open");
+    activeDetailId = null;
+  }
+});
+
+/* ───────────────────────────── 시작 ───────────────────────────── */
+applyBoard(BOARD);
+
+document.addEventListener("visibilitychange", () => {
+  if (document.visibilityState === "visible") {
+    fetch(location.hostname.endsWith("github.io") ? "./data.json?t=" + Date.now() : "api/latest")
+      .then(r => r.ok ? r.json() : null)
+      .then(d => { if (d) applyBoard(d); })
+      .catch(() => {});
+  }
+});
+</script>
+</body>
+</html>
