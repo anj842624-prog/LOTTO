@@ -1,0 +1,12 @@
+{
+  "name": "로또 AI 보드",
+  "short_name": "로또 AI",
+  "description": "동행복권 최신 회차 기반 로또 6/45 번호 인텔리전스 — 품질·위험·독식 점수와 45개 번호 건강도 분석",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f1efe8",
+  "theme_color": "#eab308"
+}

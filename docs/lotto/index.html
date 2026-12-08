@@ -1,0 +1,1279 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="color-scheme" content="light dark" />
+<meta name="description" content="동행복권 최신 회차 기반 로또 6/45 번호 인텔리전스 — 품질·위험·독식 점수와 45개 번호 건강도 분석" />
+<title>로또 AI 보드</title>
+<style>
+  *{box-sizing:border-box}
+  :root{
+    color-scheme: light;
+    --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
+    --mono: "JetBrains Mono", "SFMono-Regular", ui-monospace, Menlo, Consolas, monospace;
+
+    --bg: #f1efe8;
+    --bg-deep: #e8e5db;
+    --surface: #fffdf8;
+    --surface2: #f6f3ea;
+    --ink: #15181d;
+    --ink2: #4c525c;
+    --muted: #8b9099;
+    --line: #e3dfd1;
+    --line2: #eae6da;
+    --grid: rgba(21,24,29,.045);
+
+    --brand: #eab308;
+    --brand-ink: #7a5202;
+    --brand-soft: #fcf1cd;
+    --brand-line: #e9cf7a;
+
+    --ok: #157f3c;
+    --warn: #b45309;
+    --risk: #c22626;
+
+    --nav-bg: rgba(255,253,248,.9);
+    --shadow: 0 1px 2px rgba(21,24,29,.05), 0 10px 26px -16px rgba(21,24,29,.35);
+  }
+  @media (prefers-color-scheme: dark){
+    :root{
+      color-scheme: dark;
+      --bg: #0e1116;
+      --bg-deep: #0a0d11;
+      --surface: #171c24;
+      --surface2: #1d232d;
+      --ink: #eef1f6;
+      --ink2: #b8c0cd;
+      --muted: #7e8797;
+      --line: #29303c;
+      --line2: #222834;
+      --grid: rgba(255,255,255,.035);
+
+      --brand: #f2c33d;
+      --brand-ink: #f4cd5e;
+      --brand-soft: #2b2410;
+      --brand-line: #5c4a12;
+
+      --ok: #4ade80;
+      --warn: #fbbf24;
+      --risk: #f87171;
+
+      --nav-bg: rgba(14,17,22,.9);
+      --shadow: 0 1px 2px rgba(0,0,0,.5), 0 14px 30px -18px #000;
+    }
+  }
+
+  html,body{margin:0;padding:0}
+  html{-webkit-text-size-adjust:100%}
+  body{
+    background:var(--bg);
+    color:var(--ink);
+    font-family:var(--sans);
+    font-size:15px;
+    line-height:1.45;
+    letter-spacing:-.01em;
+    -webkit-font-smoothing:antialiased;
+    min-height:100vh;
+  }
+  body::before{
+    content:"";position:fixed;inset:0;z-index:0;pointer-events:none;
+    background-image:linear-gradient(var(--grid) 1px, transparent 1px),linear-gradient(90deg, var(--grid) 1px, transparent 1px);
+    background-size:28px 28px;
+  }
+  button{font-family:inherit}
+  .app{position:relative;z-index:1;max-width:720px;margin:0 auto;padding:16px 14px calc(104px + env(safe-area-inset-bottom))}
+
+  /* ---------- hero / ticket ---------- */
+  .hero-top{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:4px 2px 12px}
+  .brand{display:flex;align-items:center;gap:10px;min-width:0}
+  .brand-mark{
+    width:38px;height:38px;flex:0 0 38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    font-size:20px;background:linear-gradient(150deg,#2a2f3a,#151920);box-shadow:0 4px 12px -6px rgba(0,0,0,.6), inset 0 1px 0 rgba(255,255,255,.12);
+  }
+  .brand h1{margin:0;font-size:17px;font-weight:800;letter-spacing:-.03em}
+  .brand p{margin:1px 0 0;font-size:10.5px;font-family:var(--mono);color:var(--muted);letter-spacing:.02em}
+  .live{
+    display:inline-flex;align-items:center;gap:5px;flex:0 0 auto;
+    font-family:var(--mono);font-size:10px;font-weight:700;letter-spacing:.06em;
+    color:var(--ok);background:rgba(22,163,74,.12);border:1px solid rgba(22,163,74,.28);
+    padding:4px 8px;border-radius:99px;
+  }
+  .live i{width:5px;height:5px;border-radius:50%;background:currentColor;animation:pulse 1.8s infinite}
+  @keyframes pulse{0%,100%{opacity:1}50%{opacity:.25}}
+
+  .ticket{
+    position:relative;background:var(--surface);border:1px solid var(--line);border-radius:18px;
+    box-shadow:var(--shadow);overflow:hidden;
+  }
+  .ticket-top{display:flex;align-items:center;justify-content:space-between;padding:12px 15px 0}
+  .tk-label{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.04em}
+  .tk-round{font-family:var(--mono);font-size:11.5px;color:var(--ink2)}
+  .tk-round b{color:var(--ink);font-weight:800}
+  .ticket-balls{padding:10px 15px 13px;display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .ticket-foot{
+    position:relative;display:flex;align-items:center;justify-content:space-between;gap:8px;
+    padding:9px 15px;border-top:1px dashed var(--line);
+    font-family:var(--mono);font-size:10.5px;color:var(--muted);
+  }
+  .ticket-foot::before,.ticket-foot::after{
+    content:"";position:absolute;top:-8px;width:16px;height:16px;border-radius:50%;
+    background:var(--bg);border:1px solid var(--line);
+  }
+  .ticket-foot::before{left:-9px}
+  .ticket-foot::after{right:-9px}
+  .tf-odd b{color:var(--ink2)}
+
+  /* ---------- balls ---------- */
+  .ball{
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+    width:var(--bs,34px);height:var(--bs,34px);border-radius:50%;
+    font-family:var(--mono);font-weight:700;font-size:calc(var(--bs,34px) * .40);
+    color:#fff;letter-spacing:-.03em;
+    background:
+      radial-gradient(circle at 34% 26%, rgba(255,255,255,.55), rgba(255,255,255,0) 48%),
+      var(--c,#6b7280);
+    box-shadow:inset 0 -2px 4px rgba(0,0,0,.22), 0 2px 5px rgba(0,0,0,.16);
+    border:1px solid rgba(255,255,255,.2);
+    position:relative;
+  }
+  .ball.bonus{
+    background:
+      radial-gradient(circle at 34% 26%, rgba(255,255,255,.5), rgba(255,255,255,0) 48%),
+      var(--c,#6b7280);
+    outline:1.5px dashed rgba(255,255,255,.75);outline-offset:-3px;
+  }
+  .ball.dim{
+    background:var(--surface2);color:var(--muted);border-color:var(--line);
+    box-shadow:none;outline:none;
+  }
+  .ball.hit{
+    box-shadow:inset 0 -2px 4px rgba(0,0,0,.22), 0 0 0 2px var(--bg), 0 0 0 4px var(--brand);
+  }
+  .ballrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
+  .plus{color:var(--muted);font-weight:700;font-size:12px;margin:0 0}
+
+  /* ---------- sections & cards ---------- */
+  .sec-h{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:20px 3px 9px}
+  .sec-h h2{margin:0;font-size:14.5px;font-weight:800;letter-spacing:-.03em}
+  .sec-h .hint{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+  .card{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px;box-shadow:var(--shadow)}
+  .lede{margin:0 0 12px;font-size:12.5px;line-height:1.55;color:var(--ink2)}
+
+  .btn{
+    border:1px solid var(--line);background:var(--surface2);color:var(--ink);
+    font-size:13.5px;font-weight:700;padding:11px 14px;border-radius:12px;cursor:pointer;
+    transition:transform .1s ease, background .15s ease, border-color .15s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .btn:active{transform:translateY(1px) scale(.995)}
+  .btn-primary{
+    display:flex;align-items:center;justify-content:center;gap:7px;width:100%;
+    background:linear-gradient(160deg,#f5cc44,#e5a706);color:#1b1503;border:1px solid #cf9c05;
+    font-weight:800;font-size:14px;letter-spacing:-.02em;
+    box-shadow:0 10px 22px -14px rgba(229,167,6,.95), inset 0 1px 0 rgba(255,255,255,.5);
+  }
+  .btn-primary:disabled{opacity:.62;box-shadow:none}
+  .btn-sm{padding:8px 12px;font-size:12.5px;border-radius:10px}
+
+  /* ---------- simulator ---------- */
+  .sim-head{display:flex;align-items:flex-start;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .sim-title{font-size:13px;font-weight:800;letter-spacing:-.02em}
+  .sim-title span{font-family:var(--mono);font-size:10px;color:var(--muted);font-weight:600;display:block;letter-spacing:.02em}
+  .excl{display:flex;align-items:center;gap:4px;flex-wrap:wrap;justify-content:flex-end}
+  .excl .lbl{font-size:10px;color:var(--muted);font-weight:700;margin-right:2px}
+  .numchip{
+    font-family:var(--mono);font-size:11px;font-weight:700;
+    min-width:24px;text-align:center;padding:3px 5px;border-radius:7px;
+    background:var(--surface2);border:1px solid var(--line);color:var(--ink2);
+  }
+  .numchip.ex{color:var(--risk);border-color:rgba(194,38,38,.32);background:rgba(194,38,38,.07)}
+  .progress{margin-top:12px}
+  .p-bar{height:7px;border-radius:99px;background:var(--line2);overflow:hidden}
+  .p-bar i{display:block;height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#eab308,#f97316);transition:width .1s linear}
+  .p-meta{display:flex;justify-content:space-between;margin-top:5px;font-family:var(--mono);font-size:10px;color:var(--muted)}
+
+  .results{display:grid;gap:10px;margin-top:12px}
+  .combo{
+    position:relative;background:var(--surface);border:1px solid var(--line);border-radius:15px;
+    padding:12px 13px 13px;box-shadow:var(--shadow);overflow:hidden;
+    animation:rise .3s ease both;
+  }
+  @keyframes rise{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+  .combo.first{border-color:var(--brand-line)}
+  .combo.first::before{content:"";position:absolute;left:0;top:0;bottom:0;width:3px;background:linear-gradient(180deg,#f7d34e,#d99e05)}
+  .cc-head{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .cc-rank{
+    flex:0 0 auto;width:22px;height:22px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:11px;font-weight:800;
+    background:var(--surface2);border:1px solid var(--line);color:var(--ink2);
+  }
+  .combo.first .cc-rank{background:linear-gradient(160deg,#f7d34e,#e0a705);border-color:#cf9c05;color:#1b1503}
+  .cc-head .ballrow{flex:1;min-width:0}
+  .metrics{display:grid;gap:6px;margin-top:11px}
+  .metric{display:grid;grid-template-columns:32px 1fr 40px;align-items:center;gap:8px}
+  .m-lbl{font-size:10.5px;font-weight:700;color:var(--muted)}
+  .m-bar{height:6px;border-radius:99px;background:var(--line2);overflow:hidden}
+  .m-bar i{display:block;height:100%;border-radius:99px;background:var(--brand);transition:width .45s ease}
+  .m-bar.risk i{background:var(--risk)}
+  .m-bar.mono i{background:var(--ok)}
+  .m-val{font-family:var(--mono);font-size:11.5px;font-weight:700;text-align:right}
+  .reasons{list-style:none;margin:10px 0 0;padding:0;display:grid;gap:3px}
+  .reasons li{font-size:11.5px;color:var(--ink2);line-height:1.4;padding-left:2px}
+  .cc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:11px}
+  .stars{font-size:11px;color:var(--brand);letter-spacing:1px}
+
+  /* grade */
+  .grade{
+    display:inline-flex;align-items:center;justify-content:center;flex:0 0 auto;
+    min-width:40px;padding:5px 8px;border-radius:9px;
+    font-family:var(--mono);font-weight:800;font-size:12.5px;letter-spacing:.01em;
+    border:1px solid transparent;
+  }
+  .g-SP{background:linear-gradient(160deg,#f9dc6a,#e3a805);color:#1b1503;border-color:#cf9c05;box-shadow:0 4px 12px -6px rgba(227,168,5,.9)}
+  .g-S{background:rgba(22,163,74,.14);color:var(--ok);border-color:rgba(22,163,74,.32)}
+  .g-A{background:rgba(37,99,235,.13);color:#2563eb;border-color:rgba(37,99,235,.3)}
+  .g-B{background:var(--surface2);color:var(--ink2);border-color:var(--line)}
+  .g-C{background:rgba(180,83,9,.13);color:var(--warn);border-color:rgba(180,83,9,.3)}
+  .g-D{background:rgba(194,38,38,.12);color:var(--risk);border-color:rgba(194,38,38,.3)}
+  @media (prefers-color-scheme: dark){
+    .g-A{color:#7dabff}
+  }
+
+  /* ---------- picker ---------- */
+  .picker{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:12px auto 0;max-width:520px}
+  .pick{
+    position:relative;aspect-ratio:1/1;border-radius:50%;padding:0;cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-weight:700;font-size:12.5px;
+    color:var(--ink2);background:var(--tint,rgba(120,120,120,.08));
+    border:1.5px solid transparent;
+    transition:transform .12s ease, background .15s ease, color .15s ease, box-shadow .15s ease;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .pick[data-z="1"]{--zc:#eab308;--tint:rgba(234,179,8,.12)}
+  .pick[data-z="2"]{--zc:#2563eb;--tint:rgba(37,99,235,.11)}
+  .pick[data-z="3"]{--zc:#dc2626;--tint:rgba(220,38,38,.10)}
+  .pick[data-z="4"]{--zc:#6b7280;--tint:rgba(107,114,128,.13)}
+  .pick[data-z="5"]{--zc:#16a34a;--tint:rgba(22,163,74,.11)}
+  .pick.on{
+    color:#fff;border-color:transparent;
+    background:radial-gradient(circle at 34% 26%, rgba(255,255,255,.55), rgba(255,255,255,0) 48%), var(--zc);
+    box-shadow:inset 0 -2px 4px rgba(0,0,0,.22), 0 3px 8px -3px rgba(0,0,0,.4);
+    transform:scale(1.05);
+  }
+  .pick:active{transform:scale(.9)}
+  .picker-bar{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:14px}
+  .count{font-family:var(--mono);font-size:12px;color:var(--ink2)}
+  .count b{color:var(--ink);font-size:14px}
+  .count .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--line);margin:0 2px;vertical-align:middle}
+  .picker-actions{display:flex;gap:7px}
+
+  .eval{margin-top:14px;border-top:1px dashed var(--line);padding-top:13px}
+  .eval-empty{font-size:12.5px;color:var(--muted);text-align:center;padding:12px 0 4px;line-height:1.6}
+  .eval-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .eval-top .ballrow{flex:1;min-width:0}
+  .picked-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .picked-head .t{font-size:11px;font-weight:700;color:var(--muted);letter-spacing:.03em}
+  .flags{list-style:none;margin:11px 0 0;padding:0;display:grid;gap:4px}
+  .flags li{font-size:12px;color:var(--ink2);background:var(--surface2);border:1px solid var(--line2);border-radius:9px;padding:6px 9px;line-height:1.4}
+  .flags li.ok{color:var(--ok)}
+  .flags li.bad{color:var(--risk)}
+
+  /* ---------- segmented ---------- */
+  .seg{display:flex;gap:4px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:12px}
+  .seg-btn{
+    flex:1;min-width:0;border:0;background:transparent;color:var(--muted);
+    font-size:12px;font-weight:700;padding:8px 4px;border-radius:9px;cursor:pointer;
+    letter-spacing:-.02em;transition:background .15s, color .15s;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;
+  }
+  .seg-btn.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+
+  /* ---------- health rows ---------- */
+  .hlist{display:grid;gap:5px}
+  .hrow{display:flex;align-items:center;gap:9px;padding:8px 10px;border-radius:12px;background:var(--surface);border:1px solid var(--line2)}
+  .h-rank{flex:0 0 20px;text-align:right;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+  .h-body{flex:1;min-width:0}
+  .h-top{display:flex;align-items:center;gap:8px}
+  .h-score{font-family:var(--mono);font-size:12.5px;font-weight:800;flex:0 0 auto}
+  .h-score small{font-size:9px;font-weight:600;color:var(--muted);margin-left:1px}
+  .h-bar{flex:1;min-width:20px;height:5px;border-radius:99px;background:var(--line2);overflow:hidden}
+  .h-bar i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#eab308,#f59e0b)}
+  .h-grades{display:flex;gap:3px;margin-top:4px;flex-wrap:wrap}
+  .chip{
+    font-family:var(--mono);font-size:9.5px;font-weight:700;padding:2px 4px;border-radius:5px;
+    background:var(--surface2);color:var(--muted);border:1px solid var(--line2);white-space:nowrap;
+  }
+  .chip b{font-weight:800}
+  .chip[data-g="A+"]{color:var(--brand-ink);border-color:var(--brand-line);background:var(--brand-soft)}
+  .chip[data-g="A"]{color:var(--ok);border-color:rgba(22,163,74,.28)}
+  .chip[data-g="B"]{color:var(--ink2)}
+  .chip[data-g="C"]{color:var(--warn)}
+  .chip[data-g="D"]{color:var(--risk)}
+
+  /* ---------- heatmap ---------- */
+  .heatgrid{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;max-width:520px;margin:0 auto}
+  .heat{
+    aspect-ratio:1/1;border-radius:9px;border:1px solid var(--line2);
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;
+    font-family:var(--mono);padding:0;background:var(--surface2);color:var(--ink2);cursor:default;
+  }
+  .heat b{font-size:11px;font-weight:800;line-height:1.05}
+  .heat span{font-size:8.5px;opacity:.8;line-height:1.1}
+  .heat.zero{color:var(--muted);opacity:.7;border-style:dashed}
+  .legend{display:flex;align-items:center;justify-content:flex-end;gap:5px;margin-top:9px;font-family:var(--mono);font-size:9.5px;color:var(--muted)}
+  .legend i{display:block;width:12px;height:9px;border-radius:2px;background:rgba(234,179,8,var(--a,.2))}
+
+  /* ---------- draw list ---------- */
+  .drawrow{display:grid;gap:7px;padding:10px 11px;border-radius:12px;background:var(--surface);border:1px solid var(--line2)}
+  .drawrow + .drawrow{margin-top:6px}
+  .drawrow.now{border-color:var(--brand-line);background:var(--brand-soft)}
+  .drawmeta{display:flex;align-items:center;justify-content:space-between;font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+  .drawmeta b{color:var(--ink);font-size:11.5px}
+  .now-tag{font-size:9px;font-weight:800;background:var(--brand);border-radius:4px;padding:1px 4px;color:#1b1503;letter-spacing:0}
+
+  /* ---------- mine ---------- */
+  .select-wrap{position:relative;margin-bottom:12px}
+  .select-wrap::after{content:"▾";position:absolute;right:12px;top:50%;transform:translateY(-50%);pointer-events:none;color:var(--muted);font-size:12px}
+  select{
+    appearance:none;-webkit-appearance:none;width:100%;
+    background:var(--surface);color:var(--ink);border:1px solid var(--line);border-radius:12px;
+    padding:11px 34px 11px 12px;font-family:var(--mono);font-size:12.5px;font-weight:600;cursor:pointer;
+  }
+  .saved{border:1px solid var(--line);border-radius:14px;background:var(--surface);padding:12px;box-shadow:var(--shadow)}
+  .saved + .saved{margin-top:9px}
+  .saved.win{border-color:var(--brand-line)}
+  .sv-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}
+  .sv-idx{font-family:var(--mono);font-size:10.5px;color:var(--muted);letter-spacing:.02em}
+  .rank{
+    font-size:11px;font-weight:800;padding:4px 8px;border-radius:8px;border:1px solid var(--line);
+    background:var(--surface2);color:var(--ink2);white-space:nowrap;
+  }
+  .rank.r1{background:linear-gradient(160deg,#f9dc6a,#e3a805);color:#1b1503;border-color:#cf9c05}
+  .rank.r2{background:rgba(148,163,184,.2);color:var(--ink);border-color:rgba(148,163,184,.45)}
+  .rank.r3{background:rgba(180,83,9,.15);color:var(--warn);border-color:rgba(180,83,9,.35)}
+  .rank.r4,.rank.r5{background:rgba(22,163,74,.13);color:var(--ok);border-color:rgba(22,163,74,.3)}
+  .rank.miss{color:var(--muted)}
+  .sv-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:10px;padding-top:9px;border-top:1px dashed var(--line2)}
+  .sv-hit{font-family:var(--mono);font-size:10.5px;color:var(--muted)}
+  .sv-hit b{color:var(--ink2)}
+  .del{border:1px solid var(--line);background:transparent;color:var(--muted);font-size:11px;font-weight:700;padding:5px 9px;border-radius:8px;cursor:pointer}
+  .del.armed{color:#fff;background:var(--risk);border-color:transparent}
+  .empty{text-align:center;padding:26px 12px;border:1px dashed var(--line);border-radius:14px;color:var(--muted);background:var(--surface2)}
+  .empty .em{display:block;font-size:26px;margin-bottom:6px;opacity:.75}
+  .empty p{margin:0;font-size:12.5px;line-height:1.6}
+
+  /* ---------- tabbar ---------- */
+  .tabbar{
+    position:fixed;left:0;right:0;bottom:0;z-index:50;
+    display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+    padding:6px 6px calc(6px + env(safe-area-inset-bottom));
+    background:var(--nav-bg);border-top:1px solid var(--line);
+    -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  }
+  .tab{
+    display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;
+    border:0;background:transparent;color:var(--muted);padding:7px 2px;border-radius:12px;cursor:pointer;
+    -webkit-tap-highlight-color:transparent;transition:background .16s, color .16s;
+  }
+  .tab .ico{font-size:17px;line-height:1;filter:grayscale(1);opacity:.55;transition:filter .16s, opacity .16s, transform .16s}
+  .tab .txt{font-size:10px;font-weight:700;letter-spacing:-.02em;white-space:nowrap}
+  .tab.is-active{background:var(--brand-soft);color:var(--brand-ink)}
+  .tab.is-active .ico{filter:none;opacity:1;transform:translateY(-1px)}
+
+  /* ---------- toast ---------- */
+  .toast{
+    position:fixed;left:50%;bottom:calc(82px + env(safe-area-inset-bottom));z-index:90;
+    transform:translate(-50%,12px);opacity:0;pointer-events:none;
+    background:#15181d;color:#fff;font-size:12.5px;font-weight:700;
+    padding:10px 16px;border-radius:99px;max-width:84vw;text-align:center;
+    transition:opacity .2s ease, transform .2s ease;
+    box-shadow:0 10px 30px -12px rgba(0,0,0,.6);
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  .panel[hidden]{display:none!important}
+  .foot-note{margin:16px 4px 0;font-size:10.5px;color:var(--muted);line-height:1.6;text-align:center}
+  .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+
+  @media (min-width:820px){
+    html[data-wide] .app{max-width:980px;padding:22px 24px calc(110px + env(safe-area-inset-bottom))}
+    html[data-wide] .brand h1{font-size:19px}
+    html[data-wide] .results{grid-template-columns:1fr 1fr}
+    html[data-wide] .hlist{grid-template-columns:1fr 1fr}
+    html[data-wide] .tabbar{
+      left:50%;right:auto;transform:translateX(-50%);width:auto;min-width:520px;max-width:640px;
+      bottom:14px;border:1px solid var(--line);border-radius:16px;
+      padding:6px;box-shadow:var(--shadow);
+    }
+    html[data-wide] .tabbar .tab{padding:9px 14px}
+    html[data-wide] .toast{bottom:96px}
+    html[data-wide] .picker{max-width:420px}
+    html[data-wide] .heatgrid{max-width:420px}
+  }
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none!important;transition:none!important}
+  }
+</style>
+</head>
+<body>
+<div class="app">
+
+  <header>
+    <div class="hero-top">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">🧠</div>
+        <div>
+          <h1>로또 AI 보드</h1>
+          <p>LOTTO INTELLIGENCE · v2.0</p>
+        </div>
+      </div>
+      <span class="live"><i></i><span id="syncTxt">SYNC</span></span>
+    </div>
+
+    <div class="ticket">
+      <div class="ticket-top">
+        <span class="tk-label">최신 당첨번호</span>
+        <span class="tk-round"><b id="tRound">—</b>회 · <span id="tDate">—</span></span>
+      </div>
+      <div class="ticket-balls" id="tBalls">
+        <span class="ball">—</span>
+      </div>
+      <div class="ticket-foot">
+        <span>총 <b id="tTotal">—</b>회차 분석</span>
+        <span class="tf-odd">홀 <b id="tOdd">—</b> · 짝 <b id="tEven">—</b></span>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- ============ TAB 1 : AI 추천 센터 ============ -->
+    <section class="panel" data-panel="rec">
+      <div class="sec-h">
+        <h2>🏆 AI 추천 센터</h2>
+        <span class="hint">10,000 SIM</span>
+      </div>
+
+      <div class="card">
+        <div class="sim-head">
+          <div class="sim-title">10,000 조합 고속 필터<span>QUALITY → RISK → MONOPOLY</span></div>
+          <div class="excl" id="exclBox"></div>
+        </div>
+        <p class="lede">최근 30회 다출현 상위 5개를 제외한 40개 번호로 10,000개 조합을 만들고, 품질 점수 상위 100개를 추린 뒤 품질·독식 지수로 최종 5개를 선정합니다.</p>
+        <button class="btn btn-primary" id="runSim" type="button">⚡ 10,000 조합 시뮬레이션 시작</button>
+        <div class="progress" id="progWrap" hidden>
+          <div class="p-bar"><i id="progBar"></i></div>
+          <div class="p-meta"><span id="progTxt">조합 생성 중…</span><span id="progPct">0%</span></div>
+        </div>
+      </div>
+
+      <div class="results" id="simResults"></div>
+      <p class="foot-note" id="simFoot">시뮬레이션은 실행할 때마다 새로 생성되며, 결과는 확률적 참고 자료입니다.</p>
+    </section>
+
+    <!-- ============ TAB 2 : 번호 검사기 ============ -->
+    <section class="panel" data-panel="check" hidden>
+      <div class="sec-h">
+        <h2>🧪 번호 검사기</h2>
+        <span class="hint" id="pickHint">6 PICK</span>
+      </div>
+
+      <div class="card">
+        <p class="lede" style="margin-bottom:0">1~45번 볼을 6개 골라 보세요. 선택하는 즉시 품질·위험·독식 점수와 등급, 리스크 프로파일이 계산됩니다.</p>
+        <div class="picker" id="picker" role="group" aria-label="1부터 45까지 번호 선택"></div>
+        <div class="picker-bar">
+          <span class="count">선택 <b id="pickCount">0</b><span class="dot"></span>6</span>
+          <div class="picker-actions">
+            <button class="btn btn-sm" id="btnRand" type="button">🎲 랜덤</button>
+            <button class="btn btn-sm" id="btnClear" type="button">지우기</button>
+          </div>
+        </div>
+        <div class="eval" id="pickEval"></div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 3 : 건강도 & 패턴 ============ -->
+    <section class="panel" data-panel="health" hidden>
+      <div class="sec-h">
+        <h2>❤️ 건강도 &amp; 패턴</h2>
+        <span class="hint">45 NUMBERS</span>
+      </div>
+
+      <div class="seg" role="tablist" aria-label="건강도 보기 선택">
+        <button class="seg-btn on" data-hview="health" type="button" role="tab" aria-selected="true">건강도 랭킹</button>
+        <button class="seg-btn" data-hview="heat" type="button" role="tab" aria-selected="false">출현 히트맵</button>
+        <button class="seg-btn" data-hview="draws" type="button" role="tab" aria-selected="false">최근 당첨 10회</button>
+      </div>
+
+      <div id="hview-health">
+        <p class="lede">출현 빈도·미출현 기간·번호쌍 강도·트리플 강도를 합산한 건강도 점수입니다. 45번 전체를 높은 순으로 정렬했습니다.</p>
+        <div class="hlist" id="healthList"></div>
+      </div>
+
+      <div id="hview-heat" hidden>
+        <div class="seg" id="heatSeg" style="margin-bottom:10px">
+          <button class="seg-btn" data-win="10" type="button">최근 10회</button>
+          <button class="seg-btn on" data-win="30" type="button">최근 30회</button>
+          <button class="seg-btn" data-win="100" type="button">최근 100회</button>
+        </div>
+        <p class="lede" id="heatLede">최근 30회차에서 각 번호가 나온 횟수입니다. 색이 진할수록 자주 나온 번호입니다.</p>
+        <div class="heatgrid" id="heatGrid"></div>
+        <div class="legend"><span>0회</span><i style="--a:.15"></i><i style="--a:.35"></i><i style="--a:.6"></i><i style="--a:.9"></i><span>다출</span></div>
+      </div>
+
+      <div id="hview-draws" hidden>
+        <p class="lede">최근 10회차 당첨번호와 보너스 번호입니다. 가장 위가 최신 회차입니다.</p>
+        <div id="drawList"></div>
+      </div>
+    </section>
+
+    <!-- ============ TAB 4 : 내 조합 · 당첨확인 ============ -->
+    <section class="panel" data-panel="mine" hidden>
+      <div class="sec-h">
+        <h2>🎫 내 조합 · 당첨확인</h2>
+        <span class="hint" id="mineCount">0 SAVED</span>
+      </div>
+
+      <div class="select-wrap">
+        <select id="roundSel" aria-label="당첨 확인 기준 회차"></select>
+      </div>
+
+      <div id="mineBase"></div>
+      <div id="mineList" style="margin-top:12px"></div>
+      <p class="foot-note">저장한 조합은 이 기기의 이 앱에 남습니다. 삭제하면 되돌릴 수 없습니다.</p>
+    </section>
+  </main>
+</div>
+
+<nav class="tabbar" role="tablist" aria-label="화면 선택">
+  <button class="tab is-active" data-tab="rec" type="button" role="tab" aria-selected="true"><span class="ico">🏆</span><span class="txt">추천 센터</span></button>
+  <button class="tab" data-tab="check" type="button" role="tab" aria-selected="false"><span class="ico">🧪</span><span class="txt">번호 검사기</span></button>
+  <button class="tab" data-tab="health" type="button" role="tab" aria-selected="false"><span class="ico">❤️</span><span class="txt">건강도</span></button>
+  <button class="tab" data-tab="mine" type="button" role="tab" aria-selected="false"><span class="ico">🎫</span><span class="txt">내 조합</span></button>
+</nav>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script id="embedded-data" type="application/json">{"generatedAt":"2026-12-08 19:52","totalDraws":1253,"latestDraw":{"round":1253,"date":"2026-12-05","numbers":[6,12,16,20,32,41],"bonus":18},"recentDraws":[{"round":1253,"date":"2026-12-05","numbers":[6,12,16,20,32,41],"bonus":18},{"round":1252,"date":"2026-11-28","numbers":[9,19,23,28,33,44],"bonus":43},{"round":1251,"date":"2026-11-21","numbers":[14,18,19,29,40,45],"bonus":1},{"round":1250,"date":"2026-11-14","numbers":[1,5,18,23,27,28],"bonus":8},{"round":1249,"date":"2026-11-07","numbers":[2,11,16,25,34,35],"bonus":14},{"round":1248,"date":"2026-10-31","numbers":[16,18,27,36,38,42],"bonus":22},{"round":1247,"date":"2026-10-24","numbers":[8,14,21,22,42,45],"bonus":24},{"round":1246,"date":"2026-10-17","numbers":[16,22,23,24,27,28],"bonus":6},{"round":1245,"date":"2026-10-10","numbers":[4,5,25,28,32,42],"bonus":12},{"round":1244,"date":"2026-10-03","numbers":[1,13,18,26,34,38],"bonus":25}],"oddCount":3840,"evenCount":3678,"popularNumbers":[7,10,11,17,20,21,27,30,33,40],"excludedTop5":[13,16,18,42,44],"excludedTop5Raw":[18,13,42,16,44],"recent30":[{"round":1253,"date":"2026-12-05","numbers":[6,12,16,20,32,41],"bonus":18},{"round":1252,"date":"2026-11-28","numbers":[9,19,23,28,33,44],"bonus":43},{"round":1251,"date":"2026-11-21","numbers":[14,18,19,29,40,45],"bonus":1},{"round":1250,"date":"2026-11-14","numbers":[1,5,18,23,27,28],"bonus":8},{"round":1249,"date":"2026-11-07","numbers":[2,11,16,25,34,35],"bonus":14},{"round":1248,"date":"2026-10-31","numbers":[16,18,27,36,38,42],"bonus":22},{"round":1247,"date":"2026-10-24","numbers":[8,14,21,22,42,45],"bonus":24},{"round":1246,"date":"2026-10-17","numbers":[16,22,23,24,27,28],"bonus":6},{"round":1245,"date":"2026-10-10","numbers":[4,5,25,28,32,42],"bonus":12},{"round":1244,"date":"2026-10-03","numbers":[1,13,18,26,34,38],"bonus":25},{"round":1243,"date":null,"numbers":[9,18,24,38,43,44],"bonus":35},{"round":1242,"date":null,"numbers":[2,4,10,16,31,41],"bonus":9},{"round":1241,"date":null,"numbers":[7,13,16,23,24,43],"bonus":9},{"round":1240,"date":null,"numbers":[11,13,19,20,31,44],"bonus":27},{"round":1239,"date":null,"numbers":[11,13,22,32,33,36],"bonus":8},{"round":1238,"date":null,"numbers":[2,13,18,32,38,42],"bonus":22},{"round":1237,"date":null,"numbers":[10,20,23,34,37,40],"bonus":36},{"round":1236,"date":null,"numbers":[12,18,21,29,34,38],"bonus":10},{"round":1235,"date":null,"numbers":[6,7,11,15,39,43],"bonus":20},{"round":1234,"date":null,"numbers":[1,15,19,31,35,43],"bonus":27},{"round":1233,"date":null,"numbers":[2,7,20,25,37,40],"bonus":29},{"round":1232,"date":null,"numbers":[12,15,19,22,24,36],"bonus":3},{"round":1231,"date":null,"numbers":[4,13,14,18,31,38],"bonus":15},{"round":1230,"date":null,"numbers":[3,8,9,22,28,42],"bonus":45},{"round":1229,"date":null,"numbers":[12,13,29,34,37,42],"bonus":16},{"round":1228,"date":null,"numbers":[24,29,30,31,35,44],"bonus":1},{"round":1227,"date":null,"numbers":[1,14,16,34,41,44],"bonus":13},{"round":1226,"date":null,"numbers":[4,6,13,17,26,28],"bonus":41},{"round":1225,"date":null,"numbers":[8,9,19,25,41,42],"bonus":33},{"round":1224,"date":null,"numbers":[9,18,21,27,44,45],"bonus":28}],"health45":[{"n":1,"score":90,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":172,"overdue":3,"pairStrength":860,"tripleStrength":1720},{"n":2,"score":84,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":158,"overdue":4,"pairStrength":790,"tripleStrength":1580},{"n":3,"score":72,"freqGrade":"A+","overdueGrade":"D","pairGrade":"A+","tripleGrade":"A+","freq":172,"overdue":23,"pairStrength":860,"tripleStrength":1720},{"n":4,"score":83,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":164,"overdue":8,"pairStrength":820,"tripleStrength":1640},{"n":5,"score":84,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":155,"overdue":3,"pairStrength":775,"tripleStrength":1550},{"n":6,"score":91,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":167,"overdue":0,"pairStrength":835,"tripleStrength":1670},{"n":7,"score":82,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":171,"overdue":12,"pairStrength":855,"tripleStrength":1710},{"n":8,"score":82,"freqGrade":"A","overdueGrade":"A","pairGrade":"A","tripleGrade":"A","freq":159,"overdue":6,"pairStrength":795,"tripleStrength":1590},{"n":9,"score":79,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":138,"overdue":1,"pairStrength":690,"tripleStrength":1380},{"n":10,"score":79,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":163,"overdue":11,"pairStrength":815,"tripleStrength":1630},{"n":11,"score":88,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":169,"overdue":4,"pairStrength":845,"tripleStrength":1690},{"n":12,"score":97,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":181,"overdue":0,"pairStrength":905,"tripleStrength":1810},{"n":13,"score":90,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":184,"overdue":9,"pairStrength":920,"tripleStrength":1840},{"n":14,"score":92,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":174,"overdue":2,"pairStrength":870,"tripleStrength":1740},{"n":15,"score":76,"freqGrade":"A+","overdueGrade":"D","pairGrade":"A+","tripleGrade":"A+","freq":170,"overdue":18,"pairStrength":850,"tripleStrength":1700},{"n":16,"score":94,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":174,"overdue":0,"pairStrength":870,"tripleStrength":1740},{"n":17,"score":68,"freqGrade":"A+","overdueGrade":"D","pairGrade":"A+","tripleGrade":"A+","freq":171,"overdue":27,"pairStrength":855,"tripleStrength":1710},{"n":18,"score":96,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":183,"overdue":2,"pairStrength":915,"tripleStrength":1830},{"n":19,"score":93,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":173,"overdue":1,"pairStrength":865,"tripleStrength":1730},{"n":20,"score":94,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":173,"overdue":0,"pairStrength":865,"tripleStrength":1730},{"n":21,"score":86,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":168,"overdue":6,"pairStrength":840,"tripleStrength":1680},{"n":22,"score":78,"freqGrade":"A","overdueGrade":"A","pairGrade":"A","tripleGrade":"A","freq":148,"overdue":6,"pairStrength":740,"tripleStrength":1480},{"n":23,"score":84,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":152,"overdue":1,"pairStrength":760,"tripleStrength":1520},{"n":24,"score":85,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":169,"overdue":7,"pairStrength":845,"tripleStrength":1690},{"n":25,"score":83,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":155,"overdue":4,"pairStrength":775,"tripleStrength":1550},{"n":26,"score":82,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":166,"overdue":9,"pairStrength":830,"tripleStrength":1660},{"n":27,"score":95,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":184,"overdue":3,"pairStrength":920,"tripleStrength":1840},{"n":28,"score":88,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":161,"overdue":1,"pairStrength":805,"tripleStrength":1610},{"n":29,"score":85,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":157,"overdue":2,"pairStrength":785,"tripleStrength":1570},{"n":30,"score":64,"freqGrade":"A","overdueGrade":"D","pairGrade":"A","tripleGrade":"A","freq":158,"overdue":25,"pairStrength":790,"tripleStrength":1580},{"n":31,"score":83,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":171,"overdue":11,"pairStrength":855,"tripleStrength":1710},{"n":32,"score":84,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":148,"overdue":0,"pairStrength":740,"tripleStrength":1480},{"n":33,"score":94,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":176,"overdue":1,"pairStrength":880,"tripleStrength":1760},{"n":34,"score":96,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":188,"overdue":4,"pairStrength":940,"tripleStrength":1880},{"n":35,"score":86,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":164,"overdue":4,"pairStrength":820,"tripleStrength":1640},{"n":36,"score":86,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":166,"overdue":5,"pairStrength":830,"tripleStrength":1660},{"n":37,"score":79,"freqGrade":"A+","overdueGrade":"C","pairGrade":"A+","tripleGrade":"A+","freq":174,"overdue":16,"pairStrength":870,"tripleStrength":1740},{"n":38,"score":90,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":175,"overdue":5,"pairStrength":875,"tripleStrength":1750},{"n":39,"score":75,"freqGrade":"A+","overdueGrade":"D","pairGrade":"A+","tripleGrade":"A+","freq":168,"overdue":18,"pairStrength":840,"tripleStrength":1680},{"n":40,"score":92,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":175,"overdue":2,"pairStrength":875,"tripleStrength":1750},{"n":41,"score":85,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":152,"overdue":0,"pairStrength":760,"tripleStrength":1520},{"n":42,"score":84,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":161,"overdue":5,"pairStrength":805,"tripleStrength":1610},{"n":43,"score":82,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":167,"overdue":10,"pairStrength":835,"tripleStrength":1670},{"n":44,"score":90,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":167,"overdue":1,"pairStrength":835,"tripleStrength":1670},{"n":45,"score":93,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":177,"overdue":2,"pairStrength":885,"tripleStrength":1770}],"pattern45":[{"n":1,"c10":2,"c30":4,"c100":13,"cAll":172},{"n":2,"c10":1,"c30":4,"c100":11,"cAll":158},{"n":3,"c10":0,"c30":1,"c100":14,"cAll":172},{"n":4,"c10":1,"c30":4,"c100":12,"cAll":164},{"n":5,"c10":2,"c30":2,"c100":11,"cAll":155},{"n":6,"c10":1,"c30":3,"c100":13,"cAll":167},{"n":7,"c10":0,"c30":3,"c100":14,"cAll":171},{"n":8,"c10":1,"c30":3,"c100":13,"cAll":159},{"n":9,"c10":1,"c30":5,"c100":14,"cAll":138},{"n":10,"c10":0,"c30":2,"c100":9,"cAll":163},{"n":11,"c10":1,"c30":4,"c100":11,"cAll":169},{"n":12,"c10":1,"c30":4,"c100":13,"cAll":181},{"n":13,"c10":1,"c30":8,"c100":17,"cAll":184},{"n":14,"c10":2,"c30":4,"c100":9,"cAll":174},{"n":15,"c10":0,"c30":3,"c100":14,"cAll":170},{"n":16,"c10":4,"c30":7,"c100":20,"cAll":174},{"n":17,"c10":0,"c30":1,"c100":10,"cAll":171},{"n":18,"c10":4,"c30":9,"c100":17,"cAll":183},{"n":19,"c10":2,"c30":6,"c100":14,"cAll":173},{"n":20,"c10":1,"c30":4,"c100":14,"cAll":173},{"n":21,"c10":1,"c30":3,"c100":10,"cAll":168},{"n":22,"c10":2,"c30":5,"c100":12,"cAll":148},{"n":23,"c10":3,"c30":5,"c100":16,"cAll":152},{"n":24,"c10":1,"c30":5,"c100":16,"cAll":169},{"n":25,"c10":2,"c30":4,"c100":15,"cAll":155},{"n":26,"c10":1,"c30":2,"c100":11,"cAll":166},{"n":27,"c10":3,"c30":4,"c100":21,"cAll":184},{"n":28,"c10":4,"c30":6,"c100":19,"cAll":161},{"n":29,"c10":1,"c30":4,"c100":13,"cAll":157},{"n":30,"c10":0,"c30":1,"c100":11,"cAll":158},{"n":31,"c10":0,"c30":5,"c100":15,"cAll":171},{"n":32,"c10":2,"c30":4,"c100":13,"cAll":148},{"n":33,"c10":1,"c30":2,"c100":11,"cAll":176},{"n":34,"c10":2,"c30":6,"c100":11,"cAll":188},{"n":35,"c10":1,"c30":3,"c100":11,"cAll":164},{"n":36,"c10":1,"c30":3,"c100":12,"cAll":166},{"n":37,"c10":0,"c30":3,"c100":13,"cAll":174},{"n":38,"c10":2,"c30":6,"c100":20,"cAll":175},{"n":39,"c10":0,"c30":1,"c100":14,"cAll":168},{"n":40,"c10":1,"c30":3,"c100":12,"cAll":175},{"n":41,"c10":1,"c30":4,"c100":12,"cAll":152},{"n":42,"c10":3,"c30":7,"c100":16,"cAll":161},{"n":43,"c10":0,"c30":4,"c100":9,"cAll":167},{"n":44,"c10":1,"c30":6,"c100":12,"cAll":167},{"n":45,"c10":2,"c30":3,"c100":12,"cAll":177}]}</script>
+
+<script>
+(function(){
+  "use strict";
+
+  /* ===================== CORE MATH (app.py 이식) ===================== */
+  var POPULAR_NUMBERS = [7,10,11,17,20,21,27,30,33,40];
+
+  function calculateQualityScore(input){
+    var nums = input.slice().sort(function(a,b){return a-b;});
+    var score = 0;
+    var totalSum = nums.reduce(function(s,x){return s+x;},0);
+    if (totalSum >= 110 && totalSum <= 180) score += 25;
+    else if (totalSum >= 90 && totalSum <= 200) score += 12;
+
+    var oddCnt = nums.filter(function(x){return x % 2 === 1;}).length;
+    if (oddCnt === 2 || oddCnt === 3 || oddCnt === 4) score += 20;
+    else if (oddCnt === 1 || oddCnt === 5) score += 8;
+
+    var gaps = [];
+    for (var i=0;i<nums.length-1;i++) gaps.push(nums[i+1]-nums[i]);
+    var minGap = Math.min.apply(null,gaps), maxGap = Math.max.apply(null,gaps);
+    if (minGap > 1 && maxGap < 18) score += 20;
+    else if (minGap >= 1 && maxGap < 28) score += 10;
+
+    var zones = [0,0,0,0,0];
+    for (var j=0;j<nums.length;j++){
+      var n = nums[j];
+      if (n <= 10) zones[0]++;
+      else if (n <= 20) zones[1]++;
+      else if (n <= 30) zones[2]++;
+      else if (n <= 40) zones[3]++;
+      else zones[4]++;
+    }
+    var maxZone = Math.max.apply(null,zones);
+    if (maxZone <= 3) score += 15;
+    else if (maxZone === 4) score += 5;
+
+    var consec = 0;
+    for (var k=0;k<nums.length-1;k++) if (nums[k+1] === nums[k]+1) consec++;
+    if (consec === 1) score += 10;
+    else if (consec === 0) score += 7;
+
+    var ends = {};
+    for (var m=0;m<nums.length;m++) ends[nums[m] % 10] = 1;
+    var endCount = Object.keys(ends).length;
+    if (endCount >= 5) score += 10;
+    else if (endCount >= 4) score += 5;
+
+    return Math.min(score, 100);
+  }
+
+  function sampleStdev(a){
+    var n = a.length, mean = 0, i;
+    for (i=0;i<n;i++) mean += a[i];
+    mean = mean / n;
+    var acc = 0;
+    for (i=0;i<n;i++) acc += (a[i]-mean)*(a[i]-mean);
+    return Math.sqrt(acc / (n-1));
+  }
+
+  function calculateRiskMatrix(input, popular){
+    var nums = input.slice().sort(function(a,b){return a-b;});
+    var risk = 0, reasons = [];
+
+    var bday = nums.filter(function(x){return x <= 31;}).length;
+    if (bday >= 5){ risk += 30; reasons.push("⚠️ 생일 패턴(1~31) 과밀 집중 사용"); }
+    else if (bday === 4){ risk += 15; }
+
+    var popSet = {};
+    for (var i=0;i<popular.length;i++) popSet[popular[i]] = 1;
+    var popCnt = nums.filter(function(x){return popSet[x];}).length;
+    if (popCnt >= 4){ risk += 30; reasons.push("⚠️ 대중 선호 군집인기수 다수 마킹"); }
+    else if (popCnt >= 2){ risk += 15; }
+
+    if (nums.length > 1){
+      var dev = sampleStdev(nums);
+      if (dev < 8.5){ risk += 20; reasons.push("⚠️ 기하학적 번호 배치 조밀도(군집도) 임계치 초과"); }
+      else if (dev < 11.5){ risk += 10; }
+    }
+
+    var maxConsec = 1, curr = 1;
+    for (var j=0;j<nums.length-1;j++){
+      if (nums[j+1] === nums[j]+1){ curr++; if (curr > maxConsec) maxConsec = curr; }
+      else curr = 1;
+    }
+    if (maxConsec >= 3){ risk += 20; reasons.push("⚠️ 3개 연번 이상 마킹 위험 수준 감지"); }
+    else if (maxConsec === 2){ risk += 5; }
+
+    return {
+      risk: Math.min(risk, 100),
+      reasons: reasons.length ? reasons : ["✅ 표준 안정 범위 스크리닝 통과"]
+    };
+  }
+
+  function convertScoreToSGrade(score){
+    if (score >= 95) return "S+";
+    if (score >= 90) return "S";
+    if (score >= 80) return "A";
+    if (score >= 70) return "B";
+    if (score >= 60) return "C";
+    return "D";
+  }
+
+  /* 10,000 조합 생성 → 품질 상위 100 → (품질, 독식) 상위 5 */
+  function runSimulation(data, iterations, rng){
+    rng = rng || Math.random;
+    var excluded = {};
+    var ex = data.excludedTop5 || [];
+    for (var i=0;i<ex.length;i++) excluded[ex[i]] = 1;
+    var pool = [];
+    for (var n=1;n<=45;n++) if (!excluded[n]) pool.push(n);
+
+    var evaluated = [];
+    for (var t=0;t<iterations;t++){
+      var nums = sampleSix(pool, rng);
+      var q = calculateQualityScore(nums);
+      var rr = calculateRiskMatrix(nums, POPULAR_NUMBERS);
+      evaluated.push({
+        numbers: nums, quality: q, risk: rr.risk,
+        monopoly: 100 - rr.risk, reasons: rr.reasons
+      });
+    }
+    var top100 = evaluated.slice().sort(function(a,b){ return b.quality - a.quality; }).slice(0,100);
+    var top5 = top100.slice().sort(function(a,b){
+      if (b.quality !== a.quality) return b.quality - a.quality;
+      return b.monopoly - a.monopoly;
+    }).slice(0,5);
+    return { top5: top5, poolSize: pool.length, generated: iterations };
+  }
+
+  function sampleSix(pool, rng){
+    var copy = pool.slice();
+    var out = [];
+    for (var i=0;i<6;i++){
+      var idx = Math.floor(rng() * copy.length);
+      if (idx >= copy.length) idx = copy.length - 1;
+      out.push(copy[idx]);
+      copy[idx] = copy[copy.length-1];
+      copy.pop();
+    }
+    return out.sort(function(a,b){return a-b;});
+  }
+  /* =================== /CORE MATH =================== */
+
+  /* ---------- helpers ---------- */
+  var KEY = "lotto_saved_combos";
+  function $(sel, root){ return (root||document).querySelector(sel); }
+  function $$(sel, root){ return Array.prototype.slice.call((root||document).querySelectorAll(sel)); }
+  function pad2(n){ return n < 10 ? "0"+n : String(n); }
+  function fmtDate(s){ return s ? String(s).replace(/-/g,".") : "—"; }
+  function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
+  function ballColor(n){
+    if (n <= 10) return "#eab308";
+    if (n <= 20) return "#2563eb";
+    if (n <= 30) return "#dc2626";
+    if (n <= 40) return "#6b7280";
+    return "#16a34a";
+  }
+  function ball(n, size, extra){
+    return '<span class="ball' + (extra ? " "+extra : "") + '" style="--bs:' + size + 'px;--c:' + ballColor(n) + '">' + pad2(n) + '</span>';
+  }
+  function ballsHTML(nums, size, extra){
+    return nums.map(function(n){ return ball(n, size, extra); }).join("");
+  }
+
+  var toastTimer = null;
+  function toast(msg){
+    var el = $("#toast");
+    el.textContent = msg;
+    el.classList.add("show");
+    if (toastTimer) clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ el.classList.remove("show"); }, 1900);
+  }
+
+  /* ---------- data ---------- */
+  function embeddedData(){
+    try {
+      var node = document.getElementById("embedded-data");
+      var parsed = JSON.parse(node.textContent);
+      return (parsed && parsed.latestDraw) ? parsed : null;
+    } catch(e){ return null; }
+  }
+
+  var DATA = (window.initialData && window.initialData.latestDraw) ? window.initialData : embeddedData();
+  if (!DATA) {
+    DATA = { totalDraws:0, latestDraw:{round:0,date:null,numbers:[],bonus:0}, recentDraws:[], oddCount:0, evenCount:0, excludedTop5:[], health45:[], pattern45:[], popularNumbers:POPULAR_NUMBERS };
+  }
+
+  /* ---------- saved combos ---------- */
+  function readSaved(){
+    try {
+      var raw = localStorage.getItem(KEY);
+      var arr = raw ? JSON.parse(raw) : [];
+      if (!Array.isArray(arr)) return [];
+      return arr.filter(function(c){ return c && Array.isArray(c.numbers) && c.numbers.length === 6; });
+    } catch(e){ return []; }
+  }
+  function writeSaved(arr){
+    try { localStorage.setItem(KEY, JSON.stringify(arr)); }
+    catch(e){ toast("저장 공간을 사용할 수 없어요"); }
+  }
+  function saveCombo(numbers, meta){
+    var arr = readSaved();
+    var nums = numbers.slice().sort(function(a,b){return a-b;});
+    var q = calculateQualityScore(nums);
+    var rr = calculateRiskMatrix(nums, POPULAR_NUMBERS);
+    arr.push({
+      id: "c" + Date.now().toString(36) + Math.floor(Math.random()*1000),
+      numbers: nums,
+      quality: q,
+      risk: rr.risk,
+      monopoly: 100 - rr.risk,
+      savedAt: new Date().toISOString()
+    });
+    writeSaved(arr);
+    renderMine();
+    updateMineHint();
+    return true;
+  }
+
+  /* ---------- tab switching ---------- */
+  function selectTab(id){
+    $$(".tab").forEach(function(t){
+      var on = t.getAttribute("data-tab") === id;
+      t.classList.toggle("is-active", on);
+      t.setAttribute("aria-selected", on ? "true" : "false");
+    });
+    $$(".panel").forEach(function(p){ p.hidden = p.getAttribute("data-panel") !== id; });
+    try { window.scrollTo(0, 0); } catch(e){}
+  }
+
+  /* ---------- hero ---------- */
+  function renderHero(){
+    var d = DATA.latestDraw;
+    $("#tRound").textContent = d.round || "—";
+    $("#tDate").textContent = fmtDate(d.date);
+    $("#tTotal").textContent = (DATA.totalDraws || 0).toLocaleString("ko-KR");
+    $("#tOdd").textContent = (DATA.oddCount || 0).toLocaleString("ko-KR");
+    $("#tEven").textContent = (DATA.evenCount || 0).toLocaleString("ko-KR");
+    var gen = DATA.generatedAt || "";
+    var syncEl = $("#syncTxt");
+    if (syncEl && gen.length >= 10) syncEl.textContent = gen.slice(5, 10).replace("-", ".") + " 기준";
+    var html = ballsHTML(d.numbers || [], 34, "");
+    if (d.bonus) html += '<span class="plus">+</span>' + ball(d.bonus, 34, "bonus");
+    $("#tBalls").innerHTML = html;
+  }
+
+  /* ---------- bookkeeping of recent 30 excluded ---------- */
+  function renderExcluded(){
+    var box = $("#exclBox");
+    var ex = DATA.excludedTop5 || [];
+    if (!ex.length){ box.innerHTML = ""; return; }
+    box.innerHTML = '<span class="lbl">제외수</span>' + ex.map(function(n){
+      return '<span class="numchip ex">' + pad2(n) + '</span>';
+    }).join("");
+  }
+
+  /* ---------- simulator ---------- */
+  var lastTop = null;
+
+  function setProgress(pct, label){
+    $("#progBar").style.width = Math.max(0, Math.min(100, pct)) + "%";
+    $("#progPct").textContent = Math.round(pct) + "%";
+    if (label) $("#progTxt").textContent = label;
+  }
+
+  function startSim(){
+    var btn = $("#runSim");
+    if (btn.disabled) return;
+    btn.disabled = true;
+    btn.textContent = "🔄 시뮬레이션 가동 중…";
+    $("#progWrap").hidden = false;
+    $("#simResults").innerHTML = "";
+    var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
+    setProgress(4, "조합 10,000개 생성 중…");
+
+    var ticker = setInterval(function(){
+      var el = ((window.performance && performance.now) ? performance.now() : Date.now()) - t0;
+      var pct = Math.min(92, 4 + el / 8);
+      setProgress(pct, pct < 55 ? "조합 10,000개 생성 중…" : "품질·위험 점수 스크리닝 중…");
+    }, 45);
+
+    setTimeout(function(){
+      var result;
+      try {
+        result = runSimulation(DATA, 10000);
+      } catch(err){
+        clearInterval(ticker);
+        $("#progWrap").hidden = true;
+        btn.disabled = false;
+        btn.textContent = "⚡ 10,000 조합 시뮬레이션 시작";
+        toast("시뮬레이션 중 문제가 생겼어요");
+        return;
+      }
+      clearInterval(ticker);
+      setProgress(100, "최종 5개 조합 선정 완료");
+      setTimeout(function(){
+        $("#progWrap").hidden = true;
+        btn.disabled = false;
+        btn.textContent = "⚡ 다시 시뮬레이션";
+        lastTop = result.top5;
+        renderSimResults(result);
+      }, 260);
+    }, 720);
+  }
+
+  function renderSimResults(result){
+    var host = $("#simResults");
+    var top = result.top5 || [];
+    if (!top.length){ host.innerHTML = '<div class="empty"><span class="em">🧪</span><p>결과가 없습니다. 다시 실행해 주세요.</p></div>'; return; }
+    host.innerHTML = top.map(function(item, idx){
+      var g = convertScoreToSGrade(item.quality);
+      var stars = new Array(Math.max(1, Math.round(item.monopoly / 20)) + 1).join("★");
+      var reasons = item.reasons.map(function(r){
+        var cls = r.indexOf("✅") === 0 ? "ok" : "bad";
+        return '<li class="' + cls + '">' + esc(r) + '</li>';
+      }).join("");
+      return '' +
+        '<article class="combo' + (idx === 0 ? " first" : "") + '" data-nums="' + item.numbers.join(",") + '">' +
+          '<div class="cc-head">' +
+            '<span class="cc-rank">' + (idx+1) + '</span>' +
+            '<div class="ballrow">' + ballsHTML(item.numbers, 30, "") + '</div>' +
+            '<span class="grade g-' + (g === "S+" ? "SP" : g) + '">' + g + '</span>' +
+          '</div>' +
+          '<div class="metrics">' +
+            metric("품질", item.quality, "quality") +
+            metric("위험", item.risk, "risk") +
+            metric("독식", item.monopoly, "mono") +
+          '</div>' +
+          '<ul class="reasons">' + reasons + '</ul>' +
+          '<div class="cc-foot">' +
+            '<span class="stars">' + stars + '</span>' +
+            '<button class="btn btn-sm js-save" type="button">저장하기</button>' +
+          '</div>' +
+        '</article>';
+    }).join("");
+
+    $$(".js-save", host).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        var card = btn.closest(".combo");
+        var nums = card.getAttribute("data-nums").split(",").map(Number);
+        saveCombo(nums);
+        btn.textContent = "저장됨 ✓";
+        btn.disabled = true;
+        toast("내 조합에 저장했어요");
+      });
+    });
+    $("#simFoot").textContent = "총 " + result.generated.toLocaleString("ko-KR") + "개 조합 생성 · 후보 풀 " + result.poolSize + "개 번호 · " + (DATA.totalDraws||0) + "회차 데이터 기준";
+  }
+
+  function metric(label, value, kind){
+    var cls = kind === "risk" ? " risk" : (kind === "mono" ? " mono" : "");
+    return '<div class="metric"><span class="m-lbl">' + label + '</span>' +
+      '<span class="m-bar' + cls + '"><i style="width:' + Math.max(2, Math.min(100, value)) + '%"></i></span>' +
+      '<span class="m-val">' + value + '</span></div>';
+  }
+
+  /* ---------- picker ---------- */
+  var picked = [];
+  var pickBtns = [];
+
+  function buildPicker(){
+    var host = $("#picker");
+    var html = "";
+    for (var n=1;n<=45;n++){
+      var z = Math.ceil(n/10);
+      html += '<button class="pick" type="button" data-n="' + n + '" data-z="' + z + '" aria-pressed="false" aria-label="' + n + '번">' + pad2(n) + '</button>';
+    }
+    host.innerHTML = html;
+    pickBtns = $$(".pick", host);
+    pickBtns.forEach(function(btn){
+      btn.addEventListener("click", function(){ togglePick(parseInt(btn.getAttribute("data-n"), 10)); });
+    });
+  }
+
+  function togglePick(n){
+    var i = picked.indexOf(n);
+    if (i >= 0) picked.splice(i, 1);
+    else {
+      if (picked.length >= 6){ toast("6개까지 선택할 수 있어요"); return; }
+      picked.push(n);
+      picked.sort(function(a,b){return a-b;});
+    }
+    syncPicker();
+  }
+
+  function syncPicker(){
+    pickBtns.forEach(function(btn){
+      var n = parseInt(btn.getAttribute("data-n"), 10);
+      var on = picked.indexOf(n) >= 0;
+      btn.classList.toggle("on", on);
+      btn.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $("#pickCount").textContent = picked.length;
+    $("#pickHint").textContent = picked.length + " / 6 PICK";
+    renderPickEval();
+  }
+
+  function renderPickEval(){
+    var host = $("#pickEval");
+    if (picked.length === 0){
+      host.innerHTML = '<div class="eval-empty">번호를 고르면 품질·위험·독식 분석이 바로 시작됩니다.<br>6개를 모두 고르면 등급과 리스크 프로파일이 나옵니다.</div>';
+      return;
+    }
+    var nums = picked.slice();
+    var q = calculateQualityScore(nums);
+    var rr = calculateRiskMatrix(nums, POPULAR_NUMBERS);
+    var mono = 100 - rr.risk;
+    var g = convertScoreToSGrade(q);
+    var stars = new Array(Math.max(1, Math.round(mono / 20)) + 1).join("★");
+
+    var head = '<div class="picked-head"><span class="t">선택 조합</span>' +
+      '<span class="grade g-' + (g === "S+" ? "SP" : g) + '">' + g + '</span></div>' +
+      '<div class="eval-top"><div class="ballrow">' + ballsHTML(nums, 30, "") +
+      new Array(6 - nums.length + 1).join('<span class="ball dim" style="--bs:30px">--</span>') + '</div></div>';
+
+    var metrics = '<div class="metrics" style="margin-top:12px">' +
+      metric("품질", q, "quality") + metric("위험", rr.risk, "risk") + metric("독식", mono, "mono") + '</div>';
+
+    var flags = '<ul class="flags">' + rr.reasons.map(function(r){
+      var cls = r.indexOf("✅") === 0 ? "ok" : "bad";
+      return '<li class="' + cls + '">' + esc(r) + '</li>';
+    }).join("") + '</ul>';
+
+    var saveBtn = '';
+    if (nums.length === 6){
+      saveBtn = '<div class="cc-foot"><span class="stars">' + stars + '</span>' +
+        '<button class="btn btn-sm" id="savePick" type="button">이 조합 저장</button></div>';
+    } else {
+      saveBtn = '<div class="cc-foot"><span class="stars">' + (6 - nums.length) + '개 더 고르면 저장할 수 있어요</span></div>';
+    }
+
+    host.innerHTML = head + metrics + flags + saveBtn;
+    var sb = $("#savePick");
+    if (sb) sb.addEventListener("click", function(){
+      saveCombo(picked);
+      sb.textContent = "저장됨 ✓";
+      sb.disabled = true;
+      toast("내 조합에 저장했어요");
+    });
+  }
+
+  /* ---------- health / pattern ---------- */
+  function renderHealth(){
+    var list = (DATA.health45 || []).slice().sort(function(a,b){ return b.score - a.score; });
+    $("#healthList").innerHTML = list.map(function(h, i){
+      return '<div class="hrow">' +
+        '<span class="h-rank">' + pad2(i+1) + '</span>' +
+        ball(h.n, 28, "") +
+        '<div class="h-body">' +
+          '<div class="h-top">' +
+            '<span class="h-score">' + h.score + '<small>점</small></span>' +
+            '<span class="h-bar"><i style="width:' + Math.max(3, h.score) + '%"></i></span>' +
+          '</div>' +
+          '<div class="h-grades">' +
+            '<span class="chip" data-g="' + h.freqGrade + '">빈도 <b>' + h.freqGrade + '</b></span>' +
+            '<span class="chip" data-g="' + h.overdueGrade + '">미출현 <b>' + h.overdueGrade + '</b></span>' +
+            '<span class="chip" data-g="' + h.pairGrade + '">쌍 <b>' + h.pairGrade + '</b></span>' +
+            '<span class="chip" data-g="' + h.tripleGrade + '">트리플 <b>' + h.tripleGrade + '</b></span>' +
+          '</div>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  var heatWin = 30;
+  function renderHeat(){
+    var rows = DATA.pattern45 || [];
+    var key = heatWin === 10 ? "c10" : (heatWin === 30 ? "c30" : "c100");
+    var max = 1;
+    rows.forEach(function(r){ if (r[key] > max) max = r[key]; });
+    $("#heatGrid").innerHTML = rows.map(function(r){
+      var c = r[key];
+      var a = c === 0 ? 0 : 0.16 + 0.74 * Math.pow(c / max, 0.85);
+      var bg = c === 0 ? "" : "background:rgba(234,179,8," + a.toFixed(2) + ");border-color:rgba(234,179,8," + Math.min(1, a + 0.1).toFixed(2) + ")";
+      var color = (c !== 0 && a > 0.55) ? "#1b1503" : "";
+      var style = [bg, color ? "color:" + color : ""].filter(Boolean).join(";");
+      return '<div class="heat' + (c === 0 ? " zero" : "") + '" style="' + style + '"><b>' + pad2(r.n) + '</b><span>' + c + '회</span></div>';
+    }).join("");
+    var maxLabel = Math.max.apply(null, rows.map(function(r){ return r[key]; }));
+    $("#heatLede").textContent = "최근 " + heatWin + "회차에서 각 번호가 나온 횟수입니다. 가장 많이 나온 번호는 " + maxLabel + "회입니다.";
+  }
+
+  function renderDraws(){
+    var draws = DATA.recentDraws || [];
+    $("#drawList").innerHTML = draws.map(function(d, i){
+      var bonusSet = d.bonus ? true : false;
+      return '<div class="drawrow' + (i === 0 ? " now" : "") + '">' +
+        '<div class="drawmeta"><span><b>' + d.round + '회</b> · ' + fmtDate(d.date) + '</span>' +
+        (i === 0 ? '<span class="now-tag">최신</span>' : '') + '</div>' +
+        '<div class="ballrow">' + ballsHTML(d.numbers, 30, "") + '<span class="plus">+</span>' + ball(d.bonus, 30, "bonus") + '</div>' +
+      '</div>';
+    }).join("");
+  }
+
+  /* ---------- mine ---------- */
+  var mineRound = null;
+
+  function updateMineHint(){
+    var arr = readSaved();
+    $("#mineCount").textContent = arr.length + " SAVED";
+  }
+
+  function buildRoundSelect(){
+    var sel = $("#roundSel");
+    var draws = DATA.recentDraws || [];
+    var current = (mineRound != null) ? mineRound : (draws.length ? draws[0].round : null);
+    sel.innerHTML = draws.map(function(d){
+      return '<option value="' + d.round + '"' + (d.round === current ? " selected" : "") + '>' +
+        d.round + '회 · ' + fmtDate(d.date) + (d === draws[0] ? " (최신)" : "") + '</option>';
+    }).join("");
+    mineRound = current;
+    sel.onchange = function(){
+      mineRound = parseInt(sel.value, 10);
+      renderMine();
+    };
+  }
+
+  function drawByRound(round){
+    var draws = DATA.recentDraws || [];
+    for (var i=0;i<draws.length;i++) if (draws[i].round === round) return draws[i];
+    return DATA.latestDraw;
+  }
+
+  function evaluateRank(numbers, draw){
+    if (!draw || !draw.numbers) return { rank: 0, hits: [], bonus: false };
+    var set = {};
+    draw.numbers.forEach(function(n){ set[n] = 1; });
+    var hits = numbers.filter(function(n){ return set[n]; });
+    var bonus = numbers.indexOf(draw.bonus) >= 0;
+    var rank = 0;
+    if (hits.length === 6) rank = 1;
+    else if (hits.length === 5 && bonus) rank = 2;
+    else if (hits.length === 5) rank = 3;
+    else if (hits.length === 4) rank = 4;
+    else if (hits.length === 3) rank = 5;
+    return { rank: rank, hits: hits, bonus: bonus };
+  }
+
+  var rankLabel = { 1:"1등", 2:"2등", 3:"3등", 4:"4등", 5:"5등", 0:"낙첨" };
+
+  function renderMine(){
+    var draw = drawByRound(mineRound);
+    // 기준 회차 카드
+    if (draw){
+      $("#mineBase").innerHTML = '<div class="card" style="padding:12px 13px">' +
+        '<div class="picked-head" style="margin-bottom:8px"><span class="t">' + draw.round + '회 당첨번호 · ' + fmtDate(draw.date) + '</span>' +
+        (draw.round === (DATA.latestDraw && DATA.latestDraw.round) ? '<span class="now-tag">최신</span>' : '') + '</div>' +
+        '<div class="ballrow">' + ballsHTML(draw.numbers, 30, "") + '<span class="plus">+</span>' + ball(draw.bonus, 30, "bonus") + '</div>' +
+      '</div>';
+    } else {
+      $("#mineBase").innerHTML = "";
+    }
+
+    var arr = readSaved();
+    var host = $("#mineList");
+    if (!arr.length){
+      host.innerHTML = '<div class="empty"><span class="em">🎫</span><p>아직 저장한 조합이 없어요.<br>추천 센터나 번호 검사기에서 <b>저장하기</b>를 눌러 보세요.</p></div>';
+      return;
+    }
+
+    var scored = arr.map(function(c, idx){
+      var ev = evaluateRank(c.numbers, draw);
+      return { combo: c, idx: idx, ev: ev };
+    }).sort(function(a,b){
+      var ra = a.ev.rank === 0 ? 99 : a.ev.rank;
+      var rb = b.ev.rank === 0 ? 99 : b.ev.rank;
+      if (ra !== rb) return ra - rb;
+      return b.ev.hits.length - a.ev.hits.length;
+    });
+
+    host.innerHTML = scored.map(function(row){
+      var c = row.combo, ev = row.ev;
+      var hitSet = {};
+      ev.hits.forEach(function(n){ hitSet[n] = 1; });
+      var ballHtml = c.numbers.map(function(n){
+        return ball(n, 30, hitSet[n] ? "hit" : "dim");
+      }).join("");
+      var matches = ev.hits.length + (ev.bonus ? " + 보너스" : "");
+      var rankCls = ev.rank === 0 ? "miss" : ("r" + ev.rank);
+      return '<div class="saved' + (ev.rank >= 1 ? " win" : "") + '">' +
+        '<div class="sv-head">' +
+          '<span class="sv-idx">#' + pad2(row.idx + 1) + ' · ' + (c.quality != null ? "품질 " + c.quality : "조합") + '</span>' +
+          '<span class="rank ' + rankCls + '">' + rankLabel[ev.rank] + '</span>' +
+        '</div>' +
+        '<div class="ballrow">' + ballHtml + '</div>' +
+        '<div class="sv-foot">' +
+          '<span class="sv-hit">일치 <b>' + matches + '</b></span>' +
+          '<button class="del" type="button" data-id="' + esc(c.id) + '">삭제</button>' +
+        '</div>' +
+      '</div>';
+    }).join("");
+
+    $$(".del", host).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        if (!btn.classList.contains("armed")){
+          btn.classList.add("armed");
+          btn.textContent = "정말 삭제?";
+          setTimeout(function(){
+            if (btn.isConnected){ btn.classList.remove("armed"); btn.textContent = "삭제"; }
+          }, 2600);
+          return;
+        }
+        var id = btn.getAttribute("data-id");
+        var left = readSaved().filter(function(c){ return c.id !== id; });
+        writeSaved(left);
+        renderMine();
+        updateMineHint();
+        toast("조합을 삭제했어요");
+      });
+    });
+  }
+
+  /* ---------- data refresh ---------- */
+  function adoptData(next){
+    if (!next || !next.latestDraw || !next.health45) return false;
+    if (next.totalDraws === DATA.totalDraws && next.latestDraw.round === DATA.latestDraw.round) return false;
+    DATA = next;
+    renderAll();
+    return true;
+  }
+
+  function refreshFromBackend(){
+    var tryFetch = function(url){
+      return fetch(url, { cache: "no-store" }).then(function(r){
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      });
+    };
+    tryFetch("api/latest").then(function(j){
+      if (!adoptData(j)) return;
+      toast("최신 회차 데이터로 갱신했어요");
+    }).catch(function(){
+      tryFetch("./data.json").then(function(j){ adoptData(j); }).catch(function(){});
+    });
+  }
+
+  /* ---------- init ---------- */
+  function renderAll(){
+    renderHero();
+    renderExcluded();
+    renderHealth();
+    renderHeat();
+    renderDraws();
+    buildRoundSelect();
+    renderMine();
+    updateMineHint();
+  }
+
+  function init(){
+    if (!DATA.totalDraws){
+      toast("데이터를 불러오지 못했어요");
+    }
+    renderAll();
+    buildPicker();
+    syncPicker();
+
+    $$(".tab").forEach(function(t){
+      t.addEventListener("click", function(){ selectTab(t.getAttribute("data-tab")); });
+    });
+
+    $("#runSim").addEventListener("click", startSim);
+
+    $("#btnClear").addEventListener("click", function(){
+      picked = [];
+      syncPicker();
+    });
+    $("#btnRand").addEventListener("click", function(){
+      var pool = [];
+      for (var i=1;i<=45;i++) pool.push(i);
+      picked = sampleSix(pool, Math.random);
+      syncPicker();
+      toast("랜덤 6개를 골랐어요");
+    });
+
+    $$("#heatSeg .seg-btn").forEach(function(b){
+      b.addEventListener("click", function(){
+        heatWin = parseInt(b.getAttribute("data-win"), 10);
+        $$("#heatSeg .seg-btn").forEach(function(x){
+          var on = x === b;
+          x.classList.toggle("on", on);
+          x.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        renderHeat();
+      });
+    });
+
+    $$(".seg-btn[data-hview]").forEach(function(b){
+      b.addEventListener("click", function(){
+        var v = b.getAttribute("data-hview");
+        $$(".seg-btn[data-hview]").forEach(function(x){
+          var on = x === b;
+          x.classList.toggle("on", on);
+          x.setAttribute("aria-selected", on ? "true" : "false");
+        });
+        $("#hview-health").hidden = v !== "health";
+        $("#hview-heat").hidden = v !== "heat";
+        $("#hview-draws").hidden = v !== "draws";
+      });
+    });
+
+    refreshFromBackend();
+  }
+
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+  else init();
+
+  /* 테스트 하네스용 노출 (페이지 동작에는 영향 없음) */
+  window.__lotto = {
+    calculateQualityScore: calculateQualityScore,
+    calculateRiskMatrix: calculateRiskMatrix,
+    convertScoreToSGrade: convertScoreToSGrade,
+    runSimulation: runSimulation,
+    sampleSix: sampleSix,
+    evaluateRank: evaluateRank,
+    get DATA(){ return DATA; }
+  };
+})();
+</script>
+</body>
+</html>
