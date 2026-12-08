@@ -923,7 +923,7 @@ function renderCombos() {
     const card = el('div', 'combo');
     const expRet = Math.round(c.p * c.odds * 1000);
     card.appendChild(el('div', 'ch',
-      '<div><h3><span style="font-family:var(--mono);font-size:10px;color:var(--orange);margin-right:5px">' + String(idx + 1).padStart(2, '0') + '</span>' + esc(c.name) + '</h3>' +
+      '<div><h3><span style="font-family:var(--mono);font-size:10px;color:var(--orange);margin-right:5px">' + String(idx + 1).padStart(2, '0') + '</span> ' + esc(c.name) + '</h3>' +
       '<div class="cd">' + c.k + '폴더 · 모델 적중 확률 <b>' + (c.p * 100).toFixed(c.p < 0.01 ? 3 : 2) + '%</b>' +
       (c.minP ? ' · 다리 최저 ' + Math.round(c.minP * 100) + '%' : '') + '</div></div>' +
       '<div class="big"><div class="o">' + c.odds.toFixed(2) + '</div><div class="p">배</div></div>'));
