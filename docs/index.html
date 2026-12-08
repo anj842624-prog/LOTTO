@@ -1147,7 +1147,7 @@
       <span class="ch-caret" id="ckCaret">접기 ▲</span>
     </div>
     <div class="ck-body open" id="ckBody">
-      <div class="ck-axis"><span>#</span><span>경기</span><span>승 / 무 / 패 · 여론/모형%</span></div>
+      <div class="ck-axis"><span>#</span><span>경기</span><span>여론 / 모형</span></div>
       <div class="ck-rows" id="ckRows"></div>
       <div class="ck-foot">
         <div class="ck-tally" id="ckTally">
@@ -2393,7 +2393,7 @@ function renderChecklist() {
         '<button class="ck-btn' + (p.indexOf(lbl) >= 0 ? " sel " + "wdl".charAt(i) : "") + (ckValue(m, i) ? " v" : "") +
           '" data-ck="' + m.id + '" data-lbl="' + lbl + '" aria-pressed="' + (p.indexOf(lbl) >= 0) + '">' +
           '<span class="cb-l">' + lbl + '</span>' +
-          '<span class="cb-v">' + m.pub[i] + '/' + m.modelProb[i] + '</span></button>').join("") +
+          '<span class="cb-v">' + Math.round(m.pub[i]) + '/' + Math.round(m.modelProb[i]) + '</span></button>').join("") +
       '</div></div>';
   }).join("");
   rows.querySelectorAll("[data-ck]").forEach(b => b.addEventListener("click", () => {
