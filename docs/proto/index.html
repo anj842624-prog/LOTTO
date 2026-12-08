@@ -864,7 +864,9 @@ function loadSaved() {
 function persistSaved() { try { localStorage.setItem(LS_KEY, JSON.stringify(saved)); } catch (e) { toast('저장 공간이 부족해요'); } }
 
 function legResult(m, leg) {
-  if (!m || !m.score) return null;
+  if (!m) return null;
+  if (m.results && m.results[leg.mk]) return m.results[leg.mk];
+  if (!m.score) return null;
   const [h, a] = m.score;
   const total = h + a;
   if (leg.mk === 'mo') return h > a ? '승' : h === a ? '무' : '패';
