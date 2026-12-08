@@ -1119,7 +1119,6 @@ function runOne() {
     let tag = '';
     if (r.upset) tag += '<span class="tag hot">이변</span>';
     if (hot) tag += '<span class="tag hot">다득점</span>';
-    if (r.total === 0) tag += '<span class="tag">0-0</span>';
     const legHtml = r.graded.map(g => '<span class="tag ' + (g.ok ? 'win' : 'lose') + '">' + (g.ok ? '✅' : '❌') + ' ' + esc(legLabel(g.l)) + '</span>').join(' ');
     listEl.appendChild(el('div', 'vrow' + (hot ? ' hot' : ''),
       '<span class="sc">' + r.hg + ' - ' + r.ag + '</span>' +
