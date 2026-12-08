@@ -174,7 +174,7 @@
     box-shadow:none;outline:none;
   }
   .ball.hit{
-    box-shadow:inset 0 -2px 4px rgba(0,0,0,.22), 0 0 0 2px var(--bg), 0 0 0 4px var(--brand);
+    box-shadow:inset 0 -2px 4px rgba(0,0,0,.22), 0 0 0 2px var(--bg), 0 0 0 4px var(--ok);
   }
   .ballrow{display:flex;align-items:center;gap:7px;flex-wrap:wrap;min-width:0}
   .plus{color:var(--muted);font-weight:700;font-size:12px;margin:0 0}
@@ -270,7 +270,8 @@
   html[data-theme="dark"] .g-A{color:#7dabff}
 
   /* ---------- picker ---------- */
-  .picker{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:12px auto 0;max-width:520px}
+  .picker{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:5px;margin:12px auto 0;max-width:520px}
+  .card.picker-card{padding:12px 10px 14px}
   .pick{
     position:relative;aspect-ratio:1/1;border-radius:50%;padding:0;cursor:pointer;
     display:flex;align-items:center;justify-content:center;
@@ -425,6 +426,10 @@
   .foot-note{margin:16px 4px 0;font-size:10.5px;color:var(--muted);line-height:1.6;text-align:center}
   .sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
 
+  @media (max-width:480px){
+    .sim-head{flex-direction:column;align-items:stretch;gap:8px}
+    .excl{justify-content:flex-start}
+  }
   @media (min-width:820px){
     html[data-wide] .app{max-width:980px;padding:22px 24px calc(110px + env(safe-area-inset-bottom))}
     html[data-wide] .brand h1{font-size:19px}
@@ -507,7 +512,7 @@
         <span class="hint" id="pickHint">6 PICK</span>
       </div>
 
-      <div class="card">
+      <div class="card picker-card">
         <p class="lede" style="margin-bottom:0">1~45번 볼을 6개 골라 보세요. 선택하는 즉시 품질·위험·독식 점수와 등급, 리스크 프로파일이 계산됩니다.</p>
         <div class="picker" id="picker" role="group" aria-label="1부터 45까지 번호 선택"></div>
         <div class="picker-bar">
@@ -923,6 +928,17 @@
     }, 720);
   }
 
+  function reasonItems(risk, reasons){
+    var onlyDefault = reasons.length === 1 && reasons[0].indexOf("✅") === 0;
+    if (onlyDefault && risk > 0){
+      return '<li>ℹ️ 개별 위험 항목은 감지되지 않았지만 누적 위험 지수가 ' + risk + '점입니다.</li>';
+    }
+    return reasons.map(function(r){
+      var cls = r.indexOf("✅") === 0 ? "ok" : (r.indexOf("ℹ️") === 0 ? "" : "bad");
+      return '<li class="' + cls + '">' + esc(r) + '</li>';
+    }).join("");
+  }
+
   function renderSimResults(result){
     var host = $("#simResults");
     var top = result.top5 || [];
@@ -930,10 +946,7 @@
     host.innerHTML = top.map(function(item, idx){
       var g = convertScoreToSGrade(item.quality);
       var stars = new Array(Math.max(1, Math.round(item.monopoly / 20)) + 1).join("★");
-      var reasons = item.reasons.map(function(r){
-        var cls = r.indexOf("✅") === 0 ? "ok" : "bad";
-        return '<li class="' + cls + '">' + esc(r) + '</li>';
-      }).join("");
+      var reasons = reasonItems(item.risk, item.reasons);
       return '' +
         '<article class="combo' + (idx === 0 ? " first" : "") + '" data-nums="' + item.numbers.join(",") + '">' +
           '<div class="cc-head">' +
@@ -1021,6 +1034,15 @@
     syncPicker();
   }
 
+  function scrollEvalIntoView(){
+    var ev = document.getElementById("pickEval");
+    if (ev && ev.scrollIntoView) {
+      try { ev.scrollIntoView({ behavior: "smooth", block: "center" }); } catch(e){}
+    }
+  }
+
+  var lastPickCount = 0;
+
   function syncPicker(){
     pickBtns.forEach(function(btn){
       var n = parseInt(btn.getAttribute("data-n"), 10);
@@ -1031,6 +1053,8 @@
     $("#pickCount").textContent = picked.length;
     $("#pickHint").textContent = picked.length + " / 6 PICK";
     renderPickEval();
+    if (picked.length === 6 && lastPickCount < 6) scrollEvalIntoView();
+    lastPickCount = picked.length;
   }
 
   function renderPickEval(){
@@ -1054,10 +1078,7 @@
     var metrics = '<div class="metrics" style="margin-top:12px">' +
       metric("품질", q, "quality") + metric("위험", rr.risk, "risk") + metric("독식", mono, "mono") + '</div>';
 
-    var flags = '<ul class="flags">' + rr.reasons.map(function(r){
-      var cls = r.indexOf("✅") === 0 ? "ok" : "bad";
-      return '<li class="' + cls + '">' + esc(r) + '</li>';
-    }).join("") + '</ul>';
+    var flags = '<ul class="flags">' + reasonItems(rr.risk, rr.reasons) + '</ul>';
 
     var saveBtn = '';
     if (nums.length === 6){
