@@ -1,0 +1,12 @@
+{
+  "name": "프로토 축구 보드",
+  "short_name": "프로토 축구",
+  "description": "프로토 승부식 145회차 축구 22경기 — 빠른 폴더 체크리스트, 포아송 언더/오버 분석, 고배당 독식 조합, 슬립 자동 채점",
+  "lang": "ko",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#f6f1e4",
+  "theme_color": "#e2570b"
+}

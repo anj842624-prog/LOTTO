@@ -1,0 +1,1056 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>프로토 축구 보드</title>
+<style>
+  :root {
+    --paper: #f6f1e4;
+    --card: #fffdf6;
+    --card-2: #f1ead8;
+    --ink: #17150f;
+    --muted: #6d6653;
+    --faint: #a29a83;
+    --line: #dcd2ba;
+    --line-soft: #e9e2cf;
+    --orange: #e2570b;
+    --orange-2: #ff8a3d;
+    --orange-soft: #fde8d6;
+    --green: #0b6b45;
+    --green-soft: #dff2e7;
+    --red: #ad2a20;
+    --red-soft: #fbe3df;
+    --blue: #2b4a86;
+    --blue-soft: #e4eaf6;
+    --gold: #9a6b00;
+    --bar: rgba(255, 253, 246, 0.94);
+    --shadow: 0 1px 0 rgba(23,21,15,.04), 0 8px 24px rgba(23,21,15,.06);
+    --mono: 'JetBrains Mono', 'Pretendard', ui-monospace, monospace;
+    --sans: 'Pretendard', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --paper: #12110c;
+      --card: #1b1913;
+      --card-2: #242118;
+      --ink: #f3eee0;
+      --muted: #a49c87;
+      --faint: #7b7460;
+      --line: #35311f;
+      --line-soft: #2a2718;
+      --orange: #ff7d33;
+      --orange-2: #ffa15e;
+      --orange-soft: #3a2211;
+      --green: #45c489;
+      --green-soft: #12301f;
+      --red: #ff7667;
+      --red-soft: #3a1915;
+      --blue: #8fb0ee;
+      --blue-soft: #182338;
+      --gold: #e2b34b;
+      --bar: rgba(27, 25, 19, 0.95);
+      --shadow: 0 1px 0 rgba(0,0,0,.4), 0 10px 26px rgba(0,0,0,.45);
+    }
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body { margin: 0; padding: 0; background: var(--paper); color: var(--ink); }
+  body {
+    font-family: var(--sans);
+    line-height: 1.42;
+    overflow-x: hidden;
+    background-image: repeating-linear-gradient(0deg, rgba(120,110,80,.035) 0 1px, transparent 1px 4px);
+  }
+  button { font-family: inherit; color: inherit; }
+  .wrap { max-width: 1040px; margin: 0 auto; padding: 0 12px calc(150px + env(safe-area-inset-bottom)); }
+
+  /* ───── header ───── */
+  .apphead { padding: 16px 2px 10px; display: flex; align-items: flex-end; gap: 10px; flex-wrap: wrap; }
+  .apphead h1 { font-size: 21px; margin: 0; letter-spacing: -0.03em; font-weight: 800; }
+  .apphead .sub { font-size: 11.5px; color: var(--muted); display: block; margin-top: 2px; letter-spacing: .02em; }
+  .rnd {
+    margin-left: auto; border: 1.5px dashed var(--orange); color: var(--orange);
+    font-family: var(--mono); font-weight: 700; font-size: 12px; padding: 5px 9px;
+    border-radius: 6px; transform: rotate(-1.6deg); background: var(--orange-soft);
+    white-space: nowrap;
+  }
+  .deadline { width: 100%; display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+  .deadline b { color: var(--ink); font-family: var(--mono); font-weight: 600; }
+  .deadline .clock { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--orange); font-weight: 700; }
+
+  /* ───── tabs ───── */
+  .tabs {
+    position: sticky; top: 0; z-index: 30; display: flex; gap: 2px;
+    background: var(--bar); backdrop-filter: blur(12px); -webkit-backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--line); margin: 0 -12px 12px; padding: 0 8px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .tabs::-webkit-scrollbar { display: none; }
+  .tab {
+    flex: 1 0 auto; min-width: 0; border: 0; background: none; cursor: pointer;
+    padding: 11px 8px 9px; font-size: 12px; font-weight: 700; color: var(--muted);
+    border-bottom: 2.5px solid transparent; white-space: nowrap;
+  }
+  .tab .n { font-family: var(--mono); font-size: 10px; opacity: .7; margin-right: 3px; }
+  .tab.on { color: var(--orange); border-bottom-color: var(--orange); }
+
+  .panel { display: none; }
+  .panel.on { display: block; animation: fade .18s ease; }
+  @keyframes fade { from { opacity: 0; transform: translateY(3px); } to { opacity: 1; transform: none; } }
+
+  /* ───── banner ───── */
+  .banner { display: grid; grid-template-columns: repeat(3, minmax(0,1fr)); gap: 6px; margin-bottom: 10px; }
+  .bchip {
+    min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 10px;
+    padding: 8px 9px; box-shadow: var(--shadow);
+  }
+  .bchip .k { font-size: 9.5px; color: var(--faint); letter-spacing: .04em; font-weight: 700; }
+  .bchip .v { font-size: 12.5px; font-weight: 700; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bchip .v .m { font-family: var(--mono); }
+  .bchip.hot .v { color: var(--orange); }
+  .bchip.cool .v { color: var(--blue); }
+  @media (max-width: 420px) {
+    .bchip { padding: 7px 7px; }
+    .bchip .v { font-size: 11px; }
+  }
+
+  .legend { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--faint); margin: 0 2px 12px; flex-wrap: wrap; }
+  .legend .dot { position: static; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
+
+  .sechead { display: flex; align-items: center; gap: 8px; margin: 18px 2px 8px; }
+  .sechead h2 { font-size: 15px; margin: 0; letter-spacing: -0.02em; }
+  .sechead .cnt { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
+  .sechead .right { margin-left: auto; display: flex; gap: 6px; }
+  .mini {
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    font-size: 10.5px; font-weight: 700; padding: 5px 8px; border-radius: 999px; cursor: pointer;
+  }
+  .mini.on { border-color: var(--orange); color: var(--orange); background: var(--orange-soft); }
+  .divider { display: flex; align-items: center; gap: 10px; margin: 22px 0 4px; color: var(--faint); font-size: 10.5px; letter-spacing: .08em; }
+  .divider::before, .divider::after { content: ""; height: 1px; background: var(--line); flex: 1; }
+  .divider.scissors::before { background: repeating-linear-gradient(90deg, var(--line) 0 6px, transparent 6px 10px); }
+
+  /* ───── checklist cards ───── */
+  .board { display: grid; grid-template-columns: 1fr; gap: 8px; }
+  @media (min-width: 800px) { .board { grid-template-columns: 1fr 1fr; } }
+  .mcard {
+    min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px;
+    padding: 9px 10px 10px; box-shadow: var(--shadow); position: relative;
+  }
+  .mcard.has { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange) inset; }
+  .mhead { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .mno { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--paper); background: var(--ink); border-radius: 4px; padding: 2px 5px; }
+  .mtime { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .lg { font-size: 9px; font-weight: 800; letter-spacing: .02em; padding: 2px 5px; border-radius: 4px; background: var(--card-2); color: var(--muted); white-space: nowrap; }
+  .lg.ucl { background: var(--blue-soft); color: var(--blue); }
+  .lg.afc { background: var(--green-soft); color: var(--green); }
+  .lg.kr { background: var(--red-soft); color: var(--red); }
+  .mhead .risk { margin-left: auto; font-family: var(--mono); font-size: 9.5px; color: var(--faint); }
+  .teams { display: flex; align-items: baseline; gap: 6px; margin: 5px 0 3px; font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; min-width: 0; }
+  .teams .h, .teams .a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .teams .vs { font-size: 9.5px; color: var(--faint); font-weight: 700; font-family: var(--mono); }
+  .mbars { display: flex; gap: 2px; height: 3px; border-radius: 3px; overflow: hidden; margin: 5px 0 7px; }
+  .mbars i { display: block; height: 100%; }
+  .mbars .w { background: var(--orange); }
+  .mbars .d { background: var(--faint); }
+  .mbars .l { background: var(--line); }
+  .mprobs { display: flex; gap: 8px; font-family: var(--mono); font-size: 9.5px; color: var(--muted); margin: -4px 0 6px; }
+  .mprobs b { color: var(--ink); font-weight: 600; }
+
+  .mk { margin-top: 5px; }
+  .mk .lab { display: flex; align-items: center; gap: 5px; font-size: 9px; color: var(--faint); letter-spacing: .05em; font-weight: 700; margin-bottom: 3px; }
+  .mk .lab .ln { font-family: var(--mono); color: var(--muted); letter-spacing: 0; }
+  .mk .lab .bar { flex: 1; height: 1px; background: var(--line-soft); }
+  .picks { display: flex; gap: 4px; }
+  .pick {
+    flex: 1 1 0; min-width: 0; position: relative; cursor: pointer; text-align: left;
+    border: 1px solid var(--line); background: var(--card-2); border-radius: 7px;
+    padding: 4px 6px 4px; display: flex; align-items: baseline; gap: 4px;
+    transition: background .12s, border-color .12s, transform .06s;
+  }
+  .pick:active { transform: scale(.985); }
+  .pick .pk { font-size: 10.5px; font-weight: 800; color: var(--muted); }
+  .pick .od { font-family: var(--mono); font-size: 11.5px; font-weight: 600; letter-spacing: -0.02em; }
+  .pick .pc { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--faint); }
+  .pick.on { background: var(--orange); border-color: var(--orange); color: #fff; }
+  .pick.on .pk, .pick.on .od, .pick.on .pc { color: #fff; }
+  .pick.on .pc { opacity: .8; }
+  .pick.on::after {
+    content: ""; position: absolute; top: 3px; right: 4px; width: 4px; height: 4px;
+    border-radius: 50%; background: #fff;
+  }
+  .pick .dot { position: absolute; top: 3px; right: 4px; width: 5px; height: 5px; border-radius: 50%; background: var(--orange); }
+  .pick.on .dot { display: none; }
+  .mfoot { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: 9.5px; color: var(--faint); }
+  .mfoot .st { font-family: var(--mono); }
+  .mfoot .sum { margin-left: auto; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+  /* ───── analysis ───── */
+  .ana { background: var(--card); border: 1px solid var(--line); border-radius: 12px; margin-bottom: 8px; overflow: hidden; }
+  .ana summary { list-style: none; cursor: pointer; padding: 10px 11px; display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .ana summary::-webkit-details-marker { display: none; }
+  .ana[open] summary { border-bottom: 1px dashed var(--line); background: var(--card-2); }
+  .ana .s-tt { min-width: 0; flex: 1; }
+  .ana .s-tt .l1 { font-size: 12.5px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ana .s-tt .l2 { font-size: 9.5px; color: var(--faint); font-family: var(--mono); margin-top: 1px; }
+  .ana .chev { color: var(--faint); font-size: 11px; }
+  .ana .inner { padding: 11px; }
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 520px) { .grid2 { grid-template-columns: 1fr; } }
+  .box { background: var(--card-2); border-radius: 8px; padding: 8px 9px; min-width: 0; }
+  .box .bt { font-size: 9.5px; letter-spacing: .05em; font-weight: 800; color: var(--faint); margin-bottom: 5px; }
+  .kv { display: flex; justify-content: space-between; gap: 8px; font-size: 11.5px; padding: 1.5px 0; }
+  .kv .k { color: var(--muted); }
+  .kv .v { font-family: var(--mono); font-weight: 600; }
+  .formrow { display: flex; align-items: center; gap: 5px; margin: 2px 0; font-size: 11px; }
+  .formrow .tn { width: 58px; color: var(--muted); font-size: 10px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .fch { width: 15px; height: 15px; border-radius: 3px; display: inline-flex; align-items: center; justify-content: center; font-size: 8.5px; font-weight: 800; font-family: var(--mono); }
+  .fch.W { background: var(--green-soft); color: var(--green); }
+  .fch.D { background: var(--card); color: var(--muted); border: 1px solid var(--line); }
+  .fch.L { background: var(--red-soft); color: var(--red); }
+  .xgline { display: flex; align-items: center; gap: 6px; font-size: 10.5px; margin-top: 4px; }
+  .xgline .bar { flex: 1; height: 5px; border-radius: 3px; background: var(--line-soft); overflow: hidden; display: flex; }
+  .xgline .bar i { display: block; height: 100%; }
+  .note { font-size: 11.5px; color: var(--muted); margin-top: 8px; padding: 7px 9px; background: var(--orange-soft); border-radius: 7px; line-height: 1.5; }
+  .uotab { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 4px; }
+  .uotab th { font-size: 9px; color: var(--faint); font-weight: 700; text-align: right; padding: 2px 4px; }
+  .uotab td { padding: 3px 4px; text-align: right; font-family: var(--mono); border-top: 1px solid var(--line-soft); }
+  .uotab td:first-child, .uotab th:first-child { text-align: left; font-family: var(--sans); }
+  .uotab tr.hot td { background: var(--orange-soft); }
+  .uotab .pos { color: var(--green); }
+  .uotab .neg { color: var(--red); }
+  .abs { font-size: 10.5px; color: var(--muted); line-height: 1.5; }
+  .abs b { color: var(--red); font-weight: 700; }
+  .lineup { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  @media (max-width: 520px) { .lineup { grid-template-columns: 1fr; } }
+  .lteam .lt { display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 700; margin-bottom: 3px; }
+  .lteam .frm { font-family: var(--mono); font-size: 9px; color: var(--faint); border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; }
+  .pl { display: flex; align-items: center; gap: 4px; padding: 2px 0; border-bottom: 1px dotted var(--line-soft); }
+  .pl:last-child { border-bottom: 0; }
+  .pl .nm { font-size: 11px; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rt { font-family: var(--mono); font-size: 9.5px; font-weight: 700; padding: 1px 4px; border-radius: 4px; }
+  .rt.hi { background: var(--orange); color: #fff; }
+  .rt.mid { background: var(--green-soft); color: var(--green); }
+  .rt.lo { background: var(--card-2); color: var(--muted); }
+
+  /* ───── slip bar ───── */
+  .slipbar {
+    position: fixed; left: 0; right: 0; bottom: 0; z-index: 40;
+    background: var(--bar); backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+    border-top: 1px solid var(--line); box-shadow: 0 -8px 24px rgba(0,0,0,.06);
+    padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+  }
+  .slipbar .in { max-width: 1040px; margin: 0 auto; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+  .slipbar .cnt { font-family: var(--mono); font-size: 11px; font-weight: 700; }
+  .slipbar .cnt b { font-size: 15px; color: var(--orange); }
+  .slipbar .tot { font-family: var(--mono); font-size: 12.5px; font-weight: 700; }
+  .slipbar .pay { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .slipbar .pay b { color: var(--ink); }
+  .slipbar .grow { flex: 1; min-width: 0; }
+  .stakein { display: flex; align-items: center; gap: 3px; background: var(--card-2); border: 1px solid var(--line); border-radius: 7px; padding: 3px 6px; }
+  .stakein input {
+    width: 58px; border: 0; background: none; color: inherit; font-family: var(--mono);
+    font-size: 12px; font-weight: 700; text-align: right; outline: none; padding: 0;
+  }
+  .stakein span { font-size: 10px; color: var(--faint); }
+  .btn {
+    border: 0; border-radius: 8px; padding: 8px 11px; font-size: 11.5px; font-weight: 800; cursor: pointer;
+    background: var(--ink); color: var(--paper); white-space: nowrap;
+  }
+  .btn:disabled { opacity: .35; cursor: default; }
+  .btn.orange { background: var(--orange); color: #fff; }
+  .btn.ghost { background: none; border: 1px solid var(--line); color: var(--muted); }
+  .btn.mini2 { padding: 5px 8px; font-size: 10.5px; }
+
+  /* ───── combos ───── */
+  .combo { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--orange); border-radius: 12px; padding: 11px 12px; margin-bottom: 10px; box-shadow: var(--shadow); }
+  .combo .ch { display: flex; align-items: flex-start; gap: 8px; }
+  .combo h3 { margin: 0; font-size: 14px; letter-spacing: -0.02em; }
+  .combo .cd { font-size: 10.5px; color: var(--faint); margin-top: 2px; }
+  .combo .big { margin-left: auto; text-align: right; }
+  .combo .big .o { font-family: var(--mono); font-size: 21px; font-weight: 700; color: var(--orange); line-height: 1; }
+  .combo .big .p { font-family: var(--mono); font-size: 9.5px; color: var(--faint); margin-top: 2px; }
+  .leg { display: flex; align-items: center; gap: 7px; padding: 6px 0; border-bottom: 1px dashed var(--line-soft); font-size: 11.5px; }
+  .leg:last-child { border-bottom: 0; }
+  .leg .t { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .leg .pk2 { font-size: 10px; font-weight: 800; padding: 2px 5px; border-radius: 4px; background: var(--card-2); color: var(--muted); white-space: nowrap; }
+  .leg .o2 { font-family: var(--mono); font-size: 11px; width: 38px; text-align: right; }
+  .combo .cf { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
+  .combo .cf .payline { font-size: 10.5px; color: var(--muted); }
+  .combo .cf .btn { margin-left: auto; }
+
+  /* ───── slips ───── */
+  .slip { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 11px; margin-bottom: 9px; position: relative; }
+  .slip.graded { border-color: var(--line); }
+  .slip .sh { display: flex; align-items: center; gap: 8px; }
+  .slip .sh .idx { font-family: var(--mono); font-size: 10px; color: var(--faint); }
+  .slip .sh .when { font-size: 9.5px; color: var(--faint); font-family: var(--mono); }
+  .slip .sh .del { margin-left: auto; border: 0; background: none; color: var(--faint); cursor: pointer; font-size: 11px; }
+  .slip .sumrow { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 4px; }
+  .slip .sumrow .o { font-family: var(--mono); font-size: 18px; font-weight: 700; }
+  .slip .sumrow .pay { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .slip .legs { font-size: 11px; }
+  .slip .legs .row { display: flex; gap: 6px; padding: 3px 0; border-bottom: 1px dotted var(--line-soft); align-items: center; }
+  .slip .legs .row:last-child { border-bottom: 0; }
+  .slip .legs .mt { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+  .slip .legs .pk3 { font-weight: 800; font-size: 10px; }
+  .stamp {
+    position: absolute; right: 10px; top: 34px; font-size: 10px; font-weight: 800; letter-spacing: .06em;
+    border: 1.5px solid currentColor; border-radius: 5px; padding: 3px 6px; transform: rotate(-6deg);
+  }
+  .stamp.hit { color: var(--green); }
+  .stamp.miss { color: var(--red); }
+  .stamp.wait { color: var(--faint); border-style: dashed; }
+  .hitmark { font-family: var(--mono); font-size: 10px; width: 14px; text-align: center; }
+  .hitmark.y { color: var(--green); }
+  .hitmark.n { color: var(--red); }
+  .empty { text-align: center; color: var(--faint); font-size: 12px; padding: 34px 16px; border: 1px dashed var(--line); border-radius: 12px; }
+  .empty b { display: block; color: var(--muted); margin-bottom: 4px; }
+
+  /* ───── simulator ───── */
+  .simcard { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 12px; margin-bottom: 10px; }
+  .simcard h3 { margin: 0 0 8px; font-size: 13px; }
+  .seg { display: flex; gap: 4px; flex-wrap: wrap; }
+  .seg button {
+    border: 1px solid var(--line); background: var(--card-2); color: var(--muted);
+    font-size: 11px; font-weight: 700; padding: 6px 9px; border-radius: 7px; cursor: pointer;
+  }
+  .seg button.on { border-color: var(--orange); background: var(--orange); color: #fff; }
+  .bigstat { display: flex; gap: 14px; align-items: baseline; margin: 12px 0 4px; flex-wrap: wrap; }
+  .bigstat .n { font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--orange); line-height: 1; }
+  .bigstat .l { font-size: 10.5px; color: var(--muted); }
+  .statline { display: flex; justify-content: space-between; font-size: 11.5px; padding: 3px 0; border-bottom: 1px dotted var(--line-soft); }
+  .statline:last-child { border-bottom: 0; }
+  .statline .v { font-family: var(--mono); font-weight: 600; }
+  .hists { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px,1fr)); gap: 6px; margin-top: 8px; }
+  .hist { background: var(--card-2); border-radius: 7px; padding: 6px 7px; }
+  .hist .h1 { font-size: 9.5px; color: var(--faint); }
+  .hist .h2 { font-family: var(--mono); font-size: 13px; font-weight: 700; margin-top: 1px; }
+  .prog { height: 5px; border-radius: 3px; background: var(--line-soft); overflow: hidden; margin-top: 4px; }
+  .prog i { display: block; height: 100%; background: var(--orange); }
+  .mselect { width: 100%; padding: 7px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--card-2); color: var(--ink); font-size: 11.5px; font-family: inherit; }
+
+  .toast {
+    position: fixed; left: 50%; bottom: calc(94px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(8px);
+    background: var(--ink); color: var(--paper); font-size: 11.5px; font-weight: 700;
+    padding: 8px 14px; border-radius: 999px; opacity: 0; pointer-events: none; transition: .18s; z-index: 60; max-width: 88vw; text-align: center;
+  }
+  .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+  .foot { margin-top: 18px; font-size: 10px; color: var(--faint); line-height: 1.6; }
+  .foot b { color: var(--muted); }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="apphead">
+    <div>
+      <h1>프로토 축구 보드</h1>
+      <span class="sub">빠른 폴더 체크 → 경기별 포아송 분석 → 조합 채점</span>
+    </div>
+    <div class="rnd" id="rnd">145회차</div>
+    <div class="deadline">
+      <span id="dl">마감 12.08 (화) 23:00</span>
+      <span class="clock" id="clock"></span>
+    </div>
+  </div>
+
+  <nav class="tabs" id="tabs">
+    <button class="tab on" data-tab="1"><span class="n">1</span>🎯 회차 축구</button>
+    <button class="tab" data-tab="2"><span class="n">2</span>🎰 고배당 · 독식</button>
+    <button class="tab" data-tab="3"><span class="n">3</span>🧾 내 조합 · 채점</button>
+    <button class="tab" data-tab="4"><span class="n">4</span>🎲 포아송 시뮬</button>
+  </nav>
+
+  <section class="panel on" id="p1">
+    <div class="banner" id="banner">
+      <div class="bchip hot"><div class="k">최대 밸류</div><div class="v" id="bVal">—</div></div>
+      <div class="bchip cool"><div class="k">가장 위험한 경기</div><div class="v" id="bRisk">—</div></div>
+      <div class="bchip"><div class="k">오늘의 다득점</div><div class="v" id="bGoals">—</div></div>
+    </div>
+    <div class="legend">
+      <span class="dot"></span> 점 = 모델 확률이 <b>마진 제거 시장확률 × 1.20</b> 이상인 밸류 픽 · 배당은 21:15 기준
+    </div>
+
+    <div class="sechead">
+      <h2>⚡ 빠른 폴더 체크리스트</h2>
+      <span class="cnt" id="cntTeams"></span>
+      <div class="right">
+        <button class="mini" id="fVal">밸류 픽만</button>
+      </div>
+    </div>
+    <div class="board" id="board"></div>
+
+    <div class="divider">📋 경기별 상세 분석</div>
+    <div id="anas"></div>
+
+    <div class="foot">
+      <b>계산 기준</b> · 포아송 λ는 베트맨 1X2·U/O 배당에서 마진을 제거한 시장확률을 기준선으로 맞춘 뒤, 부상·결장·폼·동기부여를 반영해 보정했습니다(보정값 표시). xG는 팀 시즌 득실·슈팅 데이터를 바탕으로 한 추정치입니다. 배당은 2026-12-08 21:15 수집값이며 이후 변동될 수 있습니다.
+    </div>
+  </section>
+
+  <section class="panel" id="p2">
+    <div class="sechead"><h2>🎰 고배당 · 독식형 조합</h2></div>
+    <div class="legend">모든 다리 <b>모델 확률 18% 이상</b>인 픽만으로 배당 구간을 맞춘 조합입니다. 0% 이변은 넣지 않았습니다.</div>
+    <div id="combos"></div>
+    <div class="foot">3폴더는 8~15배, 5폴더는 40~80배, 7폴더는 200~500배 구간에서 <b>적중 확률이 가장 높은 조합</b>을 골랐습니다. 적중 확률은 모델 기준이며 보장이 아닙니다.</div>
+  </section>
+
+  <section class="panel" id="p3">
+    <div class="sechead">
+      <h2>🧾 내 조합 · 채점</h2>
+      <span class="cnt" id="slipCnt"></span>
+      <div class="right"><button class="mini" id="goTab1">+ 새 조합</button></div>
+    </div>
+    <div id="slips"></div>
+  </section>
+
+  <section class="panel" id="p4">
+    <div class="sechead"><h2>🎲 포아송 · U/O 시뮬레이터</h2></div>
+    <div class="simcard">
+      <h3>무엇을 돌릴까요</h3>
+      <div class="seg" id="simMode">
+        <button data-mode="slip" class="on">내 조합</button>
+        <button data-mode="match">특정 경기</button>
+      </div>
+      <div id="simSlipWrap" style="margin-top:8px">
+        <select class="mselect" id="simSlip"></select>
+      </div>
+      <div id="simMatchWrap" style="display:none;margin-top:8px">
+        <select class="mselect" id="simMatch"></select>
+      </div>
+      <div class="seg" style="margin-top:10px">
+        <button data-runs="100000">10만 회</button>
+        <button data-runs="500000">50만 회</button>
+        <button data-runs="1000000" class="on">100만 회</button>
+      </div>
+      <button class="btn orange" id="runSim" style="width:100%;margin-top:10px">시뮬레이션 실행</button>
+    </div>
+    <div id="simOut"></div>
+  </section>
+</div>
+
+<div class="slipbar" id="slipbar">
+  <div class="in">
+    <div class="cnt"><b id="scount">0</b>/10 폴더</div>
+    <div class="tot" id="stot">총 —</div>
+    <div class="stakein"><input id="stake" type="number" inputmode="numeric" min="100" step="100" value="1000"><span>원</span></div>
+    <div class="pay" id="spay">예상 —</div>
+    <div class="grow"></div>
+    <button class="btn ghost mini2" id="clearSel">비우기</button>
+    <button class="btn orange" id="saveSlip" disabled>슬립 저장</button>
+  </div>
+</div>
+<div class="toast" id="toast"></div>
+
+<script>
+const VALUE_RATIO = 1.20;
+const LS_KEY = 'proto_saved_slips';
+const LS_STAKE = 'proto_stake';
+const FMT = n => n.toLocaleString('ko-KR');
+let DATA = null;
+let SEL = {};          // m|mk -> leg
+let saved = [];
+let curTab = 1;
+let valOnly = false;
+let simMode = 'slip';
+let simRuns = 1000000;
+
+/* ── utilities ── */
+const $ = s => document.querySelector(s);
+const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
+const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+const pct = p => Math.round(p * 100) + '%';
+const odd = v => Number(v).toFixed(2);
+const matchByNo = n => DATA.matches.find(m => m.no === Number(n));
+
+function pois(l, k) { let p = Math.exp(-l); for (let i = 1; i <= k; i++) p *= l / i; return p; }
+function scoreMatrix(lh, la, N) {
+  N = N || 10;
+  const ph = [], pa = [];
+  for (let i = 0; i < N; i++) { ph.push(pois(lh, i)); pa.push(pois(la, i)); }
+  return { ph, pa };
+}
+function outcomeProbs(lh, la) {
+  const { ph, pa } = scoreMatrix(lh, la);
+  let W = 0, D = 0, L = 0, o25 = 0, o35 = 0;
+  for (let i = 0; i < ph.length; i++) for (let j = 0; j < pa.length; j++) {
+    const p = ph[i] * pa[j];
+    if (i > j) W += p; else if (i === j) D += p; else L += p;
+    if (i + j >= 3) o25 += p;
+    if (i + j >= 4) o35 += p;
+  }
+  return { W, D, L, o25, o35 };
+}
+function hcProbs(lh, la, line) {
+  const { ph, pa } = scoreMatrix(lh, la, 12);
+  let W = 0, D = 0, L = 0;
+  for (let i = 0; i < ph.length; i++) for (let j = 0; j < pa.length; j++) {
+    const p = ph[i] * pa[j]; const d = i - j + line;
+    if (d > 0.05) W += p; else if (d < -0.05) L += p; else D += p;
+  }
+  return { W, D, L };
+}
+/* margin-removed market probability ratios */
+function marketImplications(m) {
+  const od = m.odds;
+  const inv3 = [1 / od.mo.h, 1 / od.mo.d, 1 / od.mo.a];
+  const s3 = inv3[0] + inv3[1] + inv3[2];
+  const ih = [1 / od.hc.h, 1 / od.hc.d, 1 / od.hc.a];
+  const sh = ih[0] + ih[1] + ih[2];
+  const iu = [1 / od.uo.u, 1 / od.uo.o];
+  const su = iu[0] + iu[1];
+  return {
+    mo: [inv3[0] / s3, inv3[1] / s3, inv3[2] / s3],
+    hc: [ih[0] / sh, ih[1] / sh, ih[2] / sh],
+    uo: [iu[0] / su, iu[1] / su]
+  };
+}
+function legProb(m, mk, pick) {
+  const md = m.model;
+  if (mk === 'mo') return pick === '승' ? md.pH : pick === '무' ? md.pD : md.pA;
+  if (mk === 'hc') { const h = hcProbs(md.lh, md.la, m.odds.hc.line); return pick === '승' ? h.W : pick === '무' ? h.D : h.L; }
+  if (mk === 'uo') return pick === '오버' ? md.pOverLine : 1 - md.pOverLine;
+  return 0;
+}
+function legOdds(m, mk, pick) {
+  const od = m.odds;
+  if (mk === 'mo') return pick === '승' ? od.mo.h : pick === '무' ? od.mo.d : od.mo.a;
+  if (mk === 'hc') return pick === '승' ? od.hc.h : pick === '무' ? od.hc.d : od.hc.a;
+  if (mk === 'uo') return pick === '오버' ? od.uo.o : od.uo.u;
+}
+function valueRatio(m, mk, pick) {
+  const p = legProb(m, mk, pick);
+  const mi = marketImplications(m);
+  let imp;
+  if (mk === 'mo') imp = mi.mo[pick === '승' ? 0 : pick === '무' ? 1 : 2];
+  else if (mk === 'hc') imp = mi.hc[pick === '승' ? 0 : pick === '무' ? 1 : 2];
+  else imp = mi.uo[pick === '오버' ? 1 : 0];
+  return p / Math.max(imp, 1e-6);
+}
+function selTotal() {
+  const legs = Object.values(SEL);
+  return { legs, count: legs.length, odds: legs.reduce((a, l) => a * l.odds, 1) };
+}
+
+/* ── data load ── */
+async function loadData() {
+  const isPages = location.hostname.endsWith('github.io');
+  const url = isPages ? './data.json?t=' + Date.now() : 'api/latest';
+  try {
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    DATA = await r.json();
+  } catch (e) {
+    if (window.initialData) DATA = window.initialData;
+    else { $('#board').innerHTML = '<div class="empty"><b>데이터를 불러오지 못했어요</b>' + esc(e.message) + '</div>'; return; }
+  }
+  afterLoad();
+}
+function afterLoad() {
+  saved = loadSaved();
+  $('#rnd').textContent = DATA.round + '회차';
+  $('#dl').textContent = '마감 ' + DATA.deadline.replace('2026-', '').replace(/-/g, '.');
+  $('#cntTeams').textContent = DATA.matches.length + '경기 · 축구';
+  renderBanner();
+  renderBoard();
+  renderAnalysis();
+  renderCombos();
+  renderSlips();
+  renderSimOptions();
+  startClock();
+  restoreStake();
+}
+function startClock() {
+  const dl = new Date(DATA.deadline.replace(' ', 'T') + ':00+09:00').getTime();
+  const tick = () => {
+    const left = dl - Date.now();
+    const c = $('#clock');
+    if (isNaN(dl)) { c.textContent = ''; return; }
+    if (left <= 0) { c.textContent = '마감'; return; }
+    const h = Math.floor(left / 3600000), m = Math.floor(left % 3600000 / 60000);
+    c.textContent = '마감까지 ' + (h > 0 ? h + '시간 ' : '') + m + '분';
+  };
+  tick(); setInterval(tick, 30000);
+}
+
+/* ── banner ── */
+function renderBanner() {
+  let best = null, risk = null, goals = null;
+  DATA.matches.forEach(m => {
+    ['mo','hc','uo'].forEach(mk => {
+      const picks = mk === 'uo' ? ['언더','오버'] : ['승','무','패'];
+      picks.forEach(pk => {
+        const r = valueRatio(m, mk, pk);
+        if (!best || r > best.r) best = { r, m, mk, pk };
+      });
+    });
+    const gap = Math.abs(m.model.pH - m.model.pA);
+    if (!risk || gap < risk.gap) risk = { gap, m };
+    if (!goals || m.model.expTotal > goals.t) goals = { t: m.model.expTotal, m };
+  });
+  if (best) {
+    const label = best.mk === 'uo' ? best.pk : (best.mk === 'hc' ? '핸디 ' + best.pk : best.pk);
+    $('#bVal').innerHTML = esc(shortName(best.m.home)) + ' <span class="m">' + label + ' ×' + best.r.toFixed(2) + '</span>';
+  }
+  if (risk) $('#bRisk').innerHTML = esc(shortName(risk.m.home)) + 'vs' + esc(shortName(risk.m.away)) + ' <span class="m">' + Math.round(risk.m.model.pD*100) + '% 무</span>';
+  if (goals) $('#bGoals').innerHTML = esc(shortName(goals.m.home)) + 'vs' + esc(shortName(goals.m.away)) + ' <span class="m">' + goals.t.toFixed(1) + '골</span>';
+}
+function shortName(s) { return s.replace(/^J/, '').replace(/SC$/, '').slice(0, 7); }
+
+/* ── checklist ── */
+function renderBoard() {
+  const b = $('#board'); b.innerHTML = '';
+  DATA.matches.forEach(m => {
+    if (valOnly && !matchHasValue(m)) return;
+    b.appendChild(matchCard(m));
+  });
+  updateSlipBar();
+}
+function matchHasValue(m) {
+  let has = false;
+  ['mo','hc','uo'].forEach(mk => {
+    const picks = mk === 'uo' ? ['언더','오버'] : ['승','무','패'];
+    picks.forEach(pk => { if (valueRatio(m, mk, pk) >= VALUE_RATIO) has = true; });
+  });
+  return has;
+}
+function pickBtn(m, mk, pk) {
+  const o = legOdds(m, mk, pk), p = legProb(m, mk, pk), v = valueRatio(m, mk, pk);
+  const on = SEL[m.no + '|' + mk] && SEL[m.no + '|' + mk].pick === pk;
+  const btn = el('button', 'pick' + (on ? ' on' : ''));
+  btn.dataset.m = m.no; btn.dataset.mk = mk; btn.dataset.pick = pk;
+  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
+  btn.innerHTML = '<span class="pk">' + pk + '</span><span class="od">' + odd(o) + '</span><span class="pc">' + pct(p) + '</span>' +
+    (v >= VALUE_RATIO && !on ? '<span class="dot"></span>' : '');
+  return btn;
+}
+function matchCard(m) {
+  const card = el('div', 'mcard' + (SEL[m.no + '|mo'] || SEL[m.no + '|hc'] || SEL[m.no + '|uo'] ? ' has' : ''));
+  card.dataset.m = m.no;
+  const lgCls = m.lg === 'UCL' ? 'ucl' : (m.lg === 'CHAMP' ? '' : (m.lg === 'K리그' ? 'kr' : 'afc'));
+  const head = el('div', 'mhead',
+    '<span class="mno">' + String(m.no).padStart(2, '0') + '</span>' +
+    '<span class="mtime">' + esc(m.time.replace('12.09 (수) ', '').replace('12.09 (수)', '')) + '</span>' +
+    '<span class="lg ' + lgCls + '">' + esc(m.lg) + '</span>' +
+    '<span class="risk">λ ' + m.model.lh.toFixed(1) + '·' + m.model.la.toFixed(1) + '</span>');
+  card.appendChild(head);
+  card.appendChild(el('div', 'teams',
+    '<span class="h">' + esc(m.home) + '</span><span class="vs">vs</span><span class="a">' + esc(m.away) + '</span>'));
+  const W = m.model.pH, D = m.model.pD, L = m.model.pA;
+  card.appendChild(el('div', 'mbars',
+    '<i class="w" style="width:' + (W * 100).toFixed(1) + '%"></i>' +
+    '<i class="d" style="width:' + (D * 100).toFixed(1) + '%"></i>' +
+    '<i class="l" style="width:' + (L * 100).toFixed(1) + '%"></i>'));
+  card.appendChild(el('div', 'mprobs',
+    '<span>승 <b>' + pct(W) + '</b></span><span>무 <b>' + pct(D) + '</b></span><span>패 <b>' + pct(L) + '</b></span>' +
+    '<span style="margin-left:auto">예상 ' + m.model.expScore[0].toFixed(1) + '-' + m.model.expScore[1].toFixed(1) + '</span>'));
+
+  const wrap = el('div', 'mk'); wrap.appendChild(el('div', 'lab', '<span>일반 승무패</span><span class="bar"></span>'));
+  const p1 = el('div', 'picks'); p1.appendChild(pickBtn(m, 'mo', '승')); p1.appendChild(pickBtn(m, 'mo', '무')); p1.appendChild(pickBtn(m, 'mo', '패')); wrap.appendChild(p1);
+  card.appendChild(wrap);
+
+  const w2 = el('div', 'mk'); w2.appendChild(el('div', 'lab', '<span>핸디캡</span><span class="ln">' + (m.odds.hc.line > 0 ? '+' : '') + m.odds.hc.line.toFixed(1) + '</span><span class="bar"></span>'));
+  const p2 = el('div', 'picks'); p2.appendChild(pickBtn(m, 'hc', '승')); p2.appendChild(pickBtn(m, 'hc', '무')); p2.appendChild(pickBtn(m, 'hc', '패')); w2.appendChild(p2);
+  card.appendChild(w2);
+
+  const w3 = el('div', 'mk'); w3.appendChild(el('div', 'lab', '<span>언더/오버</span><span class="ln">' + m.odds.uo.line.toFixed(1) + '</span><span class="bar"></span>'));
+  const p3 = el('div', 'picks'); p3.appendChild(pickBtn(m, 'uo', '언더')); p3.appendChild(pickBtn(m, 'uo', '오버')); w3.appendChild(p3);
+  card.appendChild(w3);
+
+  const mine = Object.values(SEL).filter(l => l.m === m.no);
+  if (mine.length) {
+    card.appendChild(el('div', 'mfoot', '<span class="st">내 픽</span><span class="sum">' +
+      mine.map(l => (l.mk === 'uo' ? l.pick : (l.mk === 'hc' ? '핸디 ' : '') + l.pick) + ' ' + odd(l.odds)).join(' · ') + '</span>'));
+  }
+  return card;
+}
+
+document.addEventListener('click', e => {
+  const btn = e.target.closest('.pick');
+  if (btn) { togglePick(Number(btn.dataset.m), btn.dataset.mk, btn.dataset.pick); return; }
+});
+function togglePick(no, mk, pick) {
+  const m = matchByNo(no); if (!m) return;
+  const key = no + '|' + mk;
+  const cur = SEL[key];
+  if (cur && cur.pick === pick) { delete SEL[key]; }
+  else {
+    const otherMatches = new Set(Object.keys(SEL).map(k => k.split('|')[0]));
+    if (!SEL[key] && !otherMatches.has(String(no)) && otherMatches.size >= 10) { toast('폴더는 최대 10개까지예요'); return; }
+    SEL[key] = { m: no, mk, pick, line: mk === 'hc' ? m.odds.hc.line : (mk === 'uo' ? m.odds.uo.line : null), odds: legOdds(m, mk, pick), p: legProb(m, mk, pick) };
+  }
+  refreshCard(no);
+  updateSlipBar();
+}
+function refreshCard(no) {
+  if (valOnly) { renderBoard(); return; }
+  const old = document.querySelector('.mcard[data-m="' + no + '"]');
+  if (!old) return;
+  const m = matchByNo(no);
+  old.replaceWith(matchCard(m));
+}
+function updateSlipBar() {
+  const t = selTotal();
+  $('#scount').textContent = t.count;
+  $('#stot').textContent = t.count ? '총 ' + t.odds.toFixed(2) + '배' : '총 —';
+  const stake = readStake();
+  $('#spay').innerHTML = t.count > 1 ? '예상 <b>' + FMT(Math.round(t.odds * stake)) + '원</b>' : '예상 —';
+  $('#saveSlip').disabled = t.count < 2;
+}
+function readStake() {
+  const v = parseInt(($('#stake').value || '0').replace(/[^\d]/g, ''), 10);
+  return isFinite(v) && v > 0 ? v : 1000;
+}
+$('#stake').addEventListener('input', () => { updateSlipBar(); try { localStorage.setItem(LS_STAKE, String(readStake())); } catch (e) {} });
+function restoreStake() { try { const s = localStorage.getItem(LS_STAKE); if (s) $('#stake').value = s; } catch (e) {} }
+$('#clearSel').addEventListener('click', () => { SEL = {}; renderBoard(); toast('체크리스트를 비웠어요'); });
+$('#saveSlip').addEventListener('click', () => {
+  const t = selTotal();
+  if (t.count < 2) { toast('2폴더 이상 골라 주세요'); return; }
+  if (t.count > 10) { toast('폴더는 최대 10개예요'); return; }
+  const stake = readStake();
+  const slip = {
+    id: 's' + Date.now(),
+    ts: new Date().toISOString(),
+    stake,
+    legs: t.legs.map(l => ({ m: l.m, mk: l.mk, line: l.line, pick: l.pick, odds: l.odds, p: Number(legProb(matchByNo(l.m), l.mk, l.pick).toFixed(4)) })),
+  };
+  saved.unshift(slip); persistSaved();
+  SEL = {}; renderBoard(); renderSlips(); renderSimOptions();
+  toast('슬립에 저장했어요 · ' + slip.legs.length + '폴더 ' + t.odds.toFixed(2) + '배');
+  switchTab(3);
+});
+
+/* ── analysis ── */
+function renderAnalysis() {
+  const w = $('#anas'); w.innerHTML = '';
+  DATA.matches.forEach(m => w.appendChild(anaCard(m)));
+}
+function anaCard(m) {
+  const d = el('details', 'ana');
+  const ex = m.model.expScore;
+  d.appendChild(el('summary', '',
+    '<div class="s-tt"><div class="l1">' + esc(m.home) + ' <span style="color:var(--faint);font-weight:400">vs</span> ' + esc(m.away) + '</div>' +
+    '<div class="l2">' + m.no + ' · ' + esc(m.time) + ' · ' + esc(m.league) + ' · 예상 ' + ex[0].toFixed(1) + '-' + ex[1].toFixed(1) + '</div></div>' +
+    '<div style="text-align:right;font-family:var(--mono);font-size:10px;color:var(--muted)">' + pct(m.model.pH) + ' / ' + pct(m.model.pD) + ' / ' + pct(m.model.pA) + '</div>' +
+    '<span class="chev">▾</span>'));
+
+  const inner = el('div', 'inner');
+  const grid = el('div', 'grid2');
+
+  /* form + xg */
+  const b1 = el('div', 'box'); b1.appendChild(el('div', 'bt', '폼 · xG (시즌 추정)'));
+  [['home', m.home], ['away', m.away]].forEach(([k, nm]) => {
+    const f = m.form[k].split(/\s+/);
+    b1.appendChild(el('div', 'formrow', '<span class="tn">' + esc(shortName(nm)) + '</span>' +
+      f.map(x => '<span class="fch ' + x[0] + '">' + x[0] + '</span>').join('')));
+  });
+  const xh = m.xg.home, xa = m.xg.away;
+  b1.appendChild(el('div', 'xgline', '<span style="width:56px;color:var(--muted);font-size:9.5px">홈 xG</span>' +
+    '<span class="bar"><i style="width:' + Math.min(100, xh.xgf / 3 * 100) + '%;background:var(--orange)"></i></span>' +
+    '<span class="v" style="font-family:var(--mono);font-size:10px">' + xh.xgf.toFixed(2) + ' / ' + xh.xga.toFixed(2) + '</span>'));
+  b1.appendChild(el('div', 'xgline', '<span style="width:56px;color:var(--muted);font-size:9.5px">원정 xG</span>' +
+    '<span class="bar"><i style="width:' + Math.min(100, xa.xgf / 3 * 100) + '%;background:var(--blue)"></i></span>' +
+    '<span class="v" style="font-family:var(--mono);font-size:10px">' + xa.xgf.toFixed(2) + ' / ' + xa.xga.toFixed(2) + '</span>'));
+  grid.appendChild(b1);
+
+  /* poisson */
+  const b2 = el('div', 'box'); b2.appendChild(el('div', 'bt', '포아송 모델'));
+  b2.appendChild(el('div', 'kv', '<span class="k">λ 홈 / 원정</span><span class="v">' + m.model.lh.toFixed(2) + ' / ' + m.model.la.toFixed(2) + '</span>'));
+  b2.appendChild(el('div', 'kv', '<span class="k">예상 스코어</span><span class="v">' + ex[0].toFixed(1) + ' : ' + ex[1].toFixed(1) + '</span>'));
+  b2.appendChild(el('div', 'kv', '<span class="k">총 득점 기대</span><span class="v">' + m.model.expTotal.toFixed(2) + '골</span>'));
+  b2.appendChild(el('div', 'kv', '<span class="k">승 / 무 / 패</span><span class="v">' + pct(m.model.pH) + ' / ' + pct(m.model.pD) + ' / ' + pct(m.model.pA) + '</span>'));
+  b2.appendChild(el('div', 'kv', '<span class="k">모델 보정</span><span class="v">홈 ×' + m.model.adj[0].toFixed(2) + ' · 원정 ×' + m.model.adj[1].toFixed(2) + '</span>'));
+  grid.appendChild(b2);
+
+  /* U/O compare */
+  const b3 = el('div', 'box'); b3.appendChild(el('div', 'bt', '언더/오버 · 포아송 vs 베트맨'));
+  const line = m.odds.uo.line;
+  const rows = [
+    [2.5, m.model.pOver25, 1 - m.model.pOver25],
+    [3.5, m.model.pOver35, 1 - m.model.pOver35],
+  ];
+  let html = '<table class="uotab"><tr><th>기준점</th><th>언더</th><th>오버</th><th>오버 배당</th><th>기대</th></tr>';
+  rows.forEach(([ln, ov, un]) => {
+    const hot = ln === line;
+    const bookOv = hot ? m.odds.uo.o : null;
+    const edge = hot ? ov * m.odds.uo.o : null;
+    html += '<tr class="' + (hot ? 'hot' : '') + '">' +
+      '<td>' + ln.toFixed(1) + (hot ? ' ●' : '') + '</td>' +
+      '<td>' + pct(un) + '</td><td>' + pct(ov) + '</td>' +
+      '<td>' + (bookOv ? odd(bookOv) : '—') + '</td>' +
+      '<td class="' + (edge ? (edge >= 1 ? 'pos' : 'neg') : '') + '">' + (edge ? edge.toFixed(2) : '—') + '</td></tr>';
+  });
+  html += '</table>';
+  b3.appendChild(el('div', '', html));
+  b3.appendChild(el('div', '', '<div style="font-size:9.5px;color:var(--faint);margin-top:4px">● 베트맨 실제 발매 기준점 · 기대 = 모델확률 × 배당</div>'));
+  grid.appendChild(b3);
+
+  /* absences */
+  const b4 = el('div', 'box'); b4.appendChild(el('div', 'bt', '결장 · 이슈'));
+  b4.appendChild(el('div', 'abs', '<b>홈</b> ' + esc(m.absences.home) + '<br><b>원정</b> ' + esc(m.absences.away)));
+  grid.appendChild(b4);
+
+  inner.appendChild(grid);
+  inner.appendChild(el('div', 'note', esc(m.note)));
+
+  if (m.lineup) {
+    const lu = el('div', 'box'); lu.style.marginTop = '8px';
+    lu.appendChild(el('div', 'bt', '예상 라인업 · 평점 (1~10)'));
+    const row = el('div', 'lineup');
+    [['home', m.home], ['away', m.away]].forEach(([k, nm], i) => {
+      const t = el('div', 'lteam');
+      t.appendChild(el('div', 'lt', '<span>' + esc(nm) + '</span><span class="frm">' + esc(m.lineup.formation[i]) + '</span>'));
+      m.lineup[k].forEach(([pn, r]) => {
+        const cls = r >= 7.4 ? 'hi' : r >= 6.8 ? 'mid' : 'lo';
+        t.appendChild(el('div', 'pl', '<span class="nm">' + esc(pn) + '</span><span class="rt ' + cls + '">' + r.toFixed(1) + '</span>'));
+      });
+      row.appendChild(t);
+    });
+    lu.appendChild(row);
+    inner.appendChild(lu);
+  }
+  d.appendChild(inner);
+  return d;
+}
+
+/* ── combos ── */
+function renderCombos() {
+  const w = $('#combos'); w.innerHTML = '';
+  (DATA.combos || []).forEach(c => {
+    const card = el('div', 'combo');
+    card.appendChild(el('div', 'ch',
+      '<div><h3>' + esc(c.name) + '</h3><div class="cd">' + c.k + '폴더 · 모델 적중 확률 ' + (c.p * 100).toFixed(2) + '%</div></div>' +
+      '<div class="big"><div class="o">' + c.odds.toFixed(2) + '</div><div class="p">배</div></div>'));
+    c.legs.forEach(l => {
+      const m = matchByNo(l.m);
+      const label = l.mk === 'uo' ? l.pick + ' ' + Number(l.line).toFixed(1) : (l.mk === 'hc' ? '핸디' + (l.line > 0 ? '+' : '') + Number(l.line).toFixed(1) + ' ' + l.pick : l.pick);
+      card.appendChild(el('div', 'leg',
+        '<span class="t">' + esc(m.home) + ' vs ' + esc(m.away) + '</span>' +
+        '<span class="pk2">' + label + '</span><span class="o2">' + odd(l.odds) + '</span>'));
+    });
+    card.appendChild(el('div', 'cf',
+      '<span class="payline">1,000원 → <b style="font-family:var(--mono)">' + FMT(Math.round(c.odds * 1000)) + '원</b></span>' +
+      '<button class="btn orange" data-fill="' + esc(c.name) + '">이 조합 체크리스트에 채우기</button>'));
+    w.appendChild(card);
+  });
+  document.querySelectorAll('[data-fill]').forEach(b => b.addEventListener('click', () => {
+    const c = (DATA.combos || []).find(x => x.name === b.dataset.fill);
+    if (!c) return;
+    SEL = {};
+    c.legs.forEach(l => {
+      const m = matchByNo(l.m);
+      SEL[l.m + '|' + l.mk] = { m: l.m, mk: l.mk, pick: l.pick, line: l.line, odds: legOdds(m, l.mk, l.pick), p: legProb(m, l.mk, l.pick) };
+    });
+    switchTab(1); renderBoard();
+    toast(c.name + ' ' + c.legs.length + '폴더를 체크리스트에 채웠어요');
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+  }));
+}
+
+/* ── slips & grading ── */
+function loadSaved() {
+  try { const a = JSON.parse(localStorage.getItem(LS_KEY) || '[]'); return Array.isArray(a) ? a : []; }
+  catch (e) { return []; }
+}
+function persistSaved() { try { localStorage.setItem(LS_KEY, JSON.stringify(saved)); } catch (e) { toast('저장 공간이 부족해요'); } }
+
+function legResult(m, leg) {
+  if (!m || !m.score) return null;
+  const [h, a] = m.score;
+  const total = h + a;
+  if (leg.mk === 'mo') return h > a ? '승' : h === a ? '무' : '패';
+  if (leg.mk === 'hc') {
+    const d = h - a + Number(leg.line);
+    return d > 0.05 ? '승' : d < -0.05 ? '패' : '무';
+  }
+  if (leg.mk === 'uo') return total > Number(leg.line) ? '오버' : '언더';
+  return null;
+}
+function gradeSlip(s) {
+  let hit = 0, miss = 0, pending = 0;
+  const rows = s.legs.map(leg => {
+    const m = matchByNo(leg.m);
+    const res = legResult(m, leg);
+    if (res == null) { pending++; return { leg, m, res: '대기', ok: null }; }
+    const ok = res === leg.pick;
+    ok ? hit++ : miss++;
+    return { leg, m, res, ok };
+  });
+  return { rows, hit, miss, pending };
+}
+function renderSlips() {
+  const w = $('#slips'); w.innerHTML = '';
+  $('#slipCnt').textContent = saved.length ? saved.length + '개 저장됨' : '';
+  if (!saved.length) {
+    w.innerHTML = '<div class="empty"><b>저장한 조합이 없어요</b>체크리스트에서 2~10폴더를 골라 저장하면 여기서 자동 채점돼요.</div>';
+    return;
+  }
+  saved.forEach((s, i) => {
+    const g = gradeSlip(s);
+    const card = el('div', 'slip' + (g.pending === 0 ? ' graded' : ''));
+    const when = new Date(s.ts);
+    const wh = (when.getMonth() + 1) + '/' + when.getDate() + ' ' + String(when.getHours()).padStart(2, '0') + ':' + String(when.getMinutes()).padStart(2, '0');
+    let stamp = '';
+    if (g.pending > 0) stamp = '<div class="stamp wait">결과 대기 ' + g.pending + '</div>';
+    else if (g.miss === 0) stamp = '<div class="stamp hit">전부 적중</div>';
+    else if (g.hit === 0) stamp = '<div class="stamp miss">낙첨</div>';
+    else stamp = '<div class="stamp wait">' + g.hit + '/' + s.legs.length + ' 적중</div>';
+    card.innerHTML = stamp +
+      '<div class="sh"><span class="idx">#' + (saved.length - i) + '</span><span class="when">' + wh + '</span>' +
+      '<button class="del" data-del="' + s.id + '">삭제</button></div>' +
+      '<div class="sumrow"><span class="o">' + s.legs.reduce((a, l) => a * l.odds, 1).toFixed(2) + '배</span>' +
+      '<span class="pay">' + FMT(s.stake) + '원 → ' + FMT(Math.round(s.stake * s.legs.reduce((a, l) => a * l.odds, 1))) + '원</span></div>' +
+      '<div class="legs"></div>';
+    const legsBox = card.querySelector('.legs');
+    g.rows.forEach(r => {
+      const m = r.m || { home: '?', away: '?' };
+      const label = r.leg.mk === 'uo' ? r.leg.pick + ' ' + Number(r.leg.line).toFixed(1) : (r.leg.mk === 'hc' ? '핸디' + (r.leg.line > 0 ? '+' : '') + Number(r.leg.line).toFixed(1) + ' ' + r.leg.pick : r.leg.pick);
+      legsBox.appendChild(el('div', 'row',
+        '<span class="hitmark ' + (r.ok === true ? 'y' : r.ok === false ? 'n' : '') + '">' + (r.ok === true ? '✓' : r.ok === false ? '✕' : '·') + '</span>' +
+        '<span class="mt">' + esc(m.home) + ' vs ' + esc(m.away) + '</span>' +
+        '<span class="pk3">' + esc(label) + '</span><span style="font-family:var(--mono);font-size:10px;color:var(--muted)">' + odd(r.leg.odds) + '</span>'));
+    });
+    w.appendChild(card);
+  });
+  document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
+    saved = saved.filter(x => x.id !== b.dataset.del); persistSaved(); renderSlips(); renderSimOptions();
+  }));
+}
+
+/* ── simulator ── */
+function renderSimOptions() {
+  const ss = $('#simSlip'); ss.innerHTML = '';
+  const t = selTotal();
+  if (t.count >= 2) ss.appendChild(new Option('지금 체크한 조합 · ' + t.count + '폴더 ' + t.odds.toFixed(2) + '배', 'cur'));
+  saved.forEach((s, i) => ss.appendChild(new Option('저장 #' + (saved.length - i) + ' · ' + s.legs.length + '폴더 ' + s.legs.reduce((a, l) => a * l.odds, 1).toFixed(2) + '배', s.id)));
+  if (!ss.options.length) ss.appendChild(new Option('조합을 먼저 골라 주세요', ''));
+  const sm = $('#simMatch'); sm.innerHTML = '';
+  DATA.matches.forEach(m => sm.appendChild(new Option(m.no + ' · ' + m.home + ' vs ' + m.away, String(m.no))));
+}
+function cdf(l) {
+  const N = 12, arr = [], pmf = [];
+  let s = 0;
+  for (let k = 0; k < N; k++) { const p = pois(l, k); pmf.push(p); s += p; arr.push(s); }
+  return { cdf: arr, pmf, total: s };
+}
+function drawPoisson(tab) {
+  const r = Math.random() * tab.total;
+  for (let k = 0; k < tab.cdf.length; k++) if (r <= tab.cdf[k]) return k;
+  return tab.cdf.length - 1;
+}
+function runSimSlip() {
+  const id = $('#simSlip').value;
+  let legs, stake;
+  if (id === 'cur') { const t = selTotal(); legs = t.legs; stake = readStake(); }
+  else { const s = saved.find(x => x.id === id); if (!s) return; legs = s.legs; stake = s.stake; }
+  const T = legs.map(l => {
+    const m = matchByNo(l.m);
+    return { m, leg: l, h: cdf(m.model.lh), a: cdf(m.model.la) };
+  });
+  const totalOdds = legs.reduce((x, l) => x * l.odds, 1);
+  let win = 0;
+  const legHits = legs.map(() => 0);
+  for (let i = 0; i < simRuns; i++) {
+    let all = true;
+    for (let j = 0; j < T.length; j++) {
+      const t = T[j], hg = drawPoisson(t.h), ag = drawPoisson(t.a);
+      let ok;
+      if (t.leg.mk === 'mo') ok = (hg > ag ? '승' : hg === ag ? '무' : '패') === t.leg.pick;
+      else if (t.leg.mk === 'hc') { const d = hg - ag + Number(t.leg.line); const r = d > 0.05 ? '승' : d < -0.05 ? '패' : '무'; ok = r === t.leg.pick; }
+      else ok = ((hg + ag) > Number(t.leg.line) ? '오버' : '언더') === t.leg.pick;
+      if (ok) legHits[j]++; else all = false;
+    }
+    if (all) win++;
+  }
+  const pw = win / simRuns;
+  const expReturn = pw * totalOdds * stake;
+  const analytic = legs.reduce((x, l) => x * legProb(matchByNo(l.m), l.mk, l.pick), 1);
+  const out = $('#simOut'); out.innerHTML = '';
+  const c = el('div', 'simcard');
+  c.appendChild(el('div', 'bigstat', '<span class="n">' + (pw * 100).toFixed(3) + '%</span><span class="l">전체 적중 확률<br>(' + FMT(simRuns) + '회 중 ' + FMT(win) + '회)</span>'));
+  c.appendChild(el('div', 'statline', '<span>이론 적중 확률 (모델)</span><span class="v">' + (analytic * 100).toFixed(3) + '%</span>'));
+  c.appendChild(el('div', 'statline', '<span>총 배당</span><span class="v">' + totalOdds.toFixed(2) + '배</span>'));
+  c.appendChild(el('div', 'statline', '<span>배팅금</span><span class="v">' + FMT(stake) + '원</span>'));
+  c.appendChild(el('div', 'statline', '<span>기대 환수</span><span class="v">' + Math.round(expReturn).toLocaleString('ko-KR') + '원</span>'));
+  c.appendChild(el('div', 'statline', '<span>기대 수익률</span><span class="v" style="color:' + (pw * totalOdds >= 1 ? 'var(--green)' : 'var(--red)') + '">' + ((pw * totalOdds - 1) * 100).toFixed(1) + '%</span>'));
+  const hb = el('div', 'hists');
+  T.forEach((t, j) => {
+    hb.appendChild(el('div', 'hist', '<div class="h1">' + esc(shortName(t.m.home)) + ' ' + esc(t.leg.pick) + '</div>' +
+      '<div class="h2">' + (legHits[j] / simRuns * 100).toFixed(1) + '%</div>' +
+      '<div class="prog"><i style="width:' + (legHits[j] / simRuns * 100).toFixed(1) + '%"></i></div>'));
+  });
+  c.appendChild(hb);
+  out.appendChild(c);
+}
+function runSimMatch() {
+  const no = Number($('#simMatch').value);
+  const m = matchByNo(no); if (!m) return;
+  const h = cdf(m.model.lh), a = cdf(m.model.la);
+  let W = 0, D = 0, L = 0, o25 = 0, o35 = 0;
+  const scores = {};
+  for (let i = 0; i < simRuns; i++) {
+    const hg = drawPoisson(h), ag = drawPoisson(a);
+    if (hg > ag) W++; else if (hg === ag) D++; else L++;
+    if (hg + ag >= 3) o25++;
+    if (hg + ag >= 4) o35++;
+    const k = hg + '-' + ag; scores[k] = (scores[k] || 0) + 1;
+  }
+  const top = Object.entries(scores).sort((x, y) => y[1] - x[1]).slice(0, 4);
+  const out = $('#simOut'); out.innerHTML = '';
+  const c = el('div', 'simcard');
+  c.appendChild(el('div', 'bigstat', '<span class="n">' + (W / simRuns * 100).toFixed(1) + '%</span><span class="l">' + esc(m.home) + ' 승<br>' + FMT(simRuns) + '회 시뮬레이션</span>'));
+  c.appendChild(el('div', 'statline', '<span>무승부</span><span class="v">' + (D / simRuns * 100).toFixed(1) + '%</span>'));
+  c.appendChild(el('div', 'statline', '<span>' + esc(m.away) + ' 승</span><span class="v">' + (L / simRuns * 100).toFixed(1) + '%</span>'));
+  c.appendChild(el('div', 'statline', '<span>오버 2.5</span><span class="v">' + (o25 / simRuns * 100).toFixed(1) + '%</span>'));
+  c.appendChild(el('div', 'statline', '<span>오버 3.5</span><span class="v">' + (o35 / simRuns * 100).toFixed(1) + '%</span>'));
+  const hb = el('div', 'hists');
+  top.forEach(([s, n]) => hb.appendChild(el('div', 'hist', '<div class="h1">스코어</div><div class="h2">' + s + '</div><div class="h1">' + (n / simRuns * 100).toFixed(1) + '%</div>')));
+  c.appendChild(hb);
+  c.appendChild(el('div', '', '<div style="font-size:9.5px;color:var(--faint);margin-top:8px">베트맨 U/O 기준점 ' + m.odds.uo.line.toFixed(1) + ' · 모델 오버 ' + pct(m.model.pOverLine) + ' · 배당 ' + odd(m.odds.uo.o) + '</div>'));
+  out.appendChild(c);
+}
+$('#runSim').addEventListener('click', () => {
+  const btn = $('#runSim');
+  btn.disabled = true; btn.textContent = '계산 중…';
+  setTimeout(() => {
+    try { simMode === 'slip' ? runSimSlip() : runSimMatch(); }
+    catch (e) { toast('시뮬레이션 오류: ' + e.message); }
+    btn.disabled = false; btn.textContent = '시뮬레이션 실행';
+  }, 30);
+});
+document.querySelectorAll('#simMode button').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('#simMode button').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); simMode = b.dataset.mode;
+  $('#simSlipWrap').style.display = simMode === 'slip' ? '' : 'none';
+  $('#simMatchWrap').style.display = simMode === 'match' ? '' : 'none';
+}));
+document.querySelectorAll('[data-runs]').forEach(b => b.addEventListener('click', () => {
+  document.querySelectorAll('[data-runs]').forEach(x => x.classList.remove('on'));
+  b.classList.add('on'); simRuns = Number(b.dataset.runs);
+}));
+
+/* ── tabs / misc ── */
+function switchTab(n) {
+  curTab = n;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', Number(t.dataset.tab) === n));
+  document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p' + n));
+  if (n === 4) renderSimOptions();
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+}
+document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(Number(t.dataset.tab))));
+$('#goTab1').addEventListener('click', () => switchTab(1));
+$('#fVal').addEventListener('click', () => {
+  valOnly = !valOnly; $('#fVal').classList.toggle('on', valOnly); renderBoard();
+});
+let toastT = null;
+function toast(msg) {
+  const t = $('#toast'); t.textContent = msg; t.classList.add('show');
+  clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove('show'), 2200);
+}
+document.addEventListener('visibilitychange', () => { if (!document.hidden && DATA) loadData(); });
+
+loadData();
+</script>
+</body>
+</html>
