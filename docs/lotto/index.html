@@ -37,7 +37,7 @@
     --shadow: 0 1px 2px rgba(21,24,29,.05), 0 10px 26px -16px rgba(21,24,29,.35);
   }
   @media (prefers-color-scheme: dark){
-    :root{
+    :root:not([data-theme="light"]){
       color-scheme: dark;
       --bg: #0e1116;
       --bg-deep: #0a0d11;
@@ -62,6 +62,32 @@
       --nav-bg: rgba(14,17,22,.9);
       --shadow: 0 1px 2px rgba(0,0,0,.5), 0 14px 30px -18px #000;
     }
+  }
+  /* ?theme=dark 로 강제할 때 쓰는 동일한 다크 팔레트 */
+  html[data-theme="dark"]{
+    color-scheme: dark;
+    --bg: #0e1116;
+    --bg-deep: #0a0d11;
+    --surface: #171c24;
+    --surface2: #1d232d;
+    --ink: #eef1f6;
+    --ink2: #b8c0cd;
+    --muted: #7e8797;
+    --line: #29303c;
+    --line2: #222834;
+    --grid: rgba(255,255,255,.035);
+
+    --brand: #f2c33d;
+    --brand-ink: #f4cd5e;
+    --brand-soft: #2b2410;
+    --brand-line: #5c4a12;
+
+    --ok: #4ade80;
+    --warn: #fbbf24;
+    --risk: #f87171;
+
+    --nav-bg: rgba(14,17,22,.9);
+    --shadow: 0 1px 2px rgba(0,0,0,.5), 0 14px 30px -18px #000;
   }
 
   html,body{margin:0;padding:0}
@@ -241,6 +267,7 @@
   @media (prefers-color-scheme: dark){
     .g-A{color:#7dabff}
   }
+  html[data-theme="dark"] .g-A{color:#7dabff}
 
   /* ---------- picker ---------- */
   .picker{display:grid;grid-template-columns:repeat(9,minmax(0,1fr));gap:6px;margin:12px auto 0;max-width:520px}
@@ -561,6 +588,12 @@
 <script>
 (function(){
   "use strict";
+
+  /* 테마 강제 (?theme=dark / ?theme=light) — 없으면 시스템 설정을 따른다 */
+  try {
+    var m = location.search.match(/[?&]theme=(dark|light)/);
+    if (m) document.documentElement.setAttribute("data-theme", m[1]);
+  } catch(e){}
 
   /* ===================== CORE MATH (app.py 이식) ===================== */
   var POPULAR_NUMBERS = [7,10,11,17,20,21,27,30,33,40];
