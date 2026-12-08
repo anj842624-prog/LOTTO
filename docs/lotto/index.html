@@ -299,7 +299,7 @@
   .count .dot{display:inline-block;width:5px;height:5px;border-radius:50%;background:var(--line);margin:0 2px;vertical-align:middle}
   .picker-actions{display:flex;gap:7px}
 
-  .eval{margin-top:14px;border-top:1px dashed var(--line);padding-top:13px}
+  .eval{margin-top:14px;border-top:1px dashed var(--line);padding-top:13px;scroll-margin-bottom:calc(92px + env(safe-area-inset-bottom))}
   .eval-empty{font-size:12.5px;color:var(--muted);text-align:center;padding:12px 0 4px;line-height:1.6}
   .eval-top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
   .eval-top .ballrow{flex:1;min-width:0}
@@ -1037,7 +1037,7 @@
   function scrollEvalIntoView(){
     var ev = document.getElementById("pickEval");
     if (ev && ev.scrollIntoView) {
-      try { ev.scrollIntoView({ behavior: "smooth", block: "center" }); } catch(e){}
+      try { ev.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch(e){}
     }
   }
 
