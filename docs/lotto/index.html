@@ -236,6 +236,12 @@
   }
   .combo.first .cc-rank{background:linear-gradient(160deg,#f7d34e,#e0a705);border-color:#cf9c05;color:#1b1503}
   .cc-head .ballrow{flex:1;min-width:0}
+  .brief{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:12px}
+  .bcard{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;padding:10px 6px 11px;background:var(--surface);border:1px solid var(--line);border-radius:13px;box-shadow:var(--shadow)}
+  .bcard .bl{font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
+  .bcard .bv{font-family:var(--mono);font-size:11.5px;font-weight:800;color:var(--ink)}
+  .bcard .bv small{font-size:9.5px;font-weight:600;color:var(--muted);margin-left:1px}
+
   .metrics{display:grid;gap:6px;margin-top:11px}
   .metric{display:grid;grid-template-columns:32px 1fr 40px;align-items:center;gap:8px}
   .m-lbl{font-size:10.5px;font-weight:700;color:var(--muted)}
@@ -500,6 +506,8 @@
           <div class="p-meta"><span id="progTxt">조합 생성 중…</span><span id="progPct">0%</span></div>
         </div>
       </div>
+
+      <div class="brief" id="brief"></div>
 
       <div class="results" id="simResults"></div>
       <p class="foot-note" id="simFoot">시뮬레이션은 실행할 때마다 새로 생성되며, 결과는 확률적 참고 자료입니다.</p>
@@ -1005,6 +1013,25 @@
     return g;
   }
 
+  /* ---------- data brief ---------- */
+  function renderBrief(){
+    var px = (DATA.pattern45 || []).slice();
+    var hx = (DATA.health45 || []).slice();
+    var coldAll = (DATA.health45 || []).slice();
+    if (!px.length || !hx.length){ $("#brief").innerHTML = ""; return; }
+    px.sort(function(a,b){ return (b.c10 - a.c10) || (a.n - b.n); });
+    hx.sort(function(a,b){ return (b.score - a.score) || (a.n - b.n); });
+    coldAll.sort(function(a,b){ return (b.overdue - a.overdue) || (a.n - b.n); });
+    var top10 = px[0], best = hx[0], coldest = coldAll[0];
+    $("#brief").innerHTML = '' +
+      '<div class="bcard"><span class="bl">최근 10회 최다</span>' + ball(top10.n, 26, "") +
+        '<span class="bv">' + top10.c10 + '<small>회</small></span></div>' +
+      '<div class="bcard"><span class="bl">건강도 1위</span>' + ball(best.n, 26, "") +
+        '<span class="bv">' + best.score + '<small>점</small></span></div>' +
+      '<div class="bcard"><span class="bl">최장 미출현</span>' + ball(coldest.n, 26, "") +
+        '<span class="bv">' + coldest.overdue + '<small>회</small></span></div>';
+  }
+
   /* ---------- picker ---------- */
   var picked = [];
   var pickBtns = [];
@@ -1297,6 +1324,7 @@
   function renderAll(){
     renderHero();
     renderExcluded();
+    renderBrief();
     renderHealth();
     renderHeat();
     renderDraws();
