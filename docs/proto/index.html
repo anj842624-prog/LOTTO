@@ -794,7 +794,7 @@ function timeHTML(t, dl) {
   const mt = String(t || '').match(/(\d{1,2}\.\d{1,2})\s*(?:\(([^)]*)\))?\s*(\d{1,2}:\d{2})/);
   if (!mt) return esc(t);
   const cls = 'mtime' + (mt[1] === todayMD() ? ' today' : '');
-  const tail = dl ? ' <u title="구매 마감 ' + esc(dl) + '">' + esc(shortTime(dl)) + '마감</u>' : '';
+  const tail = dl ? ' <u title="구매 마감 ' + esc(dl) + '">' + esc(shortTime(dl)) + ' 마감</u>' : '';
   return '<span class="' + cls + '"><i>' + esc(mt[1]) + (mt[2] ? ' (' + esc(mt[2]) + ')' : '') + '</i> ' + esc(mt[3]) + tail + '</span>';
 }
 /* 실제 경기 시작(m.kickoff)과 구매 마감(m.time/deadlineTime)이 다를 때만 마감을 병기 */
