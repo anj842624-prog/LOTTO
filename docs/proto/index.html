@@ -74,9 +74,11 @@
     border-radius: 6px; transform: rotate(-1.6deg); background: var(--orange-soft);
     white-space: nowrap;
   }
-  .deadline { width: 100%; display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
+  .deadline { width: 100%; display: flex; align-items: center; gap: 8px; flex-wrap: wrap; row-gap: 2px; font-size: 11.5px; color: var(--muted); }
   .deadline b { color: var(--ink); font-family: var(--mono); font-weight: 600; }
-  .deadline .clock { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--orange); font-weight: 700; }
+  #dl.sel b { color: var(--orange); }
+  .deadline .clock { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--orange); font-weight: 700; white-space: nowrap; }
+  .deadline .clock.soon { color: var(--red); }
   /* 최근 갱신 시각 + 수동 갱신 요청 */
   .freshrow {
     width: 100%; display: flex; align-items: center; gap: 8px;
@@ -164,9 +166,11 @@
     padding: 9px 10px 10px; box-shadow: var(--shadow); position: relative;
   }
   .mcard.has { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange) inset; }
-  .mhead { display: flex; align-items: center; gap: 6px; min-width: 0; }
+  .mhead { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; row-gap: 3px; }
   .mno { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--paper); background: var(--ink); border-radius: 4px; padding: 2px 5px; }
-  .mtime { font-family: var(--mono); font-size: 10px; color: var(--muted); }
+  .mtime { font-family: var(--mono); font-size: 9.5px; color: var(--muted); white-space: nowrap; letter-spacing: -0.01em; }
+  .mtime i { font-style: normal; color: var(--faint); }
+  .mtime.today i { color: var(--orange); font-weight: 700; }
   .lg { font-size: 9px; font-weight: 800; letter-spacing: .02em; padding: 2px 5px; border-radius: 4px; background: var(--card-2); color: var(--muted); white-space: nowrap; }
   .lg.ucl { background: var(--blue-soft); color: var(--blue); }
   .lg.afc { background: var(--green-soft); color: var(--green); }
@@ -326,6 +330,9 @@
   .slipbar .tot { font-family: var(--mono); font-size: 12.5px; font-weight: 700; }
   .slipbar .pay { font-family: var(--mono); font-size: 11px; color: var(--muted); }
   .slipbar .pay b { color: var(--ink); }
+  .slipbar .sdl { font-family: var(--mono); font-size: 9.5px; font-weight: 700; color: var(--muted); white-space: nowrap; }
+  .slipbar .sdl b { color: var(--orange); font-size: 10.5px; }
+  .slipbar .sdl.soon b { color: var(--red); }
   .slipbar .grow { flex: 1; min-width: 0; }
   .stakein { display: flex; align-items: center; gap: 3px; background: var(--card-2); border: 1px solid var(--line); border-radius: 7px; padding: 3px 6px; }
   .stakein input {
@@ -382,6 +389,10 @@
   .slip .sumrow { display: flex; align-items: baseline; gap: 10px; margin: 6px 0 4px; }
   .slip .sumrow .o { font-family: var(--mono); font-size: 18px; font-weight: 700; }
   .slip .sumrow .pay { font-family: var(--mono); font-size: 11px; color: var(--muted); }
+  .slip .sumrow .dlt { margin-left: auto; font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--orange); white-space: nowrap; }
+  .slip .sumrow .dlt.past { color: var(--red); }
+  .slip .legs .row .tm { font-family: var(--mono); font-size: 8.5px; color: var(--faint); white-space: nowrap; letter-spacing: -0.02em; }
+  .slip .legs .row .tm.past { color: var(--red); }
   .slip .legs { font-size: 11px; }
   .slip .legs .row { display: flex; gap: 6px; padding: 3px 0; border-bottom: 1px dotted var(--line-soft); align-items: center; }
   .slip .legs .row:last-child { border-bottom: 0; }
@@ -463,7 +474,7 @@
     </div>
     <div class="rnd" id="rnd">145회차</div>
     <div class="deadline">
-      <span id="dl">마감 12.08 (화) 23:00</span>
+      <span id="dl">회차 최종 마감 —</span>
       <span class="clock" id="clock"></span>
     </div>
     <div class="freshrow">
@@ -573,6 +584,7 @@
     <div class="tot" id="stot">총 —</div>
     <div class="stakein"><input id="stake" type="number" inputmode="numeric" min="100" step="100" value="1000"><span>원</span></div>
     <div class="pay" id="spay">예상 —</div>
+    <div class="sdl" id="sdl" style="display:none"></div>
     <div class="grow"></div>
     <button class="btn ghost mini2" id="editDrop" style="display:none">✏️ 수정 취소</button>
     <button class="btn ghost mini2" id="clearSel">비우기</button>
@@ -720,7 +732,6 @@ function afterLoad() {
   $('#fstamp').textContent = '최근 갱신 ' + fmtStamp(DATA.updatedAt || DATA.updated);
   const src = $('#srcStamp');
   if (src) src.textContent = (DATA.updated || DATA.updatedAt || '—');
-  $('#dl').textContent = '마감 ' + DATA.deadline.replace('2026-', '').replace(/-/g, '.');
   $('#t1').textContent = '🎯 ' + DATA.round + '회차 축구';
   computeFilters();
   renderBanner();
@@ -731,17 +742,92 @@ function afterLoad() {
   startClock();
   restoreStake();
 }
+
+/* ── 마감 시계: 선택한 경기가 있으면 그중 가장 빠른 경기 시작 시각 기준 ── */
+function pad2(n) { return String(n).padStart(2, '0'); }
+function todayMD() { const d = new Date(); return pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()); }
+/* 회차 최종 마감 표기: 2026-12-10 23:00 → 12.10 (목) 23:00 */
+function fmtRoundDeadline(s) {
+  const m = String(s || '').match(/^(\d{4})-(\d{2})-(\d{2})[ T](\d{2}:\d{2})/);
+  if (!m) return String(s || '').replace(/^\d{4}-/, '').replace(/-/g, '.');
+  const days = ['일', '월', '화', '수', '목', '금', '토'];
+  const dow = days[new Date(Date.UTC(+m[1], +m[2] - 1, +m[3])).getUTCDay()];
+  return m[2] + '.' + m[3] + ' (' + dow + ') ' + m[4];
+}
+/* 경기 시간 파싱: '12.09 (수) 18:30' → Date (KST) · 연도는 회차 마감 연도 */
+function parseMatchTime(t) {
+  const mt = String(t || '').match(/(\d{1,2})\.(\d{1,2})\s*(?:\([^)]*\))?\s*(\d{1,2}):(\d{2})/);
+  if (!mt) return null;
+  const dl = String((DATA && DATA.deadline) || '');
+  let year = Number(dl.slice(0, 4)) || new Date().getFullYear();
+  const mon = Number(mt[1]), day = Number(mt[2]), hh = Number(mt[3]), mi = Number(mt[4]);
+  const dlMon = Number(dl.slice(5, 7)) || 0;
+  if (dlMon && mon + 6 < dlMon) year += 1;        // 12월 회차 → 1월 경기
+  else if (dlMon && mon - 6 > dlMon) year -= 1;   // 1월 회차 → 12월 경기
+  const d = new Date(year + '-' + pad2(mon) + '-' + pad2(day) + 'T' + pad2(hh) + ':' + pad2(mi) + ':00+09:00');
+  return isNaN(d.getTime()) ? null : d;
+}
+function deadlineDate() {
+  if (!DATA || !DATA.deadline) return null;
+  const d = new Date(String(DATA.deadline).replace(' ', 'T') + ':00+09:00');
+  return isNaN(d.getTime()) ? null : d;
+}
+/* 체크리스트에서 고른 경기 중 가장 빠른 시작 시각 */
+function selEarliest() {
+  let best = null;
+  Object.values(SEL || {}).forEach(l => {
+    const m = matchByNo(l.m); if (!m) return;
+    const d = parseMatchTime(m.time); if (!d) return;
+    if (!best || d.getTime() < best.d.getTime()) best = { m, d };
+  });
+  return best;
+}
+/* 짧은 표기: 12.09 (수) 18:30 → 12.09 18:30 */
+function shortTime(t) {
+  const mt = String(t || '').match(/(\d{1,2}\.\d{1,2})\s*(?:\([^)]*\))?\s*(\d{1,2}:\d{2})/);
+  return mt ? mt[1] + ' ' + mt[2] : String(t || '');
+}
+/* 카드 헤더·경기 줄용: 날짜(흐리게) + 시각(진하게), 오늘 경기는 날짜를 주황으로 */
+function timeHTML(t) {
+  const mt = String(t || '').match(/(\d{1,2}\.\d{1,2})\s*(?:\(([^)]*)\))?\s*(\d{1,2}:\d{2})/);
+  if (!mt) return esc(t);
+  const cls = 'mtime' + (mt[1] === todayMD() ? ' today' : '');
+  return '<span class="' + cls + '"><i>' + esc(mt[1]) + (mt[2] ? ' (' + esc(mt[2]) + ')' : '') + '</i> ' + esc(mt[3]) + '</span>';
+}
 let clockT = null;
 function startClock() {
-  if (clockT) clearInterval(clockT);
-  const dl = new Date(DATA.deadline.replace(' ', 'T') + ':00+09:00').getTime();
+  if (clockT) { clearInterval(clockT); clockT = null; }
+  if (!DATA) return;
+  const c = $('#clock'), dlEl = $('#dl'), sdl = $('#sdl');
+  const sel = selEarliest();
+  const endD = sel ? sel.d : deadlineDate();
+  const end = endD ? endD.getTime() : NaN;
+  if (dlEl) {
+    dlEl.classList.toggle('sel', !!sel);
+    dlEl.innerHTML = sel
+      ? '선택 경기 마감 <b>' + esc(sel.m.time) + '</b>'
+      : '회차 최종 마감 <b>' + esc(fmtRoundDeadline(DATA.deadline)) + '</b>';
+  }
+  if (sdl) sdl.style.display = sel ? '' : 'none';
+  const leftText = (left) => {
+    if (left <= 0) return '마감';
+    const d = Math.floor(left / 86400000), h = Math.floor(left % 86400000 / 3600000), mi = Math.floor(left % 3600000 / 60000);
+    if (d > 0) return d + '일 ' + h + '시간';
+    if (h > 0) return h + '시간 ' + mi + '분';
+    return mi + '분';
+  };
   const tick = () => {
-    const left = dl - Date.now();
-    const c = $('#clock');
-    if (isNaN(dl)) { c.textContent = ''; return; }
-    if (left <= 0) { c.textContent = '마감'; return; }
-    const h = Math.floor(left / 3600000), m = Math.floor(left % 3600000 / 60000);
-    c.textContent = '마감까지 ' + (h > 0 ? h + '시간 ' : '') + m + '분';
+    const left = end - Date.now();
+    const gone = !isNaN(left) && left <= 0;
+    const txt = isNaN(left) ? '' : leftText(left);
+    if (c) {
+      c.textContent = isNaN(left) ? '' : (gone ? '마감' : '마감까지 ' + txt);
+      c.classList.toggle('soon', left > 0 && left <= 3600000);
+    }
+    if (sdl && sel) {
+      sdl.classList.toggle('soon', left > 0 && left <= 3600000);
+      sdl.innerHTML = '⏱ <b>' + esc(shortTime(sel.m.time)) + '</b> 마감 · ' + (gone ? '지남' : txt + ' 남음');
+    }
   };
   tick(); clockT = setInterval(tick, 30000);
 }
@@ -877,7 +963,7 @@ function matchCard(m) {
   const lgCls = m.lg === 'UCL' ? 'ucl' : (m.lg === 'CHAMP' ? '' : (m.lg === 'K리그' ? 'kr' : 'afc'));
   const head = el('div', 'mhead',
     '<span class="mno">' + String(m.no).padStart(2, '0') + '</span>' +
-    '<span class="mtime">' + esc(m.time.replace('12.09 (수) ', '').replace('12.09 (수)', '')) + '</span>' +
+    timeHTML(m.time) +
     (m.closed ? '<span class="fb closed">마감</span>' : '') +
     '<span class="lg ' + lgCls + '">' + esc(m.lg) + '</span>' +
     (boardFilter === 'ou' ? ouBadge(m) : '') +
@@ -1068,6 +1154,7 @@ function updateSlipBar() {
   saveBtn.textContent = editSlipId ? '수정 저장' : '슬립 저장';
   const ed = $('#editDrop'); if (ed) ed.style.display = editSlipId ? '' : 'none';
   syncFilterBtns();
+  startClock();   // 고른 경기가 바뀌면 상단 마감·카운트다운도 가장 빠른 경기 기준으로
 }
 function readStake() {
   const v = parseInt(($('#stake').value || '0').replace(/[^\d]/g, ''), 10);
@@ -1306,6 +1393,21 @@ function renderSlips() {
     const card = el('div', 'slip' + (g.pending === 0 ? ' graded' : '') + (checked ? ' picked' : ''));
     const when = new Date(s.ts);
     const wh = (when.getMonth() + 1) + '/' + when.getDate() + ' ' + String(when.getHours()).padStart(2, '0') + ':' + String(when.getMinutes()).padStart(2, '0');
+    /* 이 슬립에서 가장 빠른 경기 마감 (지금 회차 슬립만 시간을 믿을 수 있음) */
+    const sameRound = !!DATA && s.round === DATA.round;
+    let fast = null;
+    if (sameRound) {
+      s.legs.forEach(l => {
+        const m = matchByNo(l.m); if (!m) return;
+        const d = parseMatchTime(m.time); if (!d) return;
+        if (!fast || d.getTime() < fast.d.getTime()) fast = { m, d };
+      });
+    }
+    const fastPast = !!fast && fast.d.getTime() <= Date.now();
+    const dlChip = fast
+      ? '<span class="dlt' + (fastPast ? ' past' : '') + '" title="이 조합에서 가장 빠른 경기 마감 · ' + esc(fast.m.time) + '">' +
+        (fastPast ? '마감 지남' : '마감 ' + esc(shortTime(fast.m.time))) + '</span>'
+      : '';
     let stamp = '';
     if (g.pending > 0) stamp = '<div class="stamp wait">결과 대기 ' + g.pending + '</div>';
     else if (g.miss === 0) stamp = '<div class="stamp hit">전부 적중</div>';
@@ -1320,7 +1422,7 @@ function renderSlips() {
         '<button class="del" data-del="' + esc(s.id) + '">삭제</button>' +
       '</div>' +
       '<div class="sumrow"><span class="o">' + s.legs.reduce((a, l) => a * l.odds, 1).toFixed(2) + '배</span>' +
-      '<span class="pay">' + FMT(s.stake) + '원 → ' + FMT(Math.round(s.stake * s.legs.reduce((a, l) => a * l.odds, 1))) + '원</span></div>' +
+      '<span class="pay">' + FMT(s.stake) + '원 → ' + FMT(Math.round(s.stake * s.legs.reduce((a, l) => a * l.odds, 1))) + '원</span>' + dlChip + '</div>' +
       '<div class="legs"></div>' +
       (s.legs.length >= 2 ?
         '<div class="sbet">' +
@@ -1331,9 +1433,14 @@ function renderSlips() {
     g.rows.forEach(r => {
       const m = r.m || { home: '?', away: '?' };
       const label = r.leg.mk === 'uo' ? r.leg.pick + ' ' + Number(r.leg.line).toFixed(1) : (r.leg.mk === 'hc' ? '핸디' + (r.leg.line > 0 ? '+' : '') + Number(r.leg.line).toFixed(1) + ' ' + r.leg.pick : r.leg.pick);
+      let tm = '';
+      if (sameRound && r.m && r.m.time) {
+        const d = parseMatchTime(r.m.time);
+        tm = '<span class="tm' + (d && d.getTime() <= Date.now() ? ' past' : '') + '" title="' + esc(r.m.time) + '">' + esc(shortTime(r.m.time)) + '</span>';
+      }
       legsBox.appendChild(el('div', 'row',
         '<span class="hitmark ' + (r.ok === true ? 'y' : r.ok === false ? 'n' : '') + '">' + (r.ok === true ? '✓' : r.ok === false ? '✕' : '·') + '</span>' +
-        '<span class="mt">' + esc(m.home) + ' vs ' + esc(m.away) + '</span>' +
+        '<span class="mt">' + esc(m.home) + ' vs ' + esc(m.away) + '</span>' + tm +
         '<span class="pk3">' + esc(label) + '</span><span style="font-family:var(--mono);font-size:10px;color:var(--muted)">' + odd(r.leg.odds) + '</span>'));
     });
     w.appendChild(card);
@@ -1689,6 +1796,7 @@ function switchTab(n) {
   curTab = n;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', Number(t.dataset.tab) === n));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p' + n));
+  if (n === 3 && DATA) renderSlips();   // 마감 시각·지난 경기 표시를 열 때마다 새로
   if (n === 4) renderSimOptions();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
