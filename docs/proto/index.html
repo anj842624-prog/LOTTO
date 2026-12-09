@@ -77,6 +77,26 @@
   .deadline { width: 100%; display: flex; align-items: center; gap: 8px; font-size: 11.5px; color: var(--muted); }
   .deadline b { color: var(--ink); font-family: var(--mono); font-weight: 600; }
   .deadline .clock { margin-left: auto; font-family: var(--mono); font-size: 11px; color: var(--orange); font-weight: 700; }
+  /* 최근 갱신 시각 + 수동 갱신 요청 */
+  .freshrow {
+    width: 100%; display: flex; align-items: center; gap: 8px;
+    margin-top: 7px; padding-top: 7px; border-top: 1px dashed var(--line);
+  }
+  .freshrow .fstamp {
+    font-family: var(--mono); font-size: 10.5px; color: var(--faint);
+    min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .freshrow .fstamp b { color: var(--muted); font-weight: 700; }
+  .refreshbtn {
+    margin-left: auto; flex: none; display: inline-flex; align-items: center; gap: 4px;
+    border: 1px solid var(--line); background: var(--card); color: var(--ink);
+    font-size: 10.5px; font-weight: 800; padding: 5px 10px; border-radius: 999px;
+    text-decoration: none; white-space: nowrap; box-shadow: var(--shadow);
+  }
+  .refreshbtn .ic { font-size: 11px; line-height: 1; }
+  .refreshbtn:active { transform: translateY(1px); border-color: var(--orange); color: var(--orange); }
+  .refreshbtn.spin .ic { display: inline-block; animation: rspin .9s linear infinite; }
+  @keyframes rspin { to { transform: rotate(360deg); } }
 
   /* ───── tabs ───── */
   .tabs {
@@ -314,6 +334,15 @@
   .btn.orange { background: var(--orange); color: #fff; }
   .btn.ghost { background: none; border: 1px solid var(--line); color: var(--muted); }
   .btn.mini2 { padding: 5px 8px; font-size: 10.5px; }
+  a.btn { display: inline-flex; align-items: center; justify-content: center; gap: 3px; text-decoration: none; }
+
+  /* ───── 베트맨 카트담기 · 구매 요청 ───── */
+  .slipbar .betrow { flex: 1 1 100%; display: flex; gap: 6px; margin-top: 2px; }
+  .slipbar .betrow a { flex: 1 1 0; padding: 9px 8px; font-size: 12px; border-radius: 9px; }
+  .combo .cf .betbtns { flex: 1 1 100%; display: flex; gap: 6px; margin-top: 6px; }
+  .combo .cf .betbtns a { flex: 1 1 0; margin-left: 0; padding: 7px 8px; font-size: 11px; }
+  .slip .sbet { display: flex; gap: 6px; margin-top: 8px; }
+  .slip .sbet a { flex: 1 1 0; padding: 7px 8px; font-size: 11px; }
 
   /* ───── combos ───── */
   .combo { background: var(--card); border: 1px solid var(--line); border-left: 3px solid var(--orange); border-radius: 12px; padding: 11px 12px; margin-bottom: 10px; box-shadow: var(--shadow); }
@@ -407,6 +436,10 @@
       <span id="dl">마감 12.08 (화) 23:00</span>
       <span class="clock" id="clock"></span>
     </div>
+    <div class="freshrow">
+      <span class="fstamp" id="fstamp">최근 갱신 —</span>
+      <a class="refreshbtn" id="refreshBtn" data-refresh="1" href="prompt:프로토 축구 보드 목록·배당·경기 결과를 지금 최신으로 갱신해줘"><span class="ic">🔄</span> 목록 갱신하기</a>
+    </div>
   </div>
 
   <nav class="tabs" id="tabs">
@@ -423,7 +456,7 @@
       <div class="bchip"><div class="k">오늘의 다득점</div><div class="v" id="bGoals">—</div></div>
     </div>
     <div class="legend">
-      <span class="dot"></span> 점 = 모델 확률이 <b>마진 제거 시장확률 × 1.20</b> 이상인 밸류 픽 · 배당은 21:15 기준
+      <span class="dot"></span> 점 = 모델 확률이 <b>마진 제거 시장확률 × 1.20</b> 이상인 밸류 픽 · 배당은 최근 갱신 시점 기준
     </div>
 
     <div class="sechead">
@@ -437,7 +470,7 @@
     <div class="board" id="board"></div>
 
     <div class="foot">
-      <b>계산 기준</b> · 포아송 λ는 베트맨 1X2·U/O 배당에서 마진을 제거한 시장확률을 기준선으로 맞춘 뒤, 부상·결장·폼·동기부여를 반영해 보정했습니다(보정값 표시). xG는 팀 시즌 득실·슈팅 데이터를 바탕으로 한 추정치입니다. 배당은 2026-12-08 21:15 수집값이며 이후 변동될 수 있습니다.
+      <b>계산 기준</b> · 포아송 λ는 베트맨 1X2·U/O 배당에서 마진을 제거한 시장확률을 기준선으로 맞춘 뒤, 부상·결장·폼·동기부여를 반영해 보정했습니다(보정값 표시). xG는 팀 시즌 득실·슈팅 데이터를 바탕으로 한 추정치입니다. 배당은 <b id="srcStamp">2026-12-09 08:38 KST</b> 수집값이며 이후 변동될 수 있습니다.
     </div>
   </section>
 
@@ -502,6 +535,10 @@
     <div class="grow"></div>
     <button class="btn ghost mini2" id="clearSel">비우기</button>
     <button class="btn orange" id="saveSlip" disabled>슬립 저장</button>
+    <div class="betrow">
+      <a class="btn ghost" data-cart="cart" data-src="slipbar" href="prompt:프로토 보드에서 고른 조합을 베트맨 장바구니에 담아줘">🛒 카트담기</a>
+      <a class="btn orange" data-cart="buy" data-src="slipbar" href="prompt:프로토 보드에서 고른 조합을 베트맨에서 바로 구매해줘">💳 구매</a>
+    </div>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -510,6 +547,7 @@
 const VALUE_RATIO = 1.20;
 const LS_KEY = 'proto_saved_slips';
 const LS_STAKE = 'proto_stake';
+const LS_CART = 'proto_cart_request';
 const FMT = n => n.toLocaleString('ko-KR');
 let DATA = null;
 let SEL = {};          // m|mk -> leg
@@ -525,6 +563,9 @@ const $ = s => document.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pct = p => Math.round(p * 100) + '%';
+/* '2026-12-09 14:34 KST' → '12.09 14:34' */
+const fmtStamp = s => s ? String(s).replace(/\s*KST\s*$/, '').replace(/-/g, '.').replace(/^\d{4}\./, '') : '—';
+const stampOf = d => d ? (d.updatedAt || d.updated || '') : '';
 const odd = v => Number(v).toFixed(2);
 const matchByNo = n => DATA.matches.find(m => m.no === Number(n));
 
@@ -628,6 +669,9 @@ async function loadData() {
 function afterLoad() {
   saved = loadSaved();
   $('#rnd').textContent = DATA.round + '회차';
+  $('#fstamp').textContent = '최근 갱신 ' + fmtStamp(DATA.updatedAt || DATA.updated);
+  const src = $('#srcStamp');
+  if (src) src.textContent = (DATA.updated || DATA.updatedAt || '—');
   $('#dl').textContent = '마감 ' + DATA.deadline.replace('2026-', '').replace(/-/g, '.');
   $('#t1').textContent = '🎯 ' + DATA.round + '회차 축구';
   $('#cntTeams').textContent = '축구 ' + DATA.matches.length + '경기 (농구 2경기 제외)';
@@ -639,7 +683,9 @@ function afterLoad() {
   startClock();
   restoreStake();
 }
+let clockT = null;
 function startClock() {
+  if (clockT) clearInterval(clockT);
   const dl = new Date(DATA.deadline.replace(' ', 'T') + ':00+09:00').getTime();
   const tick = () => {
     const left = dl - Date.now();
@@ -649,7 +695,7 @@ function startClock() {
     const h = Math.floor(left / 3600000), m = Math.floor(left % 3600000 / 60000);
     c.textContent = '마감까지 ' + (h > 0 ? h + '시간 ' : '') + m + '분';
   };
-  tick(); setInterval(tick, 30000);
+  tick(); clockT = setInterval(tick, 30000);
 }
 
 /* ── banner ── */
@@ -783,6 +829,90 @@ document.addEventListener('click', e => {
   const db = e.target.closest('.detbtn');
   if (db) { toggleDetail(Number(db.dataset.detail)); return; }
 });
+
+/* ── 베트맨 카트담기 · 구매 요청 ── */
+function legsToPayload(legs) {
+  return legs.map(l => {
+    const m = matchByNo(l.m);
+    const od = m && m.odds ? m.odds[l.mk] : null;
+    const cur = m ? legOdds(m, l.mk, l.pick) : null;
+    const reqLine = l.line == null || l.line === '' ? null : Number(l.line);
+    const curLine = od && od.line != null && l.mk !== 'mo' ? Number(od.line) : null;
+    return {
+      matchNo: l.m,
+      gameNo: od && od.no != null ? od.no : null,
+      match: m ? (m.home + ' vs ' + m.away) : '',
+      market: l.mk,
+      marketLabel: l.mk === 'mo' ? '일반' : (l.mk === 'hc' ? '핸디캡' : '언더/오버'),
+      line: reqLine,
+      pick: l.pick,
+      odds: Number(l.odds != null ? l.odds : cur),
+      /* 보드에 적힌 배당·기준점과 지금 데이터가 다를 때 바로 보이도록 */
+      liveLine: curLine,
+      liveOdds: cur == null ? null : Number(cur),
+      lineChanged: reqLine != null && curLine != null && Math.abs(reqLine - curLine) > 0.001,
+    };
+  });
+}
+function saveCartRequest(action, legs, source, label, stake) {
+  if (!DATA) { toast('데이터를 불러오는 중이에요 · 잠시 후 다시'); return false; }
+  if (!legs || !legs.length) { toast('먼저 픽/조합을 골라주세요'); return false; }
+  if (legs.length < 2) { toast('2폴더 이상 골라 주세요'); return false; }
+  const totalOdds = Math.round(legs.reduce((a, l) => a * Number(l.odds || 0), 1) * 100) / 100;
+  const st = stake || readStake();
+  const payload = {
+    action: action === 'buy' ? 'buy' : 'cart',
+    round: DATA.round,
+    stake: st,
+    totalOdds,
+    estReturn: Math.round(st * totalOdds),
+    legs: legsToPayload(legs),
+    source: source || 'combo',
+    label: label || '',
+    ts: new Date().toISOString(),
+  };
+  try { localStorage.setItem(LS_CART, JSON.stringify(payload)); }
+  catch (err) { toast('요청을 저장하지 못했어요'); return false; }
+  toast(action === 'buy'
+    ? '구매 요청 담았어요 · 실제 금액 확인 뒤 결제할게요'
+    : '카트담기 요청 담았어요 · 잠시만 기다려 주세요');
+  return true;
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-cart]');
+  if (!a) return;
+  let legs = null, label = '', stake = null, source = 'combo';
+  const src = a.dataset.src || '';
+  if (src === 'slipbar') {
+    const t = selTotal();
+    legs = t.legs;
+    source = 'slipbar';
+    label = '지금 체크한 조합 ' + t.legs.length + '폴더 ' + t.odds.toFixed(2) + '배';
+  } else if (a.dataset.ci != null) {
+    const c = (DATA && DATA.combos || [])[Number(a.dataset.ci)];
+    if (c) { legs = c.legs; label = c.name; source = 'combo'; }
+  } else if (a.dataset.slip) {
+    const s = saved.find(x => x.id === a.dataset.slip);
+    if (s) {
+      /* 회차를 모르거나 지난 회차에 저장한 슬립은 지금 회차의 같은 번호가 다른 경기라 담지 않는다 */
+      if (!s.round) {
+        toast('회차 정보가 없는 예전 슬립이에요 · 지금 회차 픽으로 다시 저장해 주세요');
+        e.preventDefault();
+        return;
+      }
+      if (DATA && s.round !== DATA.round) {
+        toast(s.round + '회차 슬립이에요 · ' + DATA.round + '회차 픽으로 다시 저장해 주세요');
+        e.preventDefault();
+        return;
+      }
+      stake = s.stake;
+      label = '저장 슬립 ' + s.legs.length + '폴더 ' + s.legs.reduce((x, l) => x * l.odds, 1).toFixed(2) + '배';
+      legs = s.legs;
+      source = 'saved_slip';
+    }
+  }
+  if (!saveCartRequest(a.dataset.cart, legs, source, label, stake)) e.preventDefault();
+});
 function togglePick(no, mk, pick) {
   const m = matchByNo(no); if (!m) return;
   const key = no + '|' + mk;
@@ -826,6 +956,7 @@ $('#saveSlip').addEventListener('click', () => {
   const slip = {
     id: 's' + Date.now(),
     ts: new Date().toISOString(),
+    round: DATA.round,
     stake,
     legs: t.legs.map(l => ({ m: l.m, mk: l.mk, line: l.line, pick: l.pick, odds: l.odds, p: Number(legProb(matchByNo(l.m), l.mk, l.pick).toFixed(4)) })),
   };
@@ -938,7 +1069,11 @@ function renderCombos() {
     });
     card.appendChild(el('div', 'cf',
       '<span class="payline">1,000원 → <b style="font-family:var(--mono)">' + FMT(Math.round(c.odds * 1000)) + '원</b> · 모델 기대 <b style="font-family:var(--mono)">' + FMT(expRet) + '원</b></span>' +
-      '<button class="btn orange" data-fill="' + esc(c.name) + '">이 조합 체크리스트에 채우기</button>'));
+      '<button class="btn orange" data-fill="' + esc(c.name) + '">이 조합 체크리스트에 채우기</button>' +
+      '<div class="betbtns">' +
+        '<a class="btn ghost" data-cart="cart" data-ci="' + idx + '" href="prompt:프로토 보드에서 고른 조합을 베트맨 장바구니에 담아줘">🛒 카트담기</a>' +
+        '<a class="btn orange" data-cart="buy" data-ci="' + idx + '" href="prompt:프로토 보드에서 고른 조합을 베트맨에서 바로 구매해줘">💳 구매</a>' +
+      '</div>'));
     w.appendChild(card);
   });
   document.querySelectorAll('[data-fill]').forEach(b => b.addEventListener('click', () => {
@@ -1011,11 +1146,16 @@ function renderSlips() {
     else if (g.hit === 0) stamp = '<div class="stamp miss">낙첨</div>';
     else stamp = '<div class="stamp wait">' + g.hit + '/' + s.legs.length + ' 적중</div>';
     card.innerHTML = stamp +
-      '<div class="sh"><span class="idx">#' + (saved.length - i) + '</span><span class="when">' + wh + '</span>' +
+      '<div class="sh"><span class="idx">#' + (saved.length - i) + '</span><span class="when">' + wh + (s.round ? ' · ' + s.round + '회차' : ' · 회차 미확인') + '</span>' +
       '<button class="del" data-del="' + s.id + '">삭제</button></div>' +
       '<div class="sumrow"><span class="o">' + s.legs.reduce((a, l) => a * l.odds, 1).toFixed(2) + '배</span>' +
       '<span class="pay">' + FMT(s.stake) + '원 → ' + FMT(Math.round(s.stake * s.legs.reduce((a, l) => a * l.odds, 1))) + '원</span></div>' +
-      '<div class="legs"></div>';
+      '<div class="legs"></div>' +
+      (s.legs.length >= 2 ?
+        '<div class="sbet">' +
+          '<a class="btn ghost" data-cart="cart" data-slip="' + esc(s.id) + '" href="prompt:프로토 보드에서 고른 조합을 베트맨 장바구니에 담아줘">🛒 카트담기</a>' +
+          '<a class="btn orange" data-cart="buy" data-slip="' + esc(s.id) + '" href="prompt:프로토 보드에서 고른 조합을 베트맨에서 바로 구매해줘">💳 구매</a>' +
+        '</div>' : '');
     const legsBox = card.querySelector('.legs');
     g.rows.forEach(r => {
       const m = r.m || { home: '?', away: '?' };
@@ -1303,6 +1443,68 @@ $('#expandAll').addEventListener('click', () => {
   });
   syncExpandAll();
 });
+/* ── 🔄 목록 갱신 요청 ── */
+const isPagesWeb = () => location.hostname.endsWith('github.io');
+function markSpinning(a) {
+  a.classList.add('spin');
+  setTimeout(() => a.classList.remove('spin'), 1600);
+}
+/* 갱신된 데이터로 화면 다시 그리기 — 고른 픽은 남기고 배당만 지금 값으로 맞춘다 */
+function applyNewData(d) {
+  if (!d || !d.matches || !d.matches.length) return false;
+  const roundChanged = !DATA || d.round !== DATA.round;
+  DATA = d;
+  if (roundChanged) { SEL = {}; OPEN.clear(); }
+  else {
+    Object.keys(SEL).forEach(k => {
+      const s = SEL[k], m = matchByNo(s.m);
+      if (!m) { delete SEL[k]; return; }
+      s.odds = legOdds(m, s.mk, s.pick);
+      s.p = legProb(m, s.mk, s.pick);
+      s.line = s.mk === 'hc' ? m.odds.hc.line : (s.mk === 'uo' ? m.odds.uo.line : null);
+    });
+  }
+  afterLoad(); updateSlipBar();
+  return true;
+}
+/* 버튼을 누르고 10분 동안만 api/latest를 살펴보다가 새 데이터가 오면 바로 반영 */
+let watchT = null, watchUntil = 0, watchStamp = '';
+function watchForFresh() {
+  if (isPagesWeb()) return;
+  watchStamp = stampOf(DATA); watchUntil = Date.now() + 10 * 60000;
+  if (watchT) return;
+  watchT = setInterval(async () => {
+    if (Date.now() > watchUntil) { clearInterval(watchT); watchT = null; return; }
+    try {
+      const r = await fetch('api/latest', { cache: 'no-store' });
+      if (!r.ok) return;
+      const d = await r.json();
+      const s = stampOf(d);
+      if (s && s !== watchStamp && applyNewData(d)) {
+        clearInterval(watchT); watchT = null;
+        toast('목록 갱신됐어요 · ' + fmtStamp(s) + ' 기준');
+      }
+    } catch (e) {}
+  }, 20000);
+}
+document.addEventListener('click', e => {
+  const a = e.target.closest('a[data-refresh]');
+  if (!a) return;
+  markSpinning(a);
+  if (!isPagesWeb()) { watchForFresh(); toast('갱신 요청 보냈어요 · 최신 목록이 오면 바로 반영할게요'); return; }
+  /* PC 웹(GitHub Pages)에서는 prompt: 링크가 열리지 않는다 → 올려 둔 data.json만 다시 읽는다 */
+  e.preventDefault();
+  refreshOnWeb();
+});
+async function refreshOnWeb() {
+  const before = stampOf(DATA);
+  toast('웹에서는 진숙이에게 요청이 안 가요 · 최신 파일을 다시 읽는 중');
+  await loadData();
+  const now = stampOf(DATA);
+  if (now && now !== before) toast('새 목록을 읽었어요 · ' + fmtStamp(now) + ' 기준');
+  else toast('이미 올라온 파일이 최신이에요 · 새 배당은 앱에서 🔄 를 눌러 주세요');
+}
+
 let toastT = null;
 function toast(msg) {
   const t = $('#toast'); t.textContent = msg; t.classList.add('show');
