@@ -143,10 +143,10 @@
   .legend { display: flex; align-items: center; gap: 6px; font-size: 10.5px; color: var(--faint); margin: 0 2px 12px; flex-wrap: wrap; }
   .legend .dot { position: static; display: inline-block; width: 6px; height: 6px; border-radius: 50%; background: var(--orange); }
 
-  .sechead { display: flex; align-items: center; gap: 8px; margin: 18px 2px 8px; }
+  .sechead { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; row-gap: 6px; margin: 18px 2px 8px; }
   .sechead h2 { font-size: 15px; margin: 0; letter-spacing: -0.02em; }
   .sechead .cnt { font-family: var(--mono); font-size: 10.5px; color: var(--faint); }
-  .sechead .right { margin-left: auto; display: flex; gap: 6px; }
+  .sechead .right { margin-left: auto; display: flex; gap: 6px; flex-wrap: wrap; justify-content: flex-end; min-width: 0; }
   .mini {
     border: 1px solid var(--line); background: var(--card); color: var(--muted);
     font-size: 10.5px; font-weight: 700; padding: 5px 8px; border-radius: 999px; cursor: pointer;
@@ -172,6 +172,10 @@
   .lg.afc { background: var(--green-soft); color: var(--green); }
   .lg.kr { background: var(--red-soft); color: var(--red); }
   .mhead .risk { margin-left: auto; font-family: var(--mono); font-size: 9.5px; color: var(--faint); }
+  .mhead .fb { font-size: 9px; font-weight: 800; padding: 2px 5px; border-radius: 4px; white-space: nowrap; letter-spacing: -0.01em; }
+  .mhead .fb.ou-over { background: var(--red-soft); color: var(--red); }
+  .mhead .fb.ou-under { background: var(--blue-soft); color: var(--blue); }
+  .mhead .fb.dark { background: var(--orange-soft); color: var(--orange); }
   .teams { display: flex; align-items: baseline; gap: 6px; margin: 5px 0 3px; font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; min-width: 0; }
   .teams .h, .teams .a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .teams .vs { font-size: 9.5px; color: var(--faint); font-weight: 700; font-family: var(--mono); }
@@ -466,6 +470,8 @@
       <span class="cnt" id="cntTeams"></span>
       <div class="right">
         <button class="mini" id="fVal">밸류 픽만</button>
+        <button class="mini" id="fOU">🔥 오버/언더</button>
+        <button class="mini" id="fDark">⚡ 다크호스</button>
         <button class="mini" id="expandAll">전체 펼치기</button>
       </div>
     </div>
@@ -556,7 +562,11 @@ let SEL = {};          // m|mk -> leg
 let OPEN = new Set();  // 상세 분석 펼친 경기 번호
 let saved = [];
 let curTab = 1;
-let valOnly = false;
+let boardFilter = 'none';   // 'none' | 'val' | 'ou' | 'dark'
+const VALUE_MIN_ODDS = 3.0;   // 다크호스: 배당 3.0배 이상
+const DARK_MIN_P = 0.15;      // 다크호스: 모델 확률 15% 이상
+const DARK_MIN_EV = 0.95;     // 다크호스: 기대수익 p×배당 0.95 이상
+let OU_HI = 3.50, OU_LO = 2.60;  // 오버/언더 필터 컷(λ합) — computeFilters()가 다시 잡음
 let simMode = 'slip';
 let simRuns = 1000000;
 
@@ -676,7 +686,7 @@ function afterLoad() {
   if (src) src.textContent = (DATA.updated || DATA.updatedAt || '—');
   $('#dl').textContent = '마감 ' + DATA.deadline.replace('2026-', '').replace(/-/g, '.');
   $('#t1').textContent = '🎯 ' + DATA.round + '회차 축구';
-  $('#cntTeams').textContent = '축구 ' + DATA.matches.length + '경기 (농구 2경기 제외)';
+  computeFilters();
   renderBanner();
   renderBoard();
   renderCombos();
@@ -725,14 +735,66 @@ function renderBanner() {
 function shortName(s) { return s.replace(/^J/, '').replace(/SC$/, '').slice(0, 7); }
 
 /* ── checklist ── */
+/* 필터 컷 계산: 절대 기준(λ합 3.50골 / 2.60골)과 회차 분위 중 더 넓은 쪽을 써서
+   회차가 바뀌어도 항상 알찬 수(대략 8~15경기)가 걸리게 한다. */
+function quantile(sorted, p) {
+  if (!sorted.length) return 0;
+  const i = (sorted.length - 1) * p, lo = Math.floor(i), hi = Math.min(lo + 1, sorted.length - 1);
+  return sorted[lo] * (1 - (i - lo)) + sorted[hi] * (i - lo);
+}
+function computeFilters() {
+  const tot = DATA.matches.map(m => m.model.expTotal).sort((a, b) => a - b);
+  OU_HI = Math.max(3.50, quantile(tot, 0.85));   // 다득점 · 오버 3.5 후보
+  OU_LO = Math.min(2.60, quantile(tot, 0.12));   // 저득점 · 언더 2.5 후보
+}
+function ouSide(m) {
+  const t = m.model.expTotal;
+  if (t >= OU_HI) return 'over';
+  if (t <= OU_LO) return 'under';
+  return null;
+}
+function darkBest(m) {
+  let best = null;
+  [['mo', ['승', '무', '패']], ['hc', ['승', '무', '패']], ['uo', ['오버', '언더']]].forEach(([mk, picks]) => {
+    picks.forEach(pk => {
+      const o = legOdds(m, mk, pk); if (o < VALUE_MIN_ODDS) return;
+      const p = legProb(m, mk, pk), ev = p * o;
+      if (p >= DARK_MIN_P && ev >= DARK_MIN_EV && (!best || ev > best.ev)) best = { mk, pk, o, p, ev };
+    });
+  });
+  return best;
+}
+function passFilter(m) {
+  if (boardFilter === 'val') return matchHasValue(m);
+  if (boardFilter === 'ou') return !!ouSide(m);
+  if (boardFilter === 'dark') return !!darkBest(m);
+  return true;
+}
 function renderBoard() {
   const b = $('#board'); b.innerHTML = '';
+  let shown = 0;
   DATA.matches.forEach(m => {
-    if (valOnly && !matchHasValue(m)) return;
-    b.appendChild(matchCard(m));
+    if (!passFilter(m)) return;
+    b.appendChild(matchCard(m)); shown++;
   });
+  if (!shown) {
+    const msg = boardFilter === 'ou' ? 'λ합이 눈에 띄게 높거나 낮은 경기가 아직 없어요'
+      : boardFilter === 'dark' ? '배당 3.0배 이상 · 기대수익 0.95 이상인 다크호스 후보가 없어요'
+        : boardFilter === 'val' ? '모델 확률이 시장확률×1.20을 넘는 밸류 픽이 없어요'
+          : '경기가 없어요';
+    b.innerHTML = '<div class="empty"><b>조건에 맞는 경기 없음</b>' + esc(msg) + '</div>';
+  }
+  const total = DATA.matches.length;
+  $('#cntTeams').textContent = boardFilter === 'none'
+    ? '축구 ' + total + '경기 (농구 2경기 제외)'
+    : '필터 ' + shown + '/' + total + '경기';
   updateSlipBar();
   syncExpandAll();
+}
+function syncFilterBtns() {
+  [['fVal', 'val'], ['fOU', 'ou'], ['fDark', 'dark']].forEach(([id, key]) => {
+    const b = $('#' + id); if (b) b.classList.toggle('on', boardFilter === key);
+  });
 }
 function matchHasValue(m) {
   let has = false;
@@ -752,6 +814,21 @@ function pickBtn(m, mk, pk) {
     (v >= VALUE_RATIO && !on ? '<span class="dot"></span>' : '');
   return btn;
 }
+function ouBadge(m) {
+  const side = ouSide(m); if (!side) return '';
+  const line = m.odds.uo.line.toFixed(1), t = m.model.expTotal.toFixed(2);
+  const pOver = Math.round(m.model.pOverLine * 100);
+  const tip = 'λ합 ' + t + '골 · 라인 ' + line + ' · 모델 오버 ' + pOver + '% / 언더 ' + (100 - pOver) + '%';
+  return side === 'over'
+    ? '<span class="fb ou-over" title="' + tip + '">🔥 ' + t + '골</span>'
+    : '<span class="fb ou-under" title="' + tip + '">🧊 ' + t + '골</span>';
+}
+function darkBadge(m) {
+  const b = darkBest(m); if (!b) return '';
+  const lab = b.mk === 'uo' ? b.pk : (b.mk === 'hc' ? '핸디' + b.pk : b.pk);
+  return '<span class="fb dark" title="' + esc(lab) + ' @' + odd(b.o) + ' · 모델 ' + pct(b.p) +
+    ' · 기대수익 ' + b.ev.toFixed(2) + '">⚡ ' + esc(lab) + ' ' + odd(b.o) + '</span>';
+}
 function matchCard(m) {
   const card = el('div', 'mcard' + (SEL[m.no + '|mo'] || SEL[m.no + '|hc'] || SEL[m.no + '|uo'] ? ' has' : ''));
   card.dataset.m = m.no;
@@ -760,6 +837,8 @@ function matchCard(m) {
     '<span class="mno">' + String(m.no).padStart(2, '0') + '</span>' +
     '<span class="mtime">' + esc(m.time.replace('12.09 (수) ', '').replace('12.09 (수)', '')) + '</span>' +
     '<span class="lg ' + lgCls + '">' + esc(m.lg) + '</span>' +
+    (boardFilter === 'ou' ? ouBadge(m) : '') +
+    (boardFilter === 'dark' ? darkBadge(m) : '') +
     '<span class="risk">λ ' + m.model.lh.toFixed(1) + '·' + m.model.la.toFixed(1) + '</span>');
   card.appendChild(head);
   card.appendChild(el('div', 'teams',
@@ -929,7 +1008,7 @@ function togglePick(no, mk, pick) {
   updateSlipBar();
 }
 function refreshCard(no) {
-  if (valOnly) { renderBoard(); return; }
+  if (boardFilter !== 'none') { renderBoard(); return; }
   const old = document.querySelector('.mcard[data-m="' + no + '"]');
   if (!old) return;
   const m = matchByNo(no);
@@ -1429,9 +1508,14 @@ function switchTab(n) {
 }
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(Number(t.dataset.tab))));
 $('#goTab1').addEventListener('click', () => switchTab(1));
-$('#fVal').addEventListener('click', () => {
-  valOnly = !valOnly; $('#fVal').classList.toggle('on', valOnly); renderBoard();
-});
+function setFilter(f) {
+  boardFilter = (boardFilter === f) ? 'none' : f;
+  syncFilterBtns();
+  renderBoard();
+}
+$('#fVal').addEventListener('click', () => setFilter('val'));
+$('#fOU').addEventListener('click', () => setFilter('ou'));
+$('#fDark').addEventListener('click', () => setFilter('dark'));
 $('#expandAll').addEventListener('click', () => {
   const cards = document.querySelectorAll('#board .mcard');
   if (!cards.length) return;
