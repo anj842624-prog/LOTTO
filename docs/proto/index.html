@@ -456,6 +456,17 @@
   .prog { height: 5px; border-radius: 3px; background: var(--line-soft); overflow: hidden; margin-top: 4px; }
   .prog i { display: block; height: 100%; background: var(--orange); }
   .mselect { width: 100%; padding: 7px 8px; border-radius: 7px; border: 1px solid var(--line); background: var(--card-2); color: var(--ink); font-size: 11.5px; font-family: inherit; }
+  /* ── 1회 가상 경기: 고른 조합 실행 전 미리보기 ── */
+  .oneprev { margin-top: 8px; }
+  .oneprev .pvhead { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 10px; font-weight: 800; color: var(--orange); margin-bottom: 5px; letter-spacing: -.01em; }
+  .oneprev .pvhead .pvlbl { margin-left: auto; font-size: 9.5px; font-weight: 700; color: var(--faint); }
+  .oneprev .pvleg { display: flex; align-items: center; gap: 6px; font-size: 10.5px; background: var(--card-2); border-left: 3px solid var(--orange); border-radius: 6px; padding: 4px 7px; margin-bottom: 4px; }
+  .oneprev .pvleg .no { font-family: var(--mono); font-size: 9px; color: var(--faint); flex: 0 0 auto; }
+  .oneprev .pvleg .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
+  .oneprev .pvleg .pk { font-weight: 800; font-size: 10px; flex: 0 0 auto; }
+  .oneprev .pvleg .od { font-family: var(--mono); font-size: 9.5px; color: var(--faint); flex: 0 0 auto; }
+  .oneprev .pvfoot { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; font-size: 10px; font-family: var(--mono); color: var(--muted); margin-top: 5px; }
+  .oneprev .pvnote { font-size: 10px; color: var(--muted); line-height: 1.55; }
 
   .toast {
     position: fixed; left: 50%; bottom: calc(94px + env(safe-area-inset-bottom)); transform: translateX(-50%) translateY(8px);
@@ -551,8 +562,12 @@
       <h3>🎲 1회 가상 경기 <span style="font-weight:400;color:var(--faint);font-size:10px">실제 포아송 난수 1회 추첨 · 골 상한 없음</span></h3>
       <div class="seg" id="oneScope">
         <button data-scope="slip" class="on">내 조합 경기</button>
-        <button data-scope="all">전체 22경기</button>
+        <button data-scope="all">전체 경기</button>
       </div>
+      <div id="oneSlipWrap" style="margin-top:8px">
+        <select class="mselect" id="oneSlip"></select>
+      </div>
+      <div id="onePreview" class="oneprev"></div>
       <button class="btn orange big" id="runOne">🎲 1회 가상 경기 돌리기</button>
       <div id="oneOut"><div class="vempty">버튼을 누를 때마다 22경기(또는 내 조합 경기)의 스코어를 실제 포아송 난수로 한 번씩 뽑습니다. 3-1에 갇히지 않고 4-1, 5-2, 6-1, 0-0 같은 결과도 그대로 나옵니다.</div></div>
     </div>
@@ -1163,6 +1178,30 @@ function updateSlipBar() {
   const ed = $('#editDrop'); if (ed) ed.style.display = editSlipId ? '' : 'none';
   syncFilterBtns();
   startClock();   // 고른 경기가 바뀌면 상단 마감·카운트다운도 가장 빠른 경기 기준으로
+  refreshOneCur();
+}
+/* 픽을 고르거나 지울 때마다 '지금 체크한 조합' 옵션과 1회 시뮬 미리보기를 맞춘다 */
+function refreshOneCur() {
+  const one = $('#oneSlip');
+  if (!one) return;
+  const t = selTotal();
+  const cur = Array.from(one.options).find(o => o.value === 'cur');
+  if (t.count >= 2) {
+    const lbl = '지금 체크한 조합 · ' + t.count + '폴더 ' + t.odds.toFixed(2) + '배';
+    if (cur) cur.textContent = lbl;
+    else {
+      const ph = Array.from(one.options).find(o => o.value === '');
+      if (ph) ph.remove();
+      one.insertBefore(new Option(lbl, 'cur'), one.firstChild);
+      if (!one.value) one.value = 'cur';
+    }
+  } else if (cur) {
+    const wasCur = one.value === 'cur';
+    cur.remove();
+    if (!one.options.length) one.appendChild(new Option('조합 없음 · 1번 탭에서 2폴더 이상 골라 주세요', ''));
+    if (wasCur) one.value = one.options[0].value;
+  }
+  renderOnePreview();
 }
 function readStake() {
   const v = parseInt(($('#stake').value || '0').replace(/[^\d]/g, ''), 10);
@@ -1540,14 +1579,75 @@ document.addEventListener('click', e => {
 });
 
 /* ── simulator ── */
+/* 저장 조합 이름: 저장 #N(최근이 큰 번호) · M폴더 X배 (금액) */
+function slipOptLabel(s, i) {
+  return '저장 #' + (saved.length - i) + ' · ' + s.legs.length + '폴더 ' +
+    s.legs.reduce((a, l) => a * l.odds, 1).toFixed(2) + '배 (' + FMT(s.stake) + '원)';
+}
+function slipShortLabel(s) {
+  const i = saved.indexOf(s);
+  return i < 0 ? '저장 조합' : '저장 #' + (saved.length - i);
+}
 function renderSimOptions() {
   const ss = $('#simSlip'); ss.innerHTML = '';
   const t = selTotal();
   if (t.count >= 2) ss.appendChild(new Option('지금 체크한 조합 · ' + t.count + '폴더 ' + t.odds.toFixed(2) + '배', 'cur'));
-  saved.forEach((s, i) => ss.appendChild(new Option('저장 #' + (saved.length - i) + ' · ' + s.legs.length + '폴더 ' + s.legs.reduce((a, l) => a * l.odds, 1).toFixed(2) + '배', s.id)));
+  saved.forEach((s, i) => ss.appendChild(new Option(slipOptLabel(s, i), s.id)));
   if (!ss.options.length) ss.appendChild(new Option('조합을 먼저 골라 주세요', ''));
   const sm = $('#simMatch'); sm.innerHTML = '';
   DATA.matches.forEach(m => sm.appendChild(new Option(m.no + ' · ' + m.home + ' vs ' + m.away, String(m.no))));
+  renderOneOptions(t);
+}
+
+/* ── 1회 가상 경기: 저장 조합 선택 드롭다운 + 실행 전 미리보기 ── */
+function renderOneOptions(t) {
+  t = t || selTotal();
+  const one = $('#oneSlip');
+  if (one) {
+    const keep = one.value;
+    one.innerHTML = '';
+    if (t.count >= 2) one.appendChild(new Option('지금 체크한 조합 · ' + t.count + '폴더 ' + t.odds.toFixed(2) + '배', 'cur'));
+    saved.forEach((s, i) => one.appendChild(new Option(slipOptLabel(s, i), s.id)));
+    if (!one.options.length) one.appendChild(new Option('조합 없음 · 1번 탭에서 2폴더 이상 골라 주세요', ''));
+    if (keep && Array.from(one.options).some(o => o.value === keep)) one.value = keep;
+  }
+  const n = (DATA && DATA.matches) ? DATA.matches.length : 0;
+  const allBtn = document.querySelector('#oneScope button[data-scope="all"]');
+  if (allBtn && n) allBtn.textContent = '전체 ' + n + '경기';
+  const w = $('#oneSlipWrap');
+  if (w) w.style.display = oneScopeMode === 'slip' ? '' : 'none';
+  const hint = $('#oneOut .vempty');
+  if (hint && n) hint.textContent = '버튼을 누를 때마다 ' + n + '경기(또는 선택한 조합 경기)의 스코어를 실제 포아송 난수로 한 번씩 뽑습니다. 3-1에 갇히지 않고 4-1, 5-2, 6-1, 0-0 같은 결과도 그대로 나옵니다.';
+  renderOnePreview();
+}
+/* 고른 조합이 실행 전에 어떻게 생겼는지 — 경기 · 픽 · 배당 · 배팅금 · 모델 적중 확률 */
+function renderOnePreview() {
+  const p = $('#onePreview');
+  if (!p) return;
+  if (oneScopeMode !== 'slip') {
+    const n = (DATA && DATA.matches) ? DATA.matches.length : 0;
+    p.innerHTML = '<div class="pvnote">🌐 <b>전체 ' + n + '경기</b>의 스코어를 한 번씩 추첨합니다 · 조합 픽 채점 없이 스코어·다득점·이변만 표시</div>';
+    return;
+  }
+  const cur = currentLegs();
+  if (!cur.legs.length) {
+    p.innerHTML = '<div class="pvnote">먼저 <b>1번 탭 체크리스트</b>에서 2폴더 이상 골라 저장하거나, <b>🧾 내 조합</b>에 저장한 조합을 고르면 여기에 실행 전 내용이 보입니다.</div>';
+    return;
+  }
+  const odds = cur.legs.reduce((a, l) => a * l.odds, 1);
+  const prob = cur.legs.reduce((a, l) => a * (Number(l.p) || 0), 1);
+  let h = '<div class="pvhead"><span>🎯 실행할 조합 · ' + cur.legs.length + '폴더 ' + odds.toFixed(2) + '배</span>' +
+    (cur.label ? '<span class="pvlbl">' + esc(cur.label) + '</span>' : '') + '</div>';
+  cur.legs.forEach(l => {
+    const m = matchByNo(l.m); if (!m) return;
+    h += '<div class="pvleg"><span class="no">' + String(m.no).padStart(2, '0') + '</span>' +
+      '<span class="nm">' + esc(m.home) + ' vs ' + esc(m.away) + '</span>' +
+      '<span class="pk">' + esc(legLabel(l)) + '</span><span class="od">' + odd(l.odds) + '</span></div>';
+  });
+  h += '<div class="pvfoot"><span>배팅 ' + FMT(cur.stake) + '원</span>' +
+    (prob > 0 ? '<span>모델 적중 ' + (prob * 100).toFixed(2) + '%</span>' : '') +
+    '<span>적중 시 ' + FMT(Math.round(cur.stake * odds)) + '원</span></div>';
+  p.innerHTML = h;
 }
 /* ── 1회 가상 경기 (진짜 포아송 난수 1회 추첨 · 골 상한 없음) ── */
 let oneScopeMode = 'slip';
@@ -1567,9 +1667,18 @@ function samplePoisson(l) {
 }
 function currentLegs() {
   const t = selTotal();
-  if (t.count) return { legs: t.legs, stake: readStake(), from: 'cur' };
-  if (saved.length) return { legs: saved[0].legs.slice(), stake: saved[0].stake, from: 'saved' };
-  return { legs: [], stake: readStake(), from: 'none' };
+  const one = $('#oneSlip');
+  const id = one ? one.value : '';
+  if (id && id !== 'cur') {
+    const s = saved.find(x => x.id === id);
+    if (s) return { legs: s.legs.slice(), stake: s.stake, from: 'saved', label: slipShortLabel(s), slip: s };
+  }
+  if (id === 'cur' || !id) {
+    if (t.count) return { legs: t.legs, stake: readStake(), from: 'cur', label: '지금 체크한 조합' };
+    if (!id && saved.length) { const s = saved[0]; return { legs: s.legs.slice(), stake: s.stake, from: 'saved', label: slipShortLabel(s), slip: s }; }
+    return { legs: [], stake: readStake(), from: 'none', label: '' };
+  }
+  return { legs: [], stake: readStake(), from: 'none', label: '' };
 }
 function legResAt(hg, ag, l) {
   const total = hg + ag;
@@ -1583,7 +1692,7 @@ function runOne() {
   const legs = cur.legs, stake = cur.stake;
   let list;
   if (scope === 'slip') {
-    if (!legs.length) { toast('먼저 체크리스트에서 폴더를 골라 주세요'); return; }
+    if (!legs.length) { toast('먼저 체크리스트에서 폴더를 골라 저장하거나, 드롭다운에서 조합을 선택해 주세요'); return; }
     const seen = {}; list = [];
     legs.forEach(l => { if (!seen[l.m]) { seen[l.m] = 1; const m = matchByNo(l.m); if (m) list.push(m); } });
     list.sort((a, b) => a.no - b.no);
@@ -1616,14 +1725,14 @@ function runOne() {
     (legs.length ? '<span class="l" style="margin-left:auto;font-weight:800;color:' + (allHit ? 'var(--green)' : 'var(--red)') + '">' +
       (allHit ? '✅ 전부 적중' : '❌ ' + hitLegs + '/' + legs.length + ' 폴더 적중') + '</span>' : '') + '</div>';
   if (legs.length) {
-    sum += '<div class="statline"><span>' + (cur.from === 'cur' ? '지금 체크한' : '최근 저장한') + ' 조합 ' + legs.length + '폴더 ' + slipOdds.toFixed(2) + '배</span>' +
+    sum += '<div class="statline"><span>' + (cur.from === 'cur' ? '지금 체크한' : esc(cur.label || '저장한')) + ' 조합 ' + legs.length + '폴더 ' + slipOdds.toFixed(2) + '배</span>' +
       '<span class="v" style="color:' + (allHit ? 'var(--green)' : 'var(--muted)') + '">' + FMT(stake) + '원 → ' + (allHit ? FMT(payout) + '원' : '0원 (낙첨)') + '</span></div>';
   }
   c.appendChild(el('div', '', sum));
   /* 이 시뮬레이션이 어떤 조합을 돌렸는지 — 경기 · 마켓 · 배당 · 가상 스코어/적중 */
   if (legs.length) {
     const tg = el('div', 'simtarget');
-    tg.appendChild(el('div', 'tt', '🎯 시뮬 대상 조합 · ' + legs.length + '폴더 ' + slipOdds.toFixed(2) + '배 · ' + FMT(stake) + '원'));
+    tg.appendChild(el('div', 'tt', '🎯 시뮬 대상 조합 · ' + (cur.label ? esc(cur.label) + ' · ' : '') + legs.length + '폴더 ' + slipOdds.toFixed(2) + '배 · ' + FMT(stake) + '원'));
     legs.forEach(l => {
       const m = matchByNo(l.m); if (!m) return;
       const r = rows.find(x => x.m.no === l.m);
@@ -1796,7 +1905,9 @@ document.querySelectorAll('[data-runs]').forEach(b => b.addEventListener('click'
 document.querySelectorAll('#oneScope button').forEach(b => b.addEventListener('click', () => {
   document.querySelectorAll('#oneScope button').forEach(x => x.classList.remove('on'));
   b.classList.add('on'); oneScopeMode = b.dataset.scope;
+  renderOneOptions();
 }));
+$('#oneSlip').addEventListener('change', renderOnePreview);
 $('#runOne').addEventListener('click', () => {
   try { runOne(); } catch (e) { toast('시뮬레이션 오류: ' + e.message); }
 });
