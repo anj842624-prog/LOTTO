@@ -1181,6 +1181,7 @@ function updateSlipBar() {
   refreshOneCur();
 }
 /* 픽을 고르거나 지울 때마다 '지금 체크한 조합' 옵션과 1회 시뮬 미리보기를 맞춘다 */
+let oneSlipTouched = false;   // 드롭다운에서 저장 조합을 직접 골랐는지 (고르기 전엔 체크한 조합을 따라감)
 function refreshOneCur() {
   const one = $('#oneSlip');
   if (!one) return;
@@ -1193,13 +1194,13 @@ function refreshOneCur() {
       const ph = Array.from(one.options).find(o => o.value === '');
       if (ph) ph.remove();
       one.insertBefore(new Option(lbl, 'cur'), one.firstChild);
-      if (!one.value) one.value = 'cur';
+      if (!one.value || !oneSlipTouched) one.value = 'cur';
     }
   } else if (cur) {
     const wasCur = one.value === 'cur';
     cur.remove();
     if (!one.options.length) one.appendChild(new Option('조합 없음 · 1번 탭에서 2폴더 이상 골라 주세요', ''));
-    if (wasCur) one.value = one.options[0].value;
+    if (wasCur) { one.value = one.options[0].value; oneSlipTouched = false; }
   }
   renderOnePreview();
 }
@@ -1610,6 +1611,7 @@ function renderOneOptions(t) {
     saved.forEach((s, i) => one.appendChild(new Option(slipOptLabel(s, i), s.id)));
     if (!one.options.length) one.appendChild(new Option('조합 없음 · 1번 탭에서 2폴더 이상 골라 주세요', ''));
     if (keep && Array.from(one.options).some(o => o.value === keep)) one.value = keep;
+    else oneSlipTouched = false;   // 고른 조합이 사라졌으면 다시 체크한 조합을 따라간다
   }
   const n = (DATA && DATA.matches) ? DATA.matches.length : 0;
   const allBtn = document.querySelector('#oneScope button[data-scope="all"]');
@@ -1907,7 +1909,7 @@ document.querySelectorAll('#oneScope button').forEach(b => b.addEventListener('c
   b.classList.add('on'); oneScopeMode = b.dataset.scope;
   renderOneOptions();
 }));
-$('#oneSlip').addEventListener('change', renderOnePreview);
+$('#oneSlip').addEventListener('change', () => { oneSlipTouched = !!$('#oneSlip').value; renderOnePreview(); });
 $('#runOne').addEventListener('click', () => {
   try { runOne(); } catch (e) { toast('시뮬레이션 오류: ' + e.message); }
 });
