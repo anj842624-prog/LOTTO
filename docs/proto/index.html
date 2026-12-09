@@ -1349,13 +1349,21 @@ function renderSlips() {
   }));
   syncCheckUI();
 }
-/* 내 조합 선택 상태(전체 선택 · 선택 개수 · 바 표시) */
+/* 내 조합 선택 상태(전체 선택 · 선택 개수 · 합계 금액 · 바 표시) */
 function syncCheckUI() {
-  const n = saved.filter(s => slipChecks.has(s.id)).length;
+  const picked = saved.filter(s => slipChecks.has(s.id));
+  const n = picked.length;
+  const sum = picked.reduce((a, s) => a + (Number(s.stake) || 0), 0);
   const bar = $('#chkbar'), bottom = $('#chkbarBottom');
   if (bar) bar.style.display = saved.length ? '' : 'none';
   if (bottom) bottom.style.display = saved.length ? '' : 'none';
-  const cnt = $('#chkSelCnt'); if (cnt) cnt.textContent = n + '개 선택';
+  const cnt = $('#chkSelCnt');
+  if (cnt) cnt.textContent = n ? n + '개 · ' + sum.toLocaleString() + '원' : '0개 선택';
+  document.querySelectorAll('a[data-multicart]').forEach(a => {
+    a.textContent = n
+      ? '🛒 선택한 ' + n + '개 (' + sum.toLocaleString() + '원) 한 번에 카트담기'
+      : '🛒 선택한 조합 한 번에 카트담기';
+  });
   const all = $('#chkAll');
   if (all) {
     all.checked = saved.length > 0 && n === saved.length;
