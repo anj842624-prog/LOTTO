@@ -176,6 +176,7 @@
   .mhead .fb.ou-over { background: var(--red-soft); color: var(--red); }
   .mhead .fb.ou-under { background: var(--blue-soft); color: var(--blue); }
   .mhead .fb.dark { background: var(--orange-soft); color: var(--orange); }
+  .mhead .fb.closed { background: var(--line); color: var(--muted); }
   .teams { display: flex; align-items: baseline; gap: 6px; margin: 5px 0 3px; font-size: 13.5px; font-weight: 700; letter-spacing: -0.02em; min-width: 0; }
   .teams .h, .teams .a { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .teams .vs { font-size: 9.5px; color: var(--faint); font-weight: 700; font-family: var(--mono); }
@@ -199,6 +200,8 @@
     transition: background .12s, border-color .12s, transform .06s;
   }
   .pick:active { transform: scale(.985); }
+  .pick:disabled { cursor: default; opacity: .45; }
+  .pick:disabled:active { transform: none; }
   .pick .pk { font-size: 10.5px; font-weight: 800; color: var(--ink); }
   .pick .od { font-family: var(--mono); font-size: 12px; font-weight: 700; letter-spacing: -0.02em; color: var(--ink); }
   .pick .pc { margin-left: auto; font-family: var(--mono); font-size: 9.5px; color: var(--muted); }
@@ -847,6 +850,7 @@ function pickBtn(m, mk, pk) {
   const on = SEL[m.no + '|' + mk] && SEL[m.no + '|' + mk].pick === pk;
   const btn = el('button', 'pick' + (on ? ' on' : ''));
   btn.dataset.m = m.no; btn.dataset.mk = mk; btn.dataset.pick = pk;
+  if (m.closed) { btn.disabled = true; btn.title = '발매마감된 경기예요'; }
   btn.setAttribute('aria-pressed', on ? 'true' : 'false');
   btn.innerHTML = '<span class="pk">' + pk + '</span><span class="od">' + odd(o) + '</span><span class="pc">' + pct(p) + '</span>' +
     (v >= VALUE_RATIO && !on ? '<span class="dot"></span>' : '');
@@ -874,6 +878,7 @@ function matchCard(m) {
   const head = el('div', 'mhead',
     '<span class="mno">' + String(m.no).padStart(2, '0') + '</span>' +
     '<span class="mtime">' + esc(m.time.replace('12.09 (수) ', '').replace('12.09 (수)', '')) + '</span>' +
+    (m.closed ? '<span class="fb closed">마감</span>' : '') +
     '<span class="lg ' + lgCls + '">' + esc(m.lg) + '</span>' +
     (boardFilter === 'ou' ? ouBadge(m) : '') +
     (boardFilter === 'dark' ? darkBadge(m) : '') +
