@@ -1689,6 +1689,7 @@ function setFilter(f) {
 $('#fVal').addEventListener('click', () => setFilter('val'));
 $('#fOU').addEventListener('click', () => setFilter('ou'));
 $('#fDark').addEventListener('click', () => setFilter('dark'));
+$('#fMine').addEventListener('click', () => setFilter('mine'));
 $('#expandAll').addEventListener('click', () => {
   const cards = document.querySelectorAll('#board .mcard');
   if (!cards.length) return;
