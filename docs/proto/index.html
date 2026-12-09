@@ -171,6 +171,8 @@
   .mtime { font-family: var(--mono); font-size: 9.5px; color: var(--muted); white-space: nowrap; letter-spacing: -0.01em; }
   .mtime i { font-style: normal; color: var(--faint); }
   .mtime.today i { color: var(--orange); font-weight: 700; }
+  .mtime u { text-decoration: none; color: var(--faint); font-weight: 600; }
+  .mtime u::before { content: '· '; }
   .lg { font-size: 9px; font-weight: 800; letter-spacing: .02em; padding: 2px 5px; border-radius: 4px; background: var(--card-2); color: var(--muted); white-space: nowrap; }
   .lg.ucl { background: var(--blue-soft); color: var(--blue); }
   .lg.afc { background: var(--green-soft); color: var(--green); }
@@ -788,11 +790,17 @@ function shortTime(t) {
   return mt ? mt[1] + ' ' + mt[2] : String(t || '');
 }
 /* 카드 헤더·경기 줄용: 날짜(흐리게) + 시각(진하게), 오늘 경기는 날짜를 주황으로 */
-function timeHTML(t) {
+function timeHTML(t, dl) {
   const mt = String(t || '').match(/(\d{1,2}\.\d{1,2})\s*(?:\(([^)]*)\))?\s*(\d{1,2}:\d{2})/);
   if (!mt) return esc(t);
   const cls = 'mtime' + (mt[1] === todayMD() ? ' today' : '');
-  return '<span class="' + cls + '"><i>' + esc(mt[1]) + (mt[2] ? ' (' + esc(mt[2]) + ')' : '') + '</i> ' + esc(mt[3]) + '</span>';
+  const tail = dl ? ' <u title="구매 마감 ' + esc(dl) + '">' + esc(shortTime(dl)) + '마감</u>' : '';
+  return '<span class="' + cls + '"><i>' + esc(mt[1]) + (mt[2] ? ' (' + esc(mt[2]) + ')' : '') + '</i> ' + esc(mt[3]) + tail + '</span>';
+}
+/* 실제 경기 시작(m.kickoff)과 구매 마감(m.time/deadlineTime)이 다를 때만 마감을 병기 */
+function deadlineNote(m) {
+  const k = m.kickoff || m.time, dl = m.deadlineTime || m.time;
+  return (m.kickoff && dl && dl !== k) ? dl : '';
 }
 let clockT = null;
 function startClock() {
@@ -963,7 +971,7 @@ function matchCard(m) {
   const lgCls = m.lg === 'UCL' ? 'ucl' : (m.lg === 'CHAMP' ? '' : (m.lg === 'K리그' ? 'kr' : 'afc'));
   const head = el('div', 'mhead',
     '<span class="mno">' + String(m.no).padStart(2, '0') + '</span>' +
-    timeHTML(m.time) +
+    timeHTML(m.kickoff || m.time, deadlineNote(m)) +
     (m.closed ? '<span class="fb closed">마감</span>' : '') +
     '<span class="lg ' + lgCls + '">' + esc(m.lg) + '</span>' +
     (boardFilter === 'ou' ? ouBadge(m) : '') +
@@ -1434,9 +1442,11 @@ function renderSlips() {
       const m = r.m || { home: '?', away: '?' };
       const label = r.leg.mk === 'uo' ? r.leg.pick + ' ' + Number(r.leg.line).toFixed(1) : (r.leg.mk === 'hc' ? '핸디' + (r.leg.line > 0 ? '+' : '') + Number(r.leg.line).toFixed(1) + ' ' + r.leg.pick : r.leg.pick);
       let tm = '';
-      if (sameRound && r.m && r.m.time) {
-        const d = parseMatchTime(r.m.time);
-        tm = '<span class="tm' + (d && d.getTime() <= Date.now() ? ' past' : '') + '" title="' + esc(r.m.time) + '">' + esc(shortTime(r.m.time)) + '</span>';
+      if (sameRound && r.m && (r.m.kickoff || r.m.time)) {
+        const k = r.m.kickoff || r.m.time, dl = r.m.deadlineTime || r.m.time;
+        const d = parseMatchTime(k);
+        const tip = '경기 ' + k + (dl && dl !== k ? ' · 구매 마감 ' + dl : '');
+        tm = '<span class="tm' + (d && d.getTime() <= Date.now() ? ' past' : '') + '" title="' + esc(tip) + '">' + esc(shortTime(k)) + '</span>';
       }
       legsBox.appendChild(el('div', 'row',
         '<span class="hitmark ' + (r.ok === true ? 'y' : r.ok === false ? 'n' : '') + '">' + (r.ok === true ? '✓' : r.ok === false ? '✕' : '·') + '</span>' +
