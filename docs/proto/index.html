@@ -1502,7 +1502,8 @@ function detailInner(m) {
       '<div class="kv"><span class="k"></span><span class="v" style="color:var(--muted);font-size:10px">평균 ' +
       (s.gf != null ? s.gf.toFixed(2) : '—') + '득 ' + (s.ga != null ? s.ga.toFixed(2) : '—') + '실</span></div>';
   };
-  b2.appendChild(el('div', '', sp('home', '홈팀 홈')) + el('div', '', sp('away', '원정팀 원정')));
+  b2.appendChild(el('div', '', sp('home', '홈팀 홈')));
+  b2.appendChild(el('div', '', sp('away', '원정팀 원정')));
   g.appendChild(b2);
 
   /* 3) 최근 득실점 */
@@ -1545,7 +1546,7 @@ function detailInner(m) {
     if (lm) b6.appendChild(el('div', 'kv', '<span class="k" style="font-size:10px">└ ' + lm.date + ' ' + esc(shortName(lm.opp)) + ' ' +
       (lm.home ? '홈' : '원정') + '</span><span class="v" style="font-size:10px;color:' + (lm.res === 'W' ? 'var(--green)' : lm.res === 'L' ? 'var(--red)' : 'var(--muted)') + '">' + lm.score + ' ' + lm.res + '</span>'));
   });
-  b6.appendChild(el('div', 'abs', '<b>결장</b> 홈 ' + esc(a.absences.home) + '<br><b></b> 원정 ' + esc(a.absences.away)));
+  b6.appendChild(el('div', 'abs', '<b>결장</b> 홈 ' + esc(a.absences.home) + '<br>원정 ' + esc(a.absences.away)));
   g.appendChild(b6);
 
   /* 7) 해외 배당 vs 베트맨 */
