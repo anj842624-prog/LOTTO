@@ -166,6 +166,12 @@
     padding: 9px 10px 10px; box-shadow: var(--shadow); position: relative;
   }
   .mcard.has { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange) inset; }
+  /* 마감 경기는 목록에서 숨기지만, 화면을 켜 둔 사이 마감된 카드는 흐리게 남긴다 */
+  .mcard.closed-card { opacity: .48; background: var(--card-2); }
+  .mcard.closed-card .pick { cursor: default; }
+  .mhead .fb.susp { background: var(--red-soft); color: var(--red); }
+  .mk.isoff .lab { color: var(--red); }
+  .mk.isoff .lab .ln { color: var(--red); font-weight: 800; }
   .mhead { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; row-gap: 3px; }
   .mno { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--paper); background: var(--ink); border-radius: 4px; padding: 2px 5px; }
   .mtime { font-family: var(--mono); font-size: 9.5px; color: var(--muted); white-space: nowrap; letter-spacing: -0.01em; }
@@ -675,13 +681,15 @@ function hcProbs(lh, la, line) {
 }
 /* margin-removed market probability ratios */
 function marketImplications(m) {
-  const od = m.odds;
-  const inv3 = [1 / od.mo.h, 1 / od.mo.d, 1 / od.mo.a];
-  const s3 = inv3[0] + inv3[1] + inv3[2];
-  const ih = [1 / od.hc.h, 1 / od.hc.d, 1 / od.hc.a];
-  const sh = ih[0] + ih[1] + ih[2];
-  const iu = [1 / od.uo.u, 1 / od.uo.o];
-  const su = iu[0] + iu[1];
+  const od = (m && m.odds) || {};
+  const inv = v => { const n = Number(v); return n > 0 && isFinite(n) ? 1 / n : 0; };
+  const mo = od.mo || {}, hc = od.hc || {}, uo = od.uo || {};
+  const inv3 = [inv(mo.h), inv(mo.d), inv(mo.a)];
+  const s3 = inv3[0] + inv3[1] + inv3[2] || 1;
+  const ih = [inv(hc.h), inv(hc.d), inv(hc.a)];
+  const sh = ih[0] + ih[1] + ih[2] || 1;
+  const iu = [inv(uo.u), inv(uo.o)];
+  const su = iu[0] + iu[1] || 1;
   return {
     mo: [inv3[0] / s3, inv3[1] / s3, inv3[2] / s3],
     hc: [ih[0] / sh, ih[1] / sh, ih[2] / sh],
@@ -689,17 +697,21 @@ function marketImplications(m) {
   };
 }
 function legProb(m, mk, pick) {
+  if (!m || !m.model) return 0;
   const md = m.model;
   if (mk === 'mo') return pick === '승' ? md.pH : pick === '무' ? md.pD : md.pA;
-  if (mk === 'hc') { const h = hcProbs(md.lh, md.la, m.odds.hc.line); return pick === '승' ? h.W : pick === '무' ? h.D : h.L; }
+  if (mk === 'hc') { const h = hcProbs(md.lh, md.la, (m.odds && m.odds.hc ? Number(m.odds.hc.line) || 0 : 0)); return pick === '승' ? h.W : pick === '무' ? h.D : h.L; }
   if (mk === 'uo') return pick === '오버' ? md.pOverLine : 1 - md.pOverLine;
   return 0;
 }
+/* 개별 마켓·픽 배당이 비어 있어도 죽지 않게 0을 돌려준다 (없거나 0 이하 = 발매 없음) */
 function legOdds(m, mk, pick) {
-  const od = m.odds;
-  if (mk === 'mo') return pick === '승' ? od.mo.h : pick === '무' ? od.mo.d : od.mo.a;
-  if (mk === 'hc') return pick === '승' ? od.hc.h : pick === '무' ? od.hc.d : od.hc.a;
-  if (mk === 'uo') return pick === '오버' ? od.uo.o : od.uo.u;
+  const od = (m && m.odds) || {};
+  const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
+  if (mk === 'mo') { const x = od.mo || {}; return num(pick === '승' ? x.h : pick === '무' ? x.d : x.a); }
+  if (mk === 'hc') { const x = od.hc || {}; return num(pick === '승' ? x.h : pick === '무' ? x.d : x.a); }
+  if (mk === 'uo') { const x = od.uo || {}; return num(pick === '오버' ? x.o : x.u); }
+  return 0;
 }
 function valueRatio(m, mk, pick) {
   const p = legProb(m, mk, pick);
@@ -708,6 +720,7 @@ function valueRatio(m, mk, pick) {
   if (mk === 'mo') imp = mi.mo[pick === '승' ? 0 : pick === '무' ? 1 : 2];
   else if (mk === 'hc') imp = mi.hc[pick === '승' ? 0 : pick === '무' ? 1 : 2];
   else imp = mi.uo[pick === '오버' ? 1 : 0];
+  if (!(imp > 0)) return 0;
   return p / Math.max(imp, 1e-6);
 }
 /* ── 조합 리스크 계산 (UI·테스트 공용) ── */
@@ -724,9 +737,14 @@ function multiTry(p, n) {
   return { atLeast, none: 1 - atLeast, expectedHits: n * p };
 }
 
+function selLegs() {
+  /* 마감·발매중단 경기는 슬립·장바구니·조합 계산에서 모두 제외 */
+  return Object.values(SEL || {}).filter(l => { const m = matchByNo(l.m); return m && !pickBlockReason(m, l.mk, l.pick); });
+}
 function selTotal() {
-  const legs = Object.values(SEL);
-  return { legs, count: legs.length, odds: legs.reduce((a, l) => a * l.odds, 1) };
+  const legs = selLegs();
+  const dropped = Object.keys(SEL || {}).length - legs.length;
+  return { legs, count: legs.length, odds: legs.reduce((a, l) => a * l.odds, 1), dropped };
 }
 
 /* ── data load ── */
@@ -745,6 +763,8 @@ async function loadData() {
 }
 function afterLoad() {
   saved = loadSaved();
+  pruneClosedSel(true);          // 마감·발매중단 픽은 체크리스트에서 제거
+  closedSeen = closedCount();
   $('#rnd').textContent = DATA.round + '회차';
   $('#fstamp').textContent = '최근 갱신 ' + fmtStamp(DATA.updatedAt || DATA.updated);
   const src = $('#srcStamp');
@@ -784,6 +804,59 @@ function parseMatchTime(t) {
   const d = new Date(year + '-' + pad2(mon) + '-' + pad2(day) + 'T' + pad2(hh) + ':' + pad2(mi) + ':00+09:00');
   return isNaN(d.getTime()) ? null : d;
 }
+/* ── 발매 마감 · 중단 판별 ── */
+/* 경기 마감: closed 플래그이거나 구매 마감 시각(time/deadlineTime)이 이미 지났으면 true */
+function isMatchClosed(m) {
+  if (!m) return true;
+  if (m.closed === true) return true;
+  const d = parseMatchTime(m.deadlineTime || m.time);
+  return !!(d && d.getTime() <= Date.now());
+}
+/* 화면(목록·시뮬·카운트)에 올리는 경기 = 지금 픽할 수 있는 발매중 경기만 */
+function openMatches() {
+  return ((DATA && DATA.matches) || []).filter(m => !isMatchClosed(m));
+}
+function closedCount() {
+  return ((DATA && DATA.matches) || []).filter(isMatchClosed).length;
+}
+/* 마켓 단위 발매 중단(마켓 자체가 없거나 suspended) */
+function marketBlocked(m, mk) {
+  const od = m && m.odds ? m.odds[mk] : null;
+  if (!od) return true;
+  if (od.suspended === true || od.suspend === true || od.closed === true || od.status === 'suspended') return true;
+  return false;
+}
+/* 픽 버튼을 막는 사유 — 비어 있으면 선택 가능 */
+function pickBlockReason(m, mk, pick) {
+  if (!m) return '지금 목록에 없는 경기예요';
+  if (isMatchClosed(m)) return '발매가 마감된 경기예요';
+  if (marketBlocked(m, mk)) return '이 마켓은 발매가 중단됐어요';
+  const o = legOdds(m, mk, pick);
+  if (!o || !(Number(o) > 0)) return '배당이 없어 선택할 수 없어요';
+  return '';
+}
+/* 마감·중단된 픽은 체크리스트(SEL)에서도 빼낸다 */
+function pruneClosedSel(quiet) {
+  let cut = 0;
+  Object.keys(SEL).forEach(k => {
+    const l = SEL[k], m = matchByNo(l.m);
+    if (!m || pickBlockReason(m, l.mk, l.pick)) { delete SEL[k]; cut++; }
+  });
+  if (cut && !quiet) toast('마감·발매중단 ' + cut + '폴더를 체크리스트에서 뺐어요');
+  return cut;
+}
+/* 화면을 켜 둔 사이 마감 시각이 지나면 그 경기를 목록·카운트·체크리스트에서 뺀다 */
+let closedSeen = -1;
+function syncClosedState() {
+  if (!DATA) return;
+  const n = closedCount();
+  if (closedSeen < 0) { closedSeen = n; return; }
+  if (n === closedSeen) return;
+  closedSeen = n;
+  const cut = pruneClosedSel(true);
+  renderBoard();
+  if (cut) toast('마감된 경기 ' + cut + '개를 목록·체크리스트에서 뺐어요');
+}
 function deadlineDate() {
   if (!DATA || !DATA.deadline) return null;
   const d = new Date(String(DATA.deadline).replace(' ', 'T') + ':00+09:00');
@@ -794,7 +867,8 @@ function selEarliest() {
   let best = null;
   Object.values(SEL || {}).forEach(l => {
     const m = matchByNo(l.m); if (!m) return;
-    const d = parseMatchTime(m.time); if (!d) return;
+    if (isMatchClosed(m)) return;          // 마감된 경기는 마감 시계에서 빼기
+    const d = parseMatchTime(m.deadlineTime || m.time); if (!d) return;
     if (!best || d.getTime() < best.d.getTime()) best = { m, d };
   });
   return best;
@@ -840,6 +914,7 @@ function startClock() {
     return mi + '분';
   };
   const tick = () => {
+    syncClosedState();            // 화면을 켜 둔 사이 마감된 경기는 목록에서 뺀다
     const left = end - Date.now();
     const gone = !isNaN(left) && left <= 0;
     const txt = isNaN(left) ? '' : leftText(left);
@@ -858,7 +933,7 @@ function startClock() {
 /* ── banner ── */
 function renderBanner() {
   let best = null, risk = null, goals = null;
-  DATA.matches.forEach(m => {
+  openMatches().forEach(m => {
     ['mo','hc','uo'].forEach(mk => {
       const picks = mk === 'uo' ? ['언더','오버'] : ['승','무','패'];
       picks.forEach(pk => {
@@ -920,23 +995,27 @@ function hasMyPick(m) { return Object.values(SEL).some(l => l.m === m.no); }
 function mineMatchCount() { return new Set(Object.values(SEL).map(l => l.m)).size; }
 function renderBoard() {
   const b = $('#board'); b.innerHTML = '';
+  const open = openMatches();                 // 마감·발매중단 경기는 목록에 그리지 않는다
+  const closedN = (((DATA && DATA.matches) || []).length) - open.length;
   let shown = 0;
-  DATA.matches.forEach(m => {
+  open.forEach(m => {
     if (!passFilter(m)) return;
     b.appendChild(matchCard(m)); shown++;
   });
   if (!shown) {
-    const msg = boardFilter === 'ou' ? 'λ합이 눈에 띄게 높거나 낮은 경기가 아직 없어요'
-      : boardFilter === 'dark' ? '배당 3.0배 이상 · 기대수익 0.95 이상인 다크호스 후보가 없어요'
-        : boardFilter === 'val' ? '모델 확률이 시장확률×1.20을 넘는 밸류 픽이 없어요'
-          : boardFilter === 'mine' ? '체크리스트에서 픽을 먼저 골라 주세요'
-            : '경기가 없어요';
-    b.innerHTML = '<div class="empty"><b>조건에 맞는 경기 없음</b>' + esc(msg) + '</div>';
+    const msg = !open.length ? '이번 회차는 픽할 수 있는 시간이 지났어요 · 다음 회차 목록을 기다려 주세요'
+      : boardFilter === 'ou' ? 'λ합이 눈에 띄게 높거나 낮은 경기가 아직 없어요'
+        : boardFilter === 'dark' ? '배당 3.0배 이상 · 기대수익 0.95 이상인 다크호스 후보가 없어요'
+          : boardFilter === 'val' ? '모델 확률이 시장확률×1.20을 넘는 밸류 픽이 없어요'
+            : boardFilter === 'mine' ? '체크리스트에서 픽을 먼저 골라 주세요'
+              : '경기가 없어요';
+    b.innerHTML = '<div class="empty"><b>' + (open.length ? '조건에 맞는 경기 없음' : '발매중인 경기 없음') + '</b>' + esc(msg) + '</div>';
   }
-  const total = DATA.matches.length;
   $('#cntTeams').textContent = boardFilter === 'none'
-    ? '축구 ' + total + '경기 (농구 2경기 제외)'
-    : '필터 ' + shown + '/' + total + '경기';
+    ? (closedN
+        ? '발매중 ' + open.length + '경기 · 마감·중단 ' + closedN + '경기 숨김'
+        : '축구 ' + open.length + '경기 (농구 2경기 제외)')
+    : '필터 ' + shown + '/' + open.length + '경기';
   updateSlipBar();
   syncExpandAll();
 }
@@ -957,12 +1036,13 @@ function matchHasValue(m) {
 function pickBtn(m, mk, pk) {
   const o = legOdds(m, mk, pk), p = legProb(m, mk, pk), v = valueRatio(m, mk, pk);
   const on = SEL[m.no + '|' + mk] && SEL[m.no + '|' + mk].pick === pk;
-  const btn = el('button', 'pick' + (on ? ' on' : ''));
+  const block = pickBlockReason(m, mk, pk);
+  const btn = el('button', 'pick' + (on && !block ? ' on' : ''));
   btn.dataset.m = m.no; btn.dataset.mk = mk; btn.dataset.pick = pk;
-  if (m.closed) { btn.disabled = true; btn.title = '발매마감된 경기예요'; }
-  btn.setAttribute('aria-pressed', on ? 'true' : 'false');
-  btn.innerHTML = '<span class="pk">' + pk + '</span><span class="od">' + odd(o) + '</span><span class="pc">' + pct(p) + '</span>' +
-    (v >= VALUE_RATIO && !on ? '<span class="dot"></span>' : '');
+  if (block) { btn.disabled = true; btn.title = block; btn.setAttribute('aria-disabled', 'true'); }
+  btn.setAttribute('aria-pressed', on && !block ? 'true' : 'false');
+  btn.innerHTML = '<span class="pk">' + pk + '</span><span class="od">' + (o > 0 ? odd(o) : '—') + '</span><span class="pc">' + pct(p) + '</span>' +
+    (!block && v >= VALUE_RATIO && !on ? '<span class="dot"></span>' : '');
   return btn;
 }
 function ouBadge(m) {
@@ -981,13 +1061,14 @@ function darkBadge(m) {
     ' · 기대수익 ' + b.ev.toFixed(2) + '">⚡ ' + esc(lab) + ' ' + odd(b.o) + '</span>';
 }
 function matchCard(m) {
-  const card = el('div', 'mcard' + (SEL[m.no + '|mo'] || SEL[m.no + '|hc'] || SEL[m.no + '|uo'] ? ' has' : ''));
+  const closedNow = isMatchClosed(m);
+  const card = el('div', 'mcard' + (SEL[m.no + '|mo'] || SEL[m.no + '|hc'] || SEL[m.no + '|uo'] ? ' has' : '') + (closedNow ? ' closed-card' : ''));
   card.dataset.m = m.no;
   const lgCls = m.lg === 'UCL' ? 'ucl' : (m.lg === 'CHAMP' ? '' : (m.lg === 'K리그' ? 'kr' : 'afc'));
   const head = el('div', 'mhead',
     '<span class="mno">' + String(m.no).padStart(2, '0') + '</span>' +
     timeHTML(m.kickoff || m.time, deadlineNote(m)) +
-    (m.closed ? '<span class="fb closed">마감</span>' : '') +
+    (closedNow ? '<span class="fb closed">마감</span>' : '') +
     '<span class="lg ' + lgCls + '">' + esc(m.lg) + '</span>' +
     (boardFilter === 'ou' ? ouBadge(m) : '') +
     (boardFilter === 'dark' ? darkBadge(m) : '') +
@@ -1004,15 +1085,17 @@ function matchCard(m) {
     '<span>승 <b>' + pct(W) + '</b></span><span>무 <b>' + pct(D) + '</b></span><span>패 <b>' + pct(L) + '</b></span>' +
     '<span style="margin-left:auto">예상 ' + m.model.expScore[0].toFixed(1) + '-' + m.model.expScore[1].toFixed(1) + '</span>'));
 
-  const wrap = el('div', 'mk'); wrap.appendChild(el('div', 'lab', '<span>일반 승무패</span><span class="bar"></span>'));
+  const hcLine = m.odds && m.odds.hc ? Number(m.odds.hc.line) || 0 : 0;
+  const uoLine = m.odds && m.odds.uo ? Number(m.odds.uo.line) || 0 : 0;
+  const wrap = el('div', 'mk' + (marketBlocked(m, 'mo') ? ' isoff' : '')); wrap.appendChild(el('div', 'lab', '<span>일반 승무패</span><span class="bar"></span>' + (marketBlocked(m, 'mo') ? '<span class="ln">발매중단</span>' : '')));
   const p1 = el('div', 'picks'); p1.appendChild(pickBtn(m, 'mo', '승')); p1.appendChild(pickBtn(m, 'mo', '무')); p1.appendChild(pickBtn(m, 'mo', '패')); wrap.appendChild(p1);
   card.appendChild(wrap);
 
-  const w2 = el('div', 'mk'); w2.appendChild(el('div', 'lab', '<span>핸디캡</span><span class="ln">' + (m.odds.hc.line > 0 ? '+' : '') + m.odds.hc.line.toFixed(1) + '</span><span class="bar"></span>'));
+  const w2 = el('div', 'mk' + (marketBlocked(m, 'hc') ? ' isoff' : '')); w2.appendChild(el('div', 'lab', '<span>핸디캡</span><span class="ln">' + (marketBlocked(m, 'hc') ? '발매중단' : (hcLine > 0 ? '+' : '') + hcLine.toFixed(1)) + '</span><span class="bar"></span>'));
   const p2 = el('div', 'picks'); p2.appendChild(pickBtn(m, 'hc', '승')); p2.appendChild(pickBtn(m, 'hc', '무')); p2.appendChild(pickBtn(m, 'hc', '패')); w2.appendChild(p2);
   card.appendChild(w2);
 
-  const w3 = el('div', 'mk'); w3.appendChild(el('div', 'lab', '<span>언더/오버</span><span class="ln">' + m.odds.uo.line.toFixed(1) + '</span><span class="bar"></span>'));
+  const w3 = el('div', 'mk' + (marketBlocked(m, 'uo') ? ' isoff' : '')); w3.appendChild(el('div', 'lab', '<span>언더/오버</span><span class="ln">' + (marketBlocked(m, 'uo') ? '발매중단' : uoLine.toFixed(1)) + '</span><span class="bar"></span>'));
   const p3 = el('div', 'picks'); p3.appendChild(pickBtn(m, 'uo', '언더')); p3.appendChild(pickBtn(m, 'uo', '오버')); w3.appendChild(p3);
   card.appendChild(w3);
 
@@ -1089,7 +1172,11 @@ function legsToPayload(legs) {
 }
 function saveCartRequest(action, legs, source, label, stake) {
   if (!DATA) { toast('데이터를 불러오는 중이에요 · 잠시 후 다시'); return false; }
-  if (!legs || !legs.length) { toast('먼저 픽/조합을 골라주세요'); return false; }
+  const asked = (legs || []).length;
+  /* 마감·발매중단 픽은 장바구니/구매 요청에서 빠진다 */
+  legs = (legs || []).filter(l => { const mm = matchByNo(l.m); return mm && !pickBlockReason(mm, l.mk, l.pick); });
+  if (asked && legs.length < asked) toast('마감·발매중단 ' + (asked - legs.length) + '폴더는 빼고 담았어요');
+  if (!legs.length) { toast('담을 수 있는 폴더가 없어요 · 마감된 경기는 제외됩니다'); return false; }
   if (legs.length < 2) { toast('2폴더 이상 골라 주세요'); return false; }
   const totalOdds = Math.round(legs.reduce((a, l) => a * Number(l.odds || 0), 1) * 100) / 100;
   const st = stake || readStake();
@@ -1148,13 +1235,20 @@ document.addEventListener('click', e => {
 });
 function togglePick(no, mk, pick) {
   const m = matchByNo(no); if (!m) return;
+  const block = pickBlockReason(m, mk, pick);
+  if (block) {
+    toast(block);
+    pruneClosedSel(true);
+    if (isMatchClosed(m)) renderBoard();
+    return;
+  }
   const key = no + '|' + mk;
   const cur = SEL[key];
   if (cur && cur.pick === pick) { delete SEL[key]; }
   else {
     const otherMatches = new Set(Object.keys(SEL).map(k => k.split('|')[0]));
     if (!SEL[key] && !otherMatches.has(String(no)) && otherMatches.size >= 10) { toast('폴더는 최대 10개까지예요'); return; }
-    SEL[key] = { m: no, mk, pick, line: mk === 'hc' ? m.odds.hc.line : (mk === 'uo' ? m.odds.uo.line : null), odds: legOdds(m, mk, pick), p: legProb(m, mk, pick) };
+    SEL[key] = { m: no, mk, pick, line: mk === 'hc' ? (m.odds.hc ? m.odds.hc.line : null) : (mk === 'uo' ? (m.odds.uo ? m.odds.uo.line : null) : null), odds: legOdds(m, mk, pick), p: legProb(m, mk, pick) };
   }
   refreshCard(no);
   updateSlipBar();
@@ -1170,6 +1264,7 @@ function updateSlipBar() {
   const t = selTotal();
   $('#scount').textContent = t.count;
   $('#stot').textContent = t.count ? '총 ' + t.odds.toFixed(2) + '배' : '총 —';
+  if (t.dropped) $('#stot').textContent += ' · 마감 ' + t.dropped + '제외';
   const stake = readStake();
   $('#spay').innerHTML = t.count > 1 ? '예상 <b>' + FMT(Math.round(t.odds * stake)) + '원</b>' : '예상 —';
   const saveBtn = $('#saveSlip');
@@ -1245,13 +1340,14 @@ function loadSlipForEdit(id) {
     toast('#' + idx + '은 ' + s.round + '회차 슬립이에요 · 지금 ' + DATA.round + '회차 팀으로는 불러올 수 없어요');
     return;
   }
-  const next = {}; let missing = 0;
+  const next = {}; let missing = 0, closedN = 0;
   s.legs.forEach(l => {
     const m = matchByNo(l.m);
     if (!m) { missing++; return; }
+    if (pickBlockReason(m, l.mk, l.pick)) { closedN++; return; }   // 마감된 경기는 체크리스트에 못 올림
     next[l.m + '|' + l.mk] = {
       m: l.m, mk: l.mk, pick: l.pick,
-      line: l.mk === 'hc' ? m.odds.hc.line : (l.mk === 'uo' ? m.odds.uo.line : null),
+      line: l.mk === 'hc' ? (m.odds.hc ? m.odds.hc.line : null) : (l.mk === 'uo' ? (m.odds.uo ? m.odds.uo.line : null) : null),
       odds: legOdds(m, l.mk, l.pick), p: legProb(m, l.mk, l.pick),
     };
   });
@@ -1260,7 +1356,8 @@ function loadSlipForEdit(id) {
   boardFilter = 'none';
   switchTab(1); renderBoard(); renderSlips(); updateSlipBar();
   toast('#' + idx + ' 슬립 불러왔어요 · ' + Object.keys(SEL).length + '폴더' +
-    (missing ? ' (지금 회차에 없는 ' + missing + '경기 제외)' : '') + ' · 고친 뒤 수정 저장');
+    (missing ? ' (지금 회차에 없는 ' + missing + '경기 제외)' : '') +
+    (closedN ? ' (마감 ' + closedN + '경기 제외)' : '') + ' · 고친 뒤 수정 저장');
 }
 
 /* ── match detail (tab 1, inline) ── */
@@ -1296,7 +1393,7 @@ function detailInner(m) {
 
   /* U/O compare */
   const b3 = el('div', 'box'); b3.appendChild(el('div', 'bt', '언더/오버 · 포아송 vs 베트맨'));
-  const line = m.odds.uo.line;
+  const line = m.odds && m.odds.uo ? Number(m.odds.uo.line) || 0 : 0;
   const rows = [
     [2.5, m.model.pOver25, 1 - m.model.pOver25],
     [3.5, m.model.pOver35, 1 - m.model.pOver35],
@@ -1304,8 +1401,8 @@ function detailInner(m) {
   let html = '<table class="uotab"><tr><th>기준점</th><th>언더</th><th>오버</th><th>오버 배당</th><th>기대</th></tr>';
   rows.forEach(([ln, ov, un]) => {
     const hot = ln === line;
-    const bookOv = hot ? m.odds.uo.o : null;
-    const edge = hot ? ov * m.odds.uo.o : null;
+    const bookOv = hot && m.odds && m.odds.uo ? m.odds.uo.o : null;
+    const edge = hot && bookOv ? ov * bookOv : null;
     html += '<tr class="' + (hot ? 'hot' : '') + '">' +
       '<td>' + ln.toFixed(1) + (hot ? ' ●' : '') + '</td>' +
       '<td>' + pct(un) + '</td><td>' + pct(ov) + '</td>' +
@@ -1378,13 +1475,15 @@ function renderCombos() {
     const c = (DATA.combos || []).find(x => x.name === b.dataset.fill);
     if (!c) return;
     SEL = {};
+    let cut = 0;
     c.legs.forEach(l => {
       const m = matchByNo(l.m);
+      if (!m || pickBlockReason(m, l.mk, l.pick)) { cut++; return; }   // 마감·발매중단 경기 제외
       SEL[l.m + '|' + l.mk] = { m: l.m, mk: l.mk, pick: l.pick, line: l.line, odds: legOdds(m, l.mk, l.pick), p: legProb(m, l.mk, l.pick) };
     });
     switchTab(1); renderBoard();
-    toast(c.name + ' ' + c.legs.length + '폴더를 체크리스트에 채웠어요');
-    const first = Math.min.apply(null, c.legs.map(l => l.m));
+    toast(c.name + ' ' + Object.keys(SEL).length + '폴더를 체크리스트에 채웠어요' + (cut ? ' (마감 ' + cut + '제외)' : ''));
+    const first = Math.min.apply(null, Object.keys(SEL).map(k => Number(k.split('|')[0])));
     setTimeout(() => {
       const node = document.querySelector('#board .mcard[data-m="' + first + '"]');
       if (node && node.scrollIntoView) node.scrollIntoView({ behavior: 'smooth', block: 'start' });
@@ -1548,15 +1647,20 @@ function saveMultiCartRequest(action) {
     return false;
   }
   const slips = picks.map(s => {
-    const odds = s.legs.reduce((a, l) => a * l.odds, 1);
+    const live = s.legs.filter(l => { const m = matchByNo(l.m); return m && !pickBlockReason(m, l.mk, l.pick); });
+    const odds = live.reduce((a, l) => a * l.odds, 1);
     return {
-      label: '저장 슬립 #' + (saved.length - saved.indexOf(s)) + ' · ' + s.legs.length + '폴더',
+      label: '저장 슬립 #' + (saved.length - saved.indexOf(s)) + ' · ' + live.length + '폴더',
       stake: s.stake,
       totalOdds: Math.round(odds * 100) / 100,
       estReturn: Math.round(s.stake * odds),
-      legs: legsToPayload(s.legs),
+      legs: legsToPayload(live),
+      dropped: s.legs.length - live.length,
     };
-  });
+  }).filter(x => x.legs.length >= 2);
+  if (!slips.length) { toast('선택한 조합이 모두 마감됐거나 2폴더가 안 돼요'); return false; }
+  const cutN = picks.reduce((a, s) => a + s.legs.filter(l => { const m = matchByNo(l.m); return !m || pickBlockReason(m, l.mk, l.pick); }).length, 0);
+  if (cutN) toast('마감·발매중단 ' + cutN + '폴더는 빼고 담았어요');
   const payload = {
     action: action === 'buy' ? 'buy' : 'cart',
     scope: 'multi',
@@ -1596,7 +1700,7 @@ function renderSimOptions() {
   saved.forEach((s, i) => ss.appendChild(new Option(slipOptLabel(s, i), s.id)));
   if (!ss.options.length) ss.appendChild(new Option('조합을 먼저 골라 주세요', ''));
   const sm = $('#simMatch'); sm.innerHTML = '';
-  DATA.matches.forEach(m => sm.appendChild(new Option(m.no + ' · ' + m.home + ' vs ' + m.away, String(m.no))));
+  openMatches().forEach(m => sm.appendChild(new Option(m.no + ' · ' + m.home + ' vs ' + m.away, String(m.no))));
   renderOneOptions(t);
 }
 
@@ -1613,9 +1717,9 @@ function renderOneOptions(t) {
     if (keep && Array.from(one.options).some(o => o.value === keep)) one.value = keep;
     else oneSlipTouched = false;   // 고른 조합이 사라졌으면 다시 체크한 조합을 따라간다
   }
-  const n = (DATA && DATA.matches) ? DATA.matches.length : 0;
+  const n = openMatches().length;
   const allBtn = document.querySelector('#oneScope button[data-scope="all"]');
-  if (allBtn && n) allBtn.textContent = '전체 ' + n + '경기';
+  if (allBtn && n) allBtn.textContent = '발매중 ' + n + '경기';
   const w = $('#oneSlipWrap');
   if (w) w.style.display = oneScopeMode === 'slip' ? '' : 'none';
   const hint = $('#oneOut .vempty');
@@ -1627,8 +1731,8 @@ function renderOnePreview() {
   const p = $('#onePreview');
   if (!p) return;
   if (oneScopeMode !== 'slip') {
-    const n = (DATA && DATA.matches) ? DATA.matches.length : 0;
-    p.innerHTML = '<div class="pvnote">🌐 <b>전체 ' + n + '경기</b>의 스코어를 한 번씩 추첨합니다 · 조합 픽 채점 없이 스코어·다득점·이변만 표시</div>';
+    const n = openMatches().length;
+    p.innerHTML = '<div class="pvnote">🌐 <b>발매중 ' + n + '경기</b>의 스코어를 한 번씩 추첨합니다 · 조합 픽 채점 없이 스코어·다득점·이변만 표시</div>';
     return;
   }
   const cur = currentLegs();
@@ -1699,7 +1803,7 @@ function runOne() {
     legs.forEach(l => { if (!seen[l.m]) { seen[l.m] = 1; const m = matchByNo(l.m); if (m) list.push(m); } });
     list.sort((a, b) => a.no - b.no);
   } else {
-    list = DATA.matches.slice();
+    list = openMatches().slice();     // 마감된 경기는 가상 경기에서도 제외
   }
   const rows = list.map(m => {
     const hg = samplePoisson(m.model.lh), ag = samplePoisson(m.model.la);
