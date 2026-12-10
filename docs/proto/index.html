@@ -319,9 +319,16 @@
   .sgb.must { background: var(--red-soft); color: var(--red); border-color: transparent; }
   .sgb.blank { background: var(--blue-soft); color: var(--blue); border-color: transparent; }
   .sgb.fatigue, .sgb.rotation { background: var(--gold); color: #fff; border-color: transparent; }
-  .arat { font-size: 10px; color: var(--muted); line-height: 1.42; margin: 3px 0 0; }
+  .arat { font-size: 10px; color: var(--muted); line-height: 1.42; margin: 3px 0 0; display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
   .arat b { color: var(--ink); font-weight: 700; }
   .arat .sel { color: var(--orange); font-weight: 800; }
+  .cmbox { background: linear-gradient(180deg, rgba(255,122,26,.08), transparent); border: 1px solid var(--line-soft); }
+  .cmline { display: flex; gap: 6px; font-size: 11px; line-height: 1.55; color: var(--ink-soft, var(--muted)); margin: 2px 0; }
+  .cmline .ck { flex: 0 0 auto; font-size: 9.5px; font-weight: 800; letter-spacing: .02em; color: var(--orange); background: rgba(255,122,26,.12); border-radius: 4px; padding: 1px 5px; height: 16px; line-height: 14px; }
+  .ininj { font-size: 10.5px; line-height: 1.5; color: var(--muted); }
+  .ininj .side { font-weight: 800; color: var(--ink); }
+  .ininj .side.h { color: var(--orange); }
+  .ininj .side.a { color: var(--blue); }
   .dtab { width: 100%; border-collapse: collapse; font-size: 10.5px; margin-top: 3px; }
   .dtab th { font-size: 8.5px; color: var(--faint); font-weight: 700; text-align: right; padding: 2px 3px; font-family: var(--sans); }
   .dtab td { padding: 2.5px 3px; text-align: right; font-family: var(--mono); border-top: 1px solid var(--line-soft); white-space: nowrap; }
@@ -1165,8 +1172,9 @@ function advStrip(m) {
     a.signals.forEach(k => { sg.appendChild(el('span', 'sgb ' + k, sigLabel(m, k))); });
     out.appendChild(sg);
   }
-  if (a.rationale) {
-    out.appendChild(el('div', 'arat', '<b>🎯 ' + pickText(m) + '</b> · ' + esc(a.rationale)));
+  const why = (a.commentary && a.commentary.why) ? a.commentary.why : '';
+  if (why || a.rationale) {
+    out.appendChild(el('div', 'arat', '<b>🎯 ' + pickText(m) + '</b> · ' + esc(why || a.rationale)));
   }
   return out;
 }
@@ -1487,6 +1495,16 @@ function detailInner(m) {
   const g = el('div', 'grid2');
   const fchips = s => String(s || '').split('').map(c => '<span class="fch ' + c + '">' + c + '</span>').join('');
   const nm = (s) => esc(shortName(s));
+  const cm = a.commentary || null;
+
+  /* 0) 추천 이유 · 승부 포인트 (사람 말 코멘터리) */
+  if (cm && (cm.why || cm.how)) {
+    const b0 = el('div', 'box bx-wide cmbox');
+    b0.appendChild(el('div', 'bt', '💬 추천 이유 · 승부 포인트'));
+    if (cm.why) b0.appendChild(el('div', 'cmline', '<span class="ck">왜 이 픽</span><span>' + esc(cm.why) + '</span>'));
+    if (cm.how) b0.appendChild(el('div', 'cmline', '<span class="ck">이렇게 풀려야</span><span>' + esc(cm.how) + '</span>'));
+    g.appendChild(b0);
+  }
 
   /* 1) 전력 평점 · 폼 */
   const b1 = el('div', 'box'); b1.appendChild(el('div', 'bt', '전력 평점 · 최근 5경기 (오른쪽이 최신)'));
@@ -1515,30 +1533,30 @@ function detailInner(m) {
   b2.appendChild(el('div', '', sp('away', '원정팀 원정')));
   g.appendChild(b2);
 
-  /* 3) 최근 득실점 */
-  const b3 = el('div', 'box'); b3.appendChild(el('div', 'bt', '최근 5경기 · 시즌 평균 득실'));
-  [['home', '홈'], ['away', '원정']].forEach(([k, lab]) => {
-    const l5 = a.goals[k] || {}, se = a.seasonGoals[k] || {};
-    b3.appendChild(el('div', 'kv', '<span class="k">' + lab + ' 최근 5경기</span><span class="v">' +
+  /* 3) 최근 5경기 득실점 (모든 폼 지표는 최근 5경기 기준으로 통일) */
+  const b3 = el('div', 'box'); b3.appendChild(el('div', 'bt', '최근 5경기 득실점'));
+  [['home', '홈', m.home], ['away', '원정', m.away]].forEach(([k, lab, name]) => {
+    const l5 = a.goals[k] || {};
+    const n = l5.n || 5;
+    b3.appendChild(el('div', 'kv', '<span class="k">' + nm(name) + ' 최근 ' + n + '경기</span><span class="v">' +
       (l5.gf != null ? l5.gf.toFixed(2) : '—') + '득 ' + (l5.ga != null ? l5.ga.toFixed(2) : '—') + '실</span>'));
-    b3.appendChild(el('div', 'kv', '<span class="k">' + lab + ' 시즌 ' + (se.n || 0) + '경기</span><span class="v" style="color:var(--muted)">' +
-      (se.gf != null ? se.gf.toFixed(2) : '—') + '득 ' + (se.ga != null ? se.ga.toFixed(2) : '—') + '실</span>'));
   });
+  b3.appendChild(el('div', 'kv', '<span class="k" style="font-size:9.5px;color:var(--faint)">폼·득실은 모두 최근 5경기 기준</span><span class="v" style="color:var(--faint);font-size:9px">' + (a.form5 ? fchips(a.form5.home) + ' / ' + fchips(a.form5.away) : '') + '</span>'));
   g.appendChild(b3);
 
-  /* 4) xG vs 실득점 */
-  const b4 = el('div', 'box'); b4.appendChild(el('div', 'bt', 'xG vs 실득점 (거품 감별)'));
-  if (!a.xg || (!a.xg.home && !a.xg.away)) {
-    b4.appendChild(el('div', 'empty2', 'xG 미제공 — 공개 API에 이 대회 xG가 없습니다. 값을 지어내지 않고 비워 둡니다.'));
-  } else {
+  /* 4) xG vs 실득점 — 실제 값이 있을 때만 표시 */
+  const xh = a.xg && a.xg.home, xa = a.xg && a.xg.away;
+  const hasXg = (xh && (xh.xgf != null || xh.gf != null)) || (xa && (xa.xgf != null || xa.gf != null));
+  if (hasXg) {
+    const b4 = el('div', 'box'); b4.appendChild(el('div', 'bt', 'xG vs 실득점 (최근 5경기)'));
     [['home', '홈'], ['away', '원정']].forEach(([k, lab]) => {
-      const x = a.xg[k]; if (!x) return;
-      const gap = (x.gf || 0) - (x.xgf || 0);
+      const x = a.xg[k]; if (!x || x.xgf == null || x.gf == null) return;
+      const gap = x.gf - x.xgf;
       b4.appendChild(el('div', 'kv', '<span class="k">' + lab + ' 실득점 − xG</span><span class="v">' +
         (gap >= 0 ? '+' : '') + gap.toFixed(2) + ' ' + (gap >= 0.4 ? '🫧 거품주의' : gap <= -0.4 ? '🔥 득점폭발예고' : '') + '</span>'));
     });
+    g.appendChild(b4);
   }
-  g.appendChild(b4);
 
   /* 5) 동기부여 · 리그페이즈 위치 */
   const b5 = el('div', 'box'); b5.appendChild(el('div', 'bt', '동기부여 · 리그페이즈'));
@@ -1546,8 +1564,8 @@ function detailInner(m) {
   b5.appendChild(el('div', 'kv', '<span class="k">' + nm(m.away) + '</span><span class="v" style="font-family:var(--sans);font-size:10px">' + esc(a.motivation.away || '—') + '</span>'));
   g.appendChild(b5);
 
-  /* 6) 일정 피로도 · 결장 */
-  const b6 = el('div', 'box'); b6.appendChild(el('div', 'bt', '일정 · 결장'));
+  /* 6) 일정 피로도 */
+  const b6 = el('div', 'box'); b6.appendChild(el('div', 'bt', '최근 일정 · 휴식'));
   [['home', '홈'], ['away', '원정']].forEach(([k, lab]) => {
     const r = a.rest[k], lm = a.rest[k + 'Last'];
     const restTxt = r == null ? '—' : (r <= 3 ? r + '일 전 ⚠️ 연전' : r >= 12 ? r + '일 공백 🧊' : r + '일 휴식');
@@ -1555,8 +1573,18 @@ function detailInner(m) {
     if (lm) b6.appendChild(el('div', 'kv', '<span class="k" style="font-size:10px">└ ' + lm.date + ' ' + esc(shortName(lm.opp)) + ' ' +
       (lm.home ? '홈' : '원정') + '</span><span class="v" style="font-size:10px;color:' + (lm.res === 'W' ? 'var(--green)' : lm.res === 'L' ? 'var(--red)' : 'var(--muted)') + '">' + lm.score + ' ' + lm.res + '</span>'));
   });
-  b6.appendChild(el('div', 'abs', '<b>결장</b> 홈 ' + esc(a.absences.home) + '<br><b></b>원정 ' + esc(a.absences.away)));
   g.appendChild(b6);
+
+  /* 6-1) 부상 · 결장 의심 (공개 프리뷰 기준) */
+  const inj = (cm && cm.inj) || a.absences;
+  if (inj && (inj.home || inj.away)) {
+    const b6b = el('div', 'box bx-wide');
+    b6b.appendChild(el('div', 'bt', '🩹 부상 · 결장 의심'));
+    b6b.appendChild(el('div', 'ininj', '<span class="side h">' + nm(m.home) + '</span> ' + esc(inj.home || '—')));
+    b6b.appendChild(el('div', 'ininj', '<span class="side a" style="display:inline-block;margin-top:3px">' + nm(m.away) + '</span> ' + esc(inj.away || '—')));
+    b6b.appendChild(el('div', '', '<div style="font-size:9px;color:var(--faint);margin-top:4px">공개 프리뷰·부상자 리포트 기준 · 킥오프 1시간 전 공식 라인업에서 최종 확인</div>'));
+    g.appendChild(b6b);
+  }
 
   /* 7) 해외 배당 vs 베트맨 */
   const b7 = el('div', 'box bx-wide'); b7.appendChild(el('div', 'bt', '해외 배당(DraftKings) vs 베트맨 — 개장 → 현재'));
@@ -1634,7 +1662,7 @@ function detailInner(m) {
 
   g.appendChild(b8); g.appendChild(b9);
   inner.appendChild(g);
-  inner.appendChild(el('div', 'note', esc(a.src ? '출처: ' + a.src : '') + ' · ' + (a.rationale ? esc(a.rationale) : '')));
+  inner.appendChild(el('div', 'note', esc(a.src ? '출처: ' + a.src : '') + (cm && cm.src ? ' · 코멘터리: ' + esc(cm.src) : '') + (a.rationale ? ' · ' + esc(a.rationale) : '')));
 
   if (m.lineup) {
     const lu = el('div', 'box'); lu.style.marginTop = '8px';
