@@ -1489,7 +1489,7 @@ function detailInner(m) {
   const nm = (s) => esc(shortName(s));
 
   /* 1) 전력 평점 · 폼 */
-  const b1 = el('div', 'box'); b1.appendChild(el('div', 'bt', '전력 평점 · 최근 5경기'));
+  const b1 = el('div', 'box'); b1.appendChild(el('div', 'bt', '전력 평점 · 최근 5경기 (오른쪽이 최신)'));
   [['home', m.home], ['away', m.away]].forEach(([k, name]) => {
     b1.appendChild(el('div', 'formrow',
       '<span class="tn">' + nm(name) + '</span>' +
