@@ -855,7 +855,7 @@ function syncClosedState() {
   closedSeen = n;
   const cut = pruneClosedSel(true);
   renderBoard();
-  if (cut) toast('마감된 경기 ' + cut + '개를 목록·체크리스트에서 뺐어요');
+  if (cut) toast('마감된 픽 ' + cut + '개를 목록·체크리스트에서 뺐어요');
 }
 function deadlineDate() {
   if (!DATA || !DATA.deadline) return null;
