@@ -3,7 +3,7 @@
   "game": "프로토 승부식",
   "title": "프로토 축구 보드",
   "deadline": "2026-12-10 23:00",
-  "updated": "2026-12-10 09:15 KST",
+  "updated": "2026-12-10 09:10 KST",
   "source": "betman.co.kr 실시간 배당 (2026-12-09 18:09)",
   "soccerCount": 67,
   "combos": [
@@ -6503,7 +6503,7 @@
   ],
   "nextRound": null,
   "resultsNote": "적중 결과가 확정되면 data.json의 각 경기 score/actualResult가 채워지고, 저장한 슬립은 자동 채점됩니다.",
-  "updatedAt": "2026-12-10 09:15 KST",
+  "updatedAt": "2026-12-10 09:10 KST",
   "closedCount": 29,
   "kickoffUpdated": "2026-12-09 18:33 KST"
 }
