@@ -330,11 +330,20 @@
   .dtab .up { color: var(--green); }
   .dtab .dn { color: var(--red); }
   .bx-wide { grid-column: 1 / -1; }
+  .tscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
   .minibar { display: inline-flex; align-items: center; gap: 4px; font-family: var(--mono); font-size: 9.5px; }
   .minibar i { width: 44px; height: 4px; background: var(--line-soft); border-radius: 2px; display: block; overflow: hidden; }
   .minibar i u { display: block; height: 100%; background: var(--orange); }
   .minibar.blue i u { background: var(--blue); }
   .empty2 { font-size: 10px; color: var(--faint); line-height: 1.45; }
+  @media (max-width: 430px) {
+    .dtab { font-size: 9.5px; }
+    .dtab th { font-size: 7.5px; letter-spacing: -0.02em; }
+    .dtab td, .dtab th { padding: 2px 2px; }
+    .astrip { grid-template-columns: 28px 54px minmax(0,1fr); }
+    .afm .fch { width: 13px; height: 13px; font-size: 7.5px; }
+    .arat { font-size: 9.5px; }
+  }
 
   /* ───── single-run virtual match ───── */
   .onerun .btn.big { width: 100%; padding: 12px; font-size: 13px; margin-top: 10px; border-radius: 10px; }
@@ -1561,21 +1570,26 @@ function detailInner(m) {
       if (Math.abs(d) < 0.015) return '<span style="color:var(--faint)">–</span>';
       return d > 0 ? '<span class="up">▼' + Math.abs(d * 100).toFixed(0) + '%</span>' : '<span class="dn">▲' + Math.abs(d * 100).toFixed(0) + '%</span>';
     };
-    let html = '<table class="dtab"><tr><th>픽</th><th>개장</th><th>현재</th><th>베트맨</th><th>해외–베트맨</th><th>마진제거 해외</th><th>이동</th></tr>';
+    let html = '<div class="tscroll"><table class="dtab"><tr><th>픽</th><th>개장→현재</th><th>베트맨</th><th>해외/베트맨</th><th>차이</th></tr>';
     [['h', '홈 승', m.odds.mo.h], ['d', '무', m.odds.mo.d], ['a', '원정 승', m.odds.mo.a]].forEach(([k, lab, bmo]) => {
-      const mfD = (oc.dkMf[k] * 100).toFixed(1), mfB = (oc.bmMf[k] * 100).toFixed(1);
+      const op = oc['open' + k.toUpperCase()];
+      const mv = (op == null || oc[k] == null) ? '' : (() => {
+        const dd = (oc[k] - op) / op;
+        if (Math.abs(dd) < 0.015) return '';
+        return dd > 0 ? ' <span class="up">▼' + Math.abs(dd * 100).toFixed(0) + '%</span>'
+                      : ' <span class="dn">▲' + Math.abs(dd * 100).toFixed(0) + '%</span>';
+      })();
       const dMf = (oc.dkMf[k] - oc.bmMf[k]) * 100;
       const hl = a.conf && ((a.conf.mk === 'mo' && a.conf.pick === (k === 'h' ? '승' : k === 'd' ? '무' : '패')));
       html += '<tr class="' + (hl ? 'hl' : '') + '"><td>' + lab + '</td>' +
-        '<td>' + (oc['open' + k.toUpperCase()] != null ? odd(oc['open' + k.toUpperCase()]) : '—') + '</td>' +
-        '<td>' + odd(oc[k]) + '</td><td>' + odd(bmo) + '</td>' +
-        '<td class="' + (dMf >= 2 ? 'up' : dMf <= -2 ? 'dn' : '') + '">' + (dMf >= 0 ? '+' : '') + dMf.toFixed(1) + '%p</td>' +
-        '<td>' + mfD + '% <span style="color:var(--faint)">(' + mfB + '%)</span></td>' +
-        '<td>' + mov(oc['open' + k.toUpperCase()], oc[k]) + '</td></tr>';
+        '<td>' + (op != null ? odd(op) : '—') + '→' + odd(oc[k]) + mv + '</td>' +
+        '<td>' + odd(bmo) + '</td>' +
+        '<td>' + (oc.dkMf[k] * 100).toFixed(1) + '%<span style="color:var(--faint)"> / ' + (oc.bmMf[k] * 100).toFixed(1) + '%</span></td>' +
+        '<td class="' + (dMf >= 2 ? 'up' : dMf <= -2 ? 'dn' : '') + '">' + (dMf >= 0 ? '+' : '') + dMf.toFixed(1) + 'p</td></tr>';
     });
-    html += '</table>';
+    html += '</table></div>';
     b7.appendChild(el('div', '', html));
-    b7.appendChild(el('div', '', '<div style="font-size:9px;color:var(--faint);margin-top:4px">▼ = 해외 배당 하락(자금 유입) · 해외–베트맨 = 마진을 뺀 확률 차이(+면 베트맨이 그 픽을 더 싸게 봄) · 마진 해외 ' +
+    b7.appendChild(el('div', '', '<div style="font-size:9px;color:var(--faint);margin-top:4px">▼ = 해외 배당 하락(자금 유입) · 해외/베트맨 = 마진을 뺀 확률 · 차이 = 해외−베트맨(+면 베트맨이 그 픽을 싸게 봄) · 마진 해외 ' +
       oc.dkMargin + '% / 베트맨 ' + oc.bmMargin + '% · U/O ' + (oc.line != null ? oc.line : '—') + ' 기준' +
       (oc.over != null ? ' 오버 ' + odd(oc.over) + ' / 언더 ' + odd(oc.under) : '') + '</div>'));
   }
