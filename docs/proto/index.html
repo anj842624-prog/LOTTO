@@ -1520,7 +1520,7 @@ function detailInner(m) {
   g.appendChild(b1);
 
   /* 2) 홈/원정 분리 성적 */
-  const b2 = el('div', 'box'); b2.appendChild(el('div', 'bt', '홈 / 원정 분리 성적'));
+  const b2 = el('div', 'box'); b2.appendChild(el('div', 'bt', '홈 / 원정 분리 성적 (시즌 누적)'));
   const sp = (side, title) => {
     const s = a.splits[side];
     if (!s || !s.n) return '<div class="kv"><span class="k">' + title + '</span><span class="v">기록 없음</span></div>';
