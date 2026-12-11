@@ -401,6 +401,64 @@
   .empty .em{display:block;font-size:26px;margin-bottom:6px;opacity:.75}
   .empty p{margin:0;font-size:12.5px;line-height:1.6}
 
+  /* ---------- 🔮 오늘의 금전운 · 행운수 ---------- */
+  .fortune{
+    position:relative;overflow:hidden;margin:0 0 10px;padding:12px 14px 11px;border-radius:16px;
+    background:linear-gradient(158deg,var(--brand-soft),var(--surface) 62%);
+    border:1px solid var(--brand-line);box-shadow:var(--shadow);
+  }
+  .fortune::after{
+    content:"";position:absolute;right:-30px;top:-34px;width:104px;height:104px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(234,179,8,.28),rgba(234,179,8,0) 66%);
+  }
+  .fc-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .fc-tag{font-size:11.5px;font-weight:800;letter-spacing:-.03em;color:var(--brand-ink)}
+  .fc-date{font-family:var(--mono);font-size:10px;color:var(--muted);letter-spacing:.02em}
+  .fc-main{display:flex;align-items:center;gap:12px;margin-top:9px}
+  .fc-coin{
+    position:relative;flex:0 0 auto;width:56px;height:56px;border-radius:50%;
+    background:conic-gradient(var(--brand) calc(var(--p,0) * 1%),var(--line2) 0);
+    display:flex;align-items:center;justify-content:center;
+    box-shadow:0 3px 10px -6px rgba(180,130,0,.85);
+  }
+  .fc-coin::before{content:"";position:absolute;inset:4px;border-radius:50%;background:var(--surface)}
+  .fc-coin span{position:relative;display:flex;align-items:baseline;gap:1px}
+  .fc-coin b{font-family:var(--mono);font-size:19px;font-weight:800;letter-spacing:-.06em;line-height:1}
+  .fc-coin small{font-size:8.5px;font-weight:700;color:var(--muted)}
+  .fc-body{flex:1;min-width:0}
+  .fc-stars{font-size:11px;letter-spacing:1.5px;line-height:1;color:var(--brand)}
+  .fc-stars .off{color:var(--line)}
+  .fc-line{margin:5px 0 0;font-size:12.5px;font-weight:600;line-height:1.5;letter-spacing:-.02em;color:var(--ink)}
+  .fc-lucky{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-top:10px;padding-top:9px;border-top:1px dashed var(--brand-line)}
+  .fc-k{font-family:var(--mono);font-size:9.5px;font-weight:800;letter-spacing:.04em;color:var(--brand-ink)}
+  .fc-balls{display:flex;gap:5px}
+  .fc-fix{
+    margin-left:auto;border:1px solid rgba(22,163,74,.42);background:rgba(22,163,74,.11);color:var(--ok);
+    font-size:11.5px;font-weight:800;padding:6px 10px;border-radius:99px;cursor:pointer;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;transition:transform .1s ease, background .15s ease;
+  }
+  .fc-fix:active{transform:translateY(1px)}
+  .fc-fix.done{background:transparent;border-color:var(--line);color:var(--muted);cursor:default}
+  .fc-meta{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+  .fc-chip{
+    display:inline-flex;align-items:center;gap:4px;padding:4px 7px;border-radius:8px;
+    background:var(--surface);border:1px solid var(--line2);font-size:10.5px;font-weight:600;color:var(--ink2);
+  }
+  .fc-chip b{font-weight:800;color:var(--ink)}
+  .fc-dot{width:9px;height:9px;border-radius:50%;background:var(--c,#ddd);border:1px solid rgba(0,0,0,.16);flex:0 0 auto}
+  .fc-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:8px}
+  .fc-zodiac{font-family:var(--mono);font-size:9.5px;color:var(--muted);min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .fc-birth-btn{
+    flex:0 0 auto;border:0;background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;
+    padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;-webkit-tap-highlight-color:transparent;
+  }
+  .fc-birth{display:flex;align-items:center;gap:6px;margin-top:9px}
+  .fc-birth input{
+    flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:9px;padding:7px 8px;font-family:var(--mono);font-size:12px;
+  }
+  .fc-birth .btn{padding:7px 10px;font-size:11.5px;border-radius:9px;flex:0 0 auto}
+
   /* ---------- 전략 모드 ---------- */
   .mode-seg{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:9px}
   .mode-seg button{
@@ -689,6 +747,35 @@
       <div class="sec-h">
         <h2>🏆 AI 추천 센터</h2>
         <span class="hint">10,000 SIM</span>
+      </div>
+
+      <div class="fortune" id="fortuneCard">
+        <div class="fc-head">
+          <span class="fc-tag">🔮 오늘의 금전운 · 행운수</span>
+          <span class="fc-date" id="fDate">—</span>
+        </div>
+        <div class="fc-main">
+          <div class="fc-coin" id="fCoin" style="--p:0"><span><b id="fScore">—</b><small>점</small></span></div>
+          <div class="fc-body">
+            <div class="fc-stars" id="fStars">—</div>
+            <p class="fc-line" id="fLine">오늘의 흐름을 읽는 중…</p>
+          </div>
+        </div>
+        <div class="fc-lucky">
+          <span class="fc-k">행운수</span>
+          <span class="fc-balls" id="fNums"></span>
+          <button class="fc-fix" id="fFix" type="button">✨ 고정수로 넣기</button>
+        </div>
+        <div class="fc-meta" id="fMeta"></div>
+        <div class="fc-foot">
+          <span class="fc-zodiac" id="fZodiac">—</span>
+          <button class="fc-birth-btn" id="fBirthBtn" type="button">생일 변경</button>
+        </div>
+        <div class="fc-birth" id="fBirthBox" hidden>
+          <input type="date" id="fBirthInput" min="1900-01-01" max="2100-12-31" aria-label="생년월일" />
+          <button class="btn btn-sm" id="fBirthSave" type="button">적용</button>
+          <button class="btn btn-sm" id="fBirthReset" type="button">기본값</button>
+        </div>
       </div>
 
       <div class="card">
@@ -1909,6 +1996,7 @@
       tg.innerHTML = '<span class="ft-l">🔒 고정수 · 🚫 제외수 직접 지정' + badge + '</span><span class="caret">▼</span>';
       tg.classList.toggle("open", !$("#filterPanel").hidden);
     }
+    if (FORTUNE) updateFixBtn();
   }
 
   function toggleFilter(force){
@@ -1922,6 +2010,211 @@
       tg.classList.toggle("open", open);
     }
     if (open) syncFilter();
+  }
+
+  /* ===================== 🔮 오늘의 금전운 · 행운수 ===================== */
+  /* KST 날짜 + 생년월일로 결정적(deterministic) 시드를 만들어, 같은 날에는 항상 같은 운세가 나오고
+     자정이 지나면 새로 바뀝니다. 서버·API 없이 수 KB의 순수 JS입니다. */
+  var K_BIRTH = "lotto_birth";
+  var BIRTH_DEFAULT = "1992-05-18";
+  var FORTUNE = null;
+
+  var FC_ZODIAC = ["쥐", "소", "호랑이", "토끼", "용", "뱀", "말", "양", "원숭이", "닭", "개", "돼지"];
+  var FC_COLORS = [
+    { name: "금빛", hex: "#e3a805" }, { name: "연둣빛", hex: "#7cc36a" }, { name: "하늘빛", hex: "#7cb8e8" },
+    { name: "살구빛", hex: "#f0a882" }, { name: "보랏빛", hex: "#a992e0" }, { name: "먹빛", hex: "#3b4250" },
+    { name: "산호빛", hex: "#ef8f9a" }, { name: "청록빛", hex: "#63c3bb" }, { name: "밀빛", hex: "#e6c98a" },
+    { name: "흰빛", hex: "#f4f1e8" }, { name: "은빛", hex: "#c8ced8" }, { name: "자주빛", hex: "#a8496b" }
+  ];
+  var FC_DIRS = ["동쪽", "서쪽", "남쪽", "북쪽", "동남쪽", "남서쪽", "동북쪽", "서북쪽"];
+  var FC_TIMES = ["오전 7~9시", "오전 9~11시", "오전 11시~오후 1시", "오후 1~3시", "오후 3~5시", "오후 5~7시", "저녁 7~9시"];
+  var FC_LINES = {
+    high: [
+      "손끝이 가는 대로 골라도 좋아요. 욕심만 조금 덜어내면 충분한 하루예요.",
+      "작은 행운이 먼저 찾아오는 날. 큰 결정보다 가벼운 시도가 잘 맞아요.",
+      "숫자가 유난히 잘 붙는 날이에요. 평소 고르던 조합에 살짝 힘을 실어 보세요.",
+      "기분 좋은 소식이 먼저 들릴 수 있어요. 들어온 돈은 조금만 써 보세요.",
+      "운의 흐름이 부드러운 하루. 서두르지 않아도 원하는 쪽으로 기웁니다.",
+      "한 번의 용기가 좋은 결과로 이어져요. 고른 숫자를 믿어 보세요."
+    ],
+    mid: [
+      "무난하게 흘러가는 하루예요. 지키는 쪽이 조금 더 남는 날이에요.",
+      "큰 변화보다 작은 정리가 잘 맞는 날. 가벼운 마음으로 골라 보세요.",
+      "반쯤은 운, 반쯤은 습관. 평소 쓰던 번호가 오늘은 더 잘 맞아요.",
+      "조용하지만 나쁘지 않은 흐름이에요. 한 게임 정도의 여유가 딱 좋아요.",
+      "마음이 편해야 숫자도 잘 붙어요. 서두르지 말고 천천히 가요."
+    ],
+    low: [
+      "오늘은 아끼는 쪽이 이득이에요. 지출은 한 번 더 생각해 보세요.",
+      "욕심을 덜어내면 오히려 편안한 하루. 작게 즐기는 게 좋아요.",
+      "운이 잠깐 쉬어 가는 날이에요. 무리한 베팅보다 가벼운 관망이 어울려요.",
+      "크게 기대하지 않으면 반전이 찾아와요. 즐기는 마음이 제일이에요.",
+      "지갑은 조금 닫아 두고, 마음은 조금 열어 두는 날이에요."
+    ]
+  };
+
+  function kstToday(){
+    var d = new Date(Date.now() + 9 * 3600 * 1000);
+    var mo = d.getUTCMonth() + 1, da = d.getUTCDate();
+    return {
+      key: d.getUTCFullYear() + "-" + pad2(mo) + "-" + pad2(da),
+      md: mo + "." + pad2(da),
+      wd: "일월화수목금토".charAt(d.getUTCDay())
+    };
+  }
+  function hashStr(s){
+    var h = 2166136261, i;
+    for (i = 0; i < s.length; i++){ h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); }
+    return h >>> 0;
+  }
+  function rngFrom(seed){
+    var a = seed >>> 0;
+    return function(){
+      a = (a + 0x6D2B79F5) >>> 0;
+      var t = a;
+      t = Math.imul(t ^ (t >>> 15), t | 1);
+      t ^= t + Math.imul(t ^ (t >>> 7), t | 61);
+      return ((t ^ (t >>> 14)) >>> 0) / 4294967296;
+    };
+  }
+  function starSign(m, d){
+    var cuts = [[1,20,"물병자리"],[2,19,"물고기자리"],[3,21,"양자리"],[4,20,"황소자리"],[5,21,"쌍둥이자리"],[6,22,"게자리"],[7,23,"사자자리"],[8,23,"처녀자리"],[9,23,"천칭자리"],[10,23,"전갈자리"],[11,23,"사수자리"],[12,22,"염소자리"]];
+    for (var i = cuts.length - 1; i >= 0; i--){
+      if (m > cuts[i][0] || (m === cuts[i][0] && d >= cuts[i][1])) return cuts[i][2];
+    }
+    return "염소자리";
+  }
+  function birthInfo(birth){
+    var m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(String(birth || ""));
+    if (!m) return null;
+    var y = parseInt(m[1], 10), mo = parseInt(m[2], 10), da = parseInt(m[3], 10);
+    if (!(y >= 1900 && y <= 2100 && mo >= 1 && mo <= 12 && da >= 1 && da <= 31)) return null;
+    return { y: y, m: mo, d: da, zodiac: FC_ZODIAC[((y - 4) % 12 + 12) % 12], star: starSign(mo, da) };
+  }
+
+  function computeFortune(){
+    var birth = readJSON(K_BIRTH, BIRTH_DEFAULT);
+    var bio = birthInfo(birth);
+    if (!bio){ birth = BIRTH_DEFAULT; bio = birthInfo(birth); }
+    var today = kstToday();
+    var rnd = rngFrom(hashStr("lucky|" + birth + "|" + today.key));
+
+    var score = 52 + Math.floor(rnd() * 46);            /* 52 ~ 97 */
+    var color = FC_COLORS[Math.floor(rnd() * FC_COLORS.length)];
+    var dir = FC_DIRS[Math.floor(rnd() * FC_DIRS.length)];
+    var time = FC_TIMES[Math.floor(rnd() * FC_TIMES.length)];
+    var pool = [], nums = [], i;
+    for (i = 1; i <= 45; i++) pool.push(i);
+    for (i = 0; i < 2; i++) nums.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    nums.sort(function(a, b){ return a - b; });
+
+    var tier = score >= 85 ? "high" : (score >= 65 ? "mid" : "low");
+    var lines = FC_LINES[tier];
+    var line = lines[Math.floor(rnd() * lines.length)];
+
+    return { birth: birth, bio: bio, date: today, score: score, color: color, dir: dir, time: time, nums: nums, line: line };
+  }
+
+  function renderFortune(){
+    FORTUNE = computeFortune();
+    var f = FORTUNE;
+    var score = document.getElementById("fScore");
+    if (!score) return;
+    document.getElementById("fDate").textContent = f.date.md + " (" + f.date.wd + ")";
+    score.textContent = f.score;
+    document.getElementById("fCoin").style.setProperty("--p", f.score);
+    var half = Math.max(1, Math.round(f.score / 20)), stars = "";
+    for (var i = 0; i < 5; i++) stars += i < half ? "★" : '<span class="off">★</span>';
+    document.getElementById("fStars").innerHTML = stars;
+    document.getElementById("fLine").textContent = f.line;
+    document.getElementById("fNums").innerHTML = f.nums.map(function(n){ return ball(n, 30); }).join("");
+    document.getElementById("fMeta").innerHTML =
+      '<span class="fc-chip"><i class="fc-dot" style="--c:' + f.color.hex + '"></i>행운색 <b>' + f.color.name + '</b></span>' +
+      '<span class="fc-chip">방향 <b>' + f.dir + '</b></span>' +
+      '<span class="fc-chip">시간 <b>' + f.time + '</b></span>';
+    document.getElementById("fZodiac").textContent = f.bio.zodiac + "띠 · " + f.bio.star + " · " + f.birth.replace(/-/g, ".");
+    var input = document.getElementById("fBirthInput");
+    if (input) input.value = f.birth;
+    updateFixBtn();
+  }
+
+  function updateFixBtn(){
+    var btn = document.getElementById("fFix");
+    if (!btn || !FORTUNE) return;
+    var all = FORTUNE.nums.every(function(n){ return FIXED.indexOf(n) >= 0; });
+    btn.classList.toggle("done", all);
+    btn.textContent = all ? "✓ 고정수에 있음" : "✨ 고정수로 넣기";
+    btn.disabled = all;
+  }
+
+  function applyLuckyNumbers(){
+    if (!FORTUNE) return;
+    var want = FORTUNE.nums.slice();
+    var todo = want.filter(function(n){ return FIXED.indexOf(n) < 0; });
+    if (!todo.length){ toast("행운수 " + want.map(pad2).join("·") + ", 이미 고정수에 있어요"); return; }
+    var room = 4 - FIXED.length;
+    if (room <= 0){
+      toggleFilter(true);
+      toast("고정수가 이미 4개예요 — 하나를 빼고 다시 눌러 주세요");
+      return;
+    }
+    var put = todo.slice(0, room), left = todo.slice(room), i, k;
+    for (i = 0; i < put.length; i++){
+      k = EXCL.indexOf(put[i]);
+      if (k >= 0) EXCL.splice(k, 1);
+      FIXED.push(put[i]);
+    }
+    FIXED.sort(function(a, b){ return a - b; });
+    saveFixed(); saveExcl();
+    toggleFilter(true);
+    syncFilter();
+    renderExcluded();
+    if (left.length){
+      toast("행운수 " + put.map(pad2).join("·") + "만 넣었어요 — 고정수는 최대 4개예요");
+    } else {
+      toast("행운수 " + put.map(pad2).join("·") + ", 고정수에 넣었어요 (고정 " + FIXED.length + "/4)");
+    }
+  }
+
+  function setBirth(v){
+    if (!birthInfo(v)){ toast("생년월일을 YYYY-MM-DD 형식으로 넣어 주세요"); return; }
+    writeJSON(K_BIRTH, v);
+    var box = document.getElementById("fBirthBox");
+    if (box) box.hidden = true;
+    renderFortune();
+    syncFilter();
+    toast(v === BIRTH_DEFAULT ? "기본 생일로 되돌렸어요" : "생일을 " + v.replace(/-/g, ".") + "로 바꿨어요");
+  }
+
+  function bootFortune(){
+    renderFortune();
+    var fix = document.getElementById("fFix");
+    if (fix) fix.addEventListener("click", applyLuckyNumbers);
+    var btn = document.getElementById("fBirthBtn");
+    var box = document.getElementById("fBirthBox");
+    if (btn && box){
+      btn.addEventListener("click", function(){
+        box.hidden = !box.hidden;
+        btn.textContent = box.hidden ? "생일 변경" : "생일 닫기";
+        if (!box.hidden){
+          var input = document.getElementById("fBirthInput");
+          if (input){ input.value = FORTUNE ? FORTUNE.birth : BIRTH_DEFAULT; try { input.focus(); } catch(e){} }
+        }
+      });
+    }
+    var save = document.getElementById("fBirthSave");
+    if (save) save.addEventListener("click", function(){
+      var input = document.getElementById("fBirthInput");
+      var v = input ? input.value : "";
+      if (!v){ toast("날짜를 선택해 주세요"); return; }
+      btn.textContent = "생일 변경";
+      setBirth(v);
+    });
+    var reset = document.getElementById("fBirthReset");
+    if (reset) reset.addEventListener("click", function(){
+      if (btn) btn.textContent = "생일 변경";
+      setBirth(BIRTH_DEFAULT);
+    });
   }
 
   /* ===================== 역대 전체 회차 백테스트 ===================== */
@@ -2337,6 +2630,7 @@
     buildPicker();
     syncPicker();
     buildNumpad();
+    bootFortune();
     syncFilter();
 
     $$(".tab").forEach(function(t){
@@ -2498,7 +2792,11 @@
     backtestCombo: backtestCombo,
     ensureAllDraws: ensureAllDraws,
     get DATA(){ return DATA; },
-    get selection(){ return { mode: MODE, fixed: FIXED.slice(), excluded: EXCL.slice() }; }
+    get selection(){ return { mode: MODE, fixed: FIXED.slice(), excluded: EXCL.slice() }; },
+    get fortune(){ return FORTUNE; },
+    computeFortune: computeFortune,
+    applyLuckyNumbers: applyLuckyNumbers,
+    setBirth: setBirth
   };
 })();
 </script>
