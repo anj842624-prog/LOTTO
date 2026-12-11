@@ -242,6 +242,10 @@ def build(csv_path=CSV_PATH, dates=None):
             "bonus": d["bonus"],
         }
 
+    # 역대 전체 회차 압축 배열: 1회~최신회차 [n1,n2,n3,n4,n5,n6,bonus]
+    # 페이지 용량(api/load 64KB 한도)을 지키려고 회차·날짜 없이 번호만 담는다. 회차 = allDrawsFrom + index
+    all_draws = [[*d["numbers"], d["bonus"]] for d in draws]
+
     data = {
         "generatedAt": datetime.now().strftime("%Y-%m-%d %H:%M"),
         "totalDraws": total,
@@ -255,6 +259,8 @@ def build(csv_path=CSV_PATH, dates=None):
         "recent30": [pack(d) for d in reversed(tail30)],
         "health45": health45,
         "pattern45": pattern45,
+        "allDraws": all_draws,
+        "allDrawsFrom": draws[0]["round"] if draws else 1,
     }
     return data
 
