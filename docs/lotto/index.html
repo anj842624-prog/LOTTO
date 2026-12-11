@@ -8,6 +8,7 @@
 <title>로또 AI 보드</title>
 <style>
   *{box-sizing:border-box}
+  [hidden]{display:none!important}
   :root{
     color-scheme: light;
     --sans: "Pretendard", -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", "맑은 고딕", system-ui, sans-serif;
@@ -220,6 +221,7 @@
   .p-meta{display:flex;justify-content:space-between;margin-top:5px;font-family:var(--mono);font-size:10px;color:var(--muted)}
 
   .results{display:grid;gap:10px;margin-top:12px}
+  .results > .sim-applied,.results > .tool-row,.results > #simBtOut{grid-column:1/-1}
   .combo{
     position:relative;background:var(--surface);border:1px solid var(--line);border-radius:15px;
     padding:12px 13px 13px;box-shadow:var(--shadow);overflow:hidden;
@@ -731,8 +733,8 @@
 
       <div id="mineBase"></div>
       <div class="tool-row" id="mineTools">
-        <button class="btn btn-sm" id="mineOmr" type="button">🖨 OMR 용지로 보기</button>
-        <button class="btn btn-sm" id="mineBt" type="button">🎞 전체 역대 백테스트</button>
+        <button class="btn btn-sm" id="mineOmr" type="button">📝 OMR 용지로 보기</button>
+        <button class="btn btn-sm" id="mineBt" type="button">🎬 전체 역대 백테스트</button>
         <button class="btn btn-sm" id="mineBudget" type="button">💸 예산 보드에 기록</button>
       </div>
       <div id="mineBtOut"></div>
@@ -746,7 +748,7 @@
 <div class="sheet-mask" id="sheetMask" hidden>
   <section class="sheet" id="omrSheet" hidden aria-label="OMR 마킹 용지">
     <div class="sheet-head">
-      <h3 id="omrTitle">🖨 OMR 마킹 용지</h3>
+      <h3 id="omrTitle">📝 OMR 마킹 용지</h3>
       <button class="sheet-close" type="button" data-close="1" aria-label="닫기">✕</button>
     </div>
     <div class="omr-paper" id="omrPaper"></div>
@@ -960,10 +962,15 @@
 
     var screened = evaluated;
     if (mode === "solo"){
-      /* 독식형: 고번호(32~45) 3개 이상을 기본으로 깔고 독식 지수로 추린다.
-         고정수 때문에 조건을 못 채우면 전체 후보로 되돌아간다. */
-      var strong = evaluated.filter(function(e){ return highCount(e.numbers) >= 3; });
-      if (strong.length >= 100) screened = strong;
+      /* 독식형: 고번호(32~45) 3개 이상 + 품질 60점 이상을 기본으로 깔고 독식 지수로 추린다.
+         고정수 때문에 조건을 다 못 채우면 단계적으로 완화한다. */
+      var strong = evaluated.filter(function(e){ return highCount(e.numbers) >= 3 && e.quality >= 60; });
+      if (strong.length >= 100){
+        screened = strong;
+      } else {
+        var highOnly = evaluated.filter(function(e){ return highCount(e.numbers) >= 3; });
+        if (highOnly.length >= 100) screened = highOnly;
+      }
     }
     var hundred = screened.slice().sort(mode === "solo" ? byMonopoly : byQuality).slice(0,100);
     var ranked = hundred.slice().sort(mode === "solo" ? byMonopoly : byQuality);
@@ -1249,15 +1256,15 @@
     var nums5 = top.map(function(t){ return t.numbers; });
     var tools = document.createElement("div");
     tools.className = "tool-row";
-    tools.innerHTML = '<button class="btn btn-sm" id="simOmr" type="button">🖨 5게임 OMR 용지</button>' +
-      '<button class="btn btn-sm" id="simBtAll" type="button">🎞 5게임 역대 백테스트</button>' +
+    tools.innerHTML = '<button class="btn btn-sm" id="simOmr" type="button">📝 5게임 OMR 용지</button>' +
+      '<button class="btn btn-sm" id="simBtAll" type="button">🎬 5게임 역대 백테스트</button>' +
       '<button class="btn btn-sm" id="simBudget" type="button">💸 예산 보드에 기록</button>';
     host.appendChild(tools);
     var out = document.createElement("div");
     out.id = "simBtOut";
     host.appendChild(out);
 
-    $("#simOmr").addEventListener("click", function(){ openOMR(nums5, "🖨 AI 추천 5게임 OMR"); });
+    $("#simOmr").addEventListener("click", function(){ openOMR(nums5, "📝 AI 추천 5게임 OMR"); });
     $("#simBudget").addEventListener("click", function(){ openBudget(nums5); });
     $("#simBtAll").addEventListener("click", function(){
       var btn = $("#simBtAll");
@@ -1270,11 +1277,11 @@
           return backtestHTML(backtestCombo(t.numbers), (i + 1) + "번 추천 조합");
         }).join("");
         btn.disabled = false;
-        btn.textContent = "🎞 5게임 역대 백테스트";
+        btn.textContent = "🎬 5게임 역대 백테스트";
       }).catch(function(){
         out.innerHTML = '<div class="bt"><p class="bt-note">역대 회차 데이터를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.</p></div>';
         btn.disabled = false;
-        btn.textContent = "🎞 5게임 역대 백테스트";
+        btn.textContent = "🎬 5게임 역대 백테스트";
       });
     });
 
@@ -1426,12 +1433,12 @@
     if (!host) return;
     if (picked.length !== 6){ host.innerHTML = ""; return; }
     host.innerHTML = '<div class="tool-row">' +
-        '<button class="btn btn-sm" id="pickOmr" type="button">🖨 OMR로 보기</button>' +
-        '<button class="btn btn-sm" id="pickBt" type="button">🎞 역대 백테스트</button>' +
+        '<button class="btn btn-sm" id="pickOmr" type="button">📝 OMR로 보기</button>' +
+        '<button class="btn btn-sm" id="pickBt" type="button">🎬 역대 백테스트</button>' +
         '<button class="btn btn-sm" id="pickBudget" type="button">💸 예산 기록</button>' +
       '</div><div id="pickBtOut"></div>';
     var nums = picked.slice();
-    $("#pickOmr").addEventListener("click", function(){ openOMR([nums], "🖨 내 번호 OMR"); });
+    $("#pickOmr").addEventListener("click", function(){ openOMR([nums], "📝 내 번호 OMR"); });
     $("#pickBudget").addEventListener("click", function(){ openBudget([nums]); });
     $("#pickBt").addEventListener("click", function(){
       runBacktestInto($("#pickBtOut"), nums, "내 번호 역대 백테스트", $("#pickBt"));
@@ -1585,7 +1592,7 @@
         '<div class="sv-foot">' +
           '<span class="sv-hit">일치 <b>' + matches + '</b></span>' +
           '<div class="sv-acts">' +
-            '<button class="sv-bt" type="button" data-bt="' + esc(c.id) + '">🎞 백테스트</button>' +
+            '<button class="sv-bt" type="button" data-bt="' + esc(c.id) + '">🎬 백테스트</button>' +
             '<button class="del" type="button" data-id="' + esc(c.id) + '">삭제</button>' +
           '</div>' +
         '</div>' +
@@ -1883,7 +1890,7 @@
       return '<span class="bt-win"><b>' + w.round + '회</b> ' + w.rank + '등</span>';
     }).join("");
     return '<div class="bt">' +
-      '<div class="bt-head"><span class="t">🎞 ' + esc(label || "역대 백테스트") + '</span>' +
+      '<div class="bt-head"><span class="t">🎬 ' + esc(label || "역대 백테스트") + '</span>' +
         '<span class="s">' + bt.rounds.toLocaleString("ko-KR") + '회 대조</span></div>' +
       '<div class="bt-ranks">' + ranks + '</div>' +
       '<div class="bt-sum"><span>최고 <b>' + (bt.best ? bt.best + "등" : "낙첨") + '</b></span>' +
@@ -1902,10 +1909,10 @@
     host.innerHTML = '<div class="bt"><p class="bt-note">역대 전 회차 데이터를 불러오는 중…</p></div>';
     ensureAllDraws().then(function(){
       host.innerHTML = backtestHTML(backtestCombo(numbers), label);
-      if (btn){ btn.disabled = false; btn.textContent = oldLabel || "🎞 역대 백테스트"; }
+      if (btn){ btn.disabled = false; btn.textContent = oldLabel || "🎬 역대 백테스트"; }
     }).catch(function(){
       host.innerHTML = '<div class="bt"><p class="bt-note">역대 회차 데이터를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.</p></div>';
-      if (btn){ btn.disabled = false; btn.textContent = oldLabel || "🎞 역대 백테스트"; }
+      if (btn){ btn.disabled = false; btn.textContent = oldLabel || "🎬 역대 백테스트"; }
     });
   }
 
@@ -1943,7 +1950,7 @@
       }
       return '<div class="omr-game"><span class="omr-tag">' + letters.charAt(idx) + '</span><div class="omr-grid">' + bubs + '</div></div>';
     }).join("");
-    $("#omrTitle").textContent = title || "🖨 OMR 마킹 용지";
+    $("#omrTitle").textContent = title || "📝 OMR 마킹 용지";
     $("#omrPaper").innerHTML =
       '<div class="omr-cap"><div><div class="t1">로또 6/45</div><div class="t2">수동 마킹 용지 · MANUAL</div></div>' +
         '<div class="t2">제 ' + next + '회</div></div>' + rows;
@@ -2102,7 +2109,7 @@
     $("#mineOmr").addEventListener("click", function(){
       var saved = readSaved().slice(0,5).map(function(c){ return c.numbers; });
       if (!saved.length){ toast("저장한 조합이 없어요"); return; }
-      openOMR(saved, "🖨 내 조합 OMR (최대 5게임)");
+      openOMR(saved, "📝 내 조합 OMR (최대 5게임)");
     });
     $("#mineBt").addEventListener("click", function(){
       var arr = readSaved();
@@ -2118,11 +2125,11 @@
           return backtestHTML(backtestCombo(c.numbers), "#" + pad2(i + 1) + " 내 조합");
         }).join("");
         btn.disabled = false;
-        btn.textContent = "🎞 전체 역대 백테스트";
+        btn.textContent = "🎬 전체 역대 백테스트";
       }).catch(function(){
         out.innerHTML = '<div class="bt"><p class="bt-note">역대 회차 데이터를 불러오지 못했어요. 잠시 뒤 다시 눌러 주세요.</p></div>';
         btn.disabled = false;
-        btn.textContent = "🎞 전체 역대 백테스트";
+        btn.textContent = "🎬 전체 역대 백테스트";
       });
     });
     $("#mineBudget").addEventListener("click", function(){
