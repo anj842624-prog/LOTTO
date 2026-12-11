@@ -1668,9 +1668,19 @@ function hcBox(m, h) {
   return b;
 }
 function distOf(m) {
-  const arr = (m.model && m.model.dist) || [];
-  const out = {};
-  arr.forEach((v, i) => { out[i - 4] = v / 1000; });
+  const md = m.model || {};
+  const lh = Number(md.lh) || 0, la = Number(md.la) || 0;
+  const rho = rhoOf(m), g = gammaOf(m);
+  const N = 9, out = {};
+  let tot = 0;
+  for (let i = 0; i < N; i++) for (let j = 0; j < N; j++) {
+    let p = pois(lh, i) * pois(la, j) * dcTau(i, j, lh, la, rho);
+    if (Math.abs(i - j) === 1) p *= g;
+    const d = i - j;
+    out[d] = (out[d] || 0) + p;
+    tot += p;
+  }
+  Object.keys(out).forEach(k => { out[k] = out[k] / tot; });
   return out;
 }
 function ladderAt(dm, ln) {
@@ -1679,8 +1689,7 @@ function ladderAt(dm, ln) {
     const D = Number(k), x = D + Number(ln);
     if (x > 0.01) w += dm[k]; else if (x < -0.01) l += dm[k]; else d += dm[k];
   });
-  const t = w + d + l || 1;
-  return { w: w / t, d: d / t, l: l / t, cond: (w + l) ? w / (w + l) : null };
+  return { w: w, d: d, l: l, cond: (w + l) ? w / (w + l) : null };
 }
 function distBox(m) {
   const dm = distOf(m);
