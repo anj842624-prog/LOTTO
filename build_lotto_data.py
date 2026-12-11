@@ -7,6 +7,7 @@ compute_overdue_days / bootstrap_data_engine)을 그대로 이식해
 import csv
 import io
 import json
+import os
 import statistics
 import sys
 from collections import Counter
@@ -16,12 +17,27 @@ from itertools import combinations
 POPULAR_NUMBERS = [7, 10, 11, 17, 20, 21, 27, 30, 33, 40]
 NUMBER_COLS = [1, 2, 3, 4, 5, 6]
 CSV_PATH = "lotto_history.csv"
+# 주간 자동 갱신 스크립트가 채워 두는 추첨일 캐시 (없으면 무시)
+DATES_PATH = os.path.join(os.path.dirname(os.path.abspath(__file__)), "lotto_dates.json")
 # 회차별 추첨일 (최근 회차만 알면 되므로 API 에서 받아 둔 값)
 DRAW_DATES = {
     1244: "2026-10-03", 1245: "2026-10-10", 1246: "2026-10-17", 1247: "2026-10-24",
     1248: "2026-10-31", 1249: "2026-11-07", 1250: "2026-11-14", 1251: "2026-11-21",
     1252: "2026-11-28", 1253: "2026-12-05",
 }
+
+
+def load_draw_dates(path=DATES_PATH):
+    """기본 추첨일 표에 lotto_dates.json 캐시를 덮어쓴 사전을 돌려준다."""
+    dates = dict(DRAW_DATES)
+    if os.path.exists(path):
+        try:
+            with open(path, encoding="utf-8") as f:
+                cached = json.load(f)
+            dates.update({int(k): v for k, v in cached.items() if v})
+        except (OSError, ValueError, AttributeError):
+            pass
+    return dates
 
 
 def load_draws(path=CSV_PATH):
@@ -157,8 +173,9 @@ def letter_grade(val, base=25):
     else: return "D"
 
 
-def build():
-    draws = load_draws()
+def build(csv_path=CSV_PATH, dates=None):
+    dates = load_draw_dates() if dates is None else dict(dates)
+    draws = load_draws(csv_path)
     total = len(draws)
     latest = draws[-1]
     counter, pair_dict, triple_dict = bootstrap_data_engine(draws)
@@ -220,7 +237,7 @@ def build():
     def pack(d):
         return {
             "round": d["round"],
-            "date": DRAW_DATES.get(d["round"]),
+            "date": dates.get(d["round"]),
             "numbers": d["numbers"],
             "bonus": d["bonus"],
         }

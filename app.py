@@ -16,6 +16,83 @@ st.set_page_config(
 )
 
 # [NEW] 동행복권 공식 API 연동 자동 최신화 엔진
+# 옛 엔드포인트(common.do?method=getLottoNumber)는 302로 막혀 더 이상 응답하지 않는다.
+# 지금 응답하는 공식 경로는 /lt645/selectPstLt645InfoNew.do 이고,
+# srchLtEpsd=<회차> 로 호출하면 그 회차를 포함한 10회차 창을 최신순으로 돌려준다.
+DHLOTTERY_API_URL = "https://www.dhlottery.co.kr/lt645/selectPstLt645InfoNew.do"
+DHLOTTERY_HEADERS = {
+    "User-Agent": (
+        "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 "
+        "(KHTML, like Gecko) Chrome/120.0 Safari/537.36"
+    ),
+    "Referer": "https://www.dhlottery.co.kr/lt645/result",
+}
+
+
+def _format_draw_date(raw):
+    """API 의 ltRflYmd(20261205) 를 CSV 형식(2026-12-05)으로 바꾼다."""
+    raw = str(raw or "").strip()
+    if len(raw) == 8 and raw.isdigit():
+        return f"{raw[:4]}-{raw[4:6]}-{raw[6:]}"
+    return raw or None
+
+
+def fetch_lotto_window(round_no, timeout=10):
+    """srchLtEpsd=round_no 로 조회한 10회차 창을 {회차: 행} 딕셔너리로 돌려준다."""
+    response = requests.get(
+        DHLOTTERY_API_URL,
+        params={"srchLtEpsd": int(round_no)},
+        headers=DHLOTTERY_HEADERS,
+        timeout=timeout,
+    )
+    response.raise_for_status()
+    payload = response.json() or {}
+    items = (payload.get("data") or {}).get("list") or []
+    window = {}
+    for item in items:
+        try:
+            idx = int(item.get("ltEpsd"))
+        except (TypeError, ValueError):
+            continue
+        numbers = [item.get(f"tm{i}WnNo") for i in range(1, 7)]
+        window[idx] = {
+            "회차": idx,
+            "추첨일": _format_draw_date(item.get("ltRflYmd")),
+            "번호1": numbers[0],
+            "번호2": numbers[1],
+            "번호3": numbers[2],
+            "번호4": numbers[3],
+            "번호5": numbers[4],
+            "번호6": numbers[5],
+            "보너스": item.get("bnsWnNo"),
+        }
+    return window
+
+
+def fetch_new_draws(last_drawn_idx, timeout=10, max_calls=40):
+    """마지막 보유 회차 다음부터 동행복권에 올라온 최신 회차까지 모아 돌려준다.
+
+    새 회차가 아직 없으면 빈 딕셔너리를 돌려준다(예외를 밖으로 던지지 않는다).
+    """
+    collected = {}
+    probe = int(last_drawn_idx) + 1
+    for _ in range(max_calls):
+        try:
+            window = fetch_lotto_window(probe, timeout=timeout)
+        except Exception:
+            break
+        fresh = {
+            idx: row
+            for idx, row in window.items()
+            if idx > last_drawn_idx and idx not in collected
+        }
+        if not fresh:
+            break
+        collected.update(fresh)
+        probe = max(fresh)
+    return collected
+
+
 def sync_lotto_dataset(filename="lotto_history.csv"):
     if not os.path.exists(filename):
         return None, "파일이 존재하지 않습니다."
@@ -29,54 +106,20 @@ def sync_lotto_dataset(filename="lotto_history.csv"):
         df_local = df_local.sort_values(by='회차').reset_index(drop=True)
         last_drawn_idx = int(df_local['회차'].iloc[-1])
         
-        # 로또 기준일 (852회차 추첨일: 2019-04-06)을 기준으로 현재 예상 회차 계산
-        base_date = datetime(2019, 4, 6)
-        base_idx = 852
-        now = datetime.now()
-        
-        weeks_diff = (now - base_date).days // 7
-        expected_current_idx = base_idx + weeks_diff
-        
-        # 토요일 저녁 8시 45분 추첨 및 데이터 반영 시간을 고려한 안전장치
-        if now.weekday() == 5 and now.hour < 21:
-            expected_current_idx -= 1
-            
-        updated_count = 0
-        new_rows = []
-        
-        # 누락된 회차가 있다면 공식 API로 연속 호출 및 캐싱
+        # 누락된 회차가 있다면 새 공식 API로 연속 조회
         with st.spinner("🔄 동행복권 공식 API로부터 최신 당첨 데이터를 동기화 중입니다..."):
-            for target_idx in range(last_drawn_idx + 1, expected_current_idx + 1):
-                api_url = f"https://www.dhlottery.co.kr/common.do?method=getLottoNumber&drwNo={target_idx}"
-                response = requests.get(api_url, timeout=5)
-                
-                if response.status_code == 200:
-                    data = response.json()
-                    if data.get("returnValue") == "success":
-                        new_rows.append({
-                            "회차": target_idx,
-                            "추첨일": data.get("drwNoDate"),
-                            "번호1": data.get("drwtNo1"),
-                            "번호2": data.get("drwtNo2"),
-                            "번호3": data.get("drwtNo3"),
-                            "번호4": data.get("drwtNo4"),
-                            "번호5": data.get("drwtNo5"),
-                            "번호6": data.get("drwtNo6"),
-                            "보너스": data.get("bnusNo")
-                        })
-                        updated_count += 1
-                    else:
-                        # 아직 추첨 데이터가 동행복권 서버에 업데이트되지 않은 경우 중단
-                        break
-                else:
-                    break
-                    
-        if updated_count > 0:
-            df_new = pd.DataFrame(new_rows)
+            new_draws = fetch_new_draws(last_drawn_idx)
+        
+        if new_draws:
+            new_rows = [new_draws[idx] for idx in sorted(new_draws)]
+            # 기존 CSV 스키마(회차·번호1~6·보너스)를 그대로 유지한다.
+            # (추첨일은 CSV에 넣지 않고 lotto_dates.json 캐시에 따로 남긴다)
+            df_new = pd.DataFrame(new_rows).reindex(columns=df_local.columns)
             df_combined = pd.concat([df_local, df_new], ignore_index=True)
             # 최신화된 데이터를 로컬 및 서버 환경에 즉시 저장
-            df_combined.to_csv(filename, index=False)
-            return df_combined, f"🚀 성공적으로 {updated_count}개의 최신 회차 데이터를 동기화했습니다! (최신: {df_combined['회차'].iloc[-1]}회)"
+            df_combined.to_csv(filename, index=False, encoding="utf-8-sig")
+            latest_idx = int(df_combined['회차'].iloc[-1])
+            return df_combined, f"🚀 성공적으로 {len(new_rows)}개의 최신 회차 데이터를 동기화했습니다! (최신: {latest_idx}회)"
             
         return df_local, f"✅ 이미 최신 데이터 상태입니다. (현재: {last_drawn_idx}회)"
         
