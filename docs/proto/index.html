@@ -1212,7 +1212,7 @@ function advStrip(m) {
   const a = m.adv;
   const out = el('div', '');
   const wrap = el('div', 'astrip');
-  [['home', '홈', 'h'], ['away', '원정', 'a']].forEach(([side, label, cls]) => {
+  [['h', '홈', 'h'], ['a', '원정', 'a']].forEach(([side, label, cls]) => {
     wrap.appendChild(el('span', 'anm ' + cls, label));
     const ra = el('span', 'art' + (cls === 'a' ? ' a' : ''));
     const v = a.rating[side] || 0;
@@ -1729,7 +1729,7 @@ function formBox(m) {
     const p = f.split('').reduce((s, c) => s + (c === 'W' ? 3 : c === 'D' ? 1 : 0), 0);
     return p >= 7 ? '<span class="tr up">↗ 상승</span>' : p <= 3 ? '<span class="tr dn">↘ 하락</span>' : '<span class="tr">→ 보합</span>';
   };
-  [['home', '홈', m.home, 'h'], ['away', '원정', m.away, 'a']].forEach(([side, lab, name, cls]) => {
+  [['h', '홈', m.home, 'h'], ['a', '원정', m.away, 'a']].forEach(([side, lab, name, cls]) => {
     const f5 = a.form5[side], f3 = a.form3 ? a.form3[side] : '', n = a.formN ? a.formN[side] : 5;
     const sp = a.splits[side] || {};
     const gl = a.goals[side] || {};
@@ -1744,7 +1744,7 @@ function formBox(m) {
       (sp.n ? (sp.w + '승 ' + sp.d + '무 ' + sp.l + '패 · ' + sp.gf.toFixed(2) + '득 ' + sp.ga.toFixed(2) + '실') : '기록 없음') +
       '</div>' +
       '<div class="fsp">휴식 ' + (a.rest && a.rest[side] != null ? a.rest[side] + '일' : '—') +
-      (a.rest && a.rest[side === 'home' ? 'hl' : 'al'] ? ' · ' + esc(a.rest[side === 'home' ? 'hl' : 'al']) : '') + '</div>';
+      (a.rest && a.rest[side === 'h' ? 'hl' : 'al'] ? ' · ' + esc(a.rest[side === 'h' ? 'hl' : 'al']) : '') + '</div>';
     b.appendChild(row);
   });
   b.appendChild(el('div', 'fine', '폼·득실은 자국 리그 경기만 집계(컵·대륙대회 제외). 표본이 5경기 미만이면 라벨에 그대로 표시.'));
