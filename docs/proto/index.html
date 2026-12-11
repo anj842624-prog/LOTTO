@@ -748,6 +748,7 @@ const $ = s => document.querySelector(s);
 const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; };
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pct = p => Math.round(p * 100) + '%';
+const pc = p => (p == null ? '—' : (p * 100).toFixed(1) + '%');
 /* '2026-12-09 14:34 KST' → '12.09 14:34' */
 const fmtStamp = s => s ? String(s).replace(/\s*KST\s*$/, '').replace(/-/g, '.').replace(/^\d{4}\./, '') : '—';
 const stampOf = d => d ? (d.updatedAt || d.updated || '') : '';
