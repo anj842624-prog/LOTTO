@@ -1552,7 +1552,6 @@ function detailInner(m) {
   const md = m.model;
   const fchips = (s, small) => String(s || '').split('').map(c => '<span class="fch ' + c + (small ? ' sm' : '') + '">' + c + '</span>').join('');
   const pc = p => (p == null ? '—' : (p * 100).toFixed(1) + '%');
-const fchips = (s, small) => String(s || '').split('').map(c => '<span class="fch ' + c + (small ? ' sm' : '') + '">' + c + '</span>').join('');
   const pp = (p, base) => (p == null ? '—' : (p >= 0 ? '+' : '') + ((p - (base || 0)) * 100).toFixed(1) + 'pp');
 
   /* 0) 한 줄 결론 */
