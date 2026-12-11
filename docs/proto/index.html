@@ -749,6 +749,7 @@ const el = (tag, cls, html) => { const e = document.createElement(tag); if (cls)
 const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pct = p => Math.round(p * 100) + '%';
 const pc = p => (p == null ? '—' : (p * 100).toFixed(1) + '%');
+const fchips = (s, small) => String(s || '').split('').map(c => '<span class="fch ' + c + (small ? ' sm' : '') + '">' + c + '</span>').join('');
 /* '2026-12-09 14:34 KST' → '12.09 14:34' */
 const fmtStamp = s => s ? String(s).replace(/\s*KST\s*$/, '').replace(/-/g, '.').replace(/^\d{4}\./, '') : '—';
 const stampOf = d => d ? (d.updatedAt || d.updated || '') : '';
@@ -1551,6 +1552,7 @@ function detailInner(m) {
   const md = m.model;
   const fchips = (s, small) => String(s || '').split('').map(c => '<span class="fch ' + c + (small ? ' sm' : '') + '">' + c + '</span>').join('');
   const pc = p => (p == null ? '—' : (p * 100).toFixed(1) + '%');
+const fchips = (s, small) => String(s || '').split('').map(c => '<span class="fch ' + c + (small ? ' sm' : '') + '">' + c + '</span>').join('');
   const pp = (p, base) => (p == null ? '—' : (p >= 0 ? '+' : '') + ((p - (base || 0)) * 100).toFixed(1) + 'pp');
 
   /* 0) 한 줄 결론 */
