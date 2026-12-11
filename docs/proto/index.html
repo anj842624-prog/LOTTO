@@ -617,7 +617,7 @@
       <div class="bchip"><div class="k">오늘의 다득점</div><div class="v" id="bGoals">—</div></div>
     </div>
     <div class="legend">
-      <span class="dot"></span> 픽은 <b>기대수익(EV)</b> 기준 · EV가 마이너스인 경기는 <b>관망 권장</b>으로 표시 · 폼·득실은 <b>자국 리그 경기만</b> 집계, 아래 <b>상세 분석 ▾</b>에 핸디 확률·득실차 분포·표본이 펼쳐집니다
+      <span class="dot"></span> 픽은 <b>기대수익(EV)</b> 기준 · EV가 마이너스인 경기는 <b>관망 권장</b>으로 표시 · <b>배당 1.50 미만은 추천 픽·추천 조합에서 제외</b>(경기 카드·상세 분석에는 그대로 남습니다) · 폼·득실은 <b>자국 리그 경기만</b> 집계, 아래 <b>상세 분석 ▾</b>에 핸디 확률·득실차 분포·표본이 펼쳐집니다
     </div>
 
     <div class="sechead">
@@ -635,7 +635,7 @@
     <div class="board" id="board"></div>
 
     <div class="foot">
-      <b>계산 기준</b> · λ는 경기별로 베트맨 1X2 배당(마진 제거)에 팀 폼을 20% 반영해 맞추고, <b>ρ(딕슨-콜스)와 1골차 팽창 γ</b>는 84경기 전체에서 공동 적합했습니다(핸디 무 편향 보정). 픽은 모델확률×배당 <b>기대수익(EV)</b> 기준이며, 음수 엣지는 <b>관망</b>입니다. 폼·득실·홈원정은 <b>자국 리그 경기만</b>, 컵·대륙대회는 휴식·일정 맥락으로만 씁니다. 배당은 <b id="srcStamp">2026-12-11 13:20 KST</b> 수집값이며 이후 변동될 수 있습니다.
+      <b>계산 기준</b> · λ는 경기별로 베트맨 1X2 배당(마진 제거)에 팀 폼을 20% 반영해 맞추고, <b>ρ(딕슨-콜스)와 1골차 팽창 γ</b>는 84경기 전체에서 공동 적합했습니다(핸디 무 편향 보정). 픽은 모델확률×배당 <b>기대수익(EV)</b> 기준이며, 음수 엣지는 <b>관망</b>입니다. <b>배당 1.50 미만은 추천 픽·추천 조합에서 제외</b>합니다(직접 보시려면 경기 카드의 배당 버튼 그대로). 폼·득실·홈원정은 <b>자국 리그 경기만</b>, 컵·대륙대회는 휴식·일정 맥락으로만 씁니다. 배당은 <b id="srcStamp">2026-12-11 13:20 KST</b> 수집값이며 이후 변동될 수 있습니다.
     </div>
   </section>
 
@@ -1064,6 +1064,7 @@ function renderBanner() {
     ['mo','hc','uo'].forEach(mk => {
       const picks = mk === 'uo' ? ['언더','오버'] : ['승','무','패'];
       picks.forEach(pk => {
+        if (!(legOdds(m, mk, pk) >= 1.5)) return;   // 배당 1.50 미만은 추천에서 뺀다(사용자 규칙)
         const r = valueRatio(m, mk, pk);
         if (!best || r > best.r) best = { r, m, mk, pk };
       });
@@ -1207,7 +1208,7 @@ function pickText(m) {
   const c = m.adv && m.adv.conf; if (!c || !c.mk) return '관망';
   const mk = c.mk === 'hc' ? '핸디' : c.mk === 'uo' ? 'U/O' : '';
   return (mk ? mk + ' ' : '') + c.pick + ' <span class="sel">' + odd(c.odds) + '</span>' +
-    (c.noBet ? ' <span style="color:var(--faint);font-weight:700">· 관망</span>'
+    (c.noBet ? ' <span style="color:var(--faint);font-weight:700">· ' + (c.oddsFiltered ? '1.50 미만 제외 · 관망' : '관망') + '</span>'
              : ' <span style="color:var(--green);font-weight:700">EV ' + (c.ev >= 0 ? '+' : '') + (c.ev * 100).toFixed(0) + '%</span>');
 }
 function advStrip(m) {
@@ -1560,7 +1561,7 @@ function detailInner(m) {
   const noBet = !!c.noBet;
   b0.innerHTML = '<div class="ctop">' +
     '<span class="cpick">' + (c.mk ? pickLong(c) : '픽 없음') + '</span>' +
-    (noBet ? '<span class="cflag wait">관망 권장</span>' : '<span class="cflag go">추천</span>') +
+    (noBet ? '<span class="cflag wait">관망 권장' + (c.oddsFiltered ? ' · 1.50 미만 제외' : '') + '</span>' : '<span class="cflag go">추천</span>') +
     '<span class="cev ' + ((c.ev || 0) >= 0 ? 'pos' : 'neg') + '">EV ' + ((c.ev || 0) >= 0 ? '+' : '') + ((c.ev || 0) * 100).toFixed(1) + '%</span>' +
     '</div>' +
     '<div class="csub">모델 ' + pc(c.p) + ' · 마진 제거 시장 ' + pc(c.mktP) + ' · 배당 ' + (c.odds ? odd(c.odds) : '—') +
@@ -1772,7 +1773,8 @@ function renderCombos() {
       '<div><h3><span style="font-family:var(--mono);font-size:10px;color:var(--orange);margin-right:5px">' + String(idx + 1).padStart(2, '0') + '</span> ' + esc(c.name) +
       (c.tag ? '<span class="ntag">' + esc(c.tag) + '</span>' : '') + '</h3>' +
       '<div class="cd">' + c.k + '폴더 · 모델 적중 확률 <b>' + (c.p * 100).toFixed(c.p < 0.01 ? 3 : 2) + '%</b>' +
-      (c.minP ? ' · 다리 최저 ' + Math.round(c.minP * 100) + '%' : '') + '</div></div>' +
+      (c.minP ? ' · 다리 최저 ' + Math.round(c.minP * 100) + '%' : '') +
+      (c.legs.every(l => l.odds >= 1.5) ? ' · 전 다리 1.50+' : '') + '</div></div>' +
       '<div class="big"><div class="o">' + c.odds.toFixed(2) + '</div><div class="p">배</div></div>'));
     if (c.style) card.appendChild(el('div', 'cstyle', esc(c.style)));
     c.legs.forEach(l => {
