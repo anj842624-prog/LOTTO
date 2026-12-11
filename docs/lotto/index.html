@@ -1992,6 +1992,7 @@
     $("#budgetSaved").textContent = "";
     var web = isWebBuild();
     $("#amtGrid").hidden = web;
+    $("#budgetHelp").hidden = web;
     $("#webNote").hidden = !web;
     if (web){
       $("#webNote").innerHTML = 'PC 웹(GitHub Pages)에서는 채팅 연동이 되지 않아요. 이 화면을 닫고 진숙이에게 <b>"로또 ' + def.toLocaleString("ko-KR") + '원 지출 기록해 줘"</b>라고 말해 주세요.';
