@@ -4,8 +4,8 @@
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
 <meta name="color-scheme" content="light dark" />
-<meta name="description" content="동행복권 최신 회차 기반 로또 6/45 번호 인텔리전스 — 품질·위험·독식 점수와 45개 번호 건강도 분석" />
-<title>로또 AI 보드</title>
+<meta name="description" content="동행복권 최신 회차 로또 6/45 번호 인텔리전스와 스피또500·1000·2000 발행현황(입고율·등수별 잔여·1등 배출 판매점)" />
+<title>로또 &amp; 스피또 AI 보드</title>
 <style>
   *{box-sizing:border-box}
   [hidden]{display:none!important}
@@ -526,7 +526,7 @@
   /* ---------- tabbar ---------- */
   .tabbar{
     position:fixed;left:0;right:0;bottom:0;z-index:50;
-    display:grid;grid-template-columns:repeat(4,1fr);gap:2px;
+    display:grid;grid-template-columns:repeat(5,1fr);gap:2px;
     padding:6px 6px calc(6px + env(safe-area-inset-bottom));
     background:var(--nav-bg);border-top:1px solid var(--line);
     -webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
@@ -551,6 +551,79 @@
     box-shadow:0 10px 30px -12px rgba(0,0,0,.6);
   }
   .toast.show{opacity:1;transform:translate(-50%,0)}
+
+  /* ---------- 스피또 (즉석식 인쇄복권) ---------- */
+  .spt-pick{position:relative;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+  .spt-pick::before{content:"";position:absolute;inset:0 0 auto;height:4px;background:linear-gradient(90deg,#c9ced8,#f7f8fb 32%,#aeb6c2 58%,#eef0f4)}
+  .spt-pick-head{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:13px 13px 9px}
+  .spt-pick-head .t{font-size:12.5px;font-weight:900;letter-spacing:-.03em}
+  .spt-pick-head .s{font-family:var(--mono);font-size:9px;color:var(--muted);text-align:right;line-height:1.35}
+  .spt-duel{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line2);border-top:1px solid var(--line2)}
+  .spt-side{padding:11px 12px 12px;background:var(--surface);min-width:0}
+  .spt-side.good{background:linear-gradient(165deg,rgba(21,127,60,.12),transparent 64%)}
+  .spt-side.bad{background:linear-gradient(165deg,rgba(194,38,38,.10),transparent 64%)}
+  .spt-side .cap{display:flex;align-items:center;gap:4px;font-size:10px;font-weight:800;color:var(--ink2);letter-spacing:-.02em}
+  .spt-side .nm{margin-top:3px;font-size:14.5px;font-weight:900;letter-spacing:-.045em;line-height:1.2;overflow:hidden;text-overflow:ellipsis}
+  .spt-side .nm small{font-family:var(--mono);font-size:9.5px;font-weight:700;color:var(--muted);margin-left:3px;letter-spacing:0}
+  .spt-side .kv{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:6px;font-size:10px;color:var(--muted)}
+  .spt-side .kv b{font-family:var(--mono);font-size:11px;font-weight:800;color:var(--ink);white-space:nowrap}
+  .spt-bars{padding:10px 13px 12px;border-top:1px dashed var(--line2)}
+  .spt-bars .cap{font-family:var(--mono);font-size:9px;color:var(--muted);margin-bottom:5px}
+  .spt-bar{display:grid;grid-template-columns:66px minmax(0,1fr) 56px;align-items:center;gap:7px;margin-top:5px;font-size:10px}
+  .spt-bar .n{font-weight:700;color:var(--ink2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spt-bar .track{height:7px;border-radius:99px;background:var(--surface2);overflow:hidden}
+  .spt-bar .fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#cbd2dc,#8e97a4);transition:width .5s ease}
+  .spt-bar.hot .fill{background:linear-gradient(90deg,#8dc3a1,#157f3c)}
+  .spt-bar.empty .fill{background:linear-gradient(90deg,#e7c4c4,#c22626);opacity:.55}
+  .spt-bar .v{text-align:right;font-family:var(--mono);font-size:9.5px;color:var(--muted);white-space:nowrap}
+
+  .spt-card{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
+  .spt-card::before,.spt-card::after{content:"";position:absolute;top:52%;width:13px;height:13px;border-radius:50%;background:var(--bg);border:1px solid var(--line);transform:translateY(-50%)}
+  .spt-card::before{left:-7px;border-left-color:transparent;border-top-color:transparent;border-bottom-color:transparent}
+  .spt-card::after{right:-7px;border-right-color:transparent;border-top-color:transparent;border-bottom-color:transparent}
+  .spt-card[data-tag="hot"]{border-color:rgba(21,127,60,.34)}
+  .spt-card[data-tag="soldout"]{border-color:rgba(194,38,38,.26)}
+  .spt-card-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;padding:12px 14px 0}
+  .spt-card-name{font-size:16px;font-weight:900;letter-spacing:-.05em;line-height:1.15}
+  .spt-card-name span{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--muted);margin-left:4px;letter-spacing:0}
+  .spt-card-sub{margin-top:3px;font-family:var(--mono);font-size:9px;color:var(--muted);line-height:1.5}
+  .spt-tag{flex:0 0 auto;font-size:10px;font-weight:800;padding:4px 8px;border-radius:99px;white-space:nowrap;border:1px solid var(--line)}
+  .spt-tag.hot{background:rgba(21,127,60,.12);color:var(--ok);border-color:rgba(21,127,60,.32)}
+  .spt-tag.soldout{background:rgba(194,38,38,.1);color:var(--risk);border-color:rgba(194,38,38,.3)}
+  .spt-tag.new{background:var(--brand-soft);color:var(--brand-ink);border-color:var(--brand-line)}
+  .spt-tag.normal{background:var(--surface2);color:var(--ink2)}
+  .spt-gauge{padding:11px 14px 0}
+  .spt-gauge-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:5px}
+  .spt-gauge-top .lbl{font-size:10px;font-weight:700;color:var(--muted)}
+  .spt-gauge-top .pct{font-family:var(--mono);font-size:17px;font-weight:800;letter-spacing:-.03em}
+  .spt-gauge-top .pct small{font-size:10px;font-weight:700;color:var(--muted);margin-left:2px}
+  .spt-track{position:relative;height:11px;border-radius:99px;background:var(--surface2);border:1px solid var(--line);overflow:hidden}
+  .spt-track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:99px;background:linear-gradient(90deg,#b9c0cb,#e6c96f,#eab308);transition:width .5s ease}
+  .spt-track .fill.zero{background:linear-gradient(90deg,#e6e8ec,#c9ced8)}
+  .spt-ranks{margin:10px 14px 0;border-top:1px dashed var(--line2)}
+  .spt-rk{display:grid;grid-template-columns:34px minmax(0,1fr) auto;gap:8px;align-items:center;padding:8px 0;border-bottom:1px dashed var(--line2)}
+  .spt-rk:last-child{border-bottom:0}
+  .spt-rk .pos{font-family:var(--mono);font-size:9.5px;font-weight:800;color:var(--muted)}
+  .spt-rk .pos.r1{color:var(--brand-ink)}
+  .spt-rk .prize{font-size:12px;font-weight:800;letter-spacing:-.02em;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .spt-rk .prize small{display:block;font-size:9px;font-weight:600;color:var(--muted);margin-top:1px}
+  .spt-rk .left{text-align:right;font-family:var(--mono);font-size:11.5px;font-weight:800;white-space:nowrap}
+  .spt-rk .left small{display:block;font-size:8.5px;font-weight:600;color:var(--muted)}
+  .spt-rk .left.zero{color:var(--risk)}
+  .spt-rk .left.warn{color:var(--warn)}
+  .spt-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 14px 12px;margin-top:2px;border-top:1px dashed var(--line2);font-family:var(--mono);font-size:9px;color:var(--muted)}
+
+  .spt-filter{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 9px}
+  .spt-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink2);font-size:11px;font-weight:800;padding:6px 11px;border-radius:99px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .spt-chip.on{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-ink)}
+  .spt-store{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-top:6px}
+  .spt-store .mk{font-size:13px;text-align:center;filter:grayscale(.2)}
+  .spt-store .nm{font-size:12px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .spt-store .ad{font-size:10px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;margin-top:1px}
+  .spt-store .rd{text-align:right;font-family:var(--mono);font-size:9px;color:var(--muted);white-space:nowrap}
+  .spt-store .rd b{display:block;color:var(--ink2);font-size:10px;font-weight:800}
+  .spt-note{margin:10px 2px 0;font-size:9.5px;color:var(--muted);line-height:1.6}
+  .spt-empty{border:1px dashed var(--line);border-radius:14px;background:var(--surface2);padding:22px 12px;text-align:center;color:var(--muted);font-size:12px;line-height:1.6}
 
   .panel[hidden]{display:none!important}
   .foot-note{margin:16px 4px 0;font-size:10.5px;color:var(--muted);line-height:1.6;text-align:center}
@@ -588,8 +661,8 @@
       <div class="brand">
         <div class="brand-mark" aria-hidden="true">🧠</div>
         <div>
-          <h1>로또 AI 보드</h1>
-          <p>LOTTO INTELLIGENCE · v3.0</p>
+          <h1>로또 &amp; 스피또 AI 보드</h1>
+          <p>LOTTO &amp; SPEETTO INTELLIGENCE · v3.1</p>
         </div>
       </div>
       <span class="live"><i></i><span id="syncTxt">SYNC</span></span>
@@ -741,6 +814,47 @@
       <div id="mineList" style="margin-top:12px"></div>
       <p class="foot-note">저장한 조합은 이 기기의 이 앱에 남습니다. 삭제하면 되돌릴 수 없습니다.</p>
     </section>
+    <!-- ============ TAB 5 : 스피또 ============ -->
+    <section class="panel" data-panel="spt" hidden>
+      <div class="sec-h">
+        <h2>🎫 스피또 발행현황</h2>
+        <span class="hint" id="sptHint">SPEETTO</span>
+      </div>
+
+      <div id="sptPick"></div>
+      <div id="sptCards"></div>
+
+      <div class="sec-h" style="margin-top:20px">
+        <h2>🏪 최근 1등 배출 판매점</h2>
+        <span class="hint" id="sptStoreHint">RANK 1</span>
+      </div>
+      <div class="spt-filter" id="sptFilter" role="group" aria-label="게임별 필터">
+        <button class="spt-chip on" type="button" data-sgame="all" aria-pressed="true">전체</button>
+        <button class="spt-chip" type="button" data-sgame="SP2000" aria-pressed="false">스피또2000</button>
+        <button class="spt-chip" type="button" data-sgame="SP1000" aria-pressed="false">스피또1000</button>
+        <button class="spt-chip" type="button" data-sgame="SP500" aria-pressed="false">스피또500</button>
+      </div>
+      <div id="sptStores"></div>
+      <p class="spt-note">당첨 잔여수량은 발행 당첨 매수에서 지급 매수를 뺀 공개 수치예요. 미판매 당첨권과 구매 후 미청구 당첨권은 구분되지 않고, 입고율(출고율)은 판매점으로 나간 비율이지 판매율이 아니에요.</p>
+
+      <div class="sec-h" style="margin-top:20px">
+        <h2>💸 예산 보드에 기록</h2>
+        <span class="hint">BUDGET</span>
+      </div>
+      <div class="card">
+        <p class="lede" style="margin-bottom:0">스피또를 사고 나면 금액을 눌러 진숙이에게 지출 기록을 넘겨요.</p>
+        <div class="amt-grid" id="sptAmt">
+          <a class="amt spt-amt" href="prompt:스피또 1,000원 지출 기록해 줘" data-amt="1000">1,000원</a>
+          <a class="amt spt-amt" href="prompt:스피또 2,000원 지출 기록해 줘" data-amt="2000">2,000원</a>
+          <a class="amt spt-amt" href="prompt:스피또 5,000원 지출 기록해 줘" data-amt="5000">5,000원</a>
+          <a class="amt spt-amt" href="prompt:스피또 10,000원 지출 기록해 줘" data-amt="10000">10,000원</a>
+        </div>
+        <p class="bt-note" id="sptHelp">금액을 누르면 진숙이에게 기록 요청이 전달돼요. 다른 금액이면 채팅에 "스피또 3,000원 지출 기록해 줘"처럼 말해 주세요.</p>
+        <div class="web-note" id="sptWebNote" hidden></div>
+        <div class="budget-done" id="sptSaved"></div>
+      </div>
+      <p class="foot-note" id="sptFoot">스피또 발행현황은 동행복권이 매주 금요일 오전에 갱신합니다. 구매 전 공식 현황을 다시 확인하세요.</p>
+    </section>
   </main>
 </div>
 
@@ -781,7 +895,8 @@
   <button class="tab is-active" data-tab="rec" type="button" role="tab" aria-selected="true"><span class="ico">🏆</span><span class="txt">추천 센터</span></button>
   <button class="tab" data-tab="check" type="button" role="tab" aria-selected="false"><span class="ico">🧪</span><span class="txt">번호 검사기</span></button>
   <button class="tab" data-tab="health" type="button" role="tab" aria-selected="false"><span class="ico">❤️</span><span class="txt">건강도</span></button>
-  <button class="tab" data-tab="mine" type="button" role="tab" aria-selected="false"><span class="ico">🎫</span><span class="txt">내 조합</span></button>
+  <button class="tab" data-tab="mine" type="button" role="tab" aria-selected="false"><span class="ico">🎟️</span><span class="txt">내 조합</span></button>
+  <button class="tab" data-tab="spt" type="button" role="tab" aria-selected="false"><span class="ico">🎫</span><span class="txt">스피또</span></button>
 </nav>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
@@ -2010,12 +2125,174 @@
     if (done) done.textContent = amount.toLocaleString("ko-KR") + "원 기록 요청을 저장했어요 — 채팅에서 전송하면 진숙이가 예산 보드에 넣어 줍니다.";
   }
 
+  /* ===================== 스피또 ===================== */
+  var SPT_GAME = "all";
+  var K_SPT_BUDGET = "lotto_speetto_budget";
+  var SPT_PENDING = null;
+
+  function sptShort(v){
+    v = Number(v) || 0;
+    if (v >= 100000000) return (v / 100000000).toFixed(1).replace(/\.0$/, "") + "억";
+    if (v >= 10000) return Math.round(v / 10000).toLocaleString("ko-KR") + "만";
+    return v ? v.toLocaleString("ko-KR") + "원" : "0원";
+  }
+  function sptQty(v){
+    v = Number(v) || 0;
+    if (!v) return "—";
+    if (v >= 100000000 && v % 100000000 === 0) return (v / 100000000) + "억매";
+    if (v % 10000 === 0) return (v / 10000).toLocaleString("ko-KR") + "만매";
+    return v.toLocaleString("ko-KR") + "매";
+  }
+  function sptTagInfo(g){
+    var t = (g.tags && g.tags[0]) || "normal";
+    if (t === "hot") return { cls: "hot", label: "🟢 잔여 꿀회차" };
+    if (t === "soldout") return { cls: "soldout", label: "🔴 1등 소진" };
+    if (t === "new") return { cls: "new", label: "🆕 신규 회차" };
+    return { cls: "normal", label: "🟡 잔여 있음" };
+  }
+
+  function ensureSpeetto(){
+    if (DATA.speetto || SPT_PENDING) return;
+    var get = function(url){
+      return fetch(url, { cache: "no-store" }).then(function(r){
+        if (!r.ok) throw new Error("http " + r.status);
+        return r.json();
+      });
+    };
+    SPT_PENDING = get("api/load").catch(function(){ return get("./data.json"); }).then(function(j){
+      if (j && j.speetto){
+        DATA.speetto = j.speetto;
+        renderSpeetto();
+      }
+    }).catch(function(){}).then(function(){ SPT_PENDING = null; });
+  }
+
+  function sptSideHTML(cls, cap, g){
+    return '<div class="spt-side ' + cls + '">' +
+      '<div class="cap">' + cap + '</div>' +
+      '<div class="nm">' + esc(g.name) + '<small>' + g.round + '회</small></div>' +
+      '<div class="kv"><span>1등 잔여</span><b>' + g.remain1 + ' / ' + g.total1 + '매</b></div>' +
+      '<div class="kv"><span>판매점 입고율</span><b>' + g.shipRate + '%</b></div>' +
+      '<div class="kv"><span>매장 기대 당첨금</span><b>' + sptShort(g.reachableValue) + '</b></div>' +
+    '</div>';
+  }
+
+  function renderSpeetto(){
+    var pickEl = $("#sptPick"), cardsEl = $("#sptCards");
+    if (!pickEl || !cardsEl) return;
+    var s = DATA.speetto;
+    if (!s || !s.games || !s.games.length){
+      pickEl.innerHTML = '<div class="spt-empty">스피또 발행현황을 아직 받지 못했어요.<br>동행복권이 매주 금요일 오전에 갱신합니다. 잠시 뒤 다시 열어 주세요.</div>';
+      cardsEl.innerHTML = "";
+      var stEl = $("#sptStores");
+      if (stEl) stEl.innerHTML = "";
+      ensureSpeetto();
+      return;
+    }
+
+    $("#sptHint").textContent = s.dataChgDt ? "기준 " + fmtDate(s.dataChgDt) : "SPEETTO";
+
+    var games = s.games.slice().sort(function(a, b){ return (b.score || 0) - (a.score || 0); });
+    var best = s.pick && s.pick.best, sold = s.pick && s.pick.soldout;
+
+    var html = '<div class="spt-pick">' +
+      '<div class="spt-pick-head"><span class="t">오늘의 스피또 픽</span>' +
+      '<span class="s">잔여 1~3등 × 입고율<br>높을수록 매장에 당첨권이 남아 있어요</span></div>';
+    html += '<div class="spt-duel">';
+    html += best ? sptSideHTML("good", "🟢 살 만한 회차", best) : '<div class="spt-side"><div class="cap">🟢 살 만한 회차</div><div class="kv"><span>없음</span></div></div>';
+    html += sold ? sptSideHTML("bad", "🔴 1등 소진", sold) : '<div class="spt-side"><div class="cap">🔴 1등 소진</div><div class="kv"><span>없음</span></div></div>';
+    html += '</div>';
+
+    var maxV = 1;
+    games.forEach(function(g){ if (g.top3 && g.top3.reachableValue > maxV) maxV = g.top3.reachableValue; });
+    html += '<div class="spt-bars"><div class="cap">매장에서 만날 수 있는 1~3등 당첨금 (잔여 × 입고율)</div>';
+    games.forEach(function(g){
+      var v = (g.top3 && g.top3.reachableValue) || 0;
+      var w = Math.max(2, Math.round(v / maxV * 100));
+      var cls = g.top3 && g.top3.remain1 <= 0 ? "empty" : (g.tags && g.tags[0] === "hot" ? "hot" : "");
+      html += '<div class="spt-bar ' + cls + '">' +
+        '<span class="n">' + esc(g.name.replace("스피또", "")) + ' ' + g.round + '회</span>' +
+        '<span class="track"><i class="fill" style="width:' + w + '%"></i></span>' +
+        '<span class="v">' + (g.shipRate <= 0 ? "공급 전" : sptShort(v)) + '</span></div>';
+    });
+    html += '</div></div>';
+    pickEl.innerHTML = html;
+
+    var cards = "";
+    games.forEach(function(g){
+      var tag = sptTagInfo(g);
+      var rows = "";
+      (g.ranks || []).slice(0, 3).forEach(function(r){
+        var cls = r.remaining <= 0 ? "zero" : (r.remainingPct <= 20 ? "warn" : "");
+        rows += '<div class="spt-rk">' +
+          '<span class="pos' + (r.rank === 1 ? ' r1' : '') + '">' + r.rank + '등</span>' +
+          '<span class="prize">' + esc(r.prize) + '<small>잔여율 ' + r.remainingPct + '%</small></span>' +
+          '<span class="left ' + cls + '">' + r.remaining + ' / ' + r.total + '매<small>' + (r.remaining <= 0 ? '소진' : '남음') + '</small></span>' +
+        '</div>';
+      });
+      cards += '<div class="spt-card" data-tag="' + tag.cls + '">' +
+        '<div class="spt-card-head"><div style="min-width:0">' +
+          '<div class="spt-card-name">' + esc(g.name) + '<span>' + g.round + '회</span></div>' +
+          '<div class="spt-card-sub">' + Number(g.price).toLocaleString("ko-KR") + '원 · 판매 ' + fmtDate(g.saleStart) + '~' + fmtDate(g.saleEnd) +
+          '<br>지급기한 ' + fmtDate(g.payEnd) + ' · ' + esc(g.gameMethod || "") + '</div>' +
+        '</div><span class="spt-tag ' + tag.cls + '">' + tag.label + '</span></div>' +
+        '<div class="spt-gauge"><div class="spt-gauge-top">' +
+          '<span class="lbl">판매점 입고율</span>' +
+          '<span class="pct">' + g.shipRate + '%<small>' + (g.shipRate <= 0 ? "공급 전" : g.shipRate >= 90 ? "공급 완료" : "공급 중") + '</small></span>' +
+        '</div><div class="spt-track"><i class="fill' + (g.shipRate <= 0 ? ' zero' : '') + '" style="width:' + Math.max(g.shipRate, 1) + '%"></i></div></div>' +
+        '<div class="spt-ranks">' + rows + '</div>' +
+        '<div class="spt-foot"><span>발행 ' + sptQty(g.publishQty) + '</span><span>1등 확률 ' + esc(g.winProb || "—") + '</span><span>환급률 ' + (g.payoutRate != null ? g.payoutRate + '%' : '—') + '</span></div>' +
+      '</div>';
+    });
+    cardsEl.innerHTML = cards;
+    syncSptFilter();
+    renderSptStores();
+  }
+
+  function syncSptFilter(){
+    $$("#sptFilter .spt-chip").forEach(function(b){
+      var on = b.getAttribute("data-sgame") === SPT_GAME;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+  }
+
+  function renderSptStores(){
+    var el = $("#sptStores");
+    if (!el) return;
+    var s = DATA.speetto;
+    if (!s || !s.stores || !s.stores.length){
+      el.innerHTML = '<div class="spt-empty">최근 1등 배출 판매점 정보가 아직 없어요.</div>';
+      return;
+    }
+    var list = s.stores.filter(function(x){ return SPT_GAME === "all" || x.game === SPT_GAME; });
+    list.sort(function(a, b){
+      return ((b.onSale ? 1 : 0) - (a.onSale ? 1 : 0)) || (b.round - a.round) || String(a.name).localeCompare(String(b.name), "ko");
+    });
+    if (!list.length){
+      el.innerHTML = '<div class="spt-empty">이 게임의 최근 1등 배출 판매점이 없어요.</div>';
+    } else {
+      el.innerHTML = list.map(function(x){
+        return '<div class="spt-store"><span class="mk">' + (x.tickets > 1 ? "🏆" : "🎖️") + '</span>' +
+          '<div style="min-width:0"><div class="nm">' + esc(x.name) + '</div>' +
+          '<div class="ad">' + esc(x.address) + '</div></div>' +
+          '<div class="rd"><b>' + esc(String(x.gameName).replace("스피또", "")) + ' ' + x.round + '회</b>' +
+          (x.tickets > 1 ? x.tickets + '매' : '') + (x.onSale ? '' : ' · 판매종료') + '</div></div>';
+      }).join("");
+    }
+    var hint = $("#sptStoreHint");
+    if (hint) hint.textContent = list.length + " SPOTS";
+  }
+
   loadSelection();
 
   /* ---------- data refresh ---------- */
   function adoptData(next){
     if (!next || !next.latestDraw || !next.health45) return false;
-    if (next.totalDraws === DATA.totalDraws && next.latestDraw.round === DATA.latestDraw.round) return false;
+    var sameLotto = next.totalDraws === DATA.totalDraws && next.latestDraw.round === DATA.latestDraw.round;
+    var curSpt = DATA.speetto && DATA.speetto.generatedAt;
+    var nextSpt = next.speetto && next.speetto.generatedAt;
+    if (sameLotto && (!nextSpt || nextSpt === curSpt)) return false;
     DATA = next;
     renderAll();
     return true;
@@ -2049,6 +2326,7 @@
     buildRoundSelect();
     renderMine();
     updateMineHint();
+    renderSpeetto();
   }
 
   function init(){
@@ -2064,6 +2342,33 @@
     $$(".tab").forEach(function(t){
       t.addEventListener("click", function(){ selectTab(t.getAttribute("data-tab")); });
     });
+
+    $$("#sptFilter .spt-chip").forEach(function(b){
+      b.addEventListener("click", function(){
+        SPT_GAME = b.getAttribute("data-sgame") || "all";
+        syncSptFilter();
+        renderSptStores();
+      });
+    });
+
+    $$("#sptAmt .spt-amt").forEach(function(a){
+      a.addEventListener("click", function(){
+        var amt = parseInt(a.getAttribute("data-amt"), 10) || 0;
+        writeJSON(K_SPT_BUDGET, { amount: amt, at: new Date().toISOString(), source: "speetto" });
+        var done = $("#sptSaved");
+        if (done) done.textContent = amt.toLocaleString("ko-KR") + "원 기록 요청을 저장했어요 — 채팅에서 전송하면 진숙이가 예산 보드에 넣어 줍니다.";
+      });
+    });
+
+    if (isWebBuild()){
+      var sptAmt = $("#sptAmt"), sptHelp = $("#sptHelp"), sptWeb = $("#sptWebNote");
+      if (sptAmt) sptAmt.hidden = true;
+      if (sptHelp) sptHelp.hidden = true;
+      if (sptWeb){
+        sptWeb.hidden = false;
+        sptWeb.innerHTML = 'PC 웹(GitHub Pages)에서는 채팅 연동이 되지 않아요. 이 화면을 닫고 진숙이에게 <b>"스피또 2,000원 지출 기록해 줘"</b>라고 말해 주세요.';
+      }
+    }
 
     $("#runSim").addEventListener("click", startSim);
 
