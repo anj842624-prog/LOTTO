@@ -574,7 +574,7 @@
   .spt-bar .track{height:7px;border-radius:99px;background:var(--surface2);overflow:hidden}
   .spt-bar .fill{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#cbd2dc,#8e97a4);transition:width .5s ease}
   .spt-bar.hot .fill{background:linear-gradient(90deg,#8dc3a1,#157f3c)}
-  .spt-bar.empty .fill{background:linear-gradient(90deg,#e7c4c4,#c22626);opacity:.55}
+  .spt-bar.b0 .fill{background:linear-gradient(90deg,#e7c4c4,#c22626);opacity:.55}
   .spt-bar .v{text-align:right;font-family:var(--mono);font-size:9.5px;color:var(--muted);white-space:nowrap}
 
   .spt-card{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
@@ -614,7 +614,7 @@
   .spt-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:9px 14px 12px;margin-top:2px;border-top:1px dashed var(--line2);font-family:var(--mono);font-size:9px;color:var(--muted)}
 
   .spt-filter{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 9px}
-  .spt-chip{border:1px solid var(--line);background:var(--surface);color:var(--ink2);font-size:11px;font-weight:800;padding:6px 11px;border-radius:99px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .spt-chip{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink2);font-size:11px;font-weight:800;padding:6px 11px;border-radius:99px;cursor:pointer;-webkit-tap-highlight-color:transparent}
   .spt-chip.on{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-ink)}
   .spt-store{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:center;padding:9px 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface);margin-top:6px}
   .spt-store .mk{font-size:13px;text-align:center;filter:grayscale(.2)}
@@ -2209,7 +2209,7 @@
     games.forEach(function(g){
       var v = (g.top3 && g.top3.reachableValue) || 0;
       var w = Math.max(2, Math.round(v / maxV * 100));
-      var cls = g.top3 && g.top3.remain1 <= 0 ? "empty" : (g.tags && g.tags[0] === "hot" ? "hot" : "");
+      var cls = g.top3 && g.top3.remain1 <= 0 ? "b0" : (g.tags && g.tags[0] === "hot" ? "hot" : "");
       html += '<div class="spt-bar ' + cls + '">' +
         '<span class="n">' + esc(g.name.replace("스피또", "")) + ' ' + g.round + '회</span>' +
         '<span class="track"><i class="fill" style="width:' + w + '%"></i></span>' +
