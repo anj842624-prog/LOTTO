@@ -343,6 +343,49 @@
   .minibar i u { display: block; height: 100%; background: var(--orange); }
   .minibar.blue i u { background: var(--blue); }
   .empty2 { font-size: 10px; color: var(--faint); line-height: 1.45; }
+  /* ── 프로 상세: 결론·핸디·분포·폼 ── */
+  .mhealth { font-size: 9px; color: var(--faint); font-family: var(--mono); margin-top: 3px; line-height: 1.5; }
+  .concl { border: 1px solid var(--line-soft); background: linear-gradient(180deg, rgba(255,122,26,.06), transparent); }
+  .ctop { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .cpick { font-size: 13px; font-weight: 800; letter-spacing: -.01em; }
+  .cpick b { font-family: var(--mono); color: var(--orange); }
+  .cflag { font-size: 8.5px; font-weight: 800; padding: 1.5px 6px; border-radius: 4px; letter-spacing: .02em; }
+  .cflag.go { background: var(--green-soft); color: var(--green); }
+  .cflag.wait { background: var(--card); color: var(--faint); border: 1px solid var(--line); }
+  .cev { margin-left: auto; font-family: var(--mono); font-size: 11.5px; font-weight: 700; }
+  .cev.pos { color: var(--green); } .cev.neg { color: var(--red); }
+  .csub { font-family: var(--mono); font-size: 9px; color: var(--faint); margin-top: 3px; }
+  .crat { font-size: 9.5px; color: var(--muted); margin-top: 3px; line-height: 1.4; }
+  .hrule { font-size: 10px; color: var(--muted); margin-bottom: 4px; line-height: 1.4; }
+  .hcpush { font-size: 10px; margin-top: 4px; color: var(--muted); }
+  .hcpush b { color: var(--ink); font-family: var(--mono); }
+  .hctab { width: 100%; border-collapse: collapse; font-size: 10.5px; }
+  .hctab th { font-size: 8.5px; color: var(--faint); font-weight: 700; text-align: right; padding: 2px 3px; }
+  .hctab td { padding: 2.5px 3px; text-align: right; font-family: var(--mono); border-top: 1px solid var(--line-soft); }
+  .hctab td:first-child, .hctab th:first-child { text-align: left; font-family: var(--sans); }
+  .hctab .up { color: var(--green); } .hctab .dn { color: var(--red); }
+  .dist { display: flex; flex-direction: column; gap: 2px; margin: 2px 0 4px; }
+  .drow { display: grid; grid-template-columns: 26px 1fr 44px; align-items: center; gap: 5px; }
+  .dk { font-family: var(--mono); font-size: 9.5px; color: var(--faint); text-align: right; }
+  .dbar { height: 8px; background: var(--line-soft); border-radius: 3px; overflow: hidden; }
+  .dbar i { display: block; height: 100%; }
+  .dbar i.p { background: var(--orange); } .dbar i.n { background: var(--blue); } .dbar i.z { background: var(--faint); }
+  .dv { font-family: var(--mono); font-size: 9px; color: var(--muted); text-align: right; }
+  .fine { font-size: 9px; color: var(--faint); line-height: 1.5; margin-top: 4px; }
+  .fine b { color: var(--muted); }
+  .formblk { border-top: 1px dashed var(--line-soft); padding: 5px 0 4px; }
+  .formblk:first-of-type { border-top: 0; }
+  .fh { display: flex; align-items: center; gap: 6px; }
+  .fh .tn.h { color: var(--orange); font-weight: 800; font-size: 11px; }
+  .fh .tn.a { color: var(--blue); font-weight: 800; font-size: 11px; }
+  .fpts { font-family: var(--mono); font-size: 9.5px; color: var(--faint); }
+  .tr { font-size: 9px; margin-left: auto; font-weight: 700; color: var(--faint); }
+  .tr.up { color: var(--green); } .tr.dn { color: var(--red); }
+  .fline { display: flex; align-items: center; gap: 3px; margin-top: 3px; flex-wrap: wrap; }
+  .fline .fn { font-size: 9px; color: var(--faint); margin-left: 4px; }
+  .fline.sub .fgoal { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--muted); }
+  .fsp { font-size: 9.5px; color: var(--muted); margin-top: 2px; font-family: var(--mono); }
+  .fch.sm { width: 12px; height: 12px; font-size: 7px; border-radius: 2px; }
   @media (max-width: 430px) {
     .dtab { font-size: 9.5px; }
     .dtab th { font-size: 7.5px; letter-spacing: -0.02em; }
@@ -557,6 +600,7 @@
       <span class="fstamp" id="fstamp">최근 갱신 —</span>
       <a class="refreshbtn" id="refreshBtn" data-refresh="1" href="prompt:프로토 축구 보드 목록·배당·경기 결과를 지금 최신으로 갱신해줘"><span class="ic">🔄</span> 목록 갱신하기</a>
     </div>
+    <div class="mhealth" id="mhealth">모델 —</div>
   </div>
 
   <nav class="tabs" id="tabs">
@@ -573,7 +617,7 @@
       <div class="bchip"><div class="k">오늘의 다득점</div><div class="v" id="bGoals">—</div></div>
     </div>
     <div class="legend">
-      <span class="dot"></span> 점 = 모델 확률이 <b>마진 제거 시장확률 × 1.20</b> 이상인 밸류 픽 · 배당은 최근 갱신 시점 기준 · 카드의 <b>전력·폼·신뢰도(S/A/B/C)</b>는 9가지 심층 지표 요약, 아래 <b>상세 분석 ▾</b>에 전부 펼쳐집니다
+      <span class="dot"></span> 픽은 <b>기대수익(EV)</b> 기준 · EV가 마이너스인 경기는 <b>관망 권장</b>으로 표시 · 폼·득실은 <b>자국 리그 경기만</b> 집계, 아래 <b>상세 분석 ▾</b>에 핸디 확률·득실차 분포·표본이 펼쳐집니다
     </div>
 
     <div class="sechead">
@@ -722,6 +766,7 @@ function dcTau(i, j, lh, la, rho) {
   return 1;
 }
 function rhoOf(m) { return m && m.model && m.model.rho != null ? m.model.rho : DC_RHO; }
+function gammaOf(m) { return m && m.model && m.model.g != null ? m.model.g : 1; }
 function scoreMatrix(lh, la, N) {
   N = N || 10;
   const ph = [], pa = [];
@@ -740,11 +785,13 @@ function outcomeProbs(lh, la, rho) {
   }
   return { W: W / tot, D: D / tot, L: L / tot, o25: o25 / tot, o35: o35 / tot };
 }
-function hcProbs(lh, la, line, rho) {
+function hcProbs(lh, la, line, rho, gamma) {
   const { ph, pa } = scoreMatrix(lh, la, 12);
+  const g = gamma || 1;
   let W = 0, D = 0, L = 0, tot = 0;
   for (let i = 0; i < ph.length; i++) for (let j = 0; j < pa.length; j++) {
-    const p = ph[i] * pa[j] * dcTau(i, j, lh, la, rho);
+    let p = ph[i] * pa[j] * dcTau(i, j, lh, la, rho);
+    if (Math.abs(i - j) === 1) p *= g;
     tot += p; const d = i - j + line;
     if (d > 0.05) W += p; else if (d < -0.05) L += p; else D += p;
   }
@@ -771,7 +818,7 @@ function legProb(m, mk, pick) {
   if (!m || !m.model) return 0;
   const md = m.model;
   if (mk === 'mo') return pick === '승' ? md.pH : pick === '무' ? md.pD : md.pA;
-  if (mk === 'hc') { const h = hcProbs(md.lh, md.la, (m.odds && m.odds.hc ? Number(m.odds.hc.line) || 0 : 0), rhoOf(m)); return pick === '승' ? h.W : pick === '무' ? h.D : h.L; }
+  if (mk === 'hc') { const h = hcProbs(md.lh, md.la, (m.odds && m.odds.hc ? Number(m.odds.hc.line) || 0 : 0), rhoOf(m), gammaOf(m)); return pick === '승' ? h.W : pick === '무' ? h.D : h.L; }
   if (mk === 'uo') return pick === '오버' ? md.pOverLine : 1 - md.pOverLine;
   return 0;
 }
@@ -838,6 +885,13 @@ function afterLoad() {
   closedSeen = closedCount();
   $('#rnd').textContent = DATA.round + '회차';
   $('#fstamp').textContent = '최근 갱신 ' + fmtStamp(DATA.updatedAt || DATA.updated);
+  const ai = DATA.advInfo || {};
+  const nGo = (DATA.matches || []).filter(x => x.adv && x.adv.conf && !x.adv.conf.noBet).length;
+  const mh = $('#mhealth');
+  if (mh) mh.innerHTML = '모델 기준 ' + esc(fmtStamp(DATA.advUpdated || DATA.updatedAt)) +
+    ' · ρ ' + (ai.rho != null ? ai.rho : '—') + ' · 1골차 ×' + (ai.gamma != null ? Number(ai.gamma).toFixed(2) : '—') +
+    ' · 핸디무 편향 ' + (ai.bias && ai.bias.hcD != null ? (ai.bias.hcD > 0 ? '+' : '') + ai.bias.hcD + 'pp' : '—') +
+    ' · 추천 ' + nGo + ' / 관망 ' + ((DATA.matches || []).length - nGo);
   const src = $('#srcStamp');
   if (src) src.textContent = (DATA.updated || DATA.updatedAt || '—');
   $('#t1').textContent = '🎯 ' + DATA.round + '회차 축구';
@@ -1148,9 +1202,11 @@ function sigLabel(m, key) {
   return SIG_LABEL[key] || key;
 }
 function pickText(m) {
-  const c = m.adv && m.adv.conf; if (!c) return '';
+  const c = m.adv && m.adv.conf; if (!c || !c.mk) return '관망';
   const mk = c.mk === 'hc' ? '핸디' : c.mk === 'uo' ? 'U/O' : '';
-  return (mk ? mk + ' ' : '') + c.pick + ' <span class="sel">' + odd(c.odds) + '</span>';
+  return (mk ? mk + ' ' : '') + c.pick + ' <span class="sel">' + odd(c.odds) + '</span>' +
+    (c.noBet ? ' <span style="color:var(--faint);font-weight:700">· 관망</span>'
+             : ' <span style="color:var(--green);font-weight:700">EV ' + (c.ev >= 0 ? '+' : '') + (c.ev * 100).toFixed(0) + '%</span>');
 }
 function advStrip(m) {
   const a = m.adv;
@@ -1189,9 +1245,9 @@ function matchCard(m) {
     timeHTML(m.kickoff || m.time, deadlineNote(m)) +
     (closedNow ? '<span class="fb closed">마감</span>' : '') +
     '<span class="lg ' + lgCls + '">' + esc(m.lg) + '</span>' +
-    (m.adv && m.adv.conf ? '<span class="grad ' + m.adv.conf.grade + '" title="신뢰도 ' + m.adv.conf.grade +
-      ' · ' + m.adv.conf.score + '점 · 모델 엣지 ' + (m.adv.conf.edge >= 0 ? '+' : '') + (m.adv.conf.edge * 100).toFixed(1) + '%">' +
-      m.adv.conf.grade + '</span>' : '') +
+    (m.adv && m.adv.conf ? '<span class="grad ' + (m.adv.conf.noBet ? 'C' : m.adv.conf.grade) + '" title="신뢰도 ' + (m.adv.conf.noBet ? '관망' : m.adv.conf.grade) +
+      ' · ' + m.adv.conf.score + '점 · EV ' + (m.adv.conf.ev >= 0 ? '+' : '') + (m.adv.conf.ev * 100).toFixed(1) + '%">' +
+      (m.adv.conf.noBet ? '관망' : m.adv.conf.grade) + '</span>' : '') +
     (boardFilter === 'ou' ? ouBadge(m) : '') +
     (boardFilter === 'dark' ? darkBadge(m) : '') +
     '<span class="risk">λ ' + m.model.lh.toFixed(1) + '·' + m.model.la.toFixed(1) + '</span>');
@@ -1205,7 +1261,7 @@ function matchCard(m) {
     '<i class="l" style="width:' + (L * 100).toFixed(1) + '%"></i>'));
   card.appendChild(el('div', 'mprobs',
     '<span>승 <b>' + pct(W) + '</b></span><span>무 <b>' + pct(D) + '</b></span><span>패 <b>' + pct(L) + '</b></span>' +
-    '<span style="margin-left:auto">예상 ' + m.model.expScore[0].toFixed(1) + '-' + m.model.expScore[1].toFixed(1) + '</span>'));
+    '<span style="margin-left:auto">예상 ' + Number(m.model.lh).toFixed(1) + '-' + Number(m.model.la).toFixed(1) + '</span>'));
   if (m.adv) card.appendChild(advStrip(m));
 
   const hcLine = m.odds && m.odds.hc ? Number(m.odds.hc.line) || 0 : 0;
@@ -1235,7 +1291,7 @@ function matchCard(m) {
   dbtn.dataset.detail = String(m.no);
   dbtn.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
   drow.appendChild(dbtn);
-  drow.appendChild(el('span', 'exp', '예상 ' + m.model.expScore[0].toFixed(1) + '-' + m.model.expScore[1].toFixed(1) + ' · 총 ' + m.model.expTotal.toFixed(2) + '골'));
+  drow.appendChild(el('span', 'exp', '예상 ' + Number(m.model.lh).toFixed(1) + '-' + Number(m.model.la).toFixed(1) + ' · 총 ' + m.model.expTotal.toFixed(2) + '골'));
   card.appendChild(drow);
   const det = el('div', 'mdetail');
   det.hidden = !isOpen;
@@ -1487,201 +1543,214 @@ function loadSlipForEdit(id) {
 function detailInner(m) {
   const a = m.adv;
   const inner = el('div', 'inner');
-  const ex = m.model.expScore;
-  if (!a) {
-    inner.appendChild(el('div', 'empty2', '이 경기는 심층 분석 데이터가 없습니다.'));
-    return inner;
-  }
+  if (!a) { inner.appendChild(el('div', 'empty2', '이 경기는 심층 분석 데이터가 없습니다.')); return inner; }
   const g = el('div', 'grid2');
-  const fchips = s => String(s || '').split('').map(c => '<span class="fch ' + c + '">' + c + '</span>').join('');
-  const nm = (s) => esc(shortName(s));
+  const nm = s => esc(shortName(s));
   const cm = a.commentary || null;
+  const md = m.model;
+  const fchips = (s, small) => String(s || '').split('').map(c => '<span class="fch ' + c + (small ? ' sm' : '') + '">' + c + '</span>').join('');
+  const pc = p => (p == null ? '—' : (p * 100).toFixed(1) + '%');
+  const pp = (p, base) => (p == null ? '—' : (p >= 0 ? '+' : '') + ((p - (base || 0)) * 100).toFixed(1) + 'pp');
 
-  /* 0) 추천 이유 · 승부 포인트 (사람 말 코멘터리) */
+  /* 0) 한 줄 결론 */
+  const c = a.conf || {};
+  const b0 = el('div', 'box bx-wide concl');
+  const noBet = !!c.noBet;
+  b0.innerHTML = '<div class="ctop">' +
+    '<span class="cpick">' + (c.mk ? pickLong(c) : '픽 없음') + '</span>' +
+    (noBet ? '<span class="cflag wait">관망 권장</span>' : '<span class="cflag go">추천</span>') +
+    '<span class="cev ' + ((c.ev || 0) >= 0 ? 'pos' : 'neg') + '">EV ' + ((c.ev || 0) >= 0 ? '+' : '') + ((c.ev || 0) * 100).toFixed(1) + '%</span>' +
+    '</div>' +
+    '<div class="csub">모델 ' + pc(c.p) + ' · 마진 제거 시장 ' + pc(c.mktP) + ' · 배당 ' + (c.odds ? odd(c.odds) : '—') +
+    (c.mk === 'hc' && c.hcLine != null ? ' · 핸디 ' + hcSym(c.hcLine) : '') + '</div>' +
+    (a.rationale ? '<div class="crat">' + esc(a.rationale) + '</div>' : '');
+  g.appendChild(b0);
+
+  /* 1) 핸디캡 전용 박스 */
+  if (a.hc) g.appendChild(hcBox(m, a.hc));
+
+  /* 2) 득실차 분포 + 라인 사다리 */
+  g.appendChild(distBox(m));
+
+  /* 3) 최근 폼 · 성적 */
+  g.appendChild(formBox(m));
+
+  /* 4) 코멘터리 */
   if (cm && (cm.why || cm.how)) {
-    const b0 = el('div', 'box bx-wide cmbox');
-    b0.appendChild(el('div', 'bt', '💬 추천 이유 · 승부 포인트'));
-    if (cm.why) b0.appendChild(el('div', 'cmline', '<span class="ck">왜 이 픽</span><span>' + esc(cm.why) + '</span>'));
-    if (cm.how) b0.appendChild(el('div', 'cmline', '<span class="ck">이렇게 풀려야</span><span>' + esc(cm.how) + '</span>'));
-    g.appendChild(b0);
+    const b = el('div', 'box bx-wide cmbox');
+    b.appendChild(el('div', 'bt', '💬 승부 포인트'));
+    if (cm.why) b.appendChild(el('div', 'cmline', '<span class="ck">왜</span><span>' + esc(cm.why) + '</span>'));
+    if (cm.how) b.appendChild(el('div', 'cmline', '<span class="ck">어떻게</span><span>' + esc(cm.how) + '</span>'));
+    g.appendChild(b);
   }
 
-  /* 1) 전력 평점 · 폼 */
-  const b1 = el('div', 'box'); b1.appendChild(el('div', 'bt', '전력 평점 · 최근 5경기 (오른쪽이 최신)'));
-  [['home', m.home], ['away', m.away]].forEach(([k, name]) => {
-    b1.appendChild(el('div', 'formrow',
-      '<span class="tn">' + nm(name) + '</span>' +
-      '<b style="font-family:var(--mono);font-size:11px;color:' + (k === 'home' ? 'var(--orange)' : 'var(--blue)') + ';margin-right:2px">' + (a.rating[k] || '—') + '</b>' +
-      fchips(a.form5[k]) +
-      '<span style="margin-left:auto;font-family:var(--mono);font-size:9.5px;color:var(--faint)">' + (a.formPts[k] != null ? a.formPts[k] + '점' : '') + '</span>'));
-  });
-  b1.appendChild(el('div', 'kv', '<span class="k">홈 리그 순위</span><span class="v" style="font-family:var(--sans);font-size:10px">' + esc(a.standing.home || '—') + '</span>'));
-  b1.appendChild(el('div', 'kv', '<span class="k">원정 리그 순위</span><span class="v" style="font-family:var(--sans);font-size:10px">' + esc(a.standing.away || '—') + '</span>'));
-  g.appendChild(b1);
-
-  /* 2) 홈/원정 분리 성적 */
-  const b2 = el('div', 'box'); b2.appendChild(el('div', 'bt', '홈 / 원정 분리 성적 (시즌 누적)'));
-  const sp = (side, title) => {
-    const s = a.splits[side];
-    if (!s || !s.n) return '<div class="kv"><span class="k">' + title + '</span><span class="v">기록 없음</span></div>';
-    return '<div class="kv"><span class="k">' + title + ' ' + s.n + '경기</span><span class="v">' +
-      s.w + '승 ' + s.d + '무 ' + s.l + '패 (' + Math.round((s.pct || 0) * 100) + '%)</span></div>' +
-      '<div class="kv"><span class="k"></span><span class="v" style="color:var(--muted);font-size:10px">평균 ' +
-      (s.gf != null ? s.gf.toFixed(2) : '—') + '득 ' + (s.ga != null ? s.ga.toFixed(2) : '—') + '실</span></div>';
-  };
-  b2.appendChild(el('div', '', sp('home', '홈팀 홈')));
-  b2.appendChild(el('div', '', sp('away', '원정팀 원정')));
-  g.appendChild(b2);
-
-  /* 3) 최근 5경기 득실점 (모든 폼 지표는 최근 5경기 기준으로 통일) */
-  const b3 = el('div', 'box'); b3.appendChild(el('div', 'bt', '최근 5경기 득실점'));
-  [['home', '홈', m.home], ['away', '원정', m.away]].forEach(([k, lab, name]) => {
-    const l5 = a.goals[k] || {};
-    const n = l5.n || 5;
-    b3.appendChild(el('div', 'kv', '<span class="k">' + nm(name) + ' 최근 ' + n + '경기</span><span class="v">' +
-      (l5.gf != null ? l5.gf.toFixed(2) : '—') + '득 ' + (l5.ga != null ? l5.ga.toFixed(2) : '—') + '실</span>'));
-  });
-  b3.appendChild(el('div', 'kv', '<span class="k" style="font-size:9.5px;color:var(--faint)">폼·득실은 모두 최근 5경기 기준</span><span class="v" style="color:var(--faint);font-size:9px">' + (a.form5 ? fchips(a.form5.home) + ' / ' + fchips(a.form5.away) : '') + '</span>'));
-  g.appendChild(b3);
-
-  /* 4) xG vs 실득점 — 실제 값이 있을 때만 표시 */
-  const xh = a.xg && a.xg.home, xa = a.xg && a.xg.away;
-  const hasXg = (xh && (xh.xgf != null || xh.gf != null)) || (xa && (xa.xgf != null || xa.gf != null));
-  if (hasXg) {
-    const b4 = el('div', 'box'); b4.appendChild(el('div', 'bt', 'xG vs 실득점 (최근 5경기)'));
-    [['home', '홈'], ['away', '원정']].forEach(([k, lab]) => {
-      const x = a.xg[k]; if (!x || x.xgf == null || x.gf == null) return;
-      const gap = x.gf - x.xgf;
-      b4.appendChild(el('div', 'kv', '<span class="k">' + lab + ' 실득점 − xG</span><span class="v">' +
-        (gap >= 0 ? '+' : '') + gap.toFixed(2) + ' ' + (gap >= 0.4 ? '🫧 거품주의' : gap <= -0.4 ? '🔥 득점폭발예고' : '') + '</span>'));
-    });
-    g.appendChild(b4);
-  }
-
-  /* 5) 동기부여 · 리그페이즈 위치 */
-  const b5 = el('div', 'box'); b5.appendChild(el('div', 'bt', '동기부여 · 리그페이즈'));
-  b5.appendChild(el('div', 'kv', '<span class="k">' + nm(m.home) + '</span><span class="v" style="font-family:var(--sans);font-size:10px">' + esc(a.motivation.home || '—') + '</span>'));
-  b5.appendChild(el('div', 'kv', '<span class="k">' + nm(m.away) + '</span><span class="v" style="font-family:var(--sans);font-size:10px">' + esc(a.motivation.away || '—') + '</span>'));
-  g.appendChild(b5);
-
-  /* 6) 일정 피로도 */
-  const b6 = el('div', 'box'); b6.appendChild(el('div', 'bt', '최근 일정 · 휴식'));
-  [['home', '홈'], ['away', '원정']].forEach(([k, lab]) => {
-    const r = a.rest[k], lm = a.rest[k + 'Last'];
-    const restTxt = r == null ? '—' : (r <= 3 ? r + '일 전 ⚠️ 연전' : r >= 12 ? r + '일 공백 🧊' : r + '일 휴식');
-    b6.appendChild(el('div', 'kv', '<span class="k">' + lab + ' 휴식</span><span class="v">' + restTxt + '</span>'));
-    if (lm) b6.appendChild(el('div', 'kv', '<span class="k" style="font-size:10px">└ ' + lm.date + ' ' + esc(shortName(lm.opp)) + ' ' +
-      (lm.home ? '홈' : '원정') + '</span><span class="v" style="font-size:10px;color:' + (lm.res === 'W' ? 'var(--green)' : lm.res === 'L' ? 'var(--red)' : 'var(--muted)') + '">' + lm.score + ' ' + lm.res + '</span>'));
-  });
-  g.appendChild(b6);
-
-  /* 6-1) 부상 · 결장 의심 (공개 프리뷰 기준) */
-  const inj = (cm && cm.inj) || a.absences;
-  if (inj && (inj.home || inj.away)) {
-    const b6b = el('div', 'box bx-wide');
-    b6b.appendChild(el('div', 'bt', '🩹 부상 · 결장 의심'));
-    b6b.appendChild(el('div', 'ininj', '<span class="side h">' + nm(m.home) + '</span> ' + esc(inj.home || '—')));
-    b6b.appendChild(el('div', 'ininj', '<span class="side a" style="display:inline-block;margin-top:3px">' + nm(m.away) + '</span> ' + esc(inj.away || '—')));
-    b6b.appendChild(el('div', '', '<div style="font-size:9px;color:var(--faint);margin-top:4px">공개 프리뷰·부상자 리포트 기준 · 킥오프 1시간 전 공식 라인업에서 최종 확인</div>'));
-    g.appendChild(b6b);
-  }
-
-  /* 7) 해외 배당 vs 베트맨 */
-  const b7 = el('div', 'box bx-wide'); b7.appendChild(el('div', 'bt', '해외 배당(DraftKings) vs 베트맨 — 개장 → 현재'));
+  /* 5) 해외 배당 비교 */
   const oc = a.oddsCmp;
-  if (!oc) {
-    b7.appendChild(el('div', 'empty2', '이 경기는 해외 배당이 아직 열리지 않아 비교할 수 없습니다.'));
-  } else {
-    const mov = (o, c) => {
-      if (o == null || c == null) return '';
-      const d = (c - o) / o;
-      if (Math.abs(d) < 0.015) return '<span style="color:var(--faint)">–</span>';
-      return d > 0 ? '<span class="up">▼' + Math.abs(d * 100).toFixed(0) + '%</span>' : '<span class="dn">▲' + Math.abs(d * 100).toFixed(0) + '%</span>';
-    };
-    let html = '<div class="tscroll"><table class="dtab"><tr><th>픽</th><th>개장→현재</th><th>베트맨</th><th>해외/베트맨</th><th>차이</th></tr>';
+  if (oc) {
+    const b = el('div', 'box bx-wide'); b.appendChild(el('div', 'bt', '해외 배당(DraftKings) vs 베트맨'));
+    let h = '<div class="tscroll"><table class="dtab"><tr><th>픽</th><th>베트맨</th><th>해외</th><th>차이(pp)</th></tr>';
     [['h', '홈 승', m.odds.mo.h], ['d', '무', m.odds.mo.d], ['a', '원정 승', m.odds.mo.a]].forEach(([k, lab, bmo]) => {
-      const op = oc['open' + k.toUpperCase()];
-      const mv = (op == null || oc[k] == null) ? '' : (() => {
-        const dd = (oc[k] - op) / op;
-        if (Math.abs(dd) < 0.015) return '';
-        return dd > 0 ? ' <span class="up">▼' + Math.abs(dd * 100).toFixed(0) + '%</span>'
-                      : ' <span class="dn">▲' + Math.abs(dd * 100).toFixed(0) + '%</span>';
-      })();
-      const dMf = (oc.dkMf[k] - oc.bmMf[k]) * 100;
-      const hl = a.conf && ((a.conf.mk === 'mo' && a.conf.pick === (k === 'h' ? '승' : k === 'd' ? '무' : '패')));
-      html += '<tr class="' + (hl ? 'hl' : '') + '"><td>' + lab + '</td>' +
-        '<td>' + (op != null ? odd(op) : '—') + '→' + odd(oc[k]) + mv + '</td>' +
-        '<td>' + odd(bmo) + '</td>' +
-        '<td>' + (oc.dkMf[k] * 100).toFixed(1) + '%<span style="color:var(--faint)"> / ' + (oc.bmMf[k] * 100).toFixed(1) + '%</span></td>' +
-        '<td class="' + (dMf >= 2 ? 'up' : dMf <= -2 ? 'dn' : '') + '">' + (dMf >= 0 ? '+' : '') + dMf.toFixed(1) + 'p</td></tr>';
+      const bm = (bmo ? 1 / bmo : 0), dk = (oc[k] ? 1 / oc[k] : 0), den = bm + dk;
+      const diff = den ? (dk - bm) / den * 100 : 0;
+      h += '<tr><td>' + lab + '</td><td>' + (bmo ? odd(bmo) : '—') + '</td><td>' + odd(oc[k]) + '</td><td class="' +
+        (diff >= 1 ? 'up' : diff <= -1 ? 'dn' : '') + '">' + (diff >= 0 ? '+' : '') + diff.toFixed(1) + '</td></tr>';
     });
-    html += '</table></div>';
-    b7.appendChild(el('div', '', html));
-    b7.appendChild(el('div', '', '<div style="font-size:9px;color:var(--faint);margin-top:4px">▼ = 해외 배당 하락(자금 유입) · 해외/베트맨 = 마진을 뺀 확률 · 차이 = 해외−베트맨(+면 베트맨이 그 픽을 싸게 봄) · 마진 해외 ' +
-      oc.dkMargin + '% / 베트맨 ' + oc.bmMargin + '% · U/O ' + (oc.line != null ? oc.line : '—') + ' 기준' +
-      (oc.over != null ? ' 오버 ' + odd(oc.over) + ' / 언더 ' + odd(oc.under) : '') + '</div>'));
+    h += '</table></div><div class="fine">해외 마진 ' + oc.margin + '% · +면 해외가 그 픽을 더 높게 봄</div>';
+    b.appendChild(el('div', '', h));
+    g.appendChild(b);
   }
-  g.appendChild(b7);
 
-  /* 8) 딕슨-콜스 보정 */
-  const b8 = el('div', 'box bx-wide'); b8.appendChild(el('div', 'bt', '딕슨-콜스 저득점 무승부 보정 (ρ ' + (a.dc.rho) + ')'));
-  const base = a.dc.base || {};
-  const rows = [
-    ['홈 승', base.pH, a.dc.pH],
-    ['무승부', base.pD, a.dc.pD],
-    ['원정 승', base.pA, a.dc.pA],
-    ['오버 2.5', base.pOver25, a.dc.pOver25],
-    ['오버 3.5', base.pOver35, a.dc.pOver35]
-  ];
-  let h2 = '<table class="dtab"><tr><th>항목</th><th>보정 전</th><th>보정 후</th><th>변화</th></tr>';
-  rows.forEach(([lab, b, af]) => {
-    const d = (af || 0) - (b || 0);
-    h2 += '<tr><td>' + lab + '</td><td>' + (b != null ? pct(b) : '—') + '</td><td><b>' + pct(af) + '</b></td>' +
-      '<td class="' + (d > 0.001 ? 'up' : d < -0.001 ? 'dn' : '') + '">' + (d >= 0 ? '+' : '') + (d * 100).toFixed(1) + '%p</td></tr>';
-  });
-  h2 += '</table>';
-  b8.appendChild(el('div', '', h2));
-  b8.appendChild(el('div', '', '<div style="font-size:9px;color:var(--faint);margin-top:4px">λ ' + m.model.lh.toFixed(2) + ' : ' + m.model.la.toFixed(2) +
-    ' · 예상 스코어 ' + ex[0].toFixed(1) + ' : ' + ex[1].toFixed(1) + ' · 총 ' + m.model.expTotal.toFixed(2) + '골 · ρ는 이 대회 리그페이즈 152경기 적합값을 안정화해 적용했습니다.</div>'));
+  /* 6) 모델 · 기준 시각 */
+  const bm = el('div', 'box bx-wide');
+  bm.appendChild(el('div', 'bt', '모델 · 기준 시각'));
+  bm.appendChild(el('div', 'kv', '<span class="k">λ 홈·원정</span><span class="v">' + md.lh.toFixed(2) + ' : ' + md.la.toFixed(2) +
+    ' · 총 ' + md.expTotal.toFixed(2) + '골</span>'));
+  bm.appendChild(el('div', 'kv', '<span class="k">ρ · 1골차 팽창</span><span class="v">' + md.rho + ' · ×' + (md.g || 1).toFixed(2) + '</span>'));
+  bm.appendChild(el('div', 'kv', '<span class="k">기준</span><span class="v" style="font-family:var(--sans);font-size:10px">' +
+    esc(fmtStamp(stampOf(DATA))) + ' · ' + esc(a.src || '') + '</span>'));
+  bm.appendChild(el('div', 'fine', '모델 확률은 시장 배당에 팀 폼을 20% 반영해 적합한 값입니다. 적중을 보장하지 않습니다.'));
+  g.appendChild(bm);
 
-  /* 나머지 U/O 표 */
-  const b9 = el('div', 'box bx-wide'); b9.appendChild(el('div', 'bt', '언더/오버 · 포아송 vs 베트맨'));
-  const line = m.odds && m.odds.uo ? Number(m.odds.uo.line) || 0 : 0;
-  let h3 = '<table class="uotab"><tr><th>기준점</th><th>언더</th><th>오버</th><th>오버 배당</th><th>기대</th></tr>';
-  [[2.5, m.model.pOver25], [3.5, m.model.pOver35]].forEach(([ln, ov]) => {
-    const hot = ln === line;
-    const bookOv = hot && m.odds && m.odds.uo ? m.odds.uo.o : null;
-    const edge = hot && bookOv ? ov * bookOv : null;
-    h3 += '<tr class="' + (hot ? 'hot' : '') + '"><td>' + ln.toFixed(1) + (hot ? ' ●' : '') + '</td>' +
-      '<td>' + pct(1 - ov) + '</td><td>' + pct(ov) + '</td>' +
-      '<td>' + (bookOv ? odd(bookOv) : '—') + '</td>' +
-      '<td class="' + (edge ? (edge >= 1 ? 'pos' : 'neg') : '') + '">' + (edge ? edge.toFixed(2) : '—') + '</td></tr>';
-  });
-  h3 += '</table>';
-  b9.appendChild(el('div', '', h3));
-
-  g.appendChild(b8); g.appendChild(b9);
   inner.appendChild(g);
-  inner.appendChild(el('div', 'note', esc(a.src ? '출처: ' + a.src : '') + (cm && cm.src ? ' · 코멘터리: ' + esc(cm.src) : '') + (a.rationale ? ' · ' + esc(a.rationale) : '')));
-
-  if (m.lineup) {
-    const lu = el('div', 'box'); lu.style.marginTop = '8px';
-    lu.appendChild(el('div', 'bt', '예상 라인업 · 평점 (1~10)'));
-    const row = el('div', 'lineup');
-    [['home', m.home], ['away', m.away]].forEach(([k, name], i) => {
-      const t = el('div', 'lteam');
-      t.appendChild(el('div', 'lt', '<span>' + esc(name) + '</span><span class="frm">' + esc(m.lineup.formation[i]) + '</span>'));
-      m.lineup[k].forEach(([pn, r]) => {
-        const cls = r >= 7.4 ? 'hi' : r >= 6.8 ? 'mid' : 'lo';
-        t.appendChild(el('div', 'pl', '<span class="nm">' + esc(pn) + '</span><span class="rt ' + cls + '">' + r.toFixed(1) + '</span>'));
-      });
-      row.appendChild(t);
-    });
-    lu.appendChild(row);
-    inner.appendChild(lu);
+  if (cm && cm.inj && (cm.inj.home || cm.inj.away)) {
+    const b = el('div', 'box bx-wide');
+    b.appendChild(el('div', 'bt', '🩹 부상 · 결장'));
+    b.appendChild(el('div', 'ininj', '<span class="side h">' + nm(m.home) + '</span> ' + esc(cm.inj.home || '—')));
+    b.appendChild(el('div', 'ininj', '<span class="side a">' + nm(m.away) + '</span> ' + esc(cm.inj.away || '—')));
+    inner.appendChild(b);
   }
   return inner;
 }
+
+function hcSym(ln) { const n = Number(ln); return (n > 0 ? '+' : '') + n.toFixed(1); }
+function pickLong(c) {
+  if (!c.mk) return '픽 없음';
+  const mk = c.mk === 'hc' ? ('핸디 ' + hcSym(c.hcLine != null ? c.hcLine : 0) + ' ') : c.mk === 'uo' ? 'U/O ' : '';
+  return mk + c.pick + ' <b>' + odd(c.odds) + '</b>';
+}
+function hcRule(ln) {
+  const n = Number(ln);
+  if (n < 0) {
+    const k = Math.abs(n);
+    return Math.round(k) === k ? ('홈 ' + (k + 1) + '골차↑ 승 · ' + k + '골차 승은 무 · 그 외 패')
+                               : ('홈 ' + k.toFixed(1) + '골 이상 승 · 그 외 패');
+  }
+  if (n > 0) {
+    const k = Math.abs(n);
+    return Math.round(k) === k ? ('홈 ' + (k + 1) + '골차↑ 패 · ' + k + '골차 패는 무 · 무승부·승은 승')
+                               : ('홈 ' + k.toFixed(1) + '골 이상 패 · 그 외 승');
+  }
+  return '무승부면 무 · 그 외 승/패';
+}
+function hcBox(m, h) {
+  const b = el('div', 'box bx-wide hcbox');
+  b.appendChild(el('div', 'bt', '핸디캡 — 홈 기준 ' + hcSym(h.line)));
+  b.appendChild(el('div', 'hrule', hcRule(h.line)));
+  if (h.two) {
+    b.appendChild(el('div', 'fine', '2-way 라인(무 없음) · 푸시 없이 승/패로만 정산'));
+  }
+  let t = '<table class="hctab"><tr><th></th><th>모델</th><th>시장</th><th>차이</th></tr>';
+  const rows = [['홈 승', h.w, h.pw], ['무(푸시)', h.d, h.pd], ['원정 승', h.l, h.pl]];
+  rows.forEach(([lab, pv, mv]) => {
+    const d = (mv == null) ? null : (pv - mv);
+    t += '<tr><td>' + lab + '</td><td><b>' + pc(pv) + '</b></td><td>' + (mv == null ? '—' : pc(mv)) +
+      '</td><td class="' + (d == null ? '' : d > 0.005 ? 'up' : d < -0.005 ? 'dn' : '') + '">' +
+      (d == null ? '—' : (d >= 0 ? '+' : '') + (d * 100).toFixed(1) + 'pp') + '</td></tr>';
+  });
+  t += '</table>';
+  b.appendChild(el('div', '', t));
+  if (!h.two) {
+    b.appendChild(el('div', 'hcpush', '푸시(무) 확률 <b>' + pc(h.d) + '</b> · 푸시 제외 승률 <b>' +
+      (h.cond == null ? '—' : pc(h.cond)) + '</b>'));
+  }
+  return b;
+}
+function distOf(m) {
+  const arr = (m.model && m.model.dist) || [];
+  const out = {};
+  arr.forEach((v, i) => { out[i - 4] = v / 1000; });
+  return out;
+}
+function ladderAt(dm, ln) {
+  let w = 0, d = 0, l = 0;
+  Object.keys(dm).forEach(k => {
+    const D = Number(k), x = D + Number(ln);
+    if (x > 0.01) w += dm[k]; else if (x < -0.01) l += dm[k]; else d += dm[k];
+  });
+  const t = w + d + l || 1;
+  return { w: w / t, d: d / t, l: l / t, cond: (w + l) ? w / (w + l) : null };
+}
+function distBox(m) {
+  const dm = distOf(m);
+  const md = m.model;
+  const b = el('div', 'box bx-wide');
+  b.appendChild(el('div', 'bt', '득실차 분포 · 라인 사다리'));
+  /* 분포 막대 */
+  const ks = [-3, -2, -1, 0, 1, 2, 3];
+  const mx = Math.max.apply(null, ks.map(k => dm[k] || 0));
+  let bars = '<div class="dist">';
+  ks.forEach(k => {
+    const p = dm[k] || 0;
+    const wpc = mx ? (p / mx * 100) : 0;
+    bars += '<div class="drow"><span class="dk">' + (k > 0 ? '+' : '') + k + '</span>' +
+      '<span class="dbar"><i class="' + (k > 0 ? 'p' : k < 0 ? 'n' : 'z') + '" style="width:' + wpc.toFixed(1) + '%"></i></span>' +
+      '<span class="dv">' + (p * 100).toFixed(1) + '%</span></div>';
+  });
+  bars += '</div>';
+  b.appendChild(el('div', '', bars));
+  const band = (md.band || []);
+  b.appendChild(el('div', 'fine', '기대 득실차 <b>' + (md.expD >= 0 ? '+' : '') + md.expD.toFixed(2) + '</b> · 표준편차 ' + md.sd.toFixed(2) +
+    ' · 80% 구간 ' + (band.length ? (band[0] >= 0 ? '+' : '') + band[0] + ' ~ ' + (band[1] >= 0 ? '+' : '') + band[1] : '—')));
+  /* 라인 사다리 */
+  const hline = m.odds.hc ? Number(m.odds.hc.line) : null;
+  const lines = [-2, -1, 0, 1, 2].filter(x => !hline || x !== hline);
+  if (hline != null) lines.unshift(hline);
+  let t = '<div class="tscroll"><table class="dtab lad"><tr><th>기준선</th><th>승</th><th>무</th><th>패</th><th>푸시제외</th></tr>';
+  lines.slice(0, 5).forEach(ln => {
+    const r = ladderAt(dm, ln);
+    const hot = hline != null && Math.abs(ln - hline) < 1e-9;
+    t += '<tr class="' + (hot ? 'hl' : '') + '"><td>' + hcSym(ln) + (hot ? ' ●' : '') + '</td><td>' + pc(r.w) + '</td><td>' +
+      (Math.abs(ln % 1) > 0.01 ? '—' : pc(r.d)) + '</td><td>' + pc(r.l) + '</td><td>' + (r.cond == null ? '—' : pc(r.cond)) + '</td></tr>';
+  });
+  t += '</table></div>';
+  b.appendChild(el('div', '', t));
+  return b;
+}
+function formBox(m) {
+  const a = m.adv;
+  const b = el('div', 'box bx-wide');
+  b.appendChild(el('div', 'bt', '최근 폼 · 홈/원정 (자국 리그 전용)'));
+  if (!a.form5 || !a.form5.h) {
+    b.appendChild(el('div', 'empty2', 'ESPN 팀 데이터가 없는 경기입니다(배당 기반 지표만).'));
+    return b;
+  }
+  const trend = f => {
+    if (!f) return '';
+    const p = f.split('').reduce((s, c) => s + (c === 'W' ? 3 : c === 'D' ? 1 : 0), 0);
+    return p >= 7 ? '<span class="tr up">↗ 상승</span>' : p <= 3 ? '<span class="tr dn">↘ 하락</span>' : '<span class="tr">→ 보합</span>';
+  };
+  [['home', '홈', m.home, 'h'], ['away', '원정', m.away, 'a']].forEach(([side, lab, name, cls]) => {
+    const f5 = a.form5[side], f3 = a.form3 ? a.form3[side] : '', n = a.formN ? a.formN[side] : 5;
+    const sp = a.splits[side] || {};
+    const gl = a.goals[side] || {};
+    const row = el('div', 'formblk');
+    row.innerHTML = '<div class="fh"><span class="tn ' + cls + '">' + lab + ' ' + esc(shortName(name)) + '</span>' +
+      '<span class="fpts">' + (a.formPts ? a.formPts[side] : '—') + '점</span>' + trend(f3) + '</div>' +
+      '<div class="fline">' + fchips(f5) + '<span class="fn">리그 최근 ' + n + '경기' +
+      (a.comp5 ? ' · 최근5 대회 ' + esc(a.comp5[side] || '') : '') + '</span></div>' +
+      '<div class="fline sub">' + (f3 ? fchips(f3, true) + '<span class="fn">최근 3경기</span>' : '') +
+      (gl.gf != null ? '<span class="fgoal">평균 ' + gl.gf.toFixed(2) + '득 ' + gl.ga.toFixed(2) + '실(' + (gl.n || n) + '경기)</span>' : '') + '</div>' +
+      '<div class="fsp">' + (lab === '홈' ? '홈' : '원정') + ' 성적 ' + (sp.n || 0) + '경기 ' +
+      (sp.n ? (sp.w + '승 ' + sp.d + '무 ' + sp.l + '패 · ' + sp.gf.toFixed(2) + '득 ' + sp.ga.toFixed(2) + '실') : '기록 없음') +
+      '</div>' +
+      '<div class="fsp">휴식 ' + (a.rest && a.rest[side] != null ? a.rest[side] + '일' : '—') +
+      (a.rest && a.rest[side === 'home' ? 'hl' : 'al'] ? ' · ' + esc(a.rest[side === 'home' ? 'hl' : 'al']) : '') + '</div>';
+    b.appendChild(row);
+  });
+  b.appendChild(el('div', 'fine', '폼·득실은 자국 리그 경기만 집계(컵·대륙대회 제외). 표본이 5경기 미만이면 라벨에 그대로 표시.'));
+  return b;
+}
+
 /* ── combos ── */
 function renderCombos() {
   const w = $('#combos'); w.innerHTML = '';
