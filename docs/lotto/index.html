@@ -2544,7 +2544,7 @@
     markBirthAdded();
   }
 
-  /* 공유 링크 기준 주소 — 미니앱 내부(about:srcdoc)·로컬·file 이면 GitHub Pages 주소로 */
+  /* 공유 링크 기준 주소 — 미니앱 내부(about:srcdoc)·로컬·GitHub Pages 밖 호스팅이면 Pages 주소로 */
   function birthShareBase(){
     var href = "";
     try { href = String(location.href || ""); } catch(e){ href = ""; }
@@ -2553,6 +2553,8 @@
     try {
       var host = location.hostname || "";
       if (!host) return BIRTH_FALLBACK_URL;
+      /* 친구가 열 수 있는 곳은 GitHub Pages 뿐 — 미니앱·뷰어 내부 주소는 쓰지 않는다 */
+      if (!/(^|\.)github\.io$/i.test(host)) return BIRTH_FALLBACK_URL;
       var path = String(location.pathname || "/");
       if (!/^\/[^\s]*$/.test(path)) path = "/";
       return String(location.protocol) + "//" + host + path;
