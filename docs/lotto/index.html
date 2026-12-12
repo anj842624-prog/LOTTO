@@ -6,6 +6,7 @@
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="동행복권 최신 회차 로또 6/45 번호 인텔리전스와 스피또500·1000·2000 발행현황(입고율·등수별 잔여·1등 배출 판매점)" />
 <title>로또 &amp; 스피또 AI 보드</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'%3E%3Ctext y='.9em' font-size='88'%3E%F0%9F%8E%B1%3C/text%3E%3C/svg%3E" />
 <!-- 카카오톡·문자 미리보기(OG). 생일 값은 여기에도, 공유 링크에도 넣지 않습니다. -->
 <meta property="og:type" content="website" />
 <meta property="og:site_name" content="로또 &amp; 스피또 AI 보드" />
@@ -466,12 +467,13 @@
     flex:0 0 auto;border:0;background:transparent;color:var(--muted);font-size:10.5px;font-weight:700;
     padding:2px 0;cursor:pointer;text-decoration:underline;text-underline-offset:2px;-webkit-tap-highlight-color:transparent;
   }
-  .fc-birth{display:flex;align-items:center;gap:6px;margin-top:9px}
-  .fc-birth input{
+  .fc-birth{display:flex;flex-direction:column;gap:6px;margin-top:9px}
+  .fc-row{display:flex;align-items:center;gap:6px;min-width:0}
+  .fc-birth input[type="date"]{
     flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);
-    border-radius:9px;padding:7px 8px;font-family:var(--mono);font-size:12px;
+    border-radius:9px;padding:7px 8px;font-family:var(--mono);font-size:12px;min-height:40px;
   }
-  .fc-birth .btn{padding:7px 10px;font-size:11.5px;border-radius:9px;flex:0 0 auto}
+  .fc-birth .btn{padding:7px 10px;font-size:11.5px;border-radius:9px;flex:0 0 auto;min-height:40px}
 
   /* ---------- 전략 모드 ---------- */
   .mode-seg{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:9px}
@@ -643,6 +645,85 @@
   .bd-note{margin:7px 0 0;font-size:10px;line-height:1.55;color:var(--muted)}
   .bd-note b{color:var(--ink2);font-weight:700}
 
+  /* ---------- 성별 · 태어난 시 선택 ---------- */
+  .bd-opts{display:flex;align-items:center;gap:6px;margin-top:7px;flex-wrap:wrap}
+  .seg-g{display:grid;grid-template-columns:1fr 1fr;gap:3px;flex:1 1 132px;min-width:0;
+    background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:3px}
+  .seg-g button{
+    border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:800;letter-spacing:-.02em;
+    min-height:38px;padding:6px 4px;border-radius:8px;cursor:pointer;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;transition:background .15s ease,color .15s ease;
+  }
+  .seg-g button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+  .seg-g button.on[data-g="m"]{color:#1d4ed8;background:#e8efff;box-shadow:none}
+  .seg-g button.on[data-g="f"]{color:#be185d;background:#ffe8f1;box-shadow:none}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .seg-g button.on[data-g="m"]{color:#a8c4ff;background:#1c2a44}
+    :root:not([data-theme="light"]) .seg-g button.on[data-g="f"]{color:#ffb8d0;background:#3a1e2c}
+  }
+  html[data-theme="dark"] .seg-g button.on[data-g="m"]{color:#a8c4ff;background:#1c2a44}
+  html[data-theme="dark"] .seg-g button.on[data-g="f"]{color:#ffb8d0;background:#3a1e2c}
+  .bd-time{
+    flex:1 1 132px;min-width:0;min-height:44px;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:10px;padding:8px 8px;font-family:var(--sans);font-size:12px;font-weight:600;
+  }
+
+  /* ---------- 🔮 만세력 사주 ---------- */
+  .saju-card{
+    position:relative;overflow:hidden;margin:0 0 10px;padding:13px 13px 12px;border-radius:16px;
+    background:linear-gradient(172deg,var(--surface2),var(--surface) 60%);
+    border:1px solid var(--line);box-shadow:var(--shadow);
+  }
+  .saju-card::after{
+    content:"命";position:absolute;right:-6px;bottom:-22px;font-family:"Hahmlet",serif;font-size:86px;line-height:1;
+    color:var(--ink);opacity:.035;pointer-events:none;
+  }
+  .sj-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .sj-tag{font-size:12.5px;font-weight:800;letter-spacing:-.03em}
+  .sj-sub{font-family:var(--mono);font-size:9px;color:var(--muted);text-align:right;min-width:0}
+  .sj-grid{
+    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin-top:11px;
+    border:1px solid var(--line);border-radius:12px;overflow:hidden;background:var(--surface);
+  }
+  .sj-col{padding:9px 3px 10px;text-align:center;border-left:1px solid var(--line2);min-width:0}
+  .sj-col:first-child{border-left:0}
+  .sj-col.dim{opacity:.42}
+  .sj-cap{font-size:9px;font-weight:700;color:var(--muted);letter-spacing:.01em;white-space:nowrap}
+  .sj-ch{display:flex;flex-direction:column;align-items:center;gap:1px;margin-top:6px}
+  .sj-hz{font-family:"Hahmlet","Nanum Brush Script",serif;font-size:23px;font-weight:700;line-height:1.06;color:var(--elc,#15181d)}
+  .sj-ko{font-size:9px;font-weight:700;color:var(--muted)}
+  .sj-el{display:inline-block;margin-top:6px;font-size:8.5px;font-weight:800;letter-spacing:-.01em;
+    padding:2px 5px;border-radius:5px;color:var(--elc,#4c525c);background:var(--elbg,rgba(120,120,120,.12))}
+  .el-0{--elc:#2f8a3f;--elbg:rgba(47,138,63,.14)}
+  .el-1{--elc:#c2382c;--elbg:rgba(194,56,44,.13)}
+  .el-2{--elc:#9a6b1f;--elbg:rgba(154,107,31,.15)}
+  .el-3{--elc:#6f7683;--elbg:rgba(111,118,131,.16)}
+  .el-4{--elc:#2b5f9e;--elbg:rgba(43,95,158,.14)}
+  .sj-elems{display:grid;gap:4px;margin-top:11px}
+  .sj-er{display:grid;grid-template-columns:34px minmax(0,1fr) 52px;align-items:center;gap:7px}
+  .sj-er .n{font-size:10px;font-weight:800;color:var(--elc);white-space:nowrap}
+  .sj-er .n small{font-family:var(--mono);font-size:8.5px;font-weight:700;color:var(--muted);margin-left:2px}
+  .sj-track{height:7px;border-radius:99px;background:var(--surface2);border:1px solid var(--line2);overflow:hidden}
+  .sj-fill{display:block;height:100%;border-radius:99px;background:var(--elc);opacity:.8;transition:width .45s ease}
+  .sj-er .v{font-family:var(--mono);font-size:9.5px;color:var(--muted);text-align:right;white-space:nowrap}
+  .sj-er.yong .sj-track{border-style:dashed;border-color:var(--elc)}
+  .sj-er.yong .sj-fill{opacity:.45}
+  .sj-er.yong .n{text-decoration:underline;text-decoration-style:dotted;text-underline-offset:2px}
+  .sj-er .v b{color:var(--ink2);font-weight:800}
+  .sj-line{margin:10px 0 0;font-size:11.5px;line-height:1.6;font-weight:600;letter-spacing:-.02em;color:var(--ink)}
+  .sj-line b{font-weight:900}
+  .sj-today{display:flex;flex-wrap:wrap;gap:4px;margin-top:8px}
+  .sj-chip{display:inline-flex;align-items:center;gap:3px;padding:4px 7px;border-radius:7px;
+    background:var(--surface);border:1px solid var(--line2);font-size:10px;font-weight:700;color:var(--ink2)}
+  .sj-chip b{font-weight:900;color:var(--ink)}
+  .sj-chip.up{color:var(--ok);border-color:rgba(21,127,60,.35);background:rgba(21,127,60,.08)}
+  .sj-chip.dn{color:var(--risk);border-color:rgba(194,38,38,.3);background:rgba(194,38,38,.07)}
+  .sj-note{margin:8px 0 0;font-size:9.5px;line-height:1.55;color:var(--muted)}
+  @media (max-width:360px){
+    .sj-hz{font-size:20px}
+    .sj-er{grid-template-columns:30px minmax(0,1fr) 46px}
+  }
+
   /* ---------- tabbar ---------- */
   .tabbar{
     position:fixed;left:0;right:0;bottom:0;z-index:50;
@@ -696,6 +777,21 @@
   .spt-bar.hot .fill{background:linear-gradient(90deg,#8dc3a1,#157f3c)}
   .spt-bar.b0 .fill{background:linear-gradient(90deg,#e7c4c4,#c22626);opacity:.55}
   .spt-bar .v{text-align:right;font-family:var(--mono);font-size:9.5px;color:var(--muted);white-space:nowrap}
+  .spt-refresh-bar{
+    display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:0 0 10px;
+    padding:9px 11px;border:1px solid var(--line);border-radius:13px;background:var(--surface);box-shadow:var(--shadow);
+  }
+  .spt-refresh-bar .basis{min-width:0;flex:1 1 120px;font-size:10px;line-height:1.45;color:var(--muted)}
+  .spt-refresh-bar .basis b{display:block;font-family:var(--mono);font-size:10px;font-weight:800;color:var(--ink2);letter-spacing:-.01em}
+  .spt-refresh{
+    flex:0 0 auto;display:inline-flex;align-items:center;justify-content:center;gap:5px;
+    min-height:44px;padding:10px 13px;border-radius:11px;text-decoration:none;
+    background:linear-gradient(160deg,#f5cc44,#e5a706);color:#1b1503;border:1px solid #cf9c05;
+    font-size:12px;font-weight:900;letter-spacing:-.03em;white-space:nowrap;
+    -webkit-tap-highlight-color:transparent;
+  }
+  .spt-refresh:active{transform:translateY(1px)}
+  .spt-refresh .tri{font-size:12px;line-height:1;display:inline-block}
 
   .spt-card{position:relative;margin-top:10px;border:1px solid var(--line);border-radius:16px;background:var(--surface);box-shadow:var(--shadow)}
   .spt-card::before,.spt-card::after{content:"";position:absolute;top:52%;width:13px;height:13px;border-radius:50%;background:var(--bg);border:1px solid var(--line);transform:translateY(-50%)}
@@ -782,7 +878,7 @@
         <div class="brand-mark" aria-hidden="true">🧠</div>
         <div>
           <h1>로또 &amp; 스피또 AI 보드</h1>
-          <p>LOTTO &amp; SPEETTO INTELLIGENCE · v3.1</p>
+          <p>LOTTO &amp; SPEETTO INTELLIGENCE · v3.2</p>
         </div>
       </div>
       <span class="live"><i></i><span id="syncTxt">SYNC</span></span>
@@ -824,6 +920,13 @@
           <input type="date" id="birthDate" min="1900-01-01" max="2100-12-31" aria-label="생년월일" />
           <button class="btn btn-sm" id="birthDraw" type="button" aria-label="내 생일로 행운번호 3게임 뽑기" hidden>내 번호 뽑기</button>
         </div>
+        <div class="bd-opts">
+          <div class="seg-g" id="birthGender" role="group" aria-label="성별">
+            <button type="button" data-g="m" aria-pressed="true">👨 남성</button>
+            <button type="button" data-g="f" aria-pressed="false">👩 여성</button>
+          </div>
+          <select class="bd-time" id="birthTime" aria-label="태어난 시 (모름 가능)"></select>
+        </div>
         <div class="bd-games" id="birthGames"></div>
         <div class="bd-acts" id="birthActs" hidden>
           <button class="btn btn-sm" id="birthSaveAll" type="button" aria-label="3게임 모두 내 조합에 담기">3게임 모두 담기</button>
@@ -835,6 +938,18 @@
         </div>
         <p class="bd-note">재미로 보는 번호예요 · 당첨을 보장하지 않아요.</p>
         <p class="bd-note">생일은 이 기기에만 저장되고 링크로 전송되지 않아요.</p>
+      </div>
+
+      <div class="card saju-card" id="sajuCard" aria-labelledby="sajuTag">
+        <div class="sj-head">
+          <span class="sj-tag" id="sajuTag">🔮 만세력 사주 원국</span>
+          <span class="sj-sub" id="sajuSub">—</span>
+        </div>
+        <div class="sj-grid" id="sajuGrid"></div>
+        <div class="sj-elems" id="sajuElems"></div>
+        <p class="sj-line" id="sajuLine">—</p>
+        <div class="sj-today" id="sajuToday"></div>
+        <p class="sj-note" id="sajuNote"></p>
       </div>
 
       <div class="fortune" id="fortuneCard">
@@ -860,9 +975,18 @@
           <button class="fc-birth-btn" id="fBirthBtn" type="button">생일 변경</button>
         </div>
         <div class="fc-birth" id="fBirthBox" hidden>
-          <input type="date" id="fBirthInput" min="1900-01-01" max="2100-12-31" aria-label="생년월일" />
-          <button class="btn btn-sm" id="fBirthSave" type="button">적용</button>
-          <button class="btn btn-sm" id="fBirthReset" type="button">기본값</button>
+          <div class="fc-row">
+            <input type="date" id="fBirthInput" min="1900-01-01" max="2100-12-31" aria-label="생년월일" />
+            <button class="btn btn-sm" id="fBirthSave" type="button">적용</button>
+            <button class="btn btn-sm" id="fBirthReset" type="button">기본값</button>
+          </div>
+          <div class="fc-row">
+            <div class="seg-g" id="fGender" role="group" aria-label="성별">
+              <button type="button" data-g="m" aria-pressed="true">👨 남성</button>
+              <button type="button" data-g="f" aria-pressed="false">👩 여성</button>
+            </div>
+            <select class="bd-time" id="fTime" aria-label="태어난 시 (모름 가능)"></select>
+          </div>
         </div>
       </div>
 
@@ -994,6 +1118,12 @@
       <div class="sec-h">
         <h2>🎫 스피또 발행현황</h2>
         <span class="hint" id="sptHint">SPEETTO</span>
+      </div>
+
+      <div class="spt-refresh-bar">
+        <div class="basis"><b id="sptBasis">기준일 —</b><span id="sptBasisSub">동행복권 발행내역</span></div>
+        <a class="spt-refresh" id="sptRefresh" href="prompt:스피또 2000·1000·500 발행현황을 지금 최신으로 갱신해줘"
+           aria-label="스피또 최신 현황 갱신"><span class="tri">🔄</span>스피또 최신 현황 갱신</a>
       </div>
 
       <div id="sptPick"></div>
@@ -2108,6 +2238,378 @@
     if (open) syncFilter();
   }
 
+  /* ===================== 🔮 만세력(사주) 엔진 ===================== */
+  /* 절기(節) 시각은 태양 황경 315° 입춘부터 15° 간격 12절을 KST로 담은 표(1899~2101)를 씁니다.
+     표는 work/lotto/gen_saju_terms.py 가 sxtwl(寿星天文历) 계산값을 KST로 옮겨 만들었고,
+     한국천문연구원 24절기 시각과 분 단위까지 맞춥니다.
+     · 년주: 입춘 경계 (입춘 전이면 전년도)
+     · 월주: 12절 경계로 월지 결정 + 오호둔법(년간 → 월간)
+     · 일주: 율리우스적일(JDN) 기반 60갑자 — 1900~2100년 오차 0일
+     · 시주: 오자둔법(일간 → 시간). 태어난 시를 모르면 시주 없이 3주 6글자,
+       절입 판정만 정오(12:00) 기준으로 합니다.
+     생년월일·성별·태어난 시는 localStorage 에만 두고 URL·OG·외부 요청에 넣지 않습니다. */
+  var SJ_GAN = "甲乙丙丁戊己庚辛壬癸";
+  var SJ_ZHI = "子丑寅卯辰巳午未申酉戌亥";
+  var SJ_GAN_KO = "갑을병정무기경신임계";
+  var SJ_ZHI_KO = "자축인묘진사오미신유술해";
+  var SJ_JIE = ["입춘", "경칩", "청명", "입하", "망종", "소서", "입추", "백로", "한로", "입동", "대설", "소한"];
+  var SJ_MZHI = [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 0, 1];
+  var SJ_EL = ["목", "화", "토", "금", "수"];
+  var SJ_EL_HZ = ["木", "火", "土", "金", "水"];
+  var SJ_ZHI_EL = [4, 2, 0, 0, 2, 1, 1, 2, 3, 3, 2, 4];
+  /* 지장간: [천간 인덱스, 무게] — 본기 1.0, 중기 0.5, 여기 0.3 */
+  var SJ_HID = [
+    [[9, 1]],
+    [[5, 1], [9, .5], [7, .3]],
+    [[0, 1], [2, .5], [4, .3]],
+    [[1, 1]],
+    [[4, 1], [1, .5], [9, .3]],
+    [[2, 1], [4, .5], [6, .3]],
+    [[3, 1], [5, .5]],
+    [[5, 1], [3, .5], [1, .3]],
+    [[6, 1], [9, .5], [4, .3]],
+    [[7, 1]],
+    [[4, 1], [7, .5], [3, .3]],
+    [[9, 1], [0, .5]]
+  ];
+  var SJ_SI_LABEL = [
+    "자시 (23:00~01:00)", "축시 (01:00~03:00)", "인시 (03:00~05:00)", "묘시 (05:00~07:00)",
+    "진시 (07:00~09:00)", "사시 (09:00~11:00)", "오시 (11:00~13:00)", "미시 (13:00~15:00)",
+    "신시 (15:00~17:00)", "유시 (17:00~19:00)", "술시 (19:00~21:00)", "해시 (21:00~23:00)"
+  ];
+  /* 오행별 행운색·방향·시간·행운수(하도낙서 숫자 배속: 수1/6 화2/7 목3/8 금4/9 토5/0) */
+  var SJ_LUCK = [
+    { colors: ["연둣빛", "청록빛"], dir: "동쪽", time: "오전 7~9시", digits: [3, 8] },
+    { colors: ["살구빛", "산호빛", "자주빛"], dir: "남쪽", time: "오전 11시~오후 1시", digits: [2, 7] },
+    { colors: ["밀빛", "금빛"], dir: "남서쪽", time: "오전 9~11시", digits: [5, 0] },
+    { colors: ["흰빛", "은빛"], dir: "서쪽", time: "오후 3~5시", digits: [4, 9] },
+    { colors: ["하늘빛", "보랏빛", "먹빛"], dir: "북쪽", time: "저녁 7~9시", digits: [1, 6] }
+  ];
+  var SJ_TERMS_RAW = "1899:12761za22wv83v1a4tp45sml6rin7q2n8o3j9ljmaiisbf93|1900:12gr1zjl2x4s3vav4tyq5swa6rse7qcg8odd9ltfaisjbfit|1901:12qf1zta2xek3vkq4u8o5t676s2a7qma8on69m3aaj2gbfsr|1902:130e20372xod3vue4ui75tfm6sbm7qvm8owl9mctajc5bg2j|1903:13a720cy2xy13w414urv5tpc6slf7r5i8p6h9mmpajlzbgcd|1904:13k020mr2y7u3wdu4v1o5tz76svb7rfd8pgb9mwgajvpbgm3|1905:12pr1zsl2xdq3vjq4u7h5t4v6s0w7qkx8olv9m21aj1abfrp|1906:12zf202c2xnj3vtk4uhc5ter6sar7qus8ovq9mbyajb9bg1n|1907:139a20c32xx63w354uqw5tob6skb7r4e8p5e9mloajkzbgbd|1908:13iz20lp2y6r3wcq4v0j5txz6su27re48pf29mvaajujbgkx|1909:12ok1zrc2xch3vii4u6d5t3v6rzy7qjy8okv9m11aj0abfqp|1910:12yf20182xma3vs74ufw5td96s997qta8ou99mahaj9sbg08|1911:137y20aq2xvs3w1o4upd5tms6siw7r318p429mkbajjjbg9v|1912:13hh20k82y5c3wbb4uz35twk6ssp7rct8pdu9mu2ajtabgjl|1913:12n61zpw2xaz3vgy4u4p5t226ry37qi68oj79lzhaiytbfp6|1914:12wt1zzj2xkl3vqk4ueb5tbr6s7t7qrw8osy9m9baj8pbfz4|1915:136p209c2xu93w024uns5tl76shb7r1h8p2k9mixajibbg8r|1916:13gd20j12y3x3w9p4uxd5tut6sqy7rb48pc79msiajrubgi9|1917:12lx1zoo2x9p3vfl4u3b5t0q6rwu7qgz8oi29lycaixobfo4|1918:12vt1zyk2xjl3vpe4ucy5ta86s677qqb8org9m7uaj7abfxr|1919:135f20852xt43vyx4umk5tjw6sfy7r038p199mhnajh1bg7g|1920:13f220hr2y2q3w8n4uwe5ttu6spy7ra28pb59mrgajqubgh9|1921:12kw1znl2x8k3veg4u255szi6rvj7qfl8ogm9lwxaiwbbfms|1922:12ui1zx92xi93vo44ubu5t996s5d7qpi8oql9m6xaj6abfwp|1923:134c20702xrx3vxq4ule5tiu6sf07qz98p0f9mgsajg4bg6h|1924:13e120go2y1l3w7d4uv15tsh6soo7r8x8pa49mqhajpsbgg5|1925:12jo1zmb2x7a3vd54u0w5syc6ruj7qes8ofz9lweaivsbfm6|1926:12tq1zwb2xh63vmw4uah5t7t6s3w7qo38opc9m5vaj5ebfvw|1927:133i20622xqu3vwh4uk05thd6sdj7qxt8oz39mfkajf2bg5j|1928:13d420fp2y0i3w674utt5tr86snf7r7p8p8x9mpdajotbgfa|1929:12iw1zlj2x6f3vc44tzm5swv6rsw7qd38oeb9luraiu8bfkq|1930:12sf1zv42xg13vlq4u9a5t6j6s2k7qms8oo19m4kaj42bfuj|1931:1324204q2xpk3vv94uit5tg56sc87qwh8oxq9me9ajdsbg49|1932:13bt20ed2xz63w4v4usf5tps6slv7r628p799mnpajn6bgdn|1933:12h91zjv2x4q3vah4ty55svk6rrp7qbx8od39ltiaiszbfjg|1934:12r31ztq2xej3vk64u7p5t506s137qlc8omk9m32aj2kbft2|1935:130o203a2xo23vto4uh55teh6san7qv08owb9mctajc8bg2m|1936:13a520cp2xxi3w384uqu5toa6skj7r4w8p689mmqajm6bgcj|1937:12g11zik2x3d3v924twm5stx6rq17qab8obm9ls7airqbfi7|1938:12pq1zs92xd03vin4u665t3j6rzo7qk08old9m20aj1lbfs3|1939:12zm20222xmp3vs94ufr5td66s9f7qtu8ov89mbvajbgbg1z|1940:139j20bz2xwm3w244upk5tmw6sj37r3h8p4u9mleajkxbgbf|1941:12f11zhm2x2c3v7x4tvf5ssr6rox7q9b8oaq9lrcaiqvbfhe|1942:12p01zrl2xcb3vhu4u585t2f6ryi7qiu8ok99m0zaj0mbfr6|1943:12ys201a2xlz3vrh4ueu5tc26s867qsj8oty9mamaja8bg0r|1944:138a20as2xvh3w134uom5tm06si67r2j8p3w9mkiajk3bgam|1945:12e71zgp2x1f3v704tuh5srq6rnt7q828o9d9lpyaipjbfg4|1946:12nr1zqc2xb23vgl4u405t1a6rxf7qhr8oj49lzraizcbfpu|1947:12xe1zzv2xkk3vq24udj5tav6s747qrl8ot19m9oaj98bfzo|1948:1376209l2xu93vzs4un85tkj6sgq7r148p2k9mj6ajipbg95|1949:12cm1zf32wzr3v5c4tsu5sq76rme7q6u8o8b9lozaiolbff2|1950:12mk1zoz2x9k3vf04u2e5szp6rvv7qg98ohr9lyjaiy9bfou|1951:12wd1zyq2xj83vol4ubw5t956s5d7qpu8orc9m82aj7qbfy9|1952:135s20872xsr3vy64ulk5tiw6sf67qzp8p189mhxajhjbg82|1953:12bl1ze22wyo3v444trg5som6rkq7q548o6m9lncain0bfdl|1954:12l61zno2x8b3vdq4u105sy76rub7qep8og99lx2aiwsbfnb|1955:12ut1zx62xhq3vn54uaj5t7t6s427qoj8oq49m6xaj6mbfx6|1956:134n20702xrj3vwx4ukb5thl6sds7qy68ozn9mgdajg2bg6m|1957:12a61zcm2wx63v2m4tq05snc6rjk7q408o5h9lm8ailvbfcg|1958:12k11zmg2x703vcd4tzo5swx6rt57qdm8of79lvzaivpbfma|1959:12tu1zw82xgr3vm24u9c5t6j6s2s7qnb8oox9m5qaj5dbfvu|1960:133b205o2xq73vvm4uj05tgc6scn7qx98oyw9mfqajfdbg5u|1961:129a1zbm2ww63v1l4tox5sm66ric7q2t8o4e9llaail1bfbm|1962:12j51zlh2x5y3vb94tyj5svr6rrx7qcf8oe19luyaiusbfle|1963:12sv1zv52xfi3vkr4u825t5d6s1p7qmb8oo09m4waj4obfva|1964:132s20532xpi3vur4uhz5tf86sbg7qvz8oxl9mefaje5bg4p|1965:128a1zao2wv63v0h4tnq5skx6rh47q1n8o3b9lk6aijxbfai|1966:12i11zkf2x4w3va64txd5sui6rqo7qb88ocw9ltvaitpbfkc|1967:12ru1zu52xek3vjt4u705t456s0a7qkt8omh9m3daj35bftq|1968:1317203h2xnw3vt74ugj5tdt6sa37qun8owa9md5ajcwbg3g|1969:126y1z9a2wtq3uz14tmb5sjj6rfq7q078o1s9linaiifbf91|1970:12gl1ziy2x3d3v8l4tvs5ssy6rp67q9p8obd9ls9ais1bfil|1971:12q11zsa2xco3vhw4u545t2f6rys7qji8ola9m28aj1zbfsh|1972:12zw20242xmg3vrp4uex5tc66s8g7qt38out9mbrajbibg21|1973:125g1z7o2ws13uxa4tki5shr6re07pyn8o0f9lhfaihabf7v|1974:12fc1zhj2x1s3v6x4tu35srb6rnl7q898oa29lr5air4bfht|1975:12pb1zrh2xbp3vgr4u3u5t0z6rx87qhx8ojq9m0qaj0mbfr9|1976:12yr20102xla3vqe4udj5taq6s727qrs8otm9mamajagbg13|1977:124l1z6w2wr93uwf4tjk5sgn6rcu7pxf8nz79lg9aig6bf6v|1978:12ee1zgq2x133v684ttb5sqc6rmh7q728o8u9lpyaipwbfgj|1979:12o01zq72xah3vfn4u2t5t006rwa7qgz8oiu9lzwaiztbfqg|1980:12xx20042xke3vpk4ucr5t9z6s687qqt8osj9m9iaj9dbg00|1981:123j1z5t2wq53uva4tig5sfn6rbx7pwj8ny99lf8aif3bf5q|1982:12d91zfi2wzs3v4v4trz5sp66rlh7q678o829lp4aip0bffm|1983:12n31zpb2x9k3vem4u1p5syv6rv57qfw8ohr9lysaiylbfp4|1984:12wi1zyo2xiy3vo24ub85t8h6s4t7qpl8ori9m8laj8gbfyz|1985:122b1z4g2wop3utu4tgz5se66rag7pv58nx09le5aie4bf4s|1986:12c71zec2wyi3v3i4tqk5sno6rjx7q4m8o6i9lnoainobfed|1987:12lr1znt2x7w3vct4tzu5sx26rth7qec8ogb9lxhaixgbfo3|1988:12vi1zxm2xhr3vmp4u9q5t6w6s387qnz8opw9m70aj6ybfxl|1989:12131z3a2wnh3ush4tfh5scj6r8r7pth8nvf9lclaickbf39|1990:12aq1zcv2wx03v1z4toy5sm06ri97q318o519lmbaimebfd4|1991:12kk1zmo2x6s3vbq4tyq5svs6rs17qcr8oep9lvvaivwbfmk|1992:12u01zw42xg93vl84u8a5t5g6s1r7qmi8oof9m5laj5kbfw8|1993:11zp1z1u2wm13ur14te35sb86r7h7ps78nu49lb9aib9bf20|1994:129i1zbp2wvv3v0u4tns5skv6rh47q1v8o3t9lkzaikybfbm|1995:12j01zl42x583va64tx65suc6rqr7qbo8odr9luzaiuybflj|1996:12sv1zux2xf23vk24u745t4b6s0o7qli8oni9m4qaj4qbfvc|1997:11yp1z0s2wkw3upv4tcw5sa16r6c7pr48nt59laeaiagbf16|1998:128k1zal2wuk3uzf4tmd5sji6rfv7q0r8o2v9lk8aikdbfb5|1999:12il1zkl2x4k3v9c4tw95stc6rpq7qal8oco9ltxaitzbfko|2000:12s41zu62xe73vj24u5y5t316rze7qkb8ome9m3oaj3pbfud|2001:11xs1yzw2wk03uow4tbt5s8u6r547ppy8ns19l9cai9gbf07|2002:127o1z9r2wtu3uyp4tlk5sik6rer7pzj8o1l9lixaij2bf9r|2003:12h51zj42x343v7y4tuv5srz6roc7q988obc9lspaistbfji|2004:12qw1zsv2xcv3vhq4u4p5t1v6ry77qj08ol19m2aaj2cbft2|2005:11wj1yyl2wim3ung4tad5s7g6r3r7pok8nql9l7uai7wbeym|2006:12631z842ws33uwu4tjo5sgr6rd47py38o099lhmaihqbf8g|2007:12fu1zht2x1s3v6k4ttf5sqh6rmv7q7t8o9z9lrcairebfi0|2008:12pc1zra2xb93vg34u2z5t026rwg7qhe8ojk9m0yaj12bfrq|2009:11v11ywz2wgx3ulq4t8n5s5p6r217pmx8np49l6kai6sbexk|2010:124z1z6y2wqu3uvk4tid5sfe6rbp7pwk8nyq9lg6aigebf76|2011:12ek1zgh2x0b3v4z4trr5sot6rl97q6a8o8j9lpyaiq4bfgv|2012:12oa1zq92xa53vev4u1p5sys6rv67qg48oib9lzpaizubfql|2013:11u11yw22wg23uku4t7n5s4m6r0w7pls8nny9l5dai5kbewc|2014:123r1z5q2wpm3uub4th35se26rae7pvd8nxn9lf6aifgbf68|2015:12dm1zfj2wzf3v444tqy5so06rkd7q5b8o7i9loyaip5bffw|2016:12na1zp72x933vdt4u0o5sxr6ru47qf38oh99lynaiytbfpj|2017:11sy1yuw2wet3uji4t6c5s3e6qzr7pkq8nmy9l4dai4kbevc|2018:122s1z4s2woo3utd4tg55sd56r9i7puh8nwq9le7aiedbf52|2019:12ce1ze92wy33v2q4tpi5smk6rj07q448o6h9lo0aio6bfet|2020:12m31znw2x7q3vcf4tza5swe6rsu7qdv8og79lxpaixxbfon|2021:11ry1ytt2wdm3uib4t535s256qyh7pjg8nlq9l3aai3kbeud|2022:121q1z3j2wn83urp4ted5sbd6r7s7psw8nva9lcxaidabf44|2023:12bi1zdc2wx03v1i4to65sl66rhm7q2q8o539lmnaimwbfdp|2024:12l21zmy2x6q3vb94txx5suv6rr97qcb8oen9lw7aiwgbfn8|2025:11qm1ysj2wcc3ugw4t3k5s0g6qwr7phr8nk49l1rai24besy|2026:120d1z2a2wm33uqo4tdc5sa86r6i7prg8nts9lbfaibsbf2l|2027:129x1zbr2wvh3v004tmp5sjo6rg27q148o3g9ll2aildbfc6|2028:12ji1zlc2x523v9n4twf5sth6rpw7qax8od89luqaiv0bflt|2029:11p81yr52way3ufj4t295rza6qvn7pgn8nix9l0gai0pberi|2030:11yw1z0q2wkg3uox4tbk5s8j6r4y7pq48nsk9la8aiajbf1a|2031:128l1zae2wu33uym4tlb5sic6reu7q018o2i9lk5aikebfb3|2032:12ic1zk32x3t3v8d4tv35ss46rok7q9p8oc59lttaiu4bfkv|2033:11o51ypv2w9j3ue14t0o5rxo6qu37pf78nhp9kzgahzwbeqs|2034:11y41yzv2wjh3unw4tai5s7h6r3w7pp18nri9l99ai9obf0j|2035:127v1z9l2wt53uxi4tk25sh06rdh7pyp8o199lizaijcbfa6|2036:12hj1zjb2x2x3v7c4tty5sqx6rnc7q8i8ob09lsqait3bfjx|2037:11nb1yp52w8v3udc4szy5rwu6qt67pe88ngp9kyfahyubepq|2038:11x31yyu2wig3umu4t9d5s676r2k7pnp8nq89l82ai8jbezg|2039:126s1z8i2ws33uwh4tj25sg16rch7pxn8o049lhuaii8bf92|2040:12gf1zi62x1s3v684tsv5spu6rm97q7d8o9s9lrgairtbfin|2041:11m01ynt2w7f3ubt4syd5rv96qro7pcs8nfa9kx0ahxfbeoa|2042:11vo1yxh2wh33uli4t815s4y6r1e7pmk8np39l6uai78bey0|2043:125a1z6z2wqj3uux4thh5sef6raw7pw58nyr9lgjaigwbf7n|2044:12ev1zgi2x023v4g4tr35so36rkj7q5r8o8c9lq5aiqkbfhd|2045:11kn1ymc2w5w3uaa4sww5rtv6qqa7pbg8ndz9kvtahwaben7|2046:11ui1yw52wfk3ujr4t675s336qzk7pku8nnh9l5dai5wbewt|2047:12451z5s2wp73utf4tfw5sct6r9d7pup8nxc9lf6aifmbf6g|2048:12dr1zfh2wz03v3b4tpt5smq6rj67q4f8o719lowaipcbfg5|2049:11jg1yl62w4p3u8z4sve5rs86qol7p9s8ncg9kudahuxbelv|2050:11t71yuv2wee3uip4t565s216qyf7pjn8nmb9l48ai4sbevp|2051:122z1z4l2wo03usa4ter5sbo6r857pte8nw19ldxaiefbf5b|2052:12cm1ze82wxo3v1y4tog5slf6rhw7q358o5r9lnlaio2bfez|2053:11ic1yk22w3l3u7w4sue5rrc6qnt7p918nbn9kthahtzbekv|2054:11s71ytu2wda3uhh4t3u5s0p6qx67pii8nl99l37ai3qbeul|2055:121v1z3g2wmv3ur34tdj5sag6r707pse8nv69ld3aidlbf4e|2056:12bm1zd72wwn3v0x4tnf5skd6rgv7q268o4w9lmuainebfe9|2057:11hh1yj22w2f3u6l4ssz5rpt6qm97p7j8na99ksaahsxbejx|2058:11r91ysv2wc73ugb4t2n5rzi6qw07phd8nk49l24ai2qbeto|2059:120z1z2j2wlv3upz4tcb5s966r5n7pr18ntt9lbsaiccbf39|2060:12aj1zc52wvi3uzo4tm05siu6rfa7q0l8o3c9llcailwbfct|2061:11g41yhs2w193u5h4srv5rop6ql47p6d8n939kr3ahrpbein|2062:11py1yri2wau3uey4t1a5ry16qug7pfr8nij9l0lai19bes8|2063:11zi1z112wkc3uof4tas5s7o6r477ppk8nsc9labaiavbf1s|2064:12921zam2wtz3uy54tkl5shi6re17pzd8o239lk0aikkbfbg|2065:11eq1ygc2vzp3u3s4sq35rmw6qjc7p4p8n7h9kphahq4beh2|2066:11oc1ypx2w983udb4szn5rwh6qt07peg8nhc9kzeahzzbequ|2067:11y01yzh2wir3umv4t985s646r2o7po58nr29l95ai9rbf0m|2068:127s1z982wsg3uwj4tiw5sfs6rca7pxp8o0k9lioaijdbfab|2069:11dk1yf12vyb3u2d4soq5rlm6qi57p3j8n6e9koiahp9bega|2070:11nl1yp12w873uc44syb5rv36qrl7pd38ng09ky6ahyxbepz|2071:11xa1yyr2whx3ulu4t815s4u6r1e7pmx8npv9l7zai8obezm|2072:126w1z8g2wrq3uvs4ti35sew6rbe7pwu8nzq9lhvaiijbf9i|2073:11cs1yeb2vxm3u1n4snt5rki6qgv7p288n549knbaho3bef5|2074:11mg1ynz2w783ub84sxg5ru86qqo7pc38nf09kx6ahxxbeox|2075:11w51yxm2wgu3uku4t755s406r0j7plz8nou9l6yai7nbeym|2076:125v1z7c2wqj3uuj4tgt5sdn6ra57pvk8nye9lggaih4bf83|2077:11be1ycy2vw83u094smj5rje6qfx7p1e8n4a9kmdahn1bee0|2078:11l81ymp2w5v3u9s4sw05rss6qpb7pau8ndv9kw2ahwsbeno|2079:11uu1yw82wfc3uj94t5h5s2b6qyw7pkh8nni9l5qai6fbexa|2080:124f1z5s2woy3usx4tf95sc46r8q7pu98nx99lfhaig9bf77|2081:11ad1ybq2vus3tyn4sks5rhi6qe07ozh8n2h9kksahlnbecp|2082:11jz1yld2w4e3u864su95rr06qnk7p958nc89kujahvcbemd|2083:11tl1yuz2we13uhu4t3z5s0r6qxc7pix8nm09l4bai53bew2|2084:12391z4o2wnr3urm4tdq5sae6r6v7psd8nve9ldoaieibf5j|2085:118t1ya92vtf3txc4sjh5rg76qco7oy68n179kjiahkebebh|2086:11ip1yk32w353u6y4st25rpr6qm87p7r8nau9kt7ahu3bel5|2087:11se1ytr2wcr3ugk4t2n5rzf6qvz7phj8nkk9l2uai3nbeuo|2088:121x1z3c2wmg3uqc4tcj5s9d6r5z7prj8nuj9lcsaidkbf4k|2089:117u1y9a2vsd3tw74si95rey6qbg7owz8n019kicahj6bea8|2090:11hh1yiw2w1z3u5s4sru5roj6ql47p6r8n9x9ksaaht3bek1|2091:11r61ysh2wbj3ufe4t1k5rye6qv07pgo8nju9l28ai31beu0|2092:12141z2e2wld3up74tbd5s846r4n7pq78ntb9lboaickbf3m|2093:116t1y852vr53tux4sh25rdu6qaf7ow18mz59khjahigbe9k|2094:11gs1yi22w0z3u4n4sqn5rnd6qjz7p5n8n8u9kraahs7beja|2095:11qi1yrt2waq3ued4t0b5rx06qtm7pfa8nih9l0wai1rbesr|2096:11zy1z1a2wkb3uo34ta55s6w6r3g7pp48nsa9lapaiblbf2m|2097:115t1y752vq53ttv4sfv5rcg6q8w7oug8mxm9kg3ahh3be87|2098:11fg1ygr2vzo3u3c4spa5rlx6qif7p428n799kpqahqobehq|2099:11ow1yq62w923ucs4syv5rvn6qs97pdx8nh39kziai0eberg|2100:11yn1yzy2wiv3umk4t8l5s5a6r1t7pne8nqi9l8vai9rbf0u|2101:12831z9g2wsf3uw44ti45seu6rbf7px38o0a9lipaijmbfan";
+  var SJ_TT = null;
+  var K_GENDER = "lotto_gender";
+  var K_BTIME = "lotto_birthtime";
+
+  function sjJdn(y, m, d){
+    var a = Math.floor((14 - m) / 12), y2 = y + 4800 - a, m2 = m + 12 * a - 3;
+    return d + Math.floor((153 * m2 + 2) / 5) + 365 * y2 + Math.floor(y2 / 4) -
+      Math.floor(y2 / 100) + Math.floor(y2 / 400) - 32045;
+  }
+  function sjFromJdn(j){
+    var a = j + 32044, b = Math.floor((4 * a + 3) / 146097), c = a - Math.floor(146097 * b / 4);
+    var dd = Math.floor((4 * c + 3) / 1461), e = c - Math.floor(1461 * dd / 4), m = Math.floor((5 * e + 2) / 153);
+    var day = e - Math.floor((153 * m + 2) / 5) + 1;
+    var mon = m + 3 - 12 * Math.floor(m / 10);
+    var yr = 100 * b + dd - 4800 + Math.floor(m / 10);
+    return yr + "-" + pad2(mon) + "-" + pad2(day);
+  }
+  function sjGanEl(i){ return Math.floor((i % 10) / 2); }
+  function sjGzIdx(stem, zhi){
+    for (var k = 0; k < 60; k++) if (k % 10 === stem && k % 12 === zhi) return k;
+    return 0;
+  }
+  function sjTermTimes(year){
+    if (!SJ_TT){
+      SJ_TT = {};
+      var parts = SJ_TERMS_RAW.split("|");
+      for (var i = 0; i < parts.length; i++){
+        var p = parts[i].split(":"), y = parseInt(p[0], 10), s = p[1], arr = [];
+        for (var k = 0; k < 12; k++) arr.push(parseInt(s.substr(k * 4, 4), 36));
+        SJ_TT[y] = arr;
+      }
+    }
+    var rel = SJ_TT[year];
+    if (!rel) return null;
+    var base = sjJdn(year, 1, 1) * 1440, out = [];
+    for (var j = 0; j < 12; j++) out.push(base + rel[j]);
+    return out;
+  }
+  function sjMinLabel(absMin){
+    var day = Math.floor(absMin / 1440), rem = absMin - day * 1440;
+    return sjFromJdn(day) + " " + pad2(Math.floor(rem / 60)) + ":" + pad2(rem % 60);
+  }
+  function sjPillarIdx(y, m, d, hb){
+    /* hb(시지 0~11)가 없으면 절입 판정은 정오 기준 */
+    var whenMin = sjJdn(y, m, d) * 1440 + (hb === null || hb === undefined ? 720 : (hb === 0 ? 0 : hb * 120));
+    var thisYear = sjTermTimes(y);
+    var sajuYear = y;
+    if (thisYear && whenMin < thisYear[0]) sajuYear = y - 1;
+    var terms = sjTermTimes(sajuYear) || thisYear;
+    var yearIdx = ((sajuYear - 4) % 60 + 60) % 60;
+    var mi = 11;
+    if (terms){
+      for (var i = 11; i >= 0; i--){ if (whenMin >= terms[i]){ mi = i; break; } }
+      if (whenMin < terms[0]) mi = 11;
+    }
+    var yStem = yearIdx % 10;
+    var mStem = ((yStem % 5) * 2 + 2 + mi) % 10;
+    var monthIdx = sjGzIdx(mStem, SJ_MZHI[mi]);
+    var dayIdx = (sjJdn(y, m, d) + 49) % 60;
+    var hourIdx = null;
+    if (hb !== null && hb !== undefined){
+      var dStem = dayIdx % 10;
+      var hStem = ((dStem % 5) * 2 + hb) % 10;
+      hourIdx = sjGzIdx(hStem, hb);
+    }
+    return {
+      yearIdx: yearIdx, monthIdx: monthIdx, dayIdx: dayIdx, hourIdx: hourIdx,
+      mi: mi, terms: terms, whenMin: whenMin, sajuYear: sajuYear
+    };
+  }
+
+  var SJ_CACHE = {};
+  function sajuReading(birth, hb, gender){
+    var key = birth + "|" + (hb === null || hb === undefined ? "" : hb) + "|" + gender;
+    if (SJ_CACHE[key]) return SJ_CACHE[key];
+    var bio = birthInfo(birth) || birthInfo(BIRTH_DEFAULT);
+    var p = sjPillarIdx(bio.y, bio.m, bio.d, hb);
+    var idxs = [p.yearIdx, p.monthIdx, p.dayIdx];
+    if (p.hourIdx !== null) idxs.push(p.hourIdx);
+    var cnt = [0, 0, 0, 0, 0], pow = [0, 0, 0, 0, 0], i, j;
+    for (i = 0; i < idxs.length; i++){
+      var g = idxs[i] % 10, z = idxs[i] % 12;
+      cnt[sjGanEl(g)] += 1;
+      cnt[SJ_ZHI_EL[z]] += 1;
+      pow[sjGanEl(g)] += 1;
+      var hid = SJ_HID[z];
+      for (j = 0; j < hid.length; j++) pow[sjGanEl(hid[j][0])] += hid[j][1];
+    }
+    pow[SJ_ZHI_EL[SJ_MZHI[p.mi]]] += 0.6;   /* 득령(得令): 월지 계절 기운 */
+    var yong = 0, strong = 0;
+    for (i = 1; i < 5; i++){
+      if (pow[i] < pow[yong] - 1e-9) yong = i;
+      if (pow[i] > pow[strong] + 1e-9) strong = i;
+    }
+    var dayEl = sjGanEl(p.dayIdx % 10);
+    var inEl = (dayEl + 4) % 5;             /* 일간을 생하는 오행(인성) */
+    var totalPow = pow[0] + pow[1] + pow[2] + pow[3] + pow[4];
+    var support = pow[dayEl] + pow[inEl];
+    var yangYear = (p.yearIdx % 10) % 2 === 0;
+    var dir = ((yangYear && gender === "m") || (!yangYear && gender === "f")) ? "순행" : "역행";
+    var age = null;
+    if (p.terms){
+      var gap;
+      if (dir === "순행"){
+        var nxt = p.terms[p.mi + 1];
+        if (nxt === undefined){
+          var nt = sjTermTimes(p.sajuYear + 1);
+          nxt = nt ? nt[0] : null;
+        }
+        gap = nxt === null || nxt === undefined ? null : nxt - p.whenMin;
+      } else {
+        gap = p.whenMin - p.terms[p.mi];
+      }
+      if (gap !== null && gap >= 0) age = Math.max(1, Math.round(gap / 4320));  /* 3일 = 1년 */
+    }
+    var out = {
+      birth: birth, bio: bio, p: p, cnt: cnt, pow: pow, yong: yong, strong: strong,
+      dayEl: dayEl, strongBody: support > totalPow / 2, dir: dir, yangYear: yangYear, age: age, hb: hb
+    };
+    SJ_CACHE[key] = out;
+    return out;
+  }
+
+  function sjBranchRel(a, b){
+    var out = [], score = 0, i;
+    if ((a + b) % 12 === 1){ score += 6; out.push("육합"); }
+    if (Math.abs(a - b) === 6){ score -= 8; out.push("충"); }
+    if (a === b){ score += 3; out.push("같은 지지"); }
+    var hyung = [[2, 5, 8], [1, 10, 7], [0, 3], [4, 6, 9, 11]];
+    for (i = 0; i < hyung.length; i++){
+      if (hyung[i].indexOf(a) >= 0 && hyung[i].indexOf(b) >= 0 && a !== b){ score -= 4; out.push("형"); break; }
+    }
+    var pa = [[0, 9], [1, 4], [2, 11], [3, 6], [5, 8], [7, 10]];
+    for (i = 0; i < pa.length; i++){
+      if ((pa[i][0] === a && pa[i][1] === b) || (pa[i][0] === b && pa[i][1] === a)){ score -= 3; out.push("파"); break; }
+    }
+    var hae = [[0, 7], [1, 6], [2, 5], [3, 4], [8, 11], [9, 10]];
+    for (i = 0; i < hae.length; i++){
+      if ((hae[i][0] === a && hae[i][1] === b) || (hae[i][0] === b && hae[i][1] === a)){ score -= 3; out.push("해"); break; }
+    }
+    return { score: score, labels: out };
+  }
+
+  function sjRelation(sj){
+    var t = kstToday(), ymd = t.key.split("-");
+    var di = (sjJdn(parseInt(ymd[0], 10), parseInt(ymd[1], 10), parseInt(ymd[2], 10)) + 49) % 60;
+    var gT = di % 10, zT = di % 12, eT = sjGanEl(gT), eM = sj.dayEl;
+    var score = 0, gLabel = "", up = true, line = "";
+    if (eT === eM){
+      score += 7; gLabel = "비화"; line = "오늘과 내 기운이 나란해요. 속도를 맞춰 가면 편한 하루예요.";
+    } else if ((eT + 1) % 5 === eM){
+      score += 11; gLabel = "생아"; line = "오늘 기운이 내 쪽으로 들어와요. 받는 만큼 쌓이는 날이에요.";
+    } else if ((eM + 1) % 5 === eT){
+      score -= 3; gLabel = "설기"; up = false; line = "내 기운이 밖으로 새는 날이에요. 쓰는 곳을 좁히면 남아요.";
+    } else if ((eT + 2) % 5 === eM){
+      score -= 9; gLabel = "극아"; up = false; line = "오늘 기운이 나를 누르는 날이에요. 큰 승부는 미루는 편이 좋아요.";
+    } else {
+      score += 8; gLabel = "아극"; line = "내가 오늘을 다스리는 날이에요. 재물과 인연이 붙기 쉬워요.";
+    }
+    var br = sjBranchRel(zT, sj.p.dayIdx % 12);
+    score += br.score;
+    var yongHit = 0;
+    if (eT === sj.yong){ yongHit = 9; score += 9; }
+    else if ((eT + 2) % 5 === sj.yong){ yongHit = -5; score -= 5; }
+    return {
+      idx: di, gz: SJ_GAN[gT] + SJ_ZHI[zT], ganEl: eT, zhiEl: SJ_ZHI_EL[zT],
+      gLabel: gLabel, up: up, branch: br.labels, branchScore: br.score,
+      yongHit: yongHit, score: score, line: line, date: t
+    };
+  }
+
+  function readGender(){
+    var g = readJSON(K_GENDER, "m");
+    return g === "f" ? "f" : "m";
+  }
+  function readBTime(){
+    var v = readJSON(K_BTIME, "");
+    if (v === null || v === undefined) return null;
+    v = String(v);
+    if (v === "") return null;
+    var n = parseInt(v, 10);
+    return (n >= 0 && n <= 11) ? n : null;
+  }
+  function fillTimeSelects(){
+    var opts = '<option value="">태어난 시 모름 (3주 6글자)</option>';
+    for (var i = 0; i < 12; i++) opts += '<option value="' + i + '">' + SJ_SI_LABEL[i] + '</option>';
+    $$("#birthTime, #fTime").forEach(function(sel){ sel.innerHTML = opts; });
+    syncSajuPrefs();
+  }
+  function syncSajuPrefs(){
+    var g = readGender(), hb = readBTime();
+    $$("#birthGender button, #fGender button").forEach(function(b){
+      var on = b.getAttribute("data-g") === g;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    $$("#birthTime, #fTime").forEach(function(sel){ sel.value = hb === null ? "" : String(hb); });
+  }
+  function setGender(g){
+    if (g !== "m" && g !== "f") return;
+    writeJSON(K_GENDER, g);
+    refreshSaju();
+  }
+  function setBTime(v){
+    var s = v === null || v === undefined ? "" : String(v);
+    if (s !== "" && !(parseInt(s, 10) >= 0 && parseInt(s, 10) <= 11)) s = "";
+    writeJSON(K_BTIME, s);
+    refreshSaju();
+  }
+  function refreshSaju(){
+    syncSajuPrefs();
+    renderFortune();
+    renderBirthday();
+    renderSaju();
+  }
+
+  /* ---------- 사주 카드 그리기 ---------- */
+  function sjPillarCol(cap, idx, dim){
+    if (idx === null || idx === undefined){
+      return '<div class="sj-col dim"><div class="sj-cap">' + cap + '</div>' +
+        '<div class="sj-ch" style="margin-top:14px"><span class="sj-hz">—</span>' +
+        '<span class="sj-ko">태어난 시</span></div>' +
+        '<span class="sj-el" style="margin-top:12px">모름 · 3주</span></div>';
+    }
+    var g = idx % 10, z = idx % 12;
+    var gek = sjGanEl(g), zek = SJ_ZHI_EL[z];
+    return '<div class="sj-col' + (dim ? " dim" : "") + '">' +
+      '<div class="sj-cap">' + cap + '</div>' +
+      '<div class="sj-ch"><span class="sj-hz el-' + gek + '">' + SJ_GAN.charAt(g) + '</span>' +
+        '<span class="sj-ko">' + SJ_GAN_KO.charAt(g) + ' · ' + SJ_EL[gek] + '</span></div>' +
+      '<div class="sj-ch"><span class="sj-hz el-' + zek + '">' + SJ_ZHI.charAt(z) + '</span>' +
+        '<span class="sj-ko">' + SJ_ZHI_KO.charAt(z) + ' · ' + SJ_EL[zek] + '</span></div>' +
+      '<span class="sj-el el-' + zek + '">' + SJ_EL[zek] + ' ' + SJ_EL_HZ[zek] + '</span>' +
+    '</div>';
+  }
+
+  function renderSaju(){
+    var grid = document.getElementById("sajuGrid");
+    if (!grid) return;
+    var sub = document.getElementById("sajuSub");
+    var lineEl = document.getElementById("sajuLine");
+    var elemsEl = document.getElementById("sajuElems");
+    var todayEl = document.getElementById("sajuToday");
+    var noteEl = document.getElementById("sajuNote");
+
+    if (RECEIVE_BIRTH && !RECEIVE_DONE){
+      grid.innerHTML = '<div class="sj-col" style="grid-column:1/-1;padding:16px 10px">' +
+        '<div class="sj-cap" style="font-size:11px">생일을 넣으면 내 사주 원국이 나와요</div></div>';
+      if (sub) sub.textContent = "생일 입력 대기";
+      if (elemsEl) elemsEl.innerHTML = "";
+      if (lineEl) lineEl.textContent = "생년월일과 성별, 태어난 시(선택)로 년·월·일·시 4주를 계산해요.";
+      if (todayEl) todayEl.innerHTML = "";
+      if (noteEl) noteEl.textContent = "생일·성별·태어난 시는 이 기기에만 저장되고 링크로 가지 않아요.";
+      return;
+    }
+
+    var birth = birthCurrent();
+    var hb = readBTime();
+    var gender = readGender();
+    var sj = sajuReading(birth, hb, gender);
+    var p = sj.p;
+
+    grid.innerHTML = sjPillarCol("년주", p.yearIdx, false) + sjPillarCol("월주", p.monthIdx, false) +
+      sjPillarCol("일주", p.dayIdx, false) + sjPillarCol("시주", p.hourIdx, hb === null);
+
+    if (sub){
+      sub.textContent = (SJ_GAN.charAt(p.yearIdx % 10) + SJ_ZHI.charAt(p.yearIdx % 12)) + "년 · " +
+        SJ_GAN.charAt(p.monthIdx % 10) + SJ_ZHI.charAt(p.monthIdx % 12) + "월 · " +
+        SJ_GAN.charAt(p.dayIdx % 10) + SJ_ZHI.charAt(p.dayIdx % 12) + "일" +
+        (p.hourIdx === null ? "" : " · " + SJ_GAN.charAt(p.hourIdx % 10) + SJ_ZHI.charAt(p.hourIdx % 12) + "시");
+    }
+
+    var names = ["목", "화", "토", "금", "수"];
+    var bars = "", maxCnt = 1, i;
+    for (i = 0; i < 5; i++) if (sj.cnt[i] > maxCnt) maxCnt = sj.cnt[i];
+    for (i = 0; i < 5; i++){
+      var pct = Math.round(sj.cnt[i] / (hb === null ? 6 : 8) * 100);
+      bars += '<div class="sj-er el-' + i + (i === sj.yong ? " yong" : "") + '">' +
+        '<span class="n">' + names[i] + '<small>' + SJ_EL_HZ[i] + '</small></span>' +
+        '<span class="sj-track"><i class="sj-fill" style="width:' + (sj.cnt[i] ? Math.max(6, Math.round(sj.cnt[i] / maxCnt * 100)) : 0) + '%"></i></span>' +
+        '<span class="v"><b>' + sj.cnt[i] + '</b> · ' + pct + '%</span>' +
+      '</div>';
+    }
+    if (elemsEl) elemsEl.innerHTML = bars;
+
+    var dayGan = p.dayIdx % 10;
+    if (lineEl){
+      lineEl.innerHTML = '일간 <b>' + SJ_GAN.charAt(dayGan) + '(' + SJ_EL[sj.dayEl] + ')</b> · ' +
+        '용신 후보 <b>' + SJ_EL[sj.yong] + '(' + SJ_EL_HZ[sj.yong] + ')</b> · ' +
+        '강한 기운 <b>' + SJ_EL[sj.strong] + '(' + SJ_EL_HZ[sj.strong] + ')</b> · ' +
+        (sj.strongBody ? "신강" : "신약") + ' · 대운 <b>' + sj.dir + '</b>' +
+        '(' + (sj.yangYear ? "양" : "음") + (gender === "m" ? "남" : "녀") + ')' +
+        (sj.age ? ' · 대운 시작 약 <b>' + sj.age + '</b>세' : '');
+    }
+
+    var rel = sjRelation(sj);
+    if (todayEl){
+      var chips = '<span class="sj-chip">오늘 <b>' + rel.gz + '일</b></span>' +
+        '<span class="sj-chip ' + (rel.up ? "up" : "dn") + '">' + rel.gLabel + ' ' +
+        (rel.score >= 0 ? "+" : "") + rel.score + '</span>';
+      if (rel.branch.length){
+        chips += '<span class="sj-chip ' + (rel.branchScore >= 0 ? "up" : "dn") + '">' +
+          rel.branch.join("·") + ' ' + (rel.branchScore >= 0 ? "+" : "") + rel.branchScore + '</span>';
+      }
+      if (rel.yongHit){
+        chips += '<span class="sj-chip ' + (rel.yongHit > 0 ? "up" : "dn") + '">용신 ' +
+          (rel.yongHit > 0 ? "+" : "") + rel.yongHit + '</span>';
+      }
+      chips += '<span class="sj-chip">행운수 <b>' + SJ_LUCK[sj.yong].digits.join("·") + '</b> 끝수</span>';
+      todayEl.innerHTML = chips;
+    }
+
+    if (noteEl){
+      var termTxt = "";
+      if (p.terms){
+        termTxt = SJ_JIE[p.mi] + " " + sjMinLabel(p.terms[p.mi]) + " 이후 → " +
+          SJ_ZHI.charAt(SJ_MZHI[p.mi]) + "월. ";
+      }
+      noteEl.innerHTML = termTxt + (p.sajuYear !== sj.bio.y ? "입춘 전 출생이라 " + p.sajuYear + "년(전년)으로 계산했어요. " : "") +
+        (hb === null ? "태어난 시를 모르면 시주를 빼고 3주 6글자로 계산해요. " : "") +
+        "23시 이후 자시는 그 날 일주로 봤어요.";
+    }
+  }
+
   /* ===================== 🔮 오늘의 금전운 · 행운수 ===================== */
   /* KST 날짜 + 생년월일로 결정적(deterministic) 시드를 만들어, 같은 날에는 항상 같은 운세가 나오고
      자정이 지나면 새로 바뀝니다. 서버·API 없이 수 KB의 순수 JS입니다. */
@@ -2192,23 +2694,31 @@
     var birth = readJSON(K_BIRTH, BIRTH_DEFAULT);
     var bio = birthInfo(birth);
     if (!bio){ birth = BIRTH_DEFAULT; bio = birthInfo(birth); }
+    var gender = readGender(), hb = readBTime();
+    var sj = sajuReading(birth, hb, gender);
+    var rel = sjRelation(sj);
     var today = kstToday();
-    var rnd = rngFrom(hashStr("lucky|" + birth + "|" + today.key));
+    var rnd = rngFrom(hashStr("lucky|" + birth + "|" + gender + "|" + (hb === null ? "" : hb) + "|" + sj.yong + "|" + today.key));
 
-    var score = 52 + Math.floor(rnd() * 46);            /* 52 ~ 97 */
-    var color = FC_COLORS[Math.floor(rnd() * FC_COLORS.length)];
-    var dir = FC_DIRS[Math.floor(rnd() * FC_DIRS.length)];
-    var time = FC_TIMES[Math.floor(rnd() * FC_TIMES.length)];
-    var pool = [], nums = [], i;
-    for (i = 1; i <= 45; i++) pool.push(i);
-    for (i = 0; i < 2; i++) nums.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    /* 점수는 오늘 일진(일간 오행 상생·상극, 지지 합·충, 용신)에서 나온 보정값으로 정한다 */
+    var score = Math.max(32, Math.min(98, 62 + rel.score));
+    var luck = SJ_LUCK[sj.yong];
+    var colorName = luck.colors[Math.floor(rnd() * luck.colors.length)];
+    var color = null, i;
+    for (i = 0; i < FC_COLORS.length; i++) if (FC_COLORS[i].name === colorName) color = FC_COLORS[i];
+    if (!color) color = FC_COLORS[0];
+    var dir = luck.dir, time = luck.time;
+    var pool = [], nums = [];
+    for (i = 1; i <= 45; i++) if (luck.digits.indexOf(i % 10) >= 0) pool.push(i);
+    for (i = 0; i < 2 && pool.length; i++) nums.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
     nums.sort(function(a, b){ return a - b; });
 
     var tier = score >= 85 ? "high" : (score >= 65 ? "mid" : "low");
     var lines = FC_LINES[tier];
-    var line = lines[Math.floor(rnd() * lines.length)];
+    var line = rel.line + " " + lines[Math.floor(rnd() * lines.length)];
 
-    return { birth: birth, bio: bio, date: today, score: score, color: color, dir: dir, time: time, nums: nums, line: line };
+    return { birth: birth, bio: bio, date: today, score: score, color: color, dir: dir, time: time,
+      nums: nums, line: line, saju: sj, rel: rel, gender: gender };
   }
 
   function renderFortune(){
@@ -2228,9 +2738,11 @@
       '<span class="fc-chip"><i class="fc-dot" style="--c:' + f.color.hex + '"></i>행운색 <b>' + f.color.name + '</b></span>' +
       '<span class="fc-chip">방향 <b>' + f.dir + '</b></span>' +
       '<span class="fc-chip">시간 <b>' + f.time + '</b></span>';
+    var dIdx = f.saju ? f.saju.p.dayIdx : 0;
     document.getElementById("fZodiac").textContent = (RECEIVE_BIRTH && !RECEIVE_DONE)
       ? "내 생일을 넣으면 내 기준으로 바뀝니다"
-      : (f.bio.zodiac + "띠 · " + f.bio.star + " · " + f.birth.replace(/-/g, "."));
+      : (SJ_GAN.charAt(dIdx % 10) + SJ_ZHI.charAt(dIdx % 12) + "일 · " +
+         f.bio.zodiac + "띠 · " + f.bio.star + " · " + f.birth.replace(/-/g, "."));
     var input = document.getElementById("fBirthInput");
     if (input) input.value = f.birth;
     updateFixBtn();
@@ -2281,6 +2793,7 @@
     if (box) box.hidden = true;
     renderFortune();
     renderBirthday();
+    renderSaju();
     syncFilter();
     toast(v === BIRTH_DEFAULT ? "기본 생일로 되돌렸어요" : "생일을 " + v.replace(/-/g, ".") + "로 바꿨어요");
     return true;
@@ -2315,6 +2828,15 @@
       if (btn) btn.textContent = "생일 변경";
       setBirth(BIRTH_DEFAULT);
     });
+
+    /* 성별 · 태어난 시 — 생일 카드와 금전운 설정 양쪽에서 같은 값을 쓴다 */
+    $$("#birthGender button, #fGender button").forEach(function(b){
+      b.addEventListener("click", function(){ setGender(b.getAttribute("data-g")); });
+    });
+    $$("#birthTime, #fTime").forEach(function(sel){
+      sel.addEventListener("change", function(){ setBTime(sel.value); });
+    });
+    fillTimeSelects();
   }
 
   /* ===================== 🎂 생일 행운번호 (3게임) ===================== */
@@ -2346,17 +2868,19 @@
     return out;
   }
 
-  function birthWeightOf(n, bset){
+  function birthWeightOf(n, bset, yEl){
     if (bset.indexOf(n) >= 0) return 2.4;
+    /* 용신(부족한 오행)의 행운수 끝수는 조금 더 자주 뽑는다 */
+    if (yEl !== null && yEl !== undefined && SJ_LUCK[yEl].digits.indexOf(n % 10) >= 0) return 1.35;
     if (n >= 32) return 1.12;
     if (POPULAR_NUMBERS.indexOf(n) >= 0) return 0.82;
     return 1.0;
   }
 
   /* 6개 비복원 가중 추출 */
-  function birthWeightedSix(rng, bset){
+  function birthWeightedSix(rng, bset, yEl){
     var pool = [], i;
-    for (i = 1; i <= 45; i++) pool.push({ n: i, w: birthWeightOf(i, bset) });
+    for (i = 1; i <= 45; i++) pool.push({ n: i, w: birthWeightOf(i, bset, yEl) });
     var out = [];
     for (i = 0; i < 6; i++){
       var total = 0, j;
@@ -2386,14 +2910,16 @@
     return born >= 1 && born <= 2 && high >= 2 && low <= 4 && odd >= 2 && odd <= 4 && sum >= 100 && sum <= 185;
   }
 
-  /* 생일 + 기준일 + 슬롯 → 언제 다시 계산해도 같은 6개 */
+  /* 생일 + 성별 + 기준일 + 슬롯 → 언제 다시 계산해도 같은 6개 (v2: 용신 오행 가중) */
   function birthGameAt(birth, baseKey, slot){
     var bio = birthInfo(birth) || birthInfo(BIRTH_DEFAULT);
     var bset = birthDerived(bio);
-    var rng = rngFrom(hashStr("birth|" + birth + "|" + baseKey + "|" + slot + "|v1"));
+    var gender = readGender();
+    var yEl = sajuReading(birth, readBTime(), gender).yong;
+    var rng = rngFrom(hashStr("birth|" + birth + "|" + gender + "|" + baseKey + "|" + slot + "|v2"));
     var nums = null, i;
     for (i = 0; i < 600; i++){
-      var cand = birthWeightedSix(rng, bset);
+      var cand = birthWeightedSix(rng, bset, yEl);
       if (birthConstraintCheck(cand, bset)){ nums = cand; break; }
     }
     if (!nums){
@@ -2427,7 +2953,7 @@
     }
     BIRTH_SLOT = slot;
     BIRTH_GAMES = out;
-    BIRTH_CACHE_KEY = birth + "|" + slot + "|" + base;
+    BIRTH_CACHE_KEY = birth + "|" + readGender() + "|" + readBTime() + "|" + slot + "|" + base;
     return out;
   }
 
@@ -2481,7 +3007,8 @@
     var birth = birthCurrent();
     var bio = birthInfo(birth) || birthInfo(BIRTH_DEFAULT);
     var dateTxt = document.getElementById("birthDateTxt");
-    if (dateTxt) dateTxt.textContent = birth.replace(/-/g, ".") + " · " + bio.zodiac + "띠";
+    if (dateTxt) dateTxt.textContent = birth.replace(/-/g, ".") + " · " +
+      (readGender() === "f" ? "👩" : "👨") + " " + bio.zodiac + "띠";
     var input = document.getElementById("birthDate");
     var drawBtn = document.getElementById("birthDraw");
     var invite = document.getElementById("birthInvite");
@@ -2510,7 +3037,7 @@
     if (invS) invS.textContent = "다른 번호가 필요하면 [다른 번호 3게임]을 눌러 보세요.";
     if (drawBtn) drawBtn.hidden = true;
     if (input && input.value !== birth) input.value = birth;
-    var want = birth + "|" + BIRTH_SLOT + "|" + kstToday().key;
+    var want = birth + "|" + readGender() + "|" + readBTime() + "|" + BIRTH_SLOT + "|" + kstToday().key;
     if (!BIRTH_GAMES.length || BIRTH_CACHE_KEY !== want) birthBuild(BIRTH_SLOT);
     if (host) host.innerHTML = BIRTH_GAMES.map(birthGameHTML).join("");
     if (acts) acts.hidden = false;
@@ -2946,6 +3473,11 @@
     }
 
     $("#sptHint").textContent = s.dataChgDt ? "기준 " + fmtDate(s.dataChgDt) : "SPEETTO";
+    var basis = $("#sptBasis"), basisSub = $("#sptBasisSub");
+    if (basis) basis.textContent = "기준일 " + (s.dataChgDt ? fmtDate(s.dataChgDt) : (s.generatedAt || "—"));
+    if (basisSub){
+      basisSub.textContent = (s.generatedAt ? "수집 " + s.generatedAt.replace(/-/g, ".") + " · " : "") + "매주 금요일 오전 갱신";
+    }
 
     var games = s.games.slice().sort(function(a, b){ return (b.score || 0) - (a.score || 0); });
     var best = s.pick && s.pick.best, sold = s.pick && s.pick.soldout;
@@ -3101,6 +3633,7 @@
     buildNumpad();
     bootFortune();
     birthBoot();
+    renderSaju();
     syncFilter();
 
     $$(".tab").forEach(function(t){
@@ -3114,6 +3647,17 @@
         renderSptStores();
       });
     });
+
+    var sptRefresh = $("#sptRefresh");
+    if (sptRefresh){
+      sptRefresh.addEventListener("click", function(ev){
+        if (!isWebBuild()) return;   /* 미니앱: prompt: 링크가 그대로 동작 */
+        if (ev && ev.preventDefault) ev.preventDefault();
+        var s = DATA.speetto;
+        var when = s ? (s.dataChgDt ? fmtDate(s.dataChgDt) : String(s.generatedAt || "").slice(0, 10).replace(/-/g, ".")) : "";
+        toast("지금은 " + (when || "—") + " 기준 데이터예요 · 피클 앱에서 누르면 최신 데이터로 자동 갱신돼요");
+      });
+    }
 
     $$("#sptAmt .spt-amt").forEach(function(a){
       a.addEventListener("click", function(){
@@ -3286,7 +3830,18 @@
     renderBirthday: renderBirthday,
     selectTab: selectTab,
     get birthGames(){ return BIRTH_GAMES; },
-    get birthState(){ return { receive: RECEIVE_BIRTH, done: RECEIVE_DONE, slot: BIRTH_SLOT, key: BIRTH_CACHE_KEY }; }
+    get birthState(){ return { receive: RECEIVE_BIRTH, done: RECEIVE_DONE, slot: BIRTH_SLOT, key: BIRTH_CACHE_KEY }; },
+    /* 만세력 검증용 */
+    sajuPillars: sjPillarIdx,
+    sajuReading: sajuReading,
+    sajuRelation: sjRelation,
+    gzName: function(idx){ return SJ_GAN.charAt(idx % 10) + SJ_ZHI.charAt(idx % 12); },
+    readGender: readGender,
+    readBTime: readBTime,
+    setGender: setGender,
+    setBTime: setBTime,
+    renderSaju: renderSaju,
+    sjTerm: function(y){ var t = sjTermTimes(y); return t ? t.map(sjMinLabel) : null; }
   };
 })();
 </script>
