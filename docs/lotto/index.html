@@ -3237,7 +3237,7 @@
         return r.json();
       });
     };
-    ALL.pending = get("api/load").catch(function(){ return get("./data.json"); }).then(function(j){
+    ALL.pending = get(isWebBuild() ? "./data.json" : "api/load").catch(function(){ return get("./data.json"); }).then(function(j){
       if (!j || !Array.isArray(j.allDraws) || !j.allDraws.length) throw new Error("no-all-draws");
       setAllDraws(j.allDraws, j.allDrawsFrom);
       if (j.latestDraw && j.health45) adoptData(j);
@@ -3441,7 +3441,7 @@
         return r.json();
       });
     };
-    SPT_PENDING = get("api/load").catch(function(){ return get("./data.json"); }).then(function(j){
+    SPT_PENDING = get(isWebBuild() ? "./data.json" : "api/load").catch(function(){ return get("./data.json"); }).then(function(j){
       if (j && j.speetto){
         DATA.speetto = j.speetto;
         renderSpeetto();
@@ -3592,7 +3592,7 @@
         return r.json();
       });
     };
-    tryFetch("api/latest").then(function(j){
+    tryFetch(isWebBuild() ? "./data.json" : "api/latest").then(function(j){
       if (!adoptData(j)) return;
       toast("최신 회차 데이터로 갱신했어요");
     }).catch(function(){
