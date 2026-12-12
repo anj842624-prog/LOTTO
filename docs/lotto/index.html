@@ -2602,7 +2602,7 @@
       var termTxt = "";
       if (p.terms){
         termTxt = SJ_JIE[p.mi] + " " + sjMinLabel(p.terms[p.mi]) + " 이후 → " +
-          SJ_ZHI.charAt(SJ_MZHI[p.mi]) + "월. ";
+          SJ_ZHI_KO.charAt(SJ_MZHI[p.mi]) + "월(" + SJ_ZHI.charAt(SJ_MZHI[p.mi]) + "月). ";
       }
       noteEl.innerHTML = termTxt + (p.sajuYear !== sj.bio.y ? "입춘 전 출생이라 " + p.sajuYear + "년(전년)으로 계산했어요. " : "") +
         (hb === null ? "태어난 시를 모르면 시주를 빼고 3주 6글자로 계산해요. " : "") +
