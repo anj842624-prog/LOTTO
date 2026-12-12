@@ -209,6 +209,7 @@
   .pz-legend span.man{color:#92400e;border-color:rgba(180,83,9,.3);background:rgba(180,83,9,.09)}
   .pz-legend span.semi{color:#5b21b6;border-color:rgba(124,58,237,.3);background:rgba(124,58,237,.09)}
   .pz-legend span b{font-weight:900}
+  .pz-legend span.zero{color:var(--muted);border-color:var(--line2);background:var(--surface)}
 
   .pz-meta{display:flex;gap:3px 11px;flex-wrap:wrap;margin-top:8px;font-family:var(--mono);font-size:9px;color:var(--muted)}
   .pz-meta b{color:var(--ink2);font-weight:800}
@@ -2156,6 +2157,7 @@
   var PZ = { data:null, pending:null, err:false };
   var PZ_REG = { top:"all", mine:"all" };
   var PZ_OPEN = { top:false, mine:true };
+  var PZ_SHOWN = { mine:null };
   var PZ_CRIT = { 1:"6개 일치", 2:"5개+보너스", 3:"5개 일치", 4:"4개 일치", 5:"3개 일치" };
 
   function prizeRound(round){
@@ -2235,9 +2237,9 @@
     '</div>';
 
     var mixHTML = '<div class="pz-mix"><div class="pz-bar">' + bar + '</div><div class="pz-legend">' +
-      '<span class="auto">자동 <b>' + mix[0] + '</b> · ' + pct(mix[0]) + '%</span>' +
-      '<span class="man">수동 <b>' + mix[1] + '</b> · ' + pct(mix[1]) + '%</span>' +
-      '<span class="semi">반자동 <b>' + mix[2] + '</b> · ' + pct(mix[2]) + '%</span>' +
+      '<span class="auto' + (mix[0] ? "" : " zero") + '">자동 <b>' + mix[0] + '</b> · ' + pct(mix[0]) + '%</span>' +
+      '<span class="man' + (mix[1] ? "" : " zero") + '">수동 <b>' + mix[1] + '</b> · ' + pct(mix[1]) + '%</span>' +
+      '<span class="semi' + (mix[2] ? "" : " zero") + '">반자동 <b>' + mix[2] + '</b> · ' + pct(mix[2]) + '%</span>' +
     '</div></div>';
 
     var meta = '<div class="pz-meta">' +
@@ -2306,6 +2308,7 @@
     var inner = $("#pzMineInner"), sub = $("#pzMineSub");
     var round = (mineRound != null) ? mineRound : latestRound();
     var d = drawByRound(round) || {};
+    if (PZ_SHOWN.mine !== round){ PZ_SHOWN.mine = round; PZ_REG.mine = "all"; }
     if (sub) sub.textContent = round + "회" + (d && d.date ? " · " + fmtDate(d.date) : "");
     if (inner) inner.innerHTML = prizeInnerHTML(round, "mine");
   }
