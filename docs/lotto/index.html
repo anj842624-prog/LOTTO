@@ -456,7 +456,13 @@
   .round-step:disabled{opacity:.35;cursor:default}
 
   /* ---------- 🏆 명당 (1등 배출 판매점) ---------- */
-  .md-card{border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+  .md-jump{display:flex;align-items:center;gap:7px;text-decoration:none;margin:0 0 10px;padding:10px 12px;
+    border:1px solid var(--brand-line);border-radius:13px;background:var(--brand-soft);color:var(--brand-ink);
+    font-size:11.5px;font-weight:800;letter-spacing:-.02em}
+  .md-jump .ico{font-size:14px}
+  .md-jump .tx{flex:1;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .md-jump .ar{font-family:var(--mono);font-size:11px;opacity:.7}
+  .md-card{scroll-margin-top:10px;border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
   .md-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:13px 13px 8px}
   .md-top .t{font-size:12px;font-weight:900;letter-spacing:-.03em}
   .md-top .s{font-family:var(--mono);font-size:9px;color:var(--muted)}
@@ -1195,6 +1201,8 @@
         <h2>🎫 스피또 발행현황</h2>
         <span class="hint" id="sptHint">SPEETTO</span>
       </div>
+
+      <a class="md-jump" href="#mdCard"><span class="ico">🏆</span><span class="tx">구로구 로또 1등 명당 14곳 보기</span><span class="ar">↓</span></a>
 
       <div class="spt-refresh-bar">
         <div class="basis"><b id="sptBasis">기준일 —</b><span id="sptBasisSub">동행복권 발행내역</span></div>
