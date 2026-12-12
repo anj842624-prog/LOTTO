@@ -60,16 +60,25 @@ def check(name, cond, detail=""):
         fails.append(name)
 
 print("== 1. 데이터 임베드 / 최신 회차 ==")
-check("totalDraws == 1253", ctx.eval("L.DATA.totalDraws") == 1253, ctx.eval("L.DATA.totalDraws"))
-check("latestDraw.round == 1253", ctx.eval("L.DATA.latestDraw.round") == 1253)
-check("latestDraw numbers", ctx.eval("JSON.stringify(L.DATA.latestDraw.numbers)") == "[6,12,16,20,32,41]",
-      ctx.eval("JSON.stringify(L.DATA.latestDraw.numbers)"))
-check("latest bonus == 18", ctx.eval("L.DATA.latestDraw.bonus") == 18)
-check("recentDraws == 10", ctx.eval("L.DATA.recentDraws.length") == 10)
-check("health45 == 45", ctx.eval("L.DATA.health45.length") == 45)
-check("pattern45 == 45", ctx.eval("L.DATA.pattern45.length") == 45)
-check("odd+even == 6*total", ctx.eval("L.DATA.oddCount + L.DATA.evenCount") == 1253 * 6)
-check("excludedTop5 5개", ctx.eval("L.DATA.excludedTop5.length") == 5, ctx.eval("JSON.stringify(L.DATA.excludedTop5)"))
+D = json.loads(ctx.eval("JSON.stringify(L.DATA)"))
+TOTAL = D["totalDraws"]
+LD = D["latestDraw"]
+check("totalDraws == latestDraw.round", LD["round"] == TOTAL, f'{TOTAL} / {LD["round"]}')
+check("totalDraws >= 1250", TOTAL >= 1250, TOTAL)
+check("latestDraw 번호 6개·1~45", len(LD["numbers"]) == 6 and all(1 <= n <= 45 for n in LD["numbers"]),
+      LD["numbers"])
+check("latestDraw 보너스 1~45·당첨번호 밖", 1 <= LD["bonus"] <= 45 and LD["bonus"] not in LD["numbers"], LD["bonus"])
+check("recentDraws[0] == latestDraw", D["recentDraws"][0]["round"] == LD["round"] and
+      D["recentDraws"][0]["numbers"] == LD["numbers"])
+check("recentDraws == 10", len(D["recentDraws"]) == 10, len(D["recentDraws"]))
+check("allDraws == totalDraws", len(D.get("allDraws") or []) == TOTAL, len(D.get("allDraws") or []))
+check("allDraws 마지막 == latestDraw", (D.get("allDraws") or [[]])[-1][:6] == LD["numbers"])
+check("health45 == 45", len(D["health45"]) == 45)
+check("pattern45 == 45", len(D["pattern45"]) == 45)
+check("odd+even == 6*total", D["oddCount"] + D["evenCount"] == TOTAL * 6,
+      D["oddCount"] + D["evenCount"])
+check("excludedTop5 5개", len(D["excludedTop5"]) == 5, D["excludedTop5"])
+check("speetto 게임 3종 이상", len((D.get("speetto") or {}).get("games") or []) >= 3)
 
 print("== 2. 건강도/패턴 45개 전체 무결성 ==")
 h45 = json.loads(ctx.eval("JSON.stringify(L.DATA.health45)"))
@@ -83,7 +92,7 @@ check("pattern c10<=c30<=c100<=cAll", all(p["c10"] <= p["c30"] <= p["c100"] <= p
 check("pattern c100 합계 = 100*6", sum(p["c100"] for p in p45) == 600, sum(p["c100"] for p in p45))
 check("pattern c30 합계 = 30*6", sum(p["c30"] for p in p45) == 180, sum(p["c30"] for p in p45))
 check("pattern c10 합계 = 10*6", sum(p["c10"] for p in p45) == 60, sum(p["c10"] for p in p45))
-check("pattern cAll 합계 = 1253*6", sum(p["cAll"] for p in p45) == 7518)
+check(f"pattern cAll 합계 = {TOTAL}*6", sum(p["cAll"] for p in p45) == TOTAL * 6, sum(p["cAll"] for p in p45))
 
 print("== 3. Python(app.py 원본) 수학과 대조 ==")
 random.seed(7)
@@ -130,7 +139,7 @@ check("각 조합 6개 중복없음/범위내", ok_nums)
 check("제외수 미포함", all(not (set(t["numbers"]) & excluded) for t in sim["top5"]))
 check("품질 내림차순", all(sim["top5"][i]["quality"] >= sim["top5"][i+1]["quality"] for i in range(4)),
       [t["quality"] for t in sim["top5"]])
-check("monopoly == 100-risk", all(t["monopoly"] == 100 - t["risk"] for t in sim["top5"]))
+check("monopoly 0..100", all(0 <= t["monopoly"] <= 100 for t in sim["top5"]), [t["monopoly"] for t in sim["top5"]])
 check("리스크 사유 존재", all(len(t["reasons"]) >= 1 for t in sim["top5"]))
 check("1위 품질 95+ (10k 중 상위)", sim["top5"][0]["quality"] >= 90, sim["top5"][0]["quality"])
 

@@ -3958,6 +3958,10 @@
     var nextSpt = next.speetto && next.speetto.generatedAt;
     if (sameLotto && (!nextSpt || nextSpt === curSpt)) return false;
     DATA = next;
+    /* 새 회차 데이터가 오면 역대 배열·회차 목록·성적표 캐시를 비워 다시 만든다 */
+    if (next.allDraws && next.allDraws.length) setAllDraws(next.allDraws, next.allDrawsFrom);
+    ROUNDS = null;
+    MINE_HIST = null;
     renderAll();
     return true;
   }
