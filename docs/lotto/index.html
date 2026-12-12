@@ -416,6 +416,77 @@
   .empty .em{display:block;font-size:26px;margin-bottom:6px;opacity:.75}
   .empty p{margin:0;font-size:12.5px;line-height:1.6}
 
+  /* ---------- 내 번호 적중 성적표 ---------- */
+  .score{position:relative;border:1px solid var(--line);border-radius:18px;background:var(--surface);
+    box-shadow:var(--shadow);overflow:hidden;margin-top:10px}
+  .score::before{content:"";position:absolute;inset:0 0 auto;height:4px;
+    background:linear-gradient(90deg,#c98b02,#f9dc6a 45%,#e3a805)}
+  .score-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:14px 13px 4px}
+  .score-head .t{font-size:12.5px;font-weight:900;letter-spacing:-.03em}
+  .score-head .s{font-family:var(--mono);font-size:9px;color:var(--muted);white-space:nowrap}
+  .score-best{display:flex;align-items:center;gap:7px;padding:4px 13px 10px;flex-wrap:wrap}
+  .score-best .v{font-size:21px;font-weight:900;letter-spacing:-.045em;color:var(--brand-ink);line-height:1.1}
+  .score-best .v.miss{font-size:15px;color:var(--muted);letter-spacing:-.03em}
+  .score-best .d{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--muted)}
+  .score-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;padding:0 13px 11px}
+  .score-cell{background:var(--surface2);border:1px solid var(--line2);border-radius:11px;padding:8px 9px;min-width:0}
+  .score-cell .k{display:block;font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .score-cell .v{display:block;font-family:var(--mono);font-size:14px;font-weight:800;color:var(--ink);margin-top:2px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .score-cell .v small{font-family:var(--sans);font-size:9px;font-weight:700;color:var(--muted);margin-left:2px}
+  .score-cell.win{background:rgba(22,163,74,.08);border-color:rgba(22,163,74,.28)}
+  .score-cell.win .v{color:var(--ok)}
+  .score-rank{display:flex;flex-wrap:wrap;gap:4px;padding:0 13px 11px}
+  .score-rank span{font-family:var(--mono);font-size:9.5px;font-weight:700;color:var(--muted);
+    border:1px solid var(--line2);border-radius:7px;padding:3px 6px;background:var(--surface)}
+  .score-rank span.hit{color:var(--ok);border-color:rgba(22,163,74,.32);background:rgba(22,163,74,.09)}
+  .score-lucky{display:flex;align-items:center;gap:7px;padding:9px 13px 12px;border-top:1px dashed var(--line2);flex-wrap:wrap}
+  .score-lucky .cap{font-size:9.5px;font-weight:800;color:var(--muted);letter-spacing:-.01em}
+  .score-lucky .cap small{font-weight:700;font-size:8.5px;opacity:.8;margin-left:2px}
+  .score-lucky .lk{display:inline-flex;flex-direction:column;align-items:center;gap:2px}
+  .score-lucky .lk small{font-family:var(--mono);font-size:8.5px;color:var(--muted)}
+  .ball.bhit{box-shadow:inset 0 -2px 4px rgba(0,0,0,.22), 0 0 0 2px var(--bg), 0 0 0 4px #eab308}
+  .sv-hist{margin-top:7px;font-size:10px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
+  .sv-hist b{color:var(--ink2)}
+  .sv-hist .now{display:inline-block;margin-left:5px;padding:2px 6px;border-radius:6px;
+    background:var(--brand-soft);border:1px solid var(--brand-line);color:var(--brand-ink);font-weight:800}
+  .round-row{display:flex;gap:6px;align-items:stretch}
+  .round-row .select-wrap{flex:1;min-width:0}
+  .round-step{border:1px solid var(--line);background:var(--surface);color:var(--ink2);
+    font-size:12px;font-weight:800;width:38px;border-radius:12px;cursor:pointer;padding:0}
+  .round-step:disabled{opacity:.35;cursor:default}
+
+  /* ---------- 🏆 명당 (1등 배출 판매점) ---------- */
+  .md-card{border:1px solid var(--line);border-radius:18px;background:var(--surface);box-shadow:var(--shadow);overflow:hidden}
+  .md-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;padding:13px 13px 8px}
+  .md-top .t{font-size:12px;font-weight:900;letter-spacing:-.03em}
+  .md-top .s{font-family:var(--mono);font-size:9px;color:var(--muted)}
+  .md-bar{position:relative;margin:0 13px 10px}
+  .md-bar input{width:100%;background:var(--surface2);border:1px solid var(--line);border-radius:11px;
+    padding:9px 11px;font-family:var(--sans);font-size:12px;color:var(--ink);outline:none}
+  .md-bar input::placeholder{color:var(--muted)}
+  .md-list{padding:0 8px 8px}
+  .md-row{display:grid;grid-template-columns:26px minmax(0,1fr) auto;gap:9px;align-items:center;padding:8px 5px;border-radius:11px}
+  .md-row + .md-row{border-top:1px solid var(--line2)}
+  .md-row.top1{background:linear-gradient(90deg,rgba(234,179,8,.13),rgba(234,179,8,0))}
+  .md-rk{display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:8px;
+    font-family:var(--mono);font-size:10.5px;font-weight:800;color:var(--muted);background:var(--surface2);border:1px solid var(--line2)}
+  .md-row.top3 .md-rk{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-ink)}
+  .md-row.top1 .md-rk{background:linear-gradient(160deg,#f9dc6a,#e3a805);border-color:#cf9c05;color:#1b1503}
+  .md-bd{min-width:0}
+  .md-bd .nm{font-size:12.5px;font-weight:800;letter-spacing:-.02em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .md-bd .nm em{font-style:normal;font-family:var(--mono);font-size:9.5px;font-weight:800;color:var(--ok);margin-left:4px}
+  .md-bd .ad{font-size:10px;color:var(--muted);line-height:1.45;margin-top:1px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .md-rt{display:flex;flex-direction:column;align-items:flex-end;gap:3px}
+  .md-rt small{font-family:var(--mono);font-size:8.5px;font-weight:700;color:var(--muted);white-space:nowrap}
+  .md-map{display:inline-flex;align-items:center;gap:2px;text-decoration:none;font-size:10px;font-weight:800;
+    color:var(--ink2);background:var(--surface2);border:1px solid var(--line2);border-radius:8px;padding:5px 7px;white-space:nowrap}
+  .md-empty{padding:16px 13px;font-size:11.5px;color:var(--muted);text-align:center}
+  .md-note{margin:0;padding:9px 13px 12px;font-size:9.5px;line-height:1.6;color:var(--muted);border-top:1px dashed var(--line2)}
+  .spt-search{margin:8px 0 0}
+  .spt-search input{width:100%;background:var(--surface);border:1px solid var(--line);border-radius:11px;
+    padding:9px 11px;font-family:var(--sans);font-size:12px;color:var(--ink);outline:none}
+  .spt-search input::placeholder{color:var(--muted)}
+
   /* ---------- 🔮 오늘의 금전운 · 행운수 ---------- */
   .fortune{
     position:relative;overflow:hidden;margin:0 0 10px;padding:12px 14px 11px;border-radius:16px;
@@ -1099,10 +1170,15 @@
         <span class="hint" id="mineCount">0 SAVED</span>
       </div>
 
-      <div class="select-wrap">
-        <select id="roundSel" aria-label="당첨 확인 기준 회차"></select>
+      <div class="round-row">
+        <button class="round-step" id="roundPrev" type="button" aria-label="한 회차 전(과거)으로">◀</button>
+        <div class="select-wrap">
+          <select id="roundSel" aria-label="당첨 확인 기준 회차"></select>
+        </div>
+        <button class="round-step" id="roundNext" type="button" aria-label="한 회차 뒤(최신 쪽)으로">▶</button>
       </div>
 
+      <div id="mineScore"></div>
       <div id="mineBase"></div>
       <div class="tool-row" id="mineTools">
         <button class="btn btn-sm" id="mineOmr" type="button">📝 OMR 용지로 보기</button>
@@ -1139,8 +1215,21 @@
         <button class="spt-chip" type="button" data-sgame="SP1000" aria-pressed="false">스피또1000</button>
         <button class="spt-chip" type="button" data-sgame="SP500" aria-pressed="false">스피또500</button>
       </div>
+      <div class="spt-filter" id="sptRegion" role="group" aria-label="지역 필터"></div>
+      <div class="spt-search"><input id="sptSearch" type="search" placeholder="판매점 이름·주소로 찾기" aria-label="스피또 1등 배출 판매점 검색" /></div>
       <div id="sptStores"></div>
       <p class="spt-note">당첨 잔여수량은 발행 당첨 매수에서 지급 매수를 뺀 공개 수치예요. 미판매 당첨권과 구매 후 미청구 당첨권은 구분되지 않고, 입고율(출고율)은 판매점으로 나간 비율이지 판매율이 아니에요.</p>
+
+      <div class="sec-h" style="margin-top:20px">
+        <h2>🏆 로또 1등 명당 · 구로구</h2>
+        <span class="hint" id="mdHint">GURO</span>
+      </div>
+      <div class="md-card" id="mdCard">
+        <div class="md-top"><span class="t">🏠 내 동네 1등 배출 판매점</span><span class="s" id="mdBasis">1등 순위</span></div>
+        <div class="md-bar"><input id="mdSearch" type="search" placeholder="서울 구로구 판매점 이름·주소 검색" aria-label="구로구 명당 검색" /></div>
+        <div class="md-list" id="mdList"></div>
+        <p class="md-note">동행복권이 공개한 지난 1등 배출 기록을 모은 것이라 앞으로의 당첨 확률과는 관계없어요. 어느 판매점에서 사도 1게임 확률은 1/8,145,060으로 같아요.</p>
+      </div>
 
       <div class="sec-h" style="margin-top:20px">
         <h2>💸 예산 보드에 기록</h2>
@@ -1206,7 +1295,7 @@
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
-<script id="embedded-data" type="application/json">{"generatedAt":"2026-12-11 17:12","totalDraws":1253,"latestDraw":{"round":1253,"date":"2026-12-05","numbers":[6,12,16,20,32,41],"bonus":18},"recentDraws":[{"round":1253,"date":"2026-12-05","numbers":[6,12,16,20,32,41],"bonus":18},{"round":1252,"date":"2026-11-28","numbers":[9,19,23,28,33,44],"bonus":43},{"round":1251,"date":"2026-11-21","numbers":[14,18,19,29,40,45],"bonus":1},{"round":1250,"date":"2026-11-14","numbers":[1,5,18,23,27,28],"bonus":8},{"round":1249,"date":"2026-11-07","numbers":[2,11,16,25,34,35],"bonus":14},{"round":1248,"date":"2026-10-31","numbers":[16,18,27,36,38,42],"bonus":22},{"round":1247,"date":"2026-10-24","numbers":[8,14,21,22,42,45],"bonus":24},{"round":1246,"date":"2026-10-17","numbers":[16,22,23,24,27,28],"bonus":6},{"round":1245,"date":"2026-10-10","numbers":[4,5,25,28,32,42],"bonus":12},{"round":1244,"date":"2026-10-03","numbers":[1,13,18,26,34,38],"bonus":25}],"oddCount":3840,"evenCount":3678,"popularNumbers":[7,10,11,17,20,21,27,30,33,40],"excludedTop5":[13,16,18,42,44],"excludedTop5Raw":[18,13,42,16,44],"recent30":[{"round":1253,"date":"2026-12-05","numbers":[6,12,16,20,32,41],"bonus":18},{"round":1252,"date":"2026-11-28","numbers":[9,19,23,28,33,44],"bonus":43},{"round":1251,"date":"2026-11-21","numbers":[14,18,19,29,40,45],"bonus":1},{"round":1250,"date":"2026-11-14","numbers":[1,5,18,23,27,28],"bonus":8},{"round":1249,"date":"2026-11-07","numbers":[2,11,16,25,34,35],"bonus":14},{"round":1248,"date":"2026-10-31","numbers":[16,18,27,36,38,42],"bonus":22},{"round":1247,"date":"2026-10-24","numbers":[8,14,21,22,42,45],"bonus":24},{"round":1246,"date":"2026-10-17","numbers":[16,22,23,24,27,28],"bonus":6},{"round":1245,"date":"2026-10-10","numbers":[4,5,25,28,32,42],"bonus":12},{"round":1244,"date":"2026-10-03","numbers":[1,13,18,26,34,38],"bonus":25},{"round":1243,"date":null,"numbers":[9,18,24,38,43,44],"bonus":35},{"round":1242,"date":null,"numbers":[2,4,10,16,31,41],"bonus":9},{"round":1241,"date":null,"numbers":[7,13,16,23,24,43],"bonus":9},{"round":1240,"date":null,"numbers":[11,13,19,20,31,44],"bonus":27},{"round":1239,"date":null,"numbers":[11,13,22,32,33,36],"bonus":8},{"round":1238,"date":null,"numbers":[2,13,18,32,38,42],"bonus":22},{"round":1237,"date":null,"numbers":[10,20,23,34,37,40],"bonus":36},{"round":1236,"date":null,"numbers":[12,18,21,29,34,38],"bonus":10},{"round":1235,"date":null,"numbers":[6,7,11,15,39,43],"bonus":20},{"round":1234,"date":null,"numbers":[1,15,19,31,35,43],"bonus":27},{"round":1233,"date":null,"numbers":[2,7,20,25,37,40],"bonus":29},{"round":1232,"date":null,"numbers":[12,15,19,22,24,36],"bonus":3},{"round":1231,"date":null,"numbers":[4,13,14,18,31,38],"bonus":15},{"round":1230,"date":null,"numbers":[3,8,9,22,28,42],"bonus":45},{"round":1229,"date":null,"numbers":[12,13,29,34,37,42],"bonus":16},{"round":1228,"date":null,"numbers":[24,29,30,31,35,44],"bonus":1},{"round":1227,"date":null,"numbers":[1,14,16,34,41,44],"bonus":13},{"round":1226,"date":null,"numbers":[4,6,13,17,26,28],"bonus":41},{"round":1225,"date":null,"numbers":[8,9,19,25,41,42],"bonus":33},{"round":1224,"date":null,"numbers":[9,18,21,27,44,45],"bonus":28}],"health45":[{"n":1,"score":90,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":172,"overdue":3,"pairStrength":860,"tripleStrength":1720},{"n":2,"score":84,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":158,"overdue":4,"pairStrength":790,"tripleStrength":1580},{"n":3,"score":72,"freqGrade":"A+","overdueGrade":"D","pairGrade":"A+","tripleGrade":"A+","freq":172,"overdue":23,"pairStrength":860,"tripleStrength":1720},{"n":4,"score":83,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":164,"overdue":8,"pairStrength":820,"tripleStrength":1640},{"n":5,"score":84,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":155,"overdue":3,"pairStrength":775,"tripleStrength":1550},{"n":6,"score":91,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":167,"overdue":0,"pairStrength":835,"tripleStrength":1670},{"n":7,"score":82,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":171,"overdue":12,"pairStrength":855,"tripleStrength":1710},{"n":8,"score":82,"freqGrade":"A","overdueGrade":"A","pairGrade":"A","tripleGrade":"A","freq":159,"overdue":6,"pairStrength":795,"tripleStrength":1590},{"n":9,"score":79,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":138,"overdue":1,"pairStrength":690,"tripleStrength":1380},{"n":10,"score":79,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":163,"overdue":11,"pairStrength":815,"tripleStrength":1630},{"n":11,"score":88,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":169,"overdue":4,"pairStrength":845,"tripleStrength":1690},{"n":12,"score":97,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":181,"overdue":0,"pairStrength":905,"tripleStrength":1810},{"n":13,"score":90,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":184,"overdue":9,"pairStrength":920,"tripleStrength":1840},{"n":14,"score":92,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":174,"overdue":2,"pairStrength":870,"tripleStrength":1740},{"n":15,"score":76,"freqGrade":"A+","overdueGrade":"D","pairGrade":"A+","tripleGrade":"A+","freq":170,"overdue":18,"pairStrength":850,"tripleStrength":1700},{"n":16,"score":94,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":174,"overdue":0,"pairStrength":870,"tripleStrength":1740},{"n":17,"score":68,"freqGrade":"A+","overdueGrade":"D","pairGrade":"A+","tripleGrade":"A+","freq":171,"overdue":27,"pairStrength":855,"tripleStrength":1710},{"n":18,"score":96,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":183,"overdue":2,"pairStrength":915,"tripleStrength":1830},{"n":19,"score":93,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":173,"overdue":1,"pairStrength":865,"tripleStrength":1730},{"n":20,"score":94,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":173,"overdue":0,"pairStrength":865,"tripleStrength":1730},{"n":21,"score":86,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":168,"overdue":6,"pairStrength":840,"tripleStrength":1680},{"n":22,"score":78,"freqGrade":"A","overdueGrade":"A","pairGrade":"A","tripleGrade":"A","freq":148,"overdue":6,"pairStrength":740,"tripleStrength":1480},{"n":23,"score":84,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":152,"overdue":1,"pairStrength":760,"tripleStrength":1520},{"n":24,"score":85,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":169,"overdue":7,"pairStrength":845,"tripleStrength":1690},{"n":25,"score":83,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":155,"overdue":4,"pairStrength":775,"tripleStrength":1550},{"n":26,"score":82,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":166,"overdue":9,"pairStrength":830,"tripleStrength":1660},{"n":27,"score":95,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":184,"overdue":3,"pairStrength":920,"tripleStrength":1840},{"n":28,"score":88,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":161,"overdue":1,"pairStrength":805,"tripleStrength":1610},{"n":29,"score":85,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":157,"overdue":2,"pairStrength":785,"tripleStrength":1570},{"n":30,"score":64,"freqGrade":"A","overdueGrade":"D","pairGrade":"A","tripleGrade":"A","freq":158,"overdue":25,"pairStrength":790,"tripleStrength":1580},{"n":31,"score":83,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":171,"overdue":11,"pairStrength":855,"tripleStrength":1710},{"n":32,"score":84,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":148,"overdue":0,"pairStrength":740,"tripleStrength":1480},{"n":33,"score":94,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":176,"overdue":1,"pairStrength":880,"tripleStrength":1760},{"n":34,"score":96,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":188,"overdue":4,"pairStrength":940,"tripleStrength":1880},{"n":35,"score":86,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":164,"overdue":4,"pairStrength":820,"tripleStrength":1640},{"n":36,"score":86,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":166,"overdue":5,"pairStrength":830,"tripleStrength":1660},{"n":37,"score":79,"freqGrade":"A+","overdueGrade":"C","pairGrade":"A+","tripleGrade":"A+","freq":174,"overdue":16,"pairStrength":870,"tripleStrength":1740},{"n":38,"score":90,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":175,"overdue":5,"pairStrength":875,"tripleStrength":1750},{"n":39,"score":75,"freqGrade":"A+","overdueGrade":"D","pairGrade":"A+","tripleGrade":"A+","freq":168,"overdue":18,"pairStrength":840,"tripleStrength":1680},{"n":40,"score":92,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":175,"overdue":2,"pairStrength":875,"tripleStrength":1750},{"n":41,"score":85,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":152,"overdue":0,"pairStrength":760,"tripleStrength":1520},{"n":42,"score":84,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":161,"overdue":5,"pairStrength":805,"tripleStrength":1610},{"n":43,"score":82,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":167,"overdue":10,"pairStrength":835,"tripleStrength":1670},{"n":44,"score":90,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":167,"overdue":1,"pairStrength":835,"tripleStrength":1670},{"n":45,"score":93,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":177,"overdue":2,"pairStrength":885,"tripleStrength":1770}],"pattern45":[{"n":1,"c10":2,"c30":4,"c100":13,"cAll":172},{"n":2,"c10":1,"c30":4,"c100":11,"cAll":158},{"n":3,"c10":0,"c30":1,"c100":14,"cAll":172},{"n":4,"c10":1,"c30":4,"c100":12,"cAll":164},{"n":5,"c10":2,"c30":2,"c100":11,"cAll":155},{"n":6,"c10":1,"c30":3,"c100":13,"cAll":167},{"n":7,"c10":0,"c30":3,"c100":14,"cAll":171},{"n":8,"c10":1,"c30":3,"c100":13,"cAll":159},{"n":9,"c10":1,"c30":5,"c100":14,"cAll":138},{"n":10,"c10":0,"c30":2,"c100":9,"cAll":163},{"n":11,"c10":1,"c30":4,"c100":11,"cAll":169},{"n":12,"c10":1,"c30":4,"c100":13,"cAll":181},{"n":13,"c10":1,"c30":8,"c100":17,"cAll":184},{"n":14,"c10":2,"c30":4,"c100":9,"cAll":174},{"n":15,"c10":0,"c30":3,"c100":14,"cAll":170},{"n":16,"c10":4,"c30":7,"c100":20,"cAll":174},{"n":17,"c10":0,"c30":1,"c100":10,"cAll":171},{"n":18,"c10":4,"c30":9,"c100":17,"cAll":183},{"n":19,"c10":2,"c30":6,"c100":14,"cAll":173},{"n":20,"c10":1,"c30":4,"c100":14,"cAll":173},{"n":21,"c10":1,"c30":3,"c100":10,"cAll":168},{"n":22,"c10":2,"c30":5,"c100":12,"cAll":148},{"n":23,"c10":3,"c30":5,"c100":16,"cAll":152},{"n":24,"c10":1,"c30":5,"c100":16,"cAll":169},{"n":25,"c10":2,"c30":4,"c100":15,"cAll":155},{"n":26,"c10":1,"c30":2,"c100":11,"cAll":166},{"n":27,"c10":3,"c30":4,"c100":21,"cAll":184},{"n":28,"c10":4,"c30":6,"c100":19,"cAll":161},{"n":29,"c10":1,"c30":4,"c100":13,"cAll":157},{"n":30,"c10":0,"c30":1,"c100":11,"cAll":158},{"n":31,"c10":0,"c30":5,"c100":15,"cAll":171},{"n":32,"c10":2,"c30":4,"c100":13,"cAll":148},{"n":33,"c10":1,"c30":2,"c100":11,"cAll":176},{"n":34,"c10":2,"c30":6,"c100":11,"cAll":188},{"n":35,"c10":1,"c30":3,"c100":11,"cAll":164},{"n":36,"c10":1,"c30":3,"c100":12,"cAll":166},{"n":37,"c10":0,"c30":3,"c100":13,"cAll":174},{"n":38,"c10":2,"c30":6,"c100":20,"cAll":175},{"n":39,"c10":0,"c30":1,"c100":14,"cAll":168},{"n":40,"c10":1,"c30":3,"c100":12,"cAll":175},{"n":41,"c10":1,"c30":4,"c100":12,"cAll":152},{"n":42,"c10":3,"c30":7,"c100":16,"cAll":161},{"n":43,"c10":0,"c30":4,"c100":9,"cAll":167},{"n":44,"c10":1,"c30":6,"c100":12,"cAll":167},{"n":45,"c10":2,"c30":3,"c100":12,"cAll":177}]}</script>
+<script id="embedded-data" type="application/json">{"generatedAt":"2026-12-12 21:04","totalDraws":1254,"latestDraw":{"round":1254,"date":"2026-12-12","numbers":[24,33,36,39,41,43],"bonus":23},"recentDraws":[{"round":1254,"date":"2026-12-12","numbers":[24,33,36,39,41,43],"bonus":23},{"round":1253,"date":"2026-12-05","numbers":[6,12,16,20,32,41],"bonus":18},{"round":1252,"date":"2026-11-28","numbers":[9,19,23,28,33,44],"bonus":43},{"round":1251,"date":"2026-11-21","numbers":[14,18,19,29,40,45],"bonus":1},{"round":1250,"date":"2026-11-14","numbers":[1,5,18,23,27,28],"bonus":8},{"round":1249,"date":"2026-11-07","numbers":[2,11,16,25,34,35],"bonus":14},{"round":1248,"date":"2026-10-31","numbers":[16,18,27,36,38,42],"bonus":22},{"round":1247,"date":"2026-10-24","numbers":[8,14,21,22,42,45],"bonus":24},{"round":1246,"date":"2026-10-17","numbers":[16,22,23,24,27,28],"bonus":6},{"round":1245,"date":"2026-10-10","numbers":[4,5,25,28,32,42],"bonus":12}],"oddCount":3844,"evenCount":3680,"popularNumbers":[7,10,11,17,20,21,27,30,33,40],"excludedTop5":[13,16,18,19,42],"excludedTop5Raw":[13,18,42,16,19],"recent30":[{"round":1254,"date":"2026-12-12","numbers":[24,33,36,39,41,43],"bonus":23},{"round":1253,"date":"2026-12-05","numbers":[6,12,16,20,32,41],"bonus":18},{"round":1252,"date":"2026-11-28","numbers":[9,19,23,28,33,44],"bonus":43},{"round":1251,"date":"2026-11-21","numbers":[14,18,19,29,40,45],"bonus":1},{"round":1250,"date":"2026-11-14","numbers":[1,5,18,23,27,28],"bonus":8},{"round":1249,"date":"2026-11-07","numbers":[2,11,16,25,34,35],"bonus":14},{"round":1248,"date":"2026-10-31","numbers":[16,18,27,36,38,42],"bonus":22},{"round":1247,"date":"2026-10-24","numbers":[8,14,21,22,42,45],"bonus":24},{"round":1246,"date":"2026-10-17","numbers":[16,22,23,24,27,28],"bonus":6},{"round":1245,"date":"2026-10-10","numbers":[4,5,25,28,32,42],"bonus":12},{"round":1244,"date":"2026-10-03","numbers":[1,13,18,26,34,38],"bonus":25},{"round":1243,"date":null,"numbers":[9,18,24,38,43,44],"bonus":35},{"round":1242,"date":null,"numbers":[2,4,10,16,31,41],"bonus":9},{"round":1241,"date":null,"numbers":[7,13,16,23,24,43],"bonus":9},{"round":1240,"date":null,"numbers":[11,13,19,20,31,44],"bonus":27},{"round":1239,"date":null,"numbers":[11,13,22,32,33,36],"bonus":8},{"round":1238,"date":null,"numbers":[2,13,18,32,38,42],"bonus":22},{"round":1237,"date":null,"numbers":[10,20,23,34,37,40],"bonus":36},{"round":1236,"date":null,"numbers":[12,18,21,29,34,38],"bonus":10},{"round":1235,"date":null,"numbers":[6,7,11,15,39,43],"bonus":20},{"round":1234,"date":null,"numbers":[1,15,19,31,35,43],"bonus":27},{"round":1233,"date":null,"numbers":[2,7,20,25,37,40],"bonus":29},{"round":1232,"date":null,"numbers":[12,15,19,22,24,36],"bonus":3},{"round":1231,"date":null,"numbers":[4,13,14,18,31,38],"bonus":15},{"round":1230,"date":null,"numbers":[3,8,9,22,28,42],"bonus":45},{"round":1229,"date":null,"numbers":[12,13,29,34,37,42],"bonus":16},{"round":1228,"date":null,"numbers":[24,29,30,31,35,44],"bonus":1},{"round":1227,"date":null,"numbers":[1,14,16,34,41,44],"bonus":13},{"round":1226,"date":null,"numbers":[4,6,13,17,26,28],"bonus":41},{"round":1225,"date":null,"numbers":[8,9,19,25,41,42],"bonus":33}],"health45":[{"n":1,"score":90,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":172,"overdue":4,"pairStrength":860,"tripleStrength":1720},{"n":2,"score":83,"freqGrade":"A","overdueGrade":"A","pairGrade":"A","tripleGrade":"A","freq":158,"overdue":5,"pairStrength":790,"tripleStrength":1580},{"n":3,"score":72,"freqGrade":"A+","overdueGrade":"D","pairGrade":"A+","tripleGrade":"A+","freq":172,"overdue":24,"pairStrength":860,"tripleStrength":1720},{"n":4,"score":82,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":164,"overdue":9,"pairStrength":820,"tripleStrength":1640},{"n":5,"score":83,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":155,"overdue":4,"pairStrength":775,"tripleStrength":1550},{"n":6,"score":90,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":167,"overdue":1,"pairStrength":835,"tripleStrength":1670},{"n":7,"score":81,"freqGrade":"A+","overdueGrade":"C","pairGrade":"A+","tripleGrade":"A+","freq":171,"overdue":13,"pairStrength":855,"tripleStrength":1710},{"n":8,"score":82,"freqGrade":"A","overdueGrade":"A","pairGrade":"A","tripleGrade":"A","freq":159,"overdue":7,"pairStrength":795,"tripleStrength":1590},{"n":9,"score":78,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":138,"overdue":2,"pairStrength":690,"tripleStrength":1380},{"n":10,"score":79,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":163,"overdue":12,"pairStrength":815,"tripleStrength":1630},{"n":11,"score":87,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":169,"overdue":5,"pairStrength":845,"tripleStrength":1690},{"n":12,"score":96,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":181,"overdue":1,"pairStrength":905,"tripleStrength":1810},{"n":13,"score":89,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":184,"overdue":10,"pairStrength":920,"tripleStrength":1840},{"n":14,"score":91,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":174,"overdue":3,"pairStrength":870,"tripleStrength":1740},{"n":15,"score":75,"freqGrade":"A+","overdueGrade":"D","pairGrade":"A+","tripleGrade":"A+","freq":170,"overdue":19,"pairStrength":850,"tripleStrength":1700},{"n":16,"score":93,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":174,"overdue":1,"pairStrength":870,"tripleStrength":1740},{"n":17,"score":68,"freqGrade":"A+","overdueGrade":"D","pairGrade":"A+","tripleGrade":"A+","freq":171,"overdue":28,"pairStrength":855,"tripleStrength":1710},{"n":18,"score":95,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":183,"overdue":3,"pairStrength":915,"tripleStrength":1830},{"n":19,"score":92,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":173,"overdue":2,"pairStrength":865,"tripleStrength":1730},{"n":20,"score":93,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":173,"overdue":1,"pairStrength":865,"tripleStrength":1730},{"n":21,"score":85,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":168,"overdue":7,"pairStrength":840,"tripleStrength":1680},{"n":22,"score":77,"freqGrade":"A","overdueGrade":"A","pairGrade":"A","tripleGrade":"A","freq":148,"overdue":7,"pairStrength":740,"tripleStrength":1480},{"n":23,"score":83,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":152,"overdue":2,"pairStrength":760,"tripleStrength":1520},{"n":24,"score":92,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":170,"overdue":0,"pairStrength":850,"tripleStrength":1700},{"n":25,"score":82,"freqGrade":"A","overdueGrade":"A","pairGrade":"A","tripleGrade":"A","freq":155,"overdue":5,"pairStrength":775,"tripleStrength":1550},{"n":26,"score":82,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":166,"overdue":10,"pairStrength":830,"tripleStrength":1660},{"n":27,"score":94,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":184,"overdue":4,"pairStrength":920,"tripleStrength":1840},{"n":28,"score":87,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":161,"overdue":2,"pairStrength":805,"tripleStrength":1610},{"n":29,"score":84,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":157,"overdue":3,"pairStrength":785,"tripleStrength":1570},{"n":30,"score":64,"freqGrade":"A","overdueGrade":"D","pairGrade":"A","tripleGrade":"A","freq":158,"overdue":26,"pairStrength":790,"tripleStrength":1580},{"n":31,"score":82,"freqGrade":"A+","overdueGrade":"B","pairGrade":"A+","tripleGrade":"A+","freq":171,"overdue":12,"pairStrength":855,"tripleStrength":1710},{"n":32,"score":83,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":148,"overdue":1,"pairStrength":740,"tripleStrength":1480},{"n":33,"score":95,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":177,"overdue":0,"pairStrength":885,"tripleStrength":1770},{"n":34,"score":95,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":188,"overdue":5,"pairStrength":940,"tripleStrength":1880},{"n":35,"score":85,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":164,"overdue":5,"pairStrength":820,"tripleStrength":1640},{"n":36,"score":91,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":167,"overdue":0,"pairStrength":835,"tripleStrength":1670},{"n":37,"score":79,"freqGrade":"A+","overdueGrade":"D","pairGrade":"A+","tripleGrade":"A+","freq":174,"overdue":17,"pairStrength":870,"tripleStrength":1740},{"n":38,"score":89,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":175,"overdue":6,"pairStrength":875,"tripleStrength":1750},{"n":39,"score":92,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":169,"overdue":0,"pairStrength":845,"tripleStrength":1690},{"n":40,"score":92,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":175,"overdue":3,"pairStrength":875,"tripleStrength":1750},{"n":41,"score":86,"freqGrade":"A","overdueGrade":"A+","pairGrade":"A","tripleGrade":"A","freq":153,"overdue":0,"pairStrength":765,"tripleStrength":1530},{"n":42,"score":83,"freqGrade":"A+","overdueGrade":"A","pairGrade":"A+","tripleGrade":"A+","freq":161,"overdue":6,"pairStrength":805,"tripleStrength":1610},{"n":43,"score":92,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":168,"overdue":0,"pairStrength":840,"tripleStrength":1680},{"n":44,"score":89,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":167,"overdue":2,"pairStrength":835,"tripleStrength":1670},{"n":45,"score":92,"freqGrade":"A+","overdueGrade":"A+","pairGrade":"A+","tripleGrade":"A+","freq":177,"overdue":3,"pairStrength":885,"tripleStrength":1770}],"pattern45":[{"n":1,"c10":1,"c30":4,"c100":13,"cAll":172},{"n":2,"c10":1,"c30":4,"c100":11,"cAll":158},{"n":3,"c10":0,"c30":1,"c100":14,"cAll":172},{"n":4,"c10":1,"c30":4,"c100":11,"cAll":164},{"n":5,"c10":2,"c30":2,"c100":11,"cAll":155},{"n":6,"c10":1,"c30":3,"c100":13,"cAll":167},{"n":7,"c10":0,"c30":3,"c100":14,"cAll":171},{"n":8,"c10":1,"c30":3,"c100":12,"cAll":159},{"n":9,"c10":1,"c30":4,"c100":14,"cAll":138},{"n":10,"c10":0,"c30":2,"c100":9,"cAll":163},{"n":11,"c10":1,"c30":4,"c100":11,"cAll":169},{"n":12,"c10":1,"c30":4,"c100":13,"cAll":181},{"n":13,"c10":0,"c30":8,"c100":17,"cAll":184},{"n":14,"c10":2,"c30":4,"c100":9,"cAll":174},{"n":15,"c10":0,"c30":3,"c100":14,"cAll":170},{"n":16,"c10":4,"c30":7,"c100":20,"cAll":174},{"n":17,"c10":0,"c30":1,"c100":10,"cAll":171},{"n":18,"c10":3,"c30":8,"c100":17,"cAll":183},{"n":19,"c10":2,"c30":6,"c100":14,"cAll":173},{"n":20,"c10":1,"c30":4,"c100":14,"cAll":173},{"n":21,"c10":1,"c30":2,"c100":10,"cAll":168},{"n":22,"c10":2,"c30":5,"c100":11,"cAll":148},{"n":23,"c10":3,"c30":5,"c100":16,"cAll":152},{"n":24,"c10":2,"c30":6,"c100":17,"cAll":170},{"n":25,"c10":2,"c30":4,"c100":15,"cAll":155},{"n":26,"c10":0,"c30":2,"c100":10,"cAll":166},{"n":27,"c10":3,"c30":3,"c100":21,"cAll":184},{"n":28,"c10":4,"c30":6,"c100":19,"cAll":161},{"n":29,"c10":1,"c30":4,"c100":13,"cAll":157},{"n":30,"c10":0,"c30":1,"c100":11,"cAll":158},{"n":31,"c10":0,"c30":5,"c100":15,"cAll":171},{"n":32,"c10":2,"c30":4,"c100":12,"cAll":148},{"n":33,"c10":2,"c30":3,"c100":12,"cAll":177},{"n":34,"c10":1,"c30":6,"c100":11,"cAll":188},{"n":35,"c10":1,"c30":3,"c100":11,"cAll":164},{"n":36,"c10":2,"c30":4,"c100":13,"cAll":167},{"n":37,"c10":0,"c30":3,"c100":13,"cAll":174},{"n":38,"c10":1,"c30":6,"c100":19,"cAll":175},{"n":39,"c10":1,"c30":2,"c100":15,"cAll":169},{"n":40,"c10":1,"c30":3,"c100":12,"cAll":175},{"n":41,"c10":2,"c30":5,"c100":13,"cAll":153},{"n":42,"c10":3,"c30":7,"c100":16,"cAll":161},{"n":43,"c10":1,"c30":5,"c100":10,"cAll":168},{"n":44,"c10":1,"c30":5,"c100":12,"cAll":167},{"n":45,"c10":2,"c30":2,"c100":12,"cAll":177}],"allDraws":[[10,23,29,33,37,40,16],[9,13,21,25,32,42,2],[11,16,19,21,27,31,30],[14,27,30,31,40,42,2],[16,24,29,40,41,42,3],[14,15,26,27,40,42,34],[2,9,16,25,26,40,42],[8,19,25,34,37,39,9],[2,4,16,17,36,39,14],[9,25,30,33,41,44,6],[1,7,36,37,41,42,14],[2,11,21,25,39,45,44],[22,23,25,37,38,42,26],[2,6,12,31,33,40,15],[3,4,16,30,31,37,13],[6,7,24,37,38,40,33],[3,4,9,17,32,37,1],[3,12,13,19,32,35,29],[6,30,38,39,40,43,26],[10,14,18,20,23,30,41],[6,12,17,18,31,32,21],[4,5,6,8,17,39,25],[5,13,17,18,33,42,44],[7,8,27,29,36,43,6],[2,4,21,26,43,44,16],[4,5,7,18,20,25,31],[1,20,26,28,37,43,27],[9,18,23,25,35,37,1],[1,5,13,34,39,40,11],[8,17,20,35,36,44,4],[7,9,18,23,28,35,32],[6,14,19,25,34,44,11],[4,7,32,33,40,41,9],[9,26,35,37,40,42,2],[2,3,11,26,37,43,39],[1,10,23,26,28,40,31],[7,27,30,33,35,37,42],[16,17,22,30,37,43,36],[6,7,13,15,21,43,8],[7,13,18,19,25,26,6],[13,20,23,35,38,43,34],[17,18,19,21,23,32,1],[6,31,35,38,39,44,1],[3,11,21,30,38,45,39],[1,10,20,27,33,35,17],[8,13,15,23,31,38,39],[14,17,26,31,36,45,27],[6,10,18,26,37,38,3],[4,7,16,19,33,40,30],[2,10,12,15,22,44,1],[2,3,11,16,26,44,35],[2,4,15,16,20,29,1],[7,8,14,32,33,39,42],[1,8,21,27,36,39,37],[17,21,31,37,40,44,7],[10,14,30,31,33,37,19],[7,10,16,25,29,44,6],[10,24,25,33,40,44,1],[6,29,36,39,41,45,13],[2,8,25,36,39,42,11],[14,15,19,30,38,43,8],[3,8,15,27,29,35,21],[3,20,23,36,38,40,5],[14,15,18,21,26,36,39],[4,25,33,36,40,43,39],[2,3,7,17,22,24,45],[3,7,10,15,36,38,33],[10,12,15,16,26,39,38],[5,8,14,15,19,39,35],[5,19,22,25,28,43,26],[5,9,12,16,29,41,21],[2,4,11,17,26,27,1],[3,12,18,32,40,43,38],[6,15,17,18,35,40,23],[2,5,24,32,34,44,28],[1,3,15,22,25,37,43],[2,18,29,32,43,44,37],[10,13,25,29,33,35,38],[3,12,24,27,30,32,14],[17,18,24,25,26,30,1],[5,7,11,13,20,33,6],[1,2,3,14,27,42,39],[6,10,15,17,19,34,14],[16,23,27,34,42,45,11],[6,8,13,23,31,36,21],[2,12,37,39,41,45,33],[4,12,16,23,34,43,26],[1,17,20,24,30,41,27],[4,26,28,29,33,40,37],[17,20,29,35,38,44,10],[1,21,24,26,29,42,27],[3,14,24,33,35,36,17],[6,22,24,36,38,44,19],[5,32,34,40,41,45,6],[8,17,27,31,34,43,14],[1,3,8,21,22,31,20],[6,7,14,15,20,36,3],[6,9,16,23,24,32,43],[1,3,10,27,29,37,11],[1,7,11,23,37,42,6],[1,3,17,32,35,45,8],[17,22,24,26,35,40,42],[5,14,15,27,30,45,10],[17,32,33,34,42,44,35],[8,10,20,34,41,45,28],[4,10,12,22,24,33,29],[1,4,5,6,9,31,17],[7,18,22,23,29,44,12],[1,5,34,36,42,44,33],[7,20,22,23,29,43,1],[7,18,31,33,36,40,27],[26,29,30,33,41,42,43],[4,9,28,33,36,45,26],[11,14,19,26,28,41,2],[1,2,6,9,25,28,31],[2,4,25,31,34,37,17],[5,10,22,34,36,44,35],[3,4,10,17,19,22,38],[3,11,13,14,17,21,38],[4,6,10,11,32,37,30],[12,28,30,34,38,43,9],[1,11,16,17,36,40,8],[7,17,18,28,30,45,27],[4,16,23,25,29,42,1],[2,8,32,33,35,36,18],[7,20,22,27,40,43,1],[3,5,10,29,32,43,35],[12,30,34,36,37,45,39],[19,23,25,28,38,42,17],[7,19,24,27,42,45,31],[8,10,11,14,15,21,37],[3,17,23,34,41,45,43],[4,7,15,18,23,26,13],[3,12,20,23,31,35,43],[6,14,22,28,35,39,16],[2,16,30,36,41,42,11],[7,9,20,25,36,39,15],[10,11,27,28,37,39,19],[9,11,15,20,28,43,13],[3,13,17,18,19,28,8],[8,12,29,31,42,43,2],[12,16,30,34,40,44,19],[26,27,28,42,43,45,8],[4,15,17,26,36,37,43],[2,3,13,20,27,44,9],[2,19,27,35,41,42,25],[4,6,13,21,40,42,36],[21,25,33,34,35,36,17],[2,11,21,34,41,42,27],[2,18,25,28,37,39,16],[1,2,10,13,18,19,15],[1,5,13,26,29,34,43],[3,8,11,12,13,36,33],[6,19,21,35,40,45,20],[16,19,20,32,33,41,4],[5,18,28,30,42,45,2],[19,26,30,33,35,39,37],[4,9,13,18,21,34,7],[1,18,30,41,42,43,32],[3,7,8,34,39,41,1],[22,34,36,40,42,45,44],[1,5,21,25,38,41,24],[7,11,26,28,29,44,16],[6,9,10,11,39,41,27],[5,13,18,19,22,42,31],[9,12,27,36,39,45,14],[24,27,28,30,36,39,4],[3,10,31,40,42,43,30],[16,27,35,37,43,45,19],[2,11,13,15,31,42,10],[4,16,25,29,34,35,1],[4,19,21,24,26,41,35],[3,9,24,30,33,34,18],[13,14,18,22,35,39,16],[19,26,28,31,33,36,17],[4,17,30,32,33,34,15],[1,10,13,16,37,43,6],[1,5,11,12,18,23,9],[5,9,17,25,39,43,32],[2,15,20,21,29,34,22],[14,21,23,32,40,45,44],[13,15,27,29,34,40,35],[2,18,24,34,40,42,5],[1,2,6,16,20,33,41],[1,2,4,8,19,38,14],[4,10,14,19,21,45,9],[1,2,8,18,29,38,42],[19,24,27,30,31,34,36],[8,14,32,35,37,45,28],[8,14,18,30,31,44,15],[5,6,24,25,32,37,8],[4,8,11,18,37,45,33],[6,14,18,26,36,39,13],[15,20,23,26,39,44,28],[7,10,19,22,35,40,31],[35,36,37,41,44,45,30],[7,12,16,34,42,45,4],[12,19,20,25,41,45,2],[14,21,22,25,30,36,43],[5,6,13,14,17,20,7],[3,11,24,38,39,44,26],[12,14,27,33,39,44,17],[1,3,11,24,30,32,7],[3,12,14,35,40,45,5],[1,3,21,29,35,37,30],[1,2,3,15,20,25,43],[3,11,14,31,32,37,38],[14,25,31,34,40,44,24],[2,7,18,20,24,33,37],[10,19,22,23,25,37,39],[12,13,17,20,33,41,8],[11,12,18,21,31,38,8],[2,3,4,5,20,24,42],[5,7,20,25,28,37,32],[2,3,7,15,43,44,4],[7,16,17,33,36,40,1],[16,20,27,33,35,39,38],[1,8,14,18,29,44,20],[4,11,20,26,35,37,16],[5,11,19,21,34,43,31],[2,20,33,35,37,40,10],[5,7,28,29,39,43,44],[1,3,18,20,26,27,38],[4,19,26,27,30,42,7],[5,11,13,19,31,36,7],[2,6,8,14,21,22,34],[4,5,15,16,22,42,2],[17,25,35,36,39,44,23],[4,5,9,11,23,38,35],[5,11,14,29,32,33,12],[5,10,19,31,44,45,27],[8,9,10,12,24,44,35],[4,6,13,17,28,40,39],[13,21,22,24,26,37,4],[21,22,26,27,31,37,8],[1,4,8,13,37,39,7],[1,11,17,21,24,44,33],[2,4,15,28,31,34,35],[11,15,24,39,41,44,7],[6,10,16,40,41,43,21],[2,16,24,27,28,35,21],[4,19,20,21,32,34,43],[2,12,17,19,28,42,34],[13,16,25,36,37,38,19],[9,11,27,31,32,38,22],[13,18,21,23,26,39,15],[12,15,28,36,39,40,13],[3,8,17,23,38,45,13],[3,8,27,31,41,44,11],[19,23,30,37,43,45,38],[6,7,19,25,28,38,45],[14,23,26,31,39,45,28],[8,19,25,31,34,36,33],[1,5,19,20,24,30,27],[1,5,6,24,27,42,32],[4,11,14,21,23,43,32],[6,13,27,31,32,37,4],[14,27,30,31,38,40,17],[4,5,14,35,42,45,34],[7,12,15,24,37,40,43],[6,11,16,18,31,43,2],[9,12,24,25,29,31,36],[1,27,28,32,37,40,18],[9,16,27,36,41,44,5],[5,9,34,37,38,39,12],[3,4,9,11,22,42,37],[7,8,24,34,36,41,1],[3,10,19,24,32,45,12],[5,18,20,36,42,43,32],[5,9,12,20,21,26,27],[3,8,9,27,29,40,36],[7,9,12,27,39,43,28],[1,8,24,31,34,44,6],[13,14,15,26,35,39,25],[14,19,20,35,38,40,26],[4,15,21,33,39,41,25],[10,12,13,15,25,29,20],[3,11,37,39,41,43,13],[7,16,31,36,37,38,11],[10,11,23,24,36,37,35],[1,3,4,6,14,41,12],[2,5,10,18,31,32,30],[6,8,18,31,38,45,42],[2,7,15,24,30,45,28],[13,33,37,40,41,45,2],[1,15,19,40,42,44,17],[6,12,24,27,35,37,41],[1,12,17,28,35,41,10],[3,14,33,37,38,42,10],[8,13,18,32,39,45,7],[3,7,8,18,20,42,45],[17,18,31,32,33,34,10],[1,9,17,21,29,33,24],[6,10,17,30,37,38,40],[1,4,12,16,18,38,8],[3,8,15,27,30,45,44],[6,11,19,20,28,32,34],[5,9,27,29,37,40,19],[1,3,20,25,36,45,24],[7,9,10,12,26,38,39],[7,11,13,33,37,43,26],[13,19,20,32,38,42,4],[2,14,17,30,38,45,43],[4,10,16,26,33,41,38],[7,8,18,21,23,39,9],[4,18,23,30,34,41,19],[5,15,21,23,25,45,12],[14,15,17,19,37,45,40],[1,2,5,11,18,36,22],[1,5,19,28,34,41,16],[4,12,24,27,28,32,10],[2,3,5,6,12,20,25],[9,17,34,35,43,45,2],[15,17,19,34,38,41,2],[1,13,33,35,43,45,23],[10,11,21,27,31,39,43],[3,10,11,22,36,39,8],[2,17,19,20,34,45,21],[5,8,22,28,33,42,37],[16,19,23,25,41,45,3],[12,18,20,21,25,34,42],[9,18,29,32,38,43,20],[10,14,15,32,36,42,3],[2,4,21,25,33,36,17],[7,17,20,32,44,45,33],[16,23,25,33,36,39,40],[6,12,13,17,32,44,24],[1,6,9,16,17,28,24],[9,17,19,30,35,42,4],[3,4,16,17,19,20,23],[4,9,14,26,31,44,39],[16,17,34,36,42,45,3],[5,14,27,30,39,43,35],[13,15,21,29,39,43,33],[5,9,16,23,26,45,21],[3,5,20,34,35,44,16],[1,5,14,18,32,37,4],[2,13,34,38,42,45,16],[6,8,14,21,30,37,45],[18,24,26,29,34,38,32],[1,8,19,34,39,43,41],[1,13,14,33,34,43,25],[1,10,17,29,31,43,15],[1,2,15,28,34,45,38],[15,20,23,29,39,42,2],[5,13,14,22,44,45,33],[3,8,13,27,32,42,10],[3,14,17,20,24,31,34],[5,13,14,20,24,25,36],[1,8,18,24,29,33,35],[5,25,27,29,34,36,33],[5,16,17,20,26,41,24],[11,16,19,22,29,36,26],[14,19,36,43,44,45,1],[5,8,29,30,35,44,38],[2,8,14,25,29,45,24],[10,14,18,21,36,37,5],[1,9,10,12,21,40,37],[1,10,19,20,24,40,23],[4,16,23,25,35,40,27],[5,10,16,24,27,35,33],[2,3,22,27,30,40,29],[11,12,14,21,32,38,6],[2,5,7,14,16,40,4],[5,15,21,25,26,30,31],[5,12,19,26,27,44,38],[3,22,25,29,32,44,19],[11,21,24,30,39,45,26],[17,20,35,36,41,43,21],[16,18,24,42,44,45,17],[7,9,15,26,27,42,18],[8,11,14,16,18,21,13],[15,26,37,42,43,45,9],[11,13,15,17,25,34,26],[4,8,19,25,27,45,7],[1,11,13,24,28,40,7],[6,22,29,37,43,45,23],[5,22,29,31,34,39,43],[6,10,22,31,35,40,19],[1,2,8,17,26,37,27],[1,5,10,12,16,20,11],[10,15,22,24,27,42,19],[4,15,28,33,37,40,25],[11,22,24,32,36,38,7],[7,12,19,21,29,32,9],[4,7,10,19,31,40,26],[1,26,31,34,40,43,20],[1,8,9,17,29,32,45],[7,16,18,20,23,26,3],[16,17,28,37,39,40,15],[10,11,18,22,28,39,30],[1,3,7,8,24,42,43],[9,16,28,40,41,43,21],[1,13,20,22,25,28,15],[11,15,20,26,31,35,7],[18,20,31,34,40,45,30],[12,13,17,22,25,33,8],[10,15,20,23,42,44,7],[1,2,9,17,19,42,20],[9,21,27,34,41,43,2],[6,12,18,31,38,43,9],[5,9,15,19,22,36,32],[10,14,22,24,28,37,26],[5,20,21,24,33,40,36],[1,2,10,25,26,44,4],[7,12,21,24,27,36,45],[6,7,13,16,24,25,1],[9,20,21,22,30,37,16],[6,9,21,31,32,40,38],[1,3,18,32,40,41,16],[11,14,22,35,37,39,5],[4,7,39,41,42,45,40],[2,9,15,23,34,40,3],[2,14,15,22,23,44,43],[7,17,20,26,30,40,24],[5,6,8,11,22,26,44],[4,5,14,20,22,43,44],[11,13,15,26,28,34,31],[2,11,13,14,28,30,7],[4,9,10,29,31,34,27],[6,11,26,27,28,44,30],[8,15,19,21,34,44,12],[1,17,27,28,29,40,5],[10,11,26,31,34,44,30],[8,10,14,27,33,38,3],[4,17,18,27,39,43,19],[6,7,15,24,28,30,21],[12,16,19,22,37,40,8],[3,23,28,34,39,42,16],[1,3,16,18,30,34,44],[18,22,25,31,38,45,6],[2,3,5,11,27,39,33],[19,23,29,33,35,43,27],[3,13,20,24,33,37,35],[8,16,26,30,38,45,42],[9,14,20,22,33,34,28],[11,16,29,38,41,44,21],[6,12,20,26,29,38,45],[17,20,30,31,37,40,25],[10,22,28,34,36,44,2],[1,23,28,30,34,35,9],[25,27,29,36,38,40,41],[4,6,10,19,20,44,14],[11,13,23,35,43,45,17],[13,20,21,30,39,45,32],[1,11,12,14,26,35,6],[2,7,8,9,17,33,34],[3,7,13,27,40,41,36],[3,10,20,26,35,43,36],[6,14,19,21,23,31,13],[12,15,20,24,30,38,29],[8,10,18,30,32,34,27],[12,24,33,38,40,42,30],[13,25,27,34,38,41,10],[4,19,20,26,30,35,24],[1,7,12,18,23,27,44],[8,10,18,23,27,40,33],[4,9,10,32,36,40,18],[4,6,10,14,25,40,12],[8,11,28,30,43,45,41],[11,18,26,31,37,40,43],[3,20,24,32,37,45,4],[23,29,31,33,34,44,40],[6,12,15,34,42,44,4],[1,8,11,13,22,38,31],[4,10,13,23,32,44,20],[2,12,14,17,24,40,39],[8,13,15,28,37,43,17],[4,21,22,34,37,38,33],[10,16,20,39,41,42,27],[6,13,29,37,39,41,43],[16,25,26,31,36,43,44],[8,13,20,22,23,36,34],[4,13,18,31,33,45,43],[1,9,14,16,21,29,3],[9,12,13,15,37,38,27],[14,25,29,32,33,45,37],[18,29,30,37,39,43,8],[8,23,25,27,35,44,24],[3,5,10,17,30,31,16],[3,4,23,29,40,41,20],[1,10,16,24,25,35,43],[12,15,19,22,28,34,5],[1,3,27,28,32,45,11],[17,22,26,27,36,39,20],[1,2,23,25,38,40,43],[4,8,25,27,37,41,21],[2,8,17,30,31,38,25],[2,4,8,15,20,27,11],[2,7,26,29,40,43,42],[8,17,35,36,39,42,4],[22,27,31,35,37,40,42],[20,22,26,33,36,37,25],[5,7,8,15,30,43,22],[4,13,22,27,34,44,6],[4,13,20,29,36,41,39],[19,20,23,24,43,44,13],[13,14,24,32,39,41,3],[5,20,23,27,35,40,43],[3,4,12,20,24,34,41],[1,4,10,17,31,42,2],[6,22,28,32,34,40,26],[1,5,27,30,34,36,40],[6,14,22,26,43,44,31],[7,20,22,25,38,40,44],[6,9,11,22,24,30,31],[12,13,32,33,40,41,4],[5,27,31,34,35,43,37],[12,25,29,35,42,43,24],[12,29,32,33,39,40,42],[3,7,14,23,26,42,24],[4,5,9,13,26,27,1],[5,8,21,23,27,33,12],[1,15,20,26,35,42,9],[2,11,12,15,23,37,8],[2,8,23,41,43,44,30],[1,9,12,28,36,41,10],[14,23,30,32,34,38,6],[6,8,13,16,30,43,3],[4,22,27,28,38,40,1],[3,7,18,29,32,36,19],[4,5,13,14,37,41,11],[1,4,37,38,40,45,7],[10,11,29,38,41,45,21],[11,23,26,29,39,44,22],[7,14,17,20,35,39,31],[1,12,22,32,33,42,38],[5,17,25,31,39,40,10],[18,20,24,27,31,42,39],[16,23,27,29,33,41,22],[1,5,9,21,27,35,45],[16,17,23,24,29,44,3],[9,14,15,17,31,33,23],[10,24,26,29,37,38,32],[11,12,14,15,18,39,34],[7,8,18,32,37,43,12],[12,23,26,30,36,43,11],[6,10,18,31,32,34,11],[3,19,22,31,42,43,26],[3,12,13,15,34,36,14],[8,13,26,28,32,34,43],[5,6,19,26,41,45,34],[13,18,26,31,34,44,12],[5,17,21,25,36,44,10],[4,24,25,27,34,35,2],[8,17,20,27,37,43,6],[6,7,15,22,34,39,28],[1,12,13,21,32,45,14],[29,31,35,38,40,44,17],[1,7,14,20,34,37,41],[3,6,20,24,27,44,25],[1,10,20,32,35,40,43],[2,7,17,28,29,39,37],[13,14,17,32,41,42,6],[11,17,21,24,26,36,12],[12,20,23,28,30,44,43],[4,20,26,28,35,40,31],[12,15,19,26,40,43,29],[11,12,25,32,44,45,23],[1,4,20,23,29,45,28],[5,7,18,37,42,45,20],[4,11,13,17,20,31,33],[5,10,16,17,31,32,21],[14,19,25,26,27,34,2],[4,10,18,27,40,45,38],[4,5,6,25,26,43,41],[1,10,15,16,32,41,28],[1,3,17,20,31,44,40],[3,6,13,23,24,35,1],[1,12,26,27,29,33,42],[11,18,21,26,38,43,29],[3,13,18,33,37,45,1],[2,4,20,34,35,43,14],[14,15,16,19,25,43,2],[2,8,20,30,33,34,6],[10,11,15,25,35,41,13],[16,17,22,31,34,37,33],[5,12,14,32,34,42,16],[5,7,20,22,37,42,39],[5,7,9,11,32,35,33],[3,5,14,20,42,44,33],[2,12,14,33,40,41,25],[8,17,27,33,40,44,24],[7,18,30,39,40,41,36],[6,7,10,16,38,41,4],[2,7,12,15,21,34,5],[14,21,29,31,32,37,17],[2,8,15,22,25,41,30],[6,8,28,33,38,39,22],[20,30,36,38,41,45,23],[8,13,14,30,38,39,5],[2,5,6,13,28,44,43],[9,10,13,24,33,38,28],[2,8,13,25,28,37,3],[8,24,28,35,38,40,5],[3,4,12,14,25,43,17],[8,10,23,24,35,43,37],[4,12,24,33,38,45,22],[5,12,17,29,34,35,27],[5,11,14,27,29,36,44],[2,16,19,31,34,35,37],[13,14,22,27,30,38,2],[2,19,25,26,27,43,28],[2,6,18,21,33,34,30],[1,2,7,9,10,38,42],[1,5,6,14,20,39,22],[8,14,23,36,38,39,13],[4,8,18,19,39,44,41],[4,8,27,34,39,40,13],[14,18,20,23,28,36,33],[2,22,27,33,36,37,14],[6,9,18,19,25,33,40],[7,8,11,16,41,44,35],[8,21,25,39,40,44,18],[10,17,18,19,23,27,35],[5,13,18,23,40,45,3],[4,5,11,12,24,27,28],[8,16,25,30,42,43,15],[6,8,13,30,35,40,21],[2,16,17,32,39,45,40],[1,2,6,16,19,42,9],[9,15,16,21,28,34,24],[7,13,30,39,41,45,25],[1,7,19,26,27,35,16],[3,6,7,20,21,39,13],[13,14,26,33,40,43,15],[2,9,22,25,31,45,12],[1,7,12,15,23,42,11],[19,28,31,38,43,44,1],[8,17,21,24,27,31,15],[1,2,4,23,31,34,8],[15,18,21,32,35,44,6],[9,12,19,20,39,41,13],[4,10,11,12,20,27,38],[11,13,25,26,29,33,32],[6,7,15,16,20,31,26],[3,16,22,37,38,44,23],[7,18,22,24,31,34,6],[6,15,22,23,25,32,40],[14,15,18,21,26,35,23],[11,18,21,36,37,43,12],[8,17,18,24,39,45,32],[15,24,31,32,33,40,13],[5,13,17,23,28,36,8],[1,4,16,26,40,41,31],[2,9,24,41,43,45,30],[5,16,21,23,24,30,29],[13,19,28,37,38,43,4],[3,21,22,33,41,42,20],[3,4,7,11,31,41,35],[11,12,16,26,29,44,18],[3,13,15,40,41,44,20],[5,6,26,27,38,39,1],[16,21,26,31,36,43,6],[7,37,38,39,40,44,18],[3,7,14,16,31,40,39],[10,14,19,39,40,43,23],[8,19,25,28,32,36,37],[7,18,19,27,29,42,45],[4,9,23,33,39,44,14],[2,3,12,20,27,38,40],[5,6,9,11,15,37,26],[3,5,8,19,38,42,20],[10,20,33,36,41,44,5],[5,6,11,17,38,44,13],[2,4,6,11,17,28,16],[15,17,25,37,42,43,13],[12,14,15,24,27,32,3],[7,8,20,29,33,38,9],[11,18,26,27,40,41,25],[7,9,10,13,31,35,24],[8,21,28,31,36,45,43],[7,10,17,29,33,44,5],[9,10,14,25,27,31,11],[1,8,11,15,18,45,7],[1,8,17,34,39,45,27],[12,15,24,36,41,44,42],[4,5,6,12,25,37,45],[3,5,7,14,26,34,35],[4,10,19,29,32,42,30],[21,24,27,29,43,44,7],[17,23,27,35,38,43,2],[6,13,20,27,28,40,15],[1,11,15,17,25,39,40],[6,7,12,28,38,40,18],[7,12,15,24,25,43,13],[1,8,10,13,28,42,45],[5,15,22,23,34,35,2],[7,17,19,30,36,38,34],[24,25,33,34,38,39,43],[15,27,33,35,43,45,16],[3,11,14,15,32,36,44],[1,6,11,28,34,42,30],[7,15,20,25,33,43,12],[4,18,26,33,34,38,14],[1,7,16,18,34,38,21],[2,5,8,11,33,39,31],[3,11,13,21,33,37,18],[4,5,8,16,21,29,3],[11,23,28,29,30,44,13],[3,10,14,16,36,38,35],[3,13,16,24,26,29,9],[10,28,31,33,41,44,21],[1,4,8,23,33,42,45],[1,6,17,22,28,45,23],[3,4,6,10,28,30,37],[2,12,19,24,39,44,35],[2,10,16,19,34,45,1],[10,18,30,36,39,44,32],[3,4,9,24,25,33,10],[11,15,24,35,37,45,42],[17,20,30,31,33,45,19],[2,5,15,18,19,23,44],[1,7,22,33,37,40,20],[2,7,27,33,41,44,10],[2,6,13,16,29,30,21],[2,11,19,25,28,32,44],[4,11,20,23,32,39,40],[4,8,13,19,20,43,26],[1,12,29,34,36,37,41],[1,28,35,41,43,44,31],[12,14,21,30,39,43,45],[20,30,33,35,36,44,22],[2,8,33,35,37,41,14],[6,7,19,21,41,43,38],[1,11,21,23,34,44,24],[7,8,10,19,21,31,20],[3,6,10,30,34,37,36],[11,17,21,26,36,45,16],[4,10,14,15,18,22,39],[2,7,13,25,42,45,39],[2,4,5,17,27,32,43],[11,24,32,33,35,40,13],[6,16,37,38,41,45,18],[5,10,13,27,37,41,4],[2,11,17,18,21,27,6],[13,15,18,24,27,41,11],[23,27,28,38,42,43,36],[7,22,29,33,34,35,30],[4,8,9,16,17,19,31],[5,21,27,34,44,45,16],[8,10,13,36,37,40,6],[15,19,21,34,41,44,10],[10,15,18,21,34,41,43],[1,2,3,9,12,23,10],[3,12,33,36,42,45,25],[7,9,12,14,23,28,17],[3,10,13,22,31,32,29],[12,14,24,26,34,45,41],[1,2,15,19,24,36,12],[3,4,16,20,28,44,17],[4,16,20,33,40,43,7],[2,17,19,24,37,41,3],[2,8,17,24,29,31,32],[13,14,26,28,30,36,37],[10,14,16,18,27,28,4],[6,7,11,17,33,44,1],[5,9,12,30,39,43,24],[9,33,36,40,42,43,32],[10,22,27,31,42,43,12],[4,7,11,24,42,45,30],[1,3,12,21,26,41,16],[3,8,16,32,34,43,10],[7,22,24,31,34,36,15],[1,3,8,12,42,43,33],[9,30,34,35,39,41,21],[5,15,20,31,34,42,22],[7,27,29,30,38,44,4],[5,7,11,16,41,45,4],[1,9,12,23,39,43,34],[6,10,17,18,21,29,30],[5,6,11,14,21,41,32],[8,12,19,21,31,35,44],[12,15,18,28,34,42,9],[11,12,29,33,38,42,17],[8,9,18,21,28,40,20],[6,12,17,21,34,37,18],[6,21,35,36,37,41,11],[6,12,19,24,34,41,4],[15,17,19,21,27,45,16],[11,16,18,19,24,39,43],[6,18,31,34,38,45,20],[14,15,16,17,38,45,36],[3,10,23,24,31,39,22],[4,6,15,25,26,33,40],[12,15,16,20,24,30,38],[5,6,13,16,27,28,9],[2,10,11,19,35,39,29],[2,6,7,12,19,45,38],[3,8,19,27,30,41,12],[2,10,12,31,33,42,32],[2,7,19,25,29,36,16],[10,15,21,35,38,43,31],[6,7,18,19,30,38,13],[3,10,13,26,34,38,36],[1,21,26,36,40,41,5],[5,22,31,32,39,45,36],[2,10,14,22,32,36,41],[12,17,23,34,42,45,33],[1,4,10,12,28,45,26],[17,25,28,37,43,44,2],[10,11,12,18,24,42,27],[5,9,14,26,30,43,2],[1,10,13,26,32,36,9],[3,12,13,18,31,32,42],[14,20,23,31,37,38,27],[6,10,18,25,34,35,33],[15,21,31,32,41,43,24],[6,11,15,17,23,40,39],[5,10,13,21,39,43,11],[8,11,19,21,36,45,25],[1,3,12,14,16,43,10],[11,30,34,35,42,44,27],[2,21,28,38,42,45,30],[17,21,25,26,27,36,4],[12,18,19,29,31,39,7],[3,9,12,13,25,43,34],[14,15,25,28,29,30,3],[16,25,33,38,40,45,15],[10,21,22,30,35,42,6],[1,12,13,24,29,44,16],[9,18,20,24,27,36,12],[12,18,24,26,39,40,15],[7,9,24,29,34,38,26],[8,15,21,31,33,38,42],[13,16,24,25,33,36,42],[5,11,12,29,33,44,14],[4,7,13,29,31,39,18],[4,5,31,35,43,45,29],[5,6,16,18,37,38,17],[3,10,16,19,31,39,9],[13,14,19,26,40,43,30],[12,18,30,39,41,42,19],[6,8,18,35,42,43,3],[9,10,13,28,38,45,35],[1,9,11,14,26,28,19],[2,25,28,30,33,45,6],[9,14,17,33,36,38,20],[3,9,11,12,13,19,35],[2,4,11,28,29,43,27],[5,11,14,30,33,38,24],[14,26,32,36,39,42,38],[19,21,30,33,34,42,4],[7,8,13,15,33,45,18],[1,16,29,33,40,45,6],[5,18,30,41,43,45,13],[12,16,26,28,30,42,22],[1,2,16,22,38,39,34],[5,13,17,29,34,39,3],[16,20,24,28,36,39,5],[14,18,22,26,31,44,40],[11,17,28,30,33,35,9],[2,8,23,26,27,44,13],[20,25,31,32,36,43,3],[8,15,17,19,43,44,7],[10,24,40,41,43,44,17],[6,10,16,28,34,38,43],[9,13,32,38,39,43,23],[8,22,35,38,39,41,24],[4,8,18,25,27,32,42],[11,17,19,21,22,25,24],[10,34,38,40,42,43,32],[16,21,28,35,39,43,12],[3,7,10,13,25,36,32],[3,15,22,32,33,45,2],[9,15,29,34,37,39,12],[14,17,19,22,24,40,41],[12,17,28,41,43,44,25],[2,6,20,27,37,39,4],[21,25,30,32,40,42,31],[2,6,12,26,30,34,38],[2,4,30,32,33,43,29],[3,5,12,13,33,39,38],[1,15,19,23,28,42,32],[19,22,30,34,39,44,36],[5,16,21,26,34,42,24],[5,17,18,22,23,43,12],[2,6,11,16,25,31,3],[1,4,10,14,15,35,20],[7,17,19,23,24,45,38],[4,18,20,26,27,32,9],[18,34,39,43,44,45,23],[9,18,32,33,37,44,22],[4,14,23,28,37,45,17],[1,3,24,27,39,45,31],[19,23,28,37,42,45,2],[8,14,17,27,36,45,10],[3,7,12,31,34,38,32],[3,13,29,38,39,42,26],[1,4,14,18,29,37,6],[9,13,28,31,39,41,19],[4,9,17,18,26,42,36],[1,15,17,23,25,41,10],[19,32,37,40,41,43,45],[16,26,31,38,39,41,23],[5,12,25,26,38,45,23],[6,7,12,22,26,36,29],[18,21,28,35,37,42,17],[8,19,20,21,33,39,37],[7,13,16,18,35,38,14],[5,18,20,23,30,34,21],[7,19,23,24,36,39,30],[2,15,16,21,22,28,45],[2,6,8,26,43,45,11],[3,4,16,27,38,40,20],[2,5,14,28,31,32,20],[21,27,29,38,40,44,37],[3,16,21,22,23,44,30],[7,24,29,30,34,35,33],[1,11,17,27,35,39,31],[4,5,12,14,32,42,35],[5,8,18,21,22,38,10],[6,14,16,21,27,37,40],[16,19,24,33,42,44,27],[2,6,11,13,22,37,14],[6,21,22,32,35,36,17],[1,3,23,24,27,43,34],[7,11,12,31,33,38,5],[9,14,17,18,42,44,35],[2,3,26,33,34,43,29],[5,7,12,22,28,41,1],[2,6,13,17,27,43,36],[3,17,18,23,36,41,26],[3,11,34,42,43,44,13],[13,24,32,34,39,42,4],[10,16,18,20,25,31,6],[4,15,22,38,41,43,26],[3,4,10,20,28,44,30],[7,9,12,15,19,23,4],[8,21,25,38,39,44,28],[14,15,23,25,35,43,32],[1,6,15,36,37,38,5],[23,27,29,31,36,45,37],[1,3,30,33,36,39,12],[4,10,20,32,38,44,18],[7,11,13,17,18,29,43],[2,10,13,22,29,40,26],[4,8,10,16,31,36,9],[4,11,28,39,42,45,6],[3,15,20,22,24,41,11],[12,14,25,27,39,40,35],[10,12,18,35,42,43,39],[1,8,13,36,44,45,39],[2,13,16,19,32,33,42],[9,10,15,30,33,37,26],[9,18,19,30,34,40,20],[3,8,17,20,27,35,26],[13,18,30,31,38,41,5],[14,21,35,36,40,44,30],[3,4,15,22,28,40,10],[2,12,30,31,39,43,38],[4,12,22,24,33,41,38],[7,9,22,27,37,42,34],[1,9,26,28,30,41,32],[4,9,23,26,29,33,8],[10,11,20,21,25,41,40],[4,15,24,35,36,40,1],[2,9,10,16,35,37,1],[1,14,15,24,40,41,35],[2,18,24,30,32,45,14],[11,20,29,31,33,42,43],[1,18,28,31,34,43,40],[6,12,19,23,34,42,35],[6,21,36,38,39,43,30],[2,13,25,28,29,36,34],[1,21,25,29,34,37,36],[1,6,13,37,38,40,9],[2,5,12,14,24,39,33],[3,9,10,29,40,45,7],[9,11,16,21,28,36,5],[2,6,17,18,21,26,7],[3,6,17,23,37,39,26],[22,26,31,37,41,42,24],[1,2,11,16,39,44,32],[7,8,9,17,22,24,5],[4,12,14,25,35,37,2],[2,9,10,14,22,44,16],[1,7,15,32,34,42,8],[7,11,16,21,27,33,24],[3,13,16,23,24,35,14],[27,36,37,41,43,45,32],[5,7,13,20,21,44,33],[13,23,26,31,35,43,15],[3,10,23,35,36,37,18],[17,21,23,30,34,44,19],[7,10,16,28,41,42,40],[2,4,15,23,29,38,7],[2,13,20,30,31,41,27],[17,18,21,27,29,33,26],[2,4,25,26,36,37,28],[13,18,25,31,33,44,38],[12,20,26,33,44,45,24],[6,14,16,18,24,42,44],[1,3,8,24,27,35,28],[1,4,13,29,38,39,7],[6,11,15,24,32,39,28],[4,7,14,16,24,44,20],[13,17,18,20,42,45,41],[1,3,9,14,18,28,34],[2,8,19,22,32,42,39],[6,10,12,14,20,42,15],[17,25,33,35,38,45,15],[1,4,29,39,43,45,31],[7,15,30,37,39,44,18],[8,13,18,24,27,29,17],[8,11,15,16,17,37,36],[8,11,16,19,21,25,40],[9,11,30,31,41,44,33],[15,23,29,34,40,44,20],[9,12,15,25,34,36,3],[1,9,12,26,35,38,42],[5,11,18,20,35,45,3],[21,22,26,34,36,41,32],[3,11,14,18,26,27,21],[14,23,31,33,37,40,44],[15,26,28,34,41,42,44],[12,18,22,23,30,34,32],[3,19,21,25,37,45,35],[1,4,13,17,34,39,6],[12,27,29,38,41,45,6],[12,15,17,24,29,45,16],[5,6,11,29,42,45,28],[10,14,16,18,29,35,25],[9,18,20,22,38,44,10],[8,9,20,25,29,33,7],[5,12,13,31,32,41,34],[14,16,27,35,39,45,5],[5,7,12,13,18,35,23],[12,30,32,37,39,41,24],[2,5,11,17,24,29,9],[6,7,22,32,35,36,19],[1,6,12,19,36,42,28],[3,11,15,20,35,44,10],[26,31,32,33,38,40,11],[9,14,34,35,41,42,2],[2,5,22,32,34,45,39],[2,14,15,22,27,33,31],[7,16,24,27,37,44,2],[2,3,6,19,36,39,26],[8,16,26,29,31,36,11],[6,7,9,11,17,18,45],[5,14,15,23,34,43,4],[3,5,12,22,26,31,19],[12,17,20,26,28,36,4],[6,14,15,19,21,41,37],[7,16,25,29,35,36,28],[2,20,33,40,42,44,32],[6,12,17,21,32,39,30],[3,5,13,20,21,37,17],[6,12,31,35,38,43,17],[21,26,30,32,33,35,44],[5,17,26,27,35,38,1],[22,26,29,30,34,45,15],[14,19,27,28,30,45,33],[4,7,12,14,22,33,31],[13,20,24,32,36,45,29],[8,13,19,27,40,45,12],[11,23,25,30,32,40,42],[7,10,22,25,34,40,27],[3,10,24,33,38,45,36],[4,24,27,35,37,45,15],[20,31,32,40,41,45,12],[3,6,22,23,24,38,30],[3,6,9,18,22,35,14],[3,18,19,23,32,45,24],[6,11,16,19,21,32,45],[7,10,19,23,28,33,18],[4,7,19,26,33,35,3],[1,10,18,22,28,31,44],[3,6,14,22,30,41,36],[1,2,11,21,30,35,39],[16,18,20,23,32,43,27],[6,18,28,30,32,38,15],[1,6,20,27,28,41,15],[1,23,24,35,44,45,10],[3,7,9,33,36,37,10],[4,8,17,30,40,43,34],[6,10,11,14,36,38,43],[4,8,18,24,37,45,6],[13,16,23,31,36,44,38],[1,9,16,23,24,38,17],[21,26,27,32,34,42,31],[3,7,14,15,22,38,17],[8,12,13,29,33,42,5],[4,7,17,18,38,44,36],[11,16,25,27,35,36,37],[13,14,18,21,34,44,16],[11,21,22,30,39,44,31],[4,18,31,37,42,43,40],[12,19,21,29,40,45,1],[6,20,23,24,28,30,44],[7,18,19,26,33,45,37],[10,17,22,30,35,43,44],[6,7,15,22,26,40,41],[8,14,28,29,34,40,12],[1,12,16,19,23,43,34],[14,33,34,35,37,40,4],[12,16,21,24,41,43,15],[3,20,28,38,40,43,4],[17,26,29,30,31,43,12],[6,7,13,28,36,42,41],[13,14,22,26,37,38,20],[10,12,29,31,40,44,2],[1,7,21,30,35,38,2],[6,16,34,37,39,40,11],[1,3,4,29,42,45,36],[6,14,30,31,40,41,29],[7,19,26,37,39,44,27],[10,12,13,19,33,40,2],[3,7,11,20,22,41,24],[3,13,30,33,43,45,4],[16,20,26,36,42,44,24],[11,13,20,21,32,44,8],[10,16,19,32,33,38,3],[7,12,23,32,34,36,8],[15,16,17,25,30,31,32],[3,4,9,30,33,36,7],[11,13,14,15,16,45,3],[1,9,12,13,20,45,3],[2,19,26,31,38,41,34],[6,24,31,32,38,44,8],[3,6,21,30,34,35,22],[13,19,21,24,34,35,26],[3,8,17,30,33,34,28],[6,14,25,33,40,44,30],[4,5,9,11,37,40,7],[10,15,24,30,31,37,32],[1,5,8,16,28,33,45],[5,10,11,17,28,34,22],[15,19,21,25,27,28,40],[1,2,6,14,27,38,33],[6,7,19,28,34,41,5],[13,14,20,28,29,34,23],[3,7,9,13,19,24,23],[1,6,13,19,21,33,4],[21,33,35,38,42,44,1],[4,9,12,15,33,45,26],[14,16,19,20,29,34,35],[5,12,15,30,37,40,18],[7,10,22,29,31,38,15],[7,11,12,21,26,35,20],[2,8,28,30,37,41,22],[10,16,17,27,28,36,6],[3,4,12,15,26,34,6],[2,11,31,33,37,44,32],[6,11,17,19,40,43,28],[7,11,24,26,27,37,32],[3,6,13,15,16,22,32],[8,15,19,21,32,36,38],[8,9,18,35,39,45,25],[2,3,9,15,27,29,8],[30,31,32,35,36,37,5],[1,9,10,13,35,44,5],[4,8,22,26,32,38,27],[10,16,19,27,37,38,13],[30,31,34,39,41,45,7],[5,7,12,20,25,26,28],[21,25,27,32,37,38,20],[3,9,27,28,38,39,7],[7,13,18,36,39,45,19],[2,12,20,24,34,42,37],[20,21,22,25,28,29,6],[2,13,15,16,33,43,4],[17,18,23,25,38,39,22],[6,7,27,29,38,45,17],[14,23,25,27,29,42,16],[8,23,31,35,39,40,24],[9,21,24,30,33,37,29],[5,12,24,26,39,42,20],[3,13,28,34,38,42,25],[3,6,7,11,12,17,19],[7,9,24,40,42,44,45],[1,5,18,20,30,35,3],[8,11,14,17,36,39,22],[3,4,6,8,32,42,31],[7,9,11,21,30,35,29],[3,7,15,16,19,43,21],[5,6,11,27,43,44,17],[3,16,18,24,40,44,21],[6,12,18,37,40,41,3],[8,10,14,20,33,41,28],[1,13,21,25,28,31,22],[4,15,17,23,27,36,31],[14,16,23,25,31,37,42],[6,17,22,28,29,32,38],[2,8,13,16,23,28,35],[5,13,26,29,37,40,42],[3,4,12,19,22,27,9],[9,19,29,35,37,38,31],[7,9,19,23,26,45,33],[1,4,11,12,20,41,2],[10,16,23,36,39,40,11],[6,9,16,19,24,28,17],[3,13,15,24,33,37,2],[3,15,27,33,34,36,37],[8,12,15,29,40,45,14],[1,5,7,26,28,43,30],[26,30,33,38,39,41,21],[16,24,25,30,31,32,7],[1,2,4,16,20,32,45],[7,9,24,27,35,36,37],[5,12,21,33,37,40,7],[3,6,18,29,35,39,24],[8,16,28,30,31,44,27],[1,4,16,23,31,41,2],[1,3,17,26,27,42,23],[10,22,24,27,38,45,11],[6,27,30,36,38,42,25],[2,17,20,35,37,39,24],[1,7,9,17,27,38,31],[23,26,27,35,38,40,10],[5,8,25,31,41,44,45],[5,11,25,27,36,38,2],[10,15,19,27,30,33,14],[13,15,19,21,44,45,39],[3,10,14,15,23,24,25],[8,10,15,20,29,31,41],[3,28,31,32,42,45,25],[1,2,15,28,39,45,31],[2,22,25,28,34,43,16],[6,13,18,28,30,36,9],[4,11,17,22,32,41,34],[16,18,20,32,33,39,26],[9,18,21,27,44,45,28],[8,9,19,25,41,42,33],[4,6,13,17,26,28,41],[1,14,16,34,41,44,13],[24,29,30,31,35,44,1],[12,13,29,34,37,42,16],[3,8,9,22,28,42,45],[4,13,14,18,31,38,15],[12,15,19,22,24,36,3],[2,7,20,25,37,40,29],[1,15,19,31,35,43,27],[6,7,11,15,39,43,20],[12,18,21,29,34,38,10],[10,20,23,34,37,40,36],[2,13,18,32,38,42,22],[11,13,22,32,33,36,8],[11,13,19,20,31,44,27],[7,13,16,23,24,43,9],[2,4,10,16,31,41,9],[9,18,24,38,43,44,35],[1,13,18,26,34,38,25],[4,5,25,28,32,42,12],[16,22,23,24,27,28,6],[8,14,21,22,42,45,24],[16,18,27,36,38,42,22],[2,11,16,25,34,35,14],[1,5,18,23,27,28,8],[14,18,19,29,40,45,1],[9,19,23,28,33,44,43],[6,12,16,20,32,41,18],[24,33,36,39,41,43,23]],"allDrawsFrom":1,"speetto":{"generatedAt":"2026-12-11 17:12","basis":"동행복권 발행내역(판매점 입고율·등수별 잔여) · 매주 금요일 오전 갱신","dataChgDt":"2026-12-11","source":"https://www.dhlottery.co.kr/st/pblcnDsctn","games":[{"code":"SP1000","name":"스피또1000","price":1000,"lpCode":"LP34","round":111,"status":"판매중","shipRate":96,"publishQty":55000000,"payoutRate":60,"winProb":"1/3","gameMethod":"행운숫자와 나의숫자가 일치하면 당첨","saleStart":"2026-10-23","saleEnd":"2026-12-31","payEnd":"2027-12-31","dataChgDt":"2026-12-11","ranks":[{"rank":1,"prize":"5억원","prizeKrw":500000000,"total":11,"issued":7,"remaining":4,"remainingPct":36.4},{"rank":2,"prize":"2천만원","prizeKrw":20000000,"total":55,"issued":30,"remaining":25,"remainingPct":45.5},{"rank":3,"prize":"1만원","prizeKrw":10000,"total":302500,"issued":162557,"remaining":139943,"remainingPct":46.3},{"rank":4,"prize":"5천원","prizeKrw":5000,"total":1375000,"issued":727214,"remaining":647786,"remainingPct":47.1},{"rank":5,"prize":"1천원","prizeKrw":1000,"total":16500000,"issued":8402104,"remaining":8097896,"remainingPct":49.1}],"top3":{"remainingValue":3899430000,"reachableValue":3743452800,"remain1":4,"total1":11,"remain1Pct":36.4,"reachable1":3.84,"evPerTicket":70.9},"tags":["hot"],"score":3743452800},{"code":"SP1000","name":"스피또1000","price":1000,"lpCode":"LP34","round":114,"status":"판매중","shipRate":0,"publishQty":60000000,"payoutRate":60,"winProb":"1/3","gameMethod":"행운숫자와 나의숫자가 일치하면 당첨","saleStart":"2026-12-11","saleEnd":"2027-04-30","payEnd":"2028-04-30","dataChgDt":"2026-12-11","ranks":[{"rank":1,"prize":"5억원","prizeKrw":500000000,"total":12,"issued":0,"remaining":12,"remainingPct":100.0},{"rank":2,"prize":"2천만원","prizeKrw":20000000,"total":60,"issued":0,"remaining":60,"remainingPct":100.0},{"rank":3,"prize":"1만원","prizeKrw":10000,"total":330000,"issued":0,"remaining":330000,"remainingPct":100.0},{"rank":4,"prize":"5천원","prizeKrw":5000,"total":1500000,"issued":0,"remaining":1500000,"remainingPct":100.0},{"rank":5,"prize":"1천원","prizeKrw":1000,"total":18000000,"issued":0,"remaining":18000000,"remainingPct":100.0}],"top3":{"remainingValue":10500000000,"reachableValue":0,"remain1":12,"total1":12,"remain1Pct":100.0,"reachable1":0.0,"evPerTicket":175.0},"tags":["new"],"score":0},{"code":"SP2000","name":"스피또2000","price":2000,"lpCode":"LP35","round":70,"status":"판매중","shipRate":79,"publishQty":40000000,"payoutRate":60.3,"winProb":"1/2.8","gameMethod":"게임별 행운그림 2개가 모두 일치하면 당첨","saleStart":"2026-09-23","saleEnd":"2026-12-31","payEnd":"2027-12-31","dataChgDt":"2026-12-11","ranks":[{"rank":1,"prize":"10억원","prizeKrw":1000000000,"total":8,"issued":8,"remaining":0,"remainingPct":0.0},{"rank":2,"prize":"1억원","prizeKrw":100000000,"total":24,"issued":13,"remaining":11,"remainingPct":45.8},{"rank":3,"prize":"1천만원","prizeKrw":10000000,"total":200,"issued":102,"remaining":98,"remainingPct":49.0},{"rank":4,"prize":"2만원","prizeKrw":20000,"total":110000,"issued":60576,"remaining":49424,"remainingPct":44.9},{"rank":5,"prize":"4천원","prizeKrw":4000,"total":2800000,"issued":1504465,"remaining":1295535,"remainingPct":46.3},{"rank":6,"prize":"2천원","prizeKrw":2000,"total":11200000,"issued":5960054,"remaining":5239946,"remainingPct":46.8}],"top3":{"remainingValue":2080000000,"reachableValue":1643200000,"remain1":0,"total1":8,"remain1Pct":0.0,"reachable1":0.0,"evPerTicket":52.0},"tags":["soldout"],"score":1643200000},{"code":"SP500","name":"스피또500","price":500,"lpCode":"LP33","round":48,"status":"판매중","shipRate":65,"publishQty":20000000,"payoutRate":56,"winProb":"1/3.2","gameMethod":"같은 금액이 3개 나오면 당첨 (합산 불가)","saleStart":"2025-12-29","saleEnd":"2026-12-31","payEnd":"2027-12-31","dataChgDt":"2026-12-11","ranks":[{"rank":1,"prize":"2억원","prizeKrw":200000000,"total":5,"issued":2,"remaining":3,"remainingPct":60.0},{"rank":2,"prize":"1백만원","prizeKrw":1000000,"total":100,"issued":56,"remaining":44,"remainingPct":44.0},{"rank":3,"prize":"5천원","prizeKrw":5000,"total":300000,"issued":163584,"remaining":136416,"remainingPct":45.5},{"rank":4,"prize":"500원","prizeKrw":500,"total":6000000,"issued":3216969,"remaining":2783031,"remainingPct":46.4}],"top3":{"remainingValue":1326080000,"reachableValue":861952000,"remain1":3,"total1":5,"remain1Pct":60.0,"reachable1":1.95,"evPerTicket":66.3},"tags":["normal"],"score":861952000}],"stores":[{"name":"일등로또","address":"경기 수원시 장안구 대평로 86 1층 116호","region":"경기","tel":"031-271-1661","lat":37.295992,"lng":126.993283,"tickets":2,"game":"SP2000","gameName":"스피또2000","round":70,"onSale":true},{"name":"GS25구미봉산점","address":"경북 구미시 임봉길 6-1 1층","region":"경북","tel":"054-452-4456","lat":36.140856,"lng":128.454743,"tickets":2,"game":"SP2000","gameName":"스피또2000","round":70,"onSale":true},{"name":"일등복권편의점","address":"대구 달서구 대명천로 220 1층","region":"대구","tel":"053-522-6808","lat":35.842203,"lng":128.536192,"tickets":2,"game":"SP2000","gameName":"스피또2000","round":70,"onSale":true},{"name":"GS25간석이화점","address":"인천 남동구 남동대로916번길 40 1층","region":"인천","tel":"032-437-7960","lat":37.463764,"lng":126.710506,"tickets":2,"game":"SP2000","gameName":"스피또2000","round":70,"onSale":true},{"name":"로또편의점","address":"경기 김포시 김포한강11로 288 골든스퀘어101호","region":"경기","tel":null,"lat":37.654305,"lng":126.684173,"tickets":2,"game":"SP2000","gameName":"스피또2000","round":69,"onSale":false},{"name":"은행복권방","address":"경기 성남시 중원구 산성대로 512 1층 1호","region":"경기","tel":null,"lat":37.456672,"lng":127.163482,"tickets":2,"game":"SP2000","gameName":"스피또2000","round":69,"onSale":false},{"name":"포시즌","address":"경남 김해시 내외중앙로 99 SK주유소","region":"경남","tel":"055-335-9766","lat":35.238845,"lng":128.867005,"tickets":2,"game":"SP2000","gameName":"스피또2000","round":69,"onSale":false},{"name":"황금복권","address":"경북 영주시 구성로 379-1 1층","region":"경북","tel":"054-634-0810","lat":36.824963,"lng":128.6207,"tickets":1,"game":"SP2000","gameName":"스피또2000","round":69,"onSale":false},{"name":"다산행운방","address":"서울 중구 다산로36길 21 1층","region":"서울","tel":"02-2048-1472","lat":37.562503,"lng":127.01652,"tickets":2,"game":"SP2000","gameName":"스피또2000","round":69,"onSale":false},{"name":"해바라기로또","address":"서울 종로구 보문로 3 1층","region":"서울","tel":null,"lat":37.576087,"lng":127.02286,"tickets":1,"game":"SP1000","gameName":"스피또1000","round":112,"onSale":false},{"name":"다올복권판매점","address":"경기 성남시 분당구 성남대로 51 143호","region":"경기","tel":null,"lat":37.340505,"lng":127.10809,"tickets":1,"game":"SP1000","gameName":"스피또1000","round":111,"onSale":true},{"name":"탑드림","address":"경기 성남시 분당구 돌마로 68 1동 1층 114호","region":"경기","tel":null,"lat":37.349638,"lng":127.10956,"tickets":1,"game":"SP1000","gameName":"스피또1000","round":111,"onSale":true},{"name":"행운로또","address":"경기 하남시 미사강변중앙로 164 101호","region":"경기","tel":"031-792-4050","lat":37.561415,"lng":127.191188,"tickets":1,"game":"SP1000","gameName":"스피또1000","round":111,"onSale":true},{"name":"고현시장만남의광장복권방","address":"경남 거제시 거제중앙로19길  1층","region":"경남","tel":"055-637-2752","lat":34.885797,"lng":128.623656,"tickets":1,"game":"SP1000","gameName":"스피또1000","round":111,"onSale":true},{"name":"선비일층슈퍼","address":"대전 대덕구 계족산로 135 상가동 110ZZ111호","region":"대전","tel":"042-625-6639","lat":36.366847,"lng":127.442676,"tickets":1,"game":"SP1000","gameName":"스피또1000","round":111,"onSale":true},{"name":"진플러스","address":"대전 중구 대종로 301-1 1층","region":"대전","tel":"042-221-1011","lat":36.312805,"lng":127.435045,"tickets":1,"game":"SP1000","gameName":"스피또1000","round":111,"onSale":true},{"name":"대박스타","address":"인천 미추홀구 경인로 348 1층","region":"인천","tel":"032-462-2254","lat":37.458328,"lng":126.67858,"tickets":1,"game":"SP1000","gameName":"스피또1000","round":111,"onSale":true},{"name":"용꿈돼지꿈복권전문점","address":"강원 동해시 중앙로 234 1층","region":"강원","tel":"033-531-5535","lat":37.521486,"lng":129.115081,"tickets":1,"game":"SP500","gameName":"스피또500","round":48,"onSale":true},{"name":"운수대통","address":"전남광주 광산구 어등대로 581-1 1층","region":"전남광주","tel":"062-456-5363","lat":35.151308,"lng":126.786159,"tickets":1,"game":"SP500","gameName":"스피또500","round":48,"onSale":true},{"name":"토토마트 (구 편의점사랑)","address":"경기 남양주시 해밀예당3로 116 1층","region":"경기","tel":"031-575-9575","lat":37.720026,"lng":127.19703,"tickets":1,"game":"SP500","gameName":"스피또500","round":46,"onSale":false},{"name":"씨스페이스 구미옥계 대박점 ","address":"경북 구미시 흥안로 35 동화타운","region":"경북","tel":"054-475-8881","lat":36.147176,"lng":128.414375,"tickets":1,"game":"SP500","gameName":"스피또500","round":46,"onSale":false}],"pick":{"best":{"code":"SP1000","name":"스피또1000","round":111,"shipRate":96,"remain1":4,"total1":11,"remain1Pct":36.4,"reachableValue":3743452800,"remainingValue":3899430000,"evPerTicket":70.9,"price":1000,"tags":["hot"]},"soldout":{"code":"SP2000","name":"스피또2000","round":70,"shipRate":79,"remain1":0,"total1":8,"remain1Pct":0.0,"reachableValue":1643200000,"remainingValue":2080000000,"evPerTicket":52.0,"price":2000,"tags":["soldout"]},"new":[{"code":"SP1000","name":"스피또1000","round":114,"shipRate":0,"remain1":12,"total1":12,"remain1Pct":100.0,"reachableValue":0,"remainingValue":10500000000,"evPerTicket":175.0,"price":1000,"tags":["new"]}],"ranking":[{"code":"SP1000","name":"스피또1000","round":111,"shipRate":96,"remain1":4,"total1":11,"remain1Pct":36.4,"reachableValue":3743452800,"remainingValue":3899430000,"evPerTicket":70.9,"price":1000,"tags":["hot"]},{"code":"SP2000","name":"스피또2000","round":70,"shipRate":79,"remain1":0,"total1":8,"remain1Pct":0.0,"reachableValue":1643200000,"remainingValue":2080000000,"evPerTicket":52.0,"price":2000,"tags":["soldout"]},{"code":"SP500","name":"스피또500","round":48,"shipRate":65,"remain1":3,"total1":5,"remain1Pct":60.0,"reachableValue":861952000,"remainingValue":1326080000,"evPerTicket":66.3,"price":500,"tags":["normal"]},{"code":"SP1000","name":"스피또1000","round":114,"shipRate":0,"remain1":12,"total1":12,"remain1Pct":100.0,"reachableValue":0,"remainingValue":10500000000,"evPerTicket":175.0,"price":1000,"tags":["new"]}]}}}</script>
 
 <script>
 (function(){
@@ -1928,31 +2017,99 @@
 
   /* ---------- mine ---------- */
   var mineRound = null;
+  var ROUNDS = null;      /* [{round,date,numbers,bonus}] 최신 회차가 앞 */
+  var MINE_HIST = null;   /* 내 조합 전체 역대 성적 캐시 */
+  var MINE_HIST_KEY = "";
 
   function updateMineHint(){
     var arr = readSaved();
-    $("#mineCount").textContent = arr.length + " SAVED";
+    $("#mineCount").textContent = arr.length + " GAMES";
+  }
+
+  function latestRound(){ return (DATA.latestDraw && DATA.latestDraw.round) || 0; }
+
+  /* 추첨일은 매주 토요일 — 최신 회차 날짜에서 7일씩 거슬러 계산한다 */
+  function roundDateOf(round){
+    var d = DATA.latestDraw;
+    if (!d || !d.date) return null;
+    var t = Date.parse(String(d.date) + "T12:00:00+09:00");
+    if (isNaN(t)) return null;
+    var x = new Date(t - (d.round - round) * 7 * 86400000);
+    try { return x.toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" }); }
+    catch(e){ return x.toISOString().slice(0, 10); }
+  }
+
+  function roundList(){
+    /* 역대 데이터가 뒤늦게 붙으면 최근 10회짜리 목록을 버리고 다시 만든다 */
+    if (ROUNDS && (!hasAllDraws() || ROUNDS.length >= ALL.draws.length)) return ROUNDS;
+    ROUNDS = null;
+    var out = [];
+    if (hasAllDraws()){
+      var arr = ALL.draws, from = ALL.from || 1;
+      for (var i = arr.length - 1; i >= 0; i--){
+        var row = arr[i], r = from + i;
+        out.push({ round: r, date: roundDateOf(r), numbers: row.slice(0, 6), bonus: row[6] });
+      }
+    } else {
+      out = (DATA.recentDraws || []).slice();
+    }
+    ROUNDS = out;
+    return ROUNDS;
+  }
+
+  function drawByRound(round){
+    var list = roundList();
+    for (var i = 0; i < list.length; i++) if (list[i].round === round) return list[i];
+    return DATA.latestDraw;
   }
 
   function buildRoundSelect(){
     var sel = $("#roundSel");
-    var draws = DATA.recentDraws || [];
-    var current = (mineRound != null) ? mineRound : (draws.length ? draws[0].round : null);
-    sel.innerHTML = draws.map(function(d){
-      return '<option value="' + d.round + '"' + (d.round === current ? " selected" : "") + '>' +
-        d.round + '회 · ' + fmtDate(d.date) + (d === draws[0] ? " (최신)" : "") + '</option>';
+    if (!sel) return;
+    /* 역대 회차 배열이 DATA 에 있으면 먼저 붙여 1254회 전체를 목록에 올린다 */
+    if (!hasAllDraws() && DATA.allDraws && DATA.allDraws.length){
+      setAllDraws(DATA.allDraws, DATA.allDrawsFrom);
+    }
+    var list = roundList();
+    if (!list.length){ sel.innerHTML = ""; return; }
+    var cur = (mineRound != null) ? mineRound : list[0].round;
+    var last = list[list.length - 1].round, first = list[0].round;
+    if (cur < last) cur = last;
+    if (cur > first) cur = first;
+    var byYear = {}, years = [];
+    list.forEach(function(d){
+      var y = d.date ? String(d.date).slice(0, 4) : "이전";
+      if (!byYear[y]){ byYear[y] = []; years.push(y); }
+      byYear[y].push(d);
+    });
+    years.sort(function(a, b){ return String(b).localeCompare(String(a)); });
+    sel.innerHTML = years.map(function(y){
+      return '<optgroup label="' + y + '">' + byYear[y].map(function(d){
+        return '<option value="' + d.round + '"' + (d.round === cur ? " selected" : "") + '>' +
+          d.round + '회' + (d.date ? ' · ' + fmtDate(d.date) : '') +
+          (d.round === latestRound() ? " (최신)" : "") + '</option>';
+      }).join("") + '</optgroup>';
     }).join("");
-    mineRound = current;
+    mineRound = cur;
     sel.onchange = function(){
       mineRound = parseInt(sel.value, 10);
       renderMine();
+      buildRoundSelect();
     };
+    var prev = $("#roundPrev"), next = $("#roundNext");
+    if (prev) prev.disabled = cur <= last;
+    if (next) next.disabled = cur >= first;
   }
 
-  function drawByRound(round){
-    var draws = DATA.recentDraws || [];
-    for (var i=0;i<draws.length;i++) if (draws[i].round === round) return draws[i];
-    return DATA.latestDraw;
+  function stepRound(delta){   /* delta +1 = 한 회차 뒤(최신 쪽) */
+    var list = roundList();
+    if (!list.length) return;
+    var cur = (mineRound != null) ? mineRound : list[0].round;
+    var target = cur + delta;
+    if (target < list[list.length - 1].round || target > list[0].round) return;
+    mineRound = target;
+    buildRoundSelect();
+    renderMine();
   }
 
   function evaluateRank(numbers, draw){
@@ -1971,61 +2128,188 @@
   }
 
   var rankLabel = { 1:"1등", 2:"2등", 3:"3등", 4:"4등", 5:"5등", 0:"낙첨" };
+  var rankBadge = { 1:"🎉 1등 당첨!", 2:"🎉 2등 당첨!", 3:"🎉 3등 당첨!", 4:"🎉 4등 5만원!", 5:"🎉 5등 5천원!" };
+
+  function badgeOf(ev){
+    if (ev.rank) return { cls: "r" + ev.rank, text: rankBadge[ev.rank] };
+    if (ev.hits.length === 2) return { cls: "miss", text: "2개 적중" };
+    if (ev.hits.length === 1) return { cls: "miss", text: "1개 적중" };
+    return { cls: "miss", text: "낙첨" };
+  }
+
+  /* 내 조합 전체를 역대 전 회차와 한 번만 대조해 캐시한다 */
+  function mineHistory(arr){
+    if (!hasAllDraws() || !arr.length) return null;
+    var key = arr.map(function(c){ return c.id; }).join(",") + "|" + ALL.draws.length;
+    if (MINE_HIST && MINE_HIST_KEY === key) return MINE_HIST;
+    var map = {}, counts = { 1:0, 2:0, 3:0, 4:0, 5:0 };
+    var best = 0, bestRound = null, maxHits = 0, rounds = 0, wins = 0;
+    arr.forEach(function(c){
+      var bt = backtestCombo(c.numbers);
+      if (!bt) return;
+      map[c.id] = bt;
+      rounds = bt.rounds;
+      for (var r = 1; r <= 5; r++) counts[r] += bt.counts[r];
+      wins += bt.wins.length;
+      if (bt.maxHits > maxHits) maxHits = bt.maxHits;
+      if (bt.best && (!best || bt.best < best ||
+          (bt.best === best && bt.wins[0] && bt.wins[0].round > (bestRound || 0)))){
+        best = bt.best;
+        bestRound = (bt.wins[0] && bt.wins[0].round) || bestRound;
+      }
+    });
+    MINE_HIST = { map: map, counts: counts, best: best, bestRound: bestRound,
+                  maxHits: maxHits, rounds: rounds, wins: wins };
+    MINE_HIST_KEY = key;
+    return MINE_HIST;
+  }
+
+  /* 내 조합에 든 번호 가운데 역대에 가장 많이 나온(적중한) 번호 TOP 3 */
+  function luckyTop3(arr){
+    var freq = {};
+    (DATA.pattern45 || []).forEach(function(p){ freq[p.n] = p.cAll; });
+    var mine = {};
+    arr.forEach(function(c){
+      c.numbers.forEach(function(n){ mine[n] = (mine[n] || 0) + 1; });
+    });
+    return Object.keys(mine).map(function(k){
+      var n = parseInt(k, 10);
+      return { n: n, used: mine[k], hits: freq[n] || 0 };
+    }).sort(function(a, b){
+      return (b.hits - a.hits) || (b.used - a.used) || (a.n - b.n);
+    }).slice(0, 3);
+  }
+
+  function renderScore(arr, draw){
+    var host = $("#mineScore");
+    if (!host) return;
+    if (!arr || !arr.length){ host.innerHTML = ""; return; }
+
+    var evs = arr.map(function(c){ return evaluateRank(c.numbers, draw); });
+    var bestNow = 0, hitsSum = 0;
+    evs.forEach(function(e){
+      hitsSum += e.hits.length;
+      if (e.rank && (!bestNow || e.rank < bestNow)) bestNow = e.rank;
+    });
+    var avg = arr.length ? (hitsSum / arr.length) : 0;
+    var winsNow = evs.filter(function(e){ return e.rank > 0; }).length;
+    var hist = mineHistory(arr);
+    var rd = (draw && draw.round) || latestRound();
+
+    var bestHTML;
+    if (!hist){
+      bestHTML = '<span class="v miss">역대 대조 준비 중</span>';
+    } else if (hist.best){
+      bestHTML = '<span class="v">역대 최고 ' + hist.best + '등</span>' +
+        '<span class="d">' + (hist.bestRound ? hist.bestRound + '회' : '—') + ' · 5등 이상 ' + hist.wins + '번</span>';
+    } else {
+      bestHTML = '<span class="v miss">5등 이상 당첨 없음</span>' +
+        '<span class="d">역대 최다 ' + hist.maxHits + '개 일치</span>';
+    }
+
+    var nowCell = '<div class="score-cell' + (winsNow ? " win" : "") + '">' +
+      '<span class="k">이번 회차(' + rd + '회)</span>' +
+      '<span class="v">' + (winsNow ? winsNow + '게임 당첨<small>' + rankLabel[bestNow] + '</small>' : '낙첨') + '</span></div>';
+
+    var rankChips = "";
+    if (hist){
+      rankChips = '<div class="score-rank">' + [1,2,3,4,5].map(function(r){
+        return '<span class="' + (hist.counts[r] ? "hit" : "") + '">' + r + '등 ' + hist.counts[r] + '</span>';
+      }).join("") + '</div>';
+    }
+
+    var lucky = luckyTop3(arr);
+    var luckyHTML = lucky.length ? '<div class="score-lucky"><span class="cap">🍀 행운 번호 TOP 3 <small>역대 적중 순</small></span>' +
+      lucky.map(function(x){
+        return '<span class="lk">' + ball(x.n, 26, "") + '<small>' + x.hits + '회</small></span>';
+      }).join("") + '</div>' : "";
+
+    host.innerHTML = '<div class="score">' +
+      '<div class="score-head"><span class="t">📊 내 번호 적중 성적표</span>' +
+        '<span class="s">' + (hist ? "역대 " + hist.rounds.toLocaleString("ko-KR") + "회 대조" : "역대 대조 중") + '</span></div>' +
+      '<div class="score-best">' + bestHTML + '</div>' +
+      '<div class="score-grid">' +
+        '<div class="score-cell"><span class="k">총 게임</span><span class="v">' + arr.length + '<small>게임</small></span></div>' +
+        nowCell +
+        '<div class="score-cell"><span class="k">게임당 평균 일치</span><span class="v">' + avg.toFixed(1) + '<small>개</small></span></div>' +
+        '<div class="score-cell"><span class="k">역대 최다 일치</span><span class="v">' + (hist ? hist.maxHits : "—") + '<small>개</small></span></div>' +
+      '</div>' +
+      rankChips +
+      luckyHTML +
+    '</div>';
+  }
 
   function renderMine(){
+    var arr = readSaved();
+    if (!hasAllDraws() && DATA.allDraws && DATA.allDraws.length){
+      setAllDraws(DATA.allDraws, DATA.allDrawsFrom);
+    }
     var draw = drawByRound(mineRound);
-    // 기준 회차 카드
-    if (draw){
+
+    renderScore(arr, draw);
+
+    /* 기준 회차 카드 */
+    if (draw && draw.numbers && draw.numbers.length){
       $("#mineBase").innerHTML = '<div class="card" style="padding:12px 13px">' +
         '<div class="picked-head" style="margin-bottom:8px"><span class="t">' + draw.round + '회 당첨번호 · ' + fmtDate(draw.date) + '</span>' +
-        (draw.round === (DATA.latestDraw && DATA.latestDraw.round) ? '<span class="now-tag">최신</span>' : '') + '</div>' +
+        (draw.round === latestRound() ? '<span class="now-tag">최신</span>' : '') + '</div>' +
         '<div class="ballrow">' + ballsHTML(draw.numbers, 30, "") + '<span class="plus">+</span>' + ball(draw.bonus, 30, "bonus") + '</div>' +
       '</div>';
     } else {
       $("#mineBase").innerHTML = "";
     }
 
-    var arr = readSaved();
     var host = $("#mineList");
     if (!arr.length){
       host.innerHTML = '<div class="empty"><span class="em">🎫</span><p>아직 저장한 조합이 없어요.<br>추천 센터나 번호 검사기에서 <b>저장하기</b>를 눌러 보세요.</p></div>';
-      return;
-    }
+    } else {
+      var hist = mineHistory(arr);
+      var scored = arr.map(function(c, idx){
+        return { combo: c, idx: idx, ev: evaluateRank(c.numbers, draw) };
+      }).sort(function(a, b){
+        var ra = a.ev.rank === 0 ? 99 : a.ev.rank;
+        var rb = b.ev.rank === 0 ? 99 : b.ev.rank;
+        if (ra !== rb) return ra - rb;
+        return b.ev.hits.length - a.ev.hits.length;
+      });
 
-    var scored = arr.map(function(c, idx){
-      var ev = evaluateRank(c.numbers, draw);
-      return { combo: c, idx: idx, ev: ev };
-    }).sort(function(a,b){
-      var ra = a.ev.rank === 0 ? 99 : a.ev.rank;
-      var rb = b.ev.rank === 0 ? 99 : b.ev.rank;
-      if (ra !== rb) return ra - rb;
-      return b.ev.hits.length - a.ev.hits.length;
-    });
-
-    host.innerHTML = scored.map(function(row){
-      var c = row.combo, ev = row.ev;
-      var hitSet = {};
-      ev.hits.forEach(function(n){ hitSet[n] = 1; });
-      var ballHtml = c.numbers.map(function(n){
-        return ball(n, 30, hitSet[n] ? "hit" : "dim");
-      }).join("");
-      var matches = ev.hits.length + (ev.bonus ? " + 보너스" : "");
-      var rankCls = ev.rank === 0 ? "miss" : ("r" + ev.rank);
-      return '<div class="saved' + (ev.rank >= 1 ? " win" : "") + '">' +
-        '<div class="sv-head">' +
-          '<span class="sv-idx">#' + pad2(row.idx + 1) + ' · ' + (c.quality != null ? "품질 " + c.quality : "조합") + (c.source === "birth" ? " · 🎂 생일" : "") + '</span>' +
-          '<span class="rank ' + rankCls + '">' + rankLabel[ev.rank] + '</span>' +
-        '</div>' +
-        '<div class="ballrow">' + ballHtml + '</div>' +
-        '<div class="sv-foot">' +
-          '<span class="sv-hit">일치 <b>' + matches + '</b></span>' +
-          '<div class="sv-acts">' +
-            '<button class="sv-bt" type="button" data-bt="' + esc(c.id) + '">🎬 백테스트</button>' +
-            '<button class="del" type="button" data-id="' + esc(c.id) + '">삭제</button>' +
+      host.innerHTML = scored.map(function(row){
+        var c = row.combo, ev = row.ev, badge = badgeOf(ev);
+        var hitSet = {};
+        ev.hits.forEach(function(n){ hitSet[n] = 1; });
+        var ballHtml = c.numbers.map(function(n){
+          var cls = hitSet[n] ? "hit" : (draw && n === draw.bonus ? "bhit" : "dim");
+          return ball(n, 30, cls);
+        }).join("");
+        var matches = ev.hits.length + (ev.bonus ? " + 보너스" : "");
+        var bt = hist ? hist.map[c.id] : null;
+        var latestEv = (draw && draw.round !== latestRound()) ? evaluateRank(c.numbers, DATA.latestDraw) : null;
+        var nowChip = (latestEv && latestEv.rank)
+          ? '<span class="now">최신 ' + latestRound() + '회 ' + rankLabel[latestEv.rank] + '</span>' : "";
+        var histLine = bt
+          ? '<div class="sv-hist">역대 최고 <b>' + (bt.best ? bt.best + "등" : "낙첨") + '</b>' +
+            (bt.wins[0] ? ' · ' + bt.wins[0].round + '회' : '') +
+            ' · ' + bt.rounds.toLocaleString("ko-KR") + '회 대조' + nowChip + '</div>'
+          : "";
+        return '<div class="saved' + (ev.rank >= 1 ? " win" : "") + '">' +
+          '<div class="sv-head">' +
+            '<span class="sv-idx">#' + pad2(row.idx + 1) + ' · ' + (c.quality != null ? "품질 " + c.quality : "조합") + (c.source === "birth" ? " · 🎂 생일" : "") + '</span>' +
+            '<span class="rank ' + badge.cls + '">' + badge.text + '</span>' +
           '</div>' +
-        '</div>' +
-      '</div>';
-    }).join("");
+          '<div class="ballrow">' + ballHtml + '</div>' +
+          histLine +
+          '<div class="sv-foot">' +
+            '<span class="sv-hit">' + (ev.rank
+              ? '일치 <b>' + ev.hits.length + '</b>' + (ev.rank === 2 ? ' + 보너스' : '')
+              : '5등까지 <b>' + Math.max(0, 3 - ev.hits.length) + '개</b>') + '</span>' +
+            '<div class="sv-acts">' +
+              '<button class="sv-bt" type="button" data-bt="' + esc(c.id) + '">🎬 백테스트</button>' +
+              '<button class="del" type="button" data-id="' + esc(c.id) + '">삭제</button>' +
+            '</div>' +
+          '</div>' +
+        '</div>';
+      }).join("");
+    }
 
     $$(".sv-bt", host).forEach(function(btn){
       btn.addEventListener("click", function(){
@@ -2052,11 +2336,21 @@
         var id = btn.getAttribute("data-id");
         var left = readSaved().filter(function(c){ return c.id !== id; });
         writeSaved(left);
+        MINE_HIST = null;
         renderMine();
         updateMineHint();
         toast("조합을 삭제했어요");
       });
     });
+
+    /* 역대 데이터가 뒤늦게 오면 회차 목록·성적표를 한 번 다시 그린다 */
+    if (!hasAllDraws()){
+      ensureAllDraws().then(function(){
+        ROUNDS = null;
+        buildRoundSelect();
+        renderMine();
+      }).catch(function(){});
+    }
   }
 
   /* ===================== 전략 모드 · 고정수/제외수 ===================== */
@@ -3411,6 +3705,81 @@
   var SPT_GAME = "all";
   var K_SPT_BUDGET = "lotto_speetto_budget";
   var SPT_PENDING = null;
+  var SPT_REGION = "all";
+  var SPT_Q = "";
+  var MD_Q = "";
+
+  /* 🏆 서울 구로구 로또 1등 명당
+     2026-12-12 기준, 동행복권이 공개한 1등 배출 판매점 기록을 여러 집계
+     (lottostory.kr · lottonews.kr · lottodeck.kr · lotto.asamaru.net)로 교차 확인.
+     1등 2회 이상 배출한 곳 가운데 지금도 영업 중인 매장만 실었다.
+     문을 닫은 곳(GS25 구로제일점 4회 · 현진식품 3회 · 복권방 구로동 3회)은 뺐다. */
+  var MYEONGDANG = {
+    region: "서울 구로구",
+    basis: "2026-12-12",
+    stores: [
+      { name:"다모아복권",            addr:"서울 구로구 경인로19길 4",              w:8, s:20, recent:1246 },
+      { name:"가로판매소",            addr:"서울 구로구 새말로 117-24 (신도림역 2번출구)", w:7, s:30, recent:1155 },
+      { name:"복권마을",              addr:"서울 구로구 구로동로 72",                w:5, s:23, recent:1242 },
+      { name:"서울구가-17가판",       addr:"서울 구로구 구로동로 130-3 구로4동우체국 앞", w:5, s:19, recent:1118 },
+      { name:"다모아복권명당",        addr:"서울 구로구 서해안로30길 13-7 1층",      w:4, s:13, recent:888 },
+      { name:"다모아",                addr:"서울 구로구 공원로6나길 39-1",          w:3, s:6,  recent:1128 },
+      { name:"버스토큰판매소",        addr:"서울 구로구 시흥대로 577 구로디지털단지 6번출구 앞", w:3, s:17, recent:914 },
+      { name:"구일 로또 전자담배",     addr:"서울 구로구 구일로8길 63 한신상가 102호", w:2, s:1,  recent:1249 },
+      { name:"소망복권",              addr:"서울 구로구 경인로35길 83 1층 101호",    w:2, s:0,  recent:1210 },
+      { name:"서하네",                addr:"서울 구로구 개봉로20길 66",              w:2, s:20, recent:1167 },
+      { name:"로또 光복권",           addr:"서울 구로구 개봉로23가길 37",            w:2, s:13, recent:1048 },
+      { name:"행운로또복권판매점",     addr:"서울 구로구 고척로 123-2",              w:2, s:8,  recent:898 },
+      { name:"복권세계",              addr:"서울 구로구 우마길 4",                   w:2, s:6,  recent:1028 },
+      { name:"행복편의점",            addr:"서울 구로구 구로중앙로 14",              w:2, s:1,  recent:907 }
+    ]
+  };
+
+  function mapURL(addr){
+    return "https://map.kakao.com/?q=" + encodeURIComponent(addr);
+  }
+
+  function renderMyeongdang(){
+    var host = $("#mdList");
+    if (!host) return;
+    var q = (MD_Q || "").trim().toLowerCase();
+    var list = MYEONGDANG.stores.filter(function(x){
+      return !q || (x.name + " " + x.addr).toLowerCase().indexOf(q) >= 0;
+    });
+    var rows = list.map(function(x){
+      var i = MYEONGDANG.stores.indexOf(x) + 1;
+      var cls = i === 1 ? " top1" : (i <= 3 ? " top3" : "");
+      return '<div class="md-row' + cls + '">' +
+        '<span class="md-rk">' + i + '</span>' +
+        '<div class="md-bd"><div class="nm">' + esc(x.name) + '<em>1등 ' + x.w + '회</em></div>' +
+          '<div class="ad">' + esc(x.addr) + '</div></div>' +
+        '<div class="md-rt"><small>최근 ' + x.recent + '회</small>' +
+          '<a class="md-map" href="' + mapURL(x.addr) + '" target="_blank" rel="noopener" aria-label="' + esc(x.name) + ' 지도에서 보기">📍 지도</a></div>' +
+      '</div>';
+    }).join("");
+    var hint = $("#mdHint");
+    if (hint) hint.textContent = list.length + " SPOTS";
+    var basis = $("#mdBasis");
+    if (basis) basis.textContent = "1등 순위 · " + fmtDate(MYEONGDANG.basis) + " 기준";
+    host.innerHTML = rows || '<div class="md-empty">"' + esc(MD_Q) + '"에 해당하는 판매점이 없어요.</div>';
+  }
+
+  function renderSptRegions(){
+    var el = $("#sptRegion");
+    if (!el) return;
+    var s = DATA.speetto;
+    var regions = ["all"];
+    ((s && s.stores) || []).forEach(function(x){
+      if (x.region && regions.indexOf(x.region) < 0) regions.push(x.region);
+    });
+    if (regions.indexOf(SPT_REGION) < 0) SPT_REGION = "all";
+    el.innerHTML = regions.map(function(r){
+      var on = r === SPT_REGION;
+      return '<button class="spt-chip' + (on ? " on" : "") + '" type="button" data-sregion="' + esc(r) + '" aria-pressed="' + (on ? "true" : "false") + '">' +
+        (r === "all" ? "전체 지역" : esc(r)) + '</button>';
+    }).join("");
+  }
+
 
   function sptShort(v){
     v = Number(v) || 0;
@@ -3533,6 +3902,7 @@
     });
     cardsEl.innerHTML = cards;
     syncSptFilter();
+    renderSptRegions();
     renderSptStores();
   }
 
@@ -3552,12 +3922,18 @@
       el.innerHTML = '<div class="spt-empty">최근 1등 배출 판매점 정보가 아직 없어요.</div>';
       return;
     }
-    var list = s.stores.filter(function(x){ return SPT_GAME === "all" || x.game === SPT_GAME; });
+    var q = (SPT_Q || "").trim().toLowerCase();
+    var list = s.stores.filter(function(x){
+      if (SPT_GAME !== "all" && x.game !== SPT_GAME) return false;
+      if (SPT_REGION !== "all" && x.region !== SPT_REGION) return false;
+      if (q && (x.name + " " + x.address).toLowerCase().indexOf(q) < 0) return false;
+      return true;
+    });
     list.sort(function(a, b){
       return ((b.onSale ? 1 : 0) - (a.onSale ? 1 : 0)) || (b.round - a.round) || String(a.name).localeCompare(String(b.name), "ko");
     });
     if (!list.length){
-      el.innerHTML = '<div class="spt-empty">이 게임의 최근 1등 배출 판매점이 없어요.</div>';
+      el.innerHTML = '<div class="spt-empty">조건에 맞는 1등 배출 판매점이 없어요.<br>지역·게임 필터를 바꾸거나 검색어를 지워 보세요.</div>';
     } else {
       el.innerHTML = list.map(function(x){
         return '<div class="spt-store"><span class="mk">' + (x.tickets > 1 ? "🏆" : "🎖️") + '</span>' +
@@ -3615,6 +3991,7 @@
     renderMine();
     updateMineHint();
     renderSpeetto();
+    renderMyeongdang();
   }
 
   function init(){
@@ -3648,6 +4025,38 @@
         renderSptStores();
       });
     });
+
+    /* 지역 칩은 다시 그려지므로 위임으로 받는다 */
+    var sptRegion = $("#sptRegion");
+    if (sptRegion){
+      sptRegion.addEventListener("click", function(ev){
+        var b = ev.target && ev.target.closest ? ev.target.closest("[data-sregion]") : null;
+        if (!b) return;
+        SPT_REGION = b.getAttribute("data-sregion") || "all";
+        renderSptRegions();
+        renderSptStores();
+      });
+    }
+
+    var sptSearch = $("#sptSearch");
+    if (sptSearch){
+      sptSearch.addEventListener("input", function(){
+        SPT_Q = sptSearch.value || "";
+        renderSptStores();
+      });
+    }
+
+    var mdSearch = $("#mdSearch");
+    if (mdSearch){
+      mdSearch.addEventListener("input", function(){
+        MD_Q = mdSearch.value || "";
+        renderMyeongdang();
+      });
+    }
+
+    var roundPrev = $("#roundPrev"), roundNext = $("#roundNext");
+    if (roundPrev) roundPrev.addEventListener("click", function(){ stepRound(-1); });
+    if (roundNext) roundNext.addEventListener("click", function(){ stepRound(1); });
 
     var sptRefresh = $("#sptRefresh");
     if (sptRefresh){
