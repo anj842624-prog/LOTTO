@@ -1034,6 +1034,136 @@
     html[data-wide] .pz-row .pz-am{font-size:13px}
     html[data-wide] .pz-row.r1 .pz-am{font-size:15px}
   }
+  /* ---------- v3.3 추천 중심 개편 ---------- */
+  .round-banner{display:flex;align-items:center;justify-content:space-between;gap:9px;width:100%;
+    margin:0;padding:9px 11px;border:1px solid var(--line);border-radius:14px;background:var(--surface);
+    box-shadow:var(--shadow);cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+  .round-banner:active{transform:translateY(1px)}
+  .rb-l{display:flex;flex-direction:column;gap:5px;min-width:0;flex:1}
+  .rb-round{font-family:var(--mono);font-size:10px;font-weight:700;color:var(--muted);letter-spacing:.01em;white-space:nowrap}
+  .rb-round b{font-size:12.5px;font-weight:900;color:var(--ink)}
+  .rb-balls{display:flex;align-items:center;gap:4px;min-width:0;flex-wrap:nowrap}
+  .rb-r{display:flex;flex-direction:column;align-items:flex-end;gap:4px;flex:0 0 auto}
+  .rb-amt{font-family:var(--mono);font-size:9.5px;font-weight:800;color:var(--brand-ink);background:var(--brand-soft);
+    border:1px solid var(--brand-line);border-radius:7px;padding:2px 6px;white-space:nowrap}
+  .rb-go{font-size:10px;font-weight:800;color:var(--muted);white-space:nowrap}
+  .rb-go b{font-size:13px;color:var(--brand-ink);vertical-align:-1px}
+
+  .ai-card{padding:12px 12px 11px}
+  .ai-head{display:flex;align-items:flex-start;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .ai-t{min-width:0}
+  .ai-tag{display:block;font-size:14px;font-weight:900;letter-spacing:-.035em}
+  .ai-sub{display:block;margin-top:2px;font-family:var(--mono);font-size:8.5px;color:var(--muted);letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .ai-sub #pipelineTxt{margin-left:5px;color:var(--brand-ink);font-weight:800}
+  .ai-n{flex:0 0 auto;font-family:var(--mono);font-size:8.5px;font-weight:900;color:var(--brand-ink);
+    background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:99px;padding:3px 7px;white-space:nowrap}
+  .ai-lede{font-size:10.5px;line-height:1.5;margin:0 0 8px;color:var(--muted)}
+  .ai-cta{display:grid;grid-template-columns:minmax(0,1fr);gap:6px;margin-top:2px}
+  .ai-cta .btn-primary{padding:11px 8px;font-size:14px}
+  .filter-toggle-slim{display:flex;align-items:center;justify-content:space-between;gap:6px;width:100%;
+    border:1px solid var(--line);background:var(--surface2);color:var(--ink2);border-radius:11px;
+    padding:9px 11px;font-size:11.5px;font-weight:800;cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+  .filter-toggle-slim .ft-l{display:flex;align-items:center;gap:5px;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .filter-toggle-slim .caret{font-size:9px;color:var(--muted);transition:transform .2s ease}
+  .filter-toggle-slim.open .caret{transform:rotate(180deg)}
+
+  /* AI 카드 안에서는 결과를 한 화면에 더 많이 보이도록 압축한다 */
+  .ai-card .results{gap:7px;margin-top:10px}
+  .ai-card .combo{padding:7px 9px 5px;border-radius:13px}
+  .ai-card .cc-head{gap:6px;flex-wrap:nowrap}
+  .ai-card .cc-head .ballrow{gap:4px;flex-wrap:nowrap}
+  .cc-save{flex:0 0 auto;padding:5px 8px!important;font-size:10.5px!important;border-radius:8px!important;line-height:1.2}
+  .cc-line{display:flex;flex-wrap:wrap;gap:1px 8px;margin-top:5px;font-family:var(--mono);font-size:9px;color:var(--muted);letter-spacing:-.02em}
+  .cc-line b{color:var(--ink2);font-weight:800;margin-left:1px}
+  .reasons-d{margin-top:6px}
+  .reasons-d summary{font-family:var(--mono);font-size:9px;font-weight:700;color:var(--muted);cursor:pointer;list-style:none}
+  .reasons-d summary::-webkit-details-marker{display:none}
+  .reasons-d summary::before{content:"▸ ";font-size:8px}
+  .reasons-d[open] summary::before{content:"▾ "}
+  .reasons-d .reasons{margin-top:5px}
+  .reasons-d .reasons li{font-size:10.5px}
+
+  /* ---------- 생년월일 고정 · 다른 사람으로 보기 ---------- */
+  .bd-who{display:flex;align-items:center;gap:8px;padding:8px 9px;border:1px solid var(--line);border-radius:12px;background:var(--surface2);margin-bottom:10px}
+  .who-av{flex:0 0 auto;width:30px;height:30px;border-radius:50%;display:flex;align-items:center;justify-content:center;
+    font-size:15px;background:var(--surface);border:1px solid var(--line2)}
+  .who-bd{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
+  .who-bd b{font-size:11.5px;font-weight:900;letter-spacing:-.02em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .who-bd span{font-family:var(--mono);font-size:8.5px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .who-edit{flex:0 0 auto;border:1px solid var(--brand-line);background:var(--brand-soft);color:var(--brand-ink);
+    font-size:10px;font-weight:900;border-radius:9px;padding:7px 8px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .who-btns{display:flex;flex-direction:column;gap:4px;flex:0 0 auto}
+  .who-card.mine .who-edit{border-color:var(--line);background:var(--surface);color:var(--ink2)}
+  .bs-note{margin:9px 0 0;font-size:10px;line-height:1.55;color:var(--muted)}
+  .bs-row{display:flex;align-items:center;gap:6px;margin-top:8px;flex-wrap:wrap}
+  .bs-row input[type="date"]{flex:1 1 150px;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:10px;padding:9px 10px;font-family:var(--mono);font-size:13px;min-height:44px}
+  .bs-row .seg-g{flex:1 1 130px}
+  .bs-row .bd-time{flex:1 1 120px}
+  .bs-me{margin-top:9px;display:flex;gap:6px;flex-wrap:wrap}
+
+  /* ---------- 고정수 · 제외수 프리셋 ---------- */
+  .preset-row{display:flex;gap:5px;flex-wrap:wrap;margin:0 0 7px}
+  .preset{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink2);
+    font-size:10.5px;font-weight:800;padding:6px 9px;border-radius:99px;cursor:pointer;white-space:nowrap;-webkit-tap-highlight-color:transparent}
+  .preset:active{transform:translateY(1px)}
+  .preset.hot{border-color:rgba(194,38,38,.3);color:#b91c1c;background:rgba(194,38,38,.07)}
+  .preset.cold{border-color:rgba(37,99,235,.3);color:#1e40af;background:rgba(37,99,235,.07)}
+  .preset.lucky{border-color:rgba(21,127,60,.3);color:var(--ok);background:rgba(21,127,60,.08)}
+  .preset.band.on{border-color:var(--risk);background:rgba(194,38,38,.12);color:var(--risk)}
+  .filter-tip{margin:7px 0 0;font-size:9.5px;line-height:1.5;color:var(--muted)}
+
+  /* ---------- 분석·검사 통합 탭 ---------- */
+  .ana-seg{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:4px;margin-bottom:11px}
+  .ana-seg button{border:0;background:transparent;color:var(--muted);font-size:12px;font-weight:800;padding:9px 4px;border-radius:9px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .ana-seg button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+
+  /* ---------- 🎊 추첨결과 탭 ---------- */
+  .pz-win{border:1px solid var(--brand-line);border-radius:16px;background:linear-gradient(160deg,var(--brand-soft),var(--surface) 72%);box-shadow:var(--shadow);padding:11px 12px 10px;margin-bottom:9px}
+  .pz-win-top{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .pz-win-top .r{font-size:15px;font-weight:900;letter-spacing:-.04em}
+  .pz-win-top .d{font-family:var(--mono);font-size:10px;color:var(--muted)}
+  .pz-win-balls{display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+  .pz-win-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:9px;padding-top:8px;border-top:1px dashed var(--brand-line);flex-wrap:wrap}
+  .pz-win-foot .amt{font-family:var(--mono);font-size:11px;font-weight:900;color:var(--brand-ink);white-space:nowrap;flex:0 0 auto}
+  .pz-win-foot .amt small{font-family:var(--sans);font-size:9px;font-weight:700;color:var(--muted);margin-left:2px}
+  .pz-rank-tabs{display:grid;grid-template-columns:1fr 1fr;gap:5px;background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:3px;margin-bottom:8px}
+  .pz-rank-tabs button{border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:900;padding:8px 4px;border-radius:9px;cursor:pointer;-webkit-tap-highlight-color:transparent;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .pz-rank-tabs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
+  .pz-rank-tabs button.on[data-rank="2"]{color:#1e40af;background:rgba(37,99,235,.1)}
+  .pz-chip-guro{border-color:var(--brand-line)!important;background:var(--brand-soft)!important;color:var(--brand-ink)!important}
+  .pz-shop.guro{border-color:var(--brand-line);background:linear-gradient(100deg,var(--brand-soft),var(--surface2) 72%)}
+  .pz-shop .guro-tag{font-family:var(--mono);font-size:7.5px;font-weight:900;color:#4a3200;background:var(--brand);border-radius:4px;padding:0 4px;flex:0 0 auto}
+  .pz-shop .ad{white-space:normal;overflow:visible;line-height:1.4}
+  .pz-round-row{display:grid;grid-template-columns:44px minmax(0,1fr) 44px auto;gap:6px;align-items:center;margin-bottom:10px}
+  .pz-round-row .btn{padding:0 10px;min-height:42px;border-radius:11px}
+  .pz-empty{border:1px dashed var(--line);border-radius:14px;background:var(--surface2);padding:22px 12px;text-align:center;color:var(--muted);font-size:11.5px;line-height:1.6}
+
+  .fold{margin:10px 0 0}
+  .fold-btn{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;
+    border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:13px;
+    padding:11px 12px;font-size:12px;font-weight:800;cursor:pointer;text-align:left;box-shadow:var(--shadow)}
+  .fold-btn .caret{font-size:9px;color:var(--muted);transition:transform .2s ease}
+  .fold-btn.open .caret{transform:rotate(180deg)}
+
+  @media (max-width:360px){
+    .rb-r .rb-go{display:none}
+    .round-banner{flex-direction:column;align-items:stretch;gap:6px}
+    .rb-r{flex-direction:row;align-items:center;justify-content:space-between;width:100%}
+    .brand h1{font-size:15.5px;white-space:nowrap}
+    .brand p{font-size:9.5px}
+    .round-banner .ball{--bs:22px!important}
+    .round-banner .plus{font-size:10px;margin:0 1px}
+    .ai-card .combo .ballrow{gap:3px}
+    .ai-card .combo .ballrow .ball{--bs:21px!important}
+    .ai-card .combo .grade{min-width:26px;padding:1px 4px;font-size:10px}
+    .ai-card .combo .cc-rank{width:22px;height:22px;font-size:10px}
+    .cc-save{padding:4px 6px!important;font-size:9.5px!important}
+    .pz-win .ball{--bs:30px!important}
+    .pz-win-foot .amt small{white-space:nowrap}
+    .ai-card .metric{gap:2px}
+    .pz-round-row{grid-template-columns:40px minmax(0,1fr) 40px auto;gap:4px}
+  }
   @media (prefers-reduced-motion: reduce){
     *{animation:none!important;transition:none!important}
   }
@@ -1048,73 +1178,109 @@
         <div class="brand-mark" aria-hidden="true">🧠</div>
         <div>
           <h1>로또 &amp; 스피또 AI 보드</h1>
-          <p>LOTTO &amp; SPEETTO INTELLIGENCE · v3.2</p>
+          <p>LOTTO INTELLIGENCE · v3.3</p>
         </div>
       </div>
       <span class="live"><i></i><span id="syncTxt">SYNC</span></span>
     </div>
 
-    <div class="ticket">
-      <div class="ticket-top">
-        <span class="tk-label">최신 당첨번호</span>
-        <span class="tk-round"><b id="tRound">—</b>회 · <span id="tDate">—</span></span>
-      </div>
-      <div class="ticket-balls" id="tBalls">
-        <span class="ball">—</span>
-      </div>
-      <div class="ticket-foot">
-        <span>총 <b id="tTotal">—</b>회차 분석</span>
-        <span class="tf-odd">홀 <b id="tOdd">—</b> · 짝 <b id="tEven">—</b></span>
-      </div>
-    </div>
-
-    <div class="tkp" id="pzTopWrap">
-      <div class="tkp-sum">
-        <span class="tkp-k">1등</span>
-        <b class="tkp-amt" id="pzTopAmt">—</b>
-        <span class="tkp-g" id="pzTopGames">불러오는 중…</span>
-      </div>
-      <div class="tkp-act">
-        <span class="tkp-mix" id="pzTopMix"></span>
-        <button class="pz-toggle" id="pzTopToggle" type="button" aria-expanded="false" aria-controls="pzTopBody">당첨내역 상세 ▾</button>
-      </div>
-      <div id="pzTopBody" hidden>
-        <div id="pzTopInner"><div class="pz-load">당첨내역을 불러오는 중…</div></div>
-        <div class="pz-foot">
-          <a class="pz-off" href="https://www.dhlottery.co.kr/lt645/result" target="_blank" rel="noopener">🔗 동행복권 추첨결과</a>
-          <a class="pz-off ghost" href="https://www.dhlottery.co.kr/wnprchsplcsrch/home" target="_blank" rel="noopener">🏪 당첨판매점 조회</a>
-        </div>
-      </div>
-    </div>
+    <button class="round-banner" id="roundBanner" type="button" aria-label="최신 회차 당첨번호 — 추첨결과 탭으로 이동">
+      <span class="rb-l">
+        <span class="rb-round"><b id="tRound">—</b>회 · <span id="tDate">—</span></span>
+        <span class="rb-balls" id="tBalls"><span class="ball">—</span></span>
+      </span>
+      <span class="rb-r">
+        <span class="rb-amt" id="rbAmt">1등 —</span>
+        <span class="rb-go">🎊 추첨결과 <b>›</b></span>
+      </span>
+    </button>
   </header>
 
   <main>
-    <!-- ============ TAB 1 : AI 추천 센터 ============ -->
+    <!-- ============ TAB 1 : 🎲 추천 ============ -->
     <section class="panel" data-panel="rec">
       <div class="sec-h">
-        <h2>🏆 AI 추천 센터</h2>
-        <span class="hint">10,000 SIM</span>
+        <h2>🎲 오늘의 추천</h2>
+        <span class="hint" id="recHint">AI 5 + 생일 3</span>
       </div>
 
-      <div class="card birth-card" id="birthCard" aria-labelledby="birthTag">
+      <!-- ---- AI 5게임 ---- -->
+      <div class="card ai-card" id="aiCard" aria-labelledby="aiTag">
+        <div class="ai-head">
+          <div class="ai-t">
+            <span class="ai-tag" id="aiTag">🎲 AI 번호 추천</span>
+            <span class="ai-sub">10,000 조합 고속 필터<span id="pipelineTxt">QUALITY → RISK → BALANCE</span></span>
+          </div>
+          <span class="ai-n">5 GAMES</span>
+        </div>
+
+        <div class="mode-seg" id="modeSeg" role="tablist" aria-label="전략 모드">
+          <button class="on" data-mode="balance" type="button" role="tab" aria-selected="true">⚖️ 정석 균형형</button>
+          <button data-mode="solo" type="button" role="tab" aria-selected="false">👑 1등 독식형</button>
+        </div>
+        <p class="lede ai-lede" id="modeLede">최근 30회 다출현 상위 5개를 제외한 40개 번호로 10,000개 조합을 만들고, 품질 점수 상위 100개를 추린 뒤 품질·독식 지수로 최종 5개를 선정합니다.</p>
+
+        <div class="ai-cta">
+          <button class="btn btn-primary" id="runSim" type="button">🎲 AI 5게임 뽑기</button>
+        </div>
+        <div style="margin-top:6px"><div class="excl" id="exclBox"></div></div>
+        <button class="filter-toggle-slim" id="toggleFilter" type="button" aria-expanded="false" aria-controls="filterPanel" style="margin-top:6px">
+          <span class="ft-l">🔒 고정수 · 🚫 제외수 직접 지정</span><span class="caret">▼</span>
+        </button>
+        <div class="filter-panel" id="filterPanel" hidden>
+          <div class="preset-row" id="presetRow">
+            <button class="preset hot" type="button" data-preset="hot">🔥 핫수 TOP5</button>
+            <button class="preset cold" type="button" data-preset="cold">❄️ 장기 미출현</button>
+            <button class="preset lucky" type="button" data-preset="lucky">🍀 내 행운수</button>
+          </div>
+          <div class="preset-row" id="bandRow">
+            <button class="preset band" type="button" data-band="1">🚫 10번대</button>
+            <button class="preset band" type="button" data-band="2">🚫 20번대</button>
+            <button class="preset band" type="button" data-band="3">🚫 30번대</button>
+            <button class="preset band" type="button" data-band="4">🚫 40번대</button>
+          </div>
+          <div class="numpad" id="numpad" role="group" aria-label="1부터 45까지 번호판"></div>
+          <div class="filter-sum" id="filterSum"></div>
+          <div class="filter-actions">
+            <button class="btn btn-sm" id="resetExcl" type="button">🚫 제외수 AI 추천으로</button>
+            <button class="btn btn-sm" id="resetFixed" type="button">🔒 고정수 비우기</button>
+            <button class="btn btn-sm" id="resetAll" type="button">↺ 전체 초기화</button>
+          </div>
+          <p class="filter-count" id="filterCount">고정 0/4 · 제외 0 · 후보 45개</p>
+          <p class="filter-tip">번호를 한 번 누르면 🔒 고정수, 두 번 누르면 🚫 제외수, 세 번이면 해제돼요.</p>
+        </div>
+
+        <div class="progress" id="progWrap" hidden>
+          <div class="p-bar"><i id="progBar"></i></div>
+          <div class="p-meta"><span id="progTxt">조합 생성 중…</span><span id="progPct">0%</span></div>
+        </div>
+
+        <div class="results" id="simResults"></div>
+        <p class="foot-note" id="simFoot">추천은 실행할 때마다 새로 생성되며, 확률적 참고 자료입니다.</p>
+      </div>
+
+      <div class="brief" id="brief"></div>
+
+      <!-- ---- 사주·생일 3게임 ---- -->
+      <div class="card birth-card" id="birthCard" aria-labelledby="birthTag" style="margin-top:10px">
         <div class="bd-head">
-          <span class="bd-tag" id="birthTag">🎂 생일 행운번호</span>
+          <span class="bd-tag" id="birthTag">🎂 사주·생일 추천</span>
           <span class="bd-date" id="birthDateTxt">—</span>
         </div>
         <div class="bd-invite" id="birthInvite" hidden>
           <div class="t" id="birthInviteT">🎁 친구가 보낸 행운 보드</div>
           <div class="s" id="birthInviteS">내 생일 입력하고 행운번호 받기 — 생일은 이 기기에만 남고 친구에게 가지 않아요.</div>
         </div>
-        <div class="bd-set">
-          <input type="date" id="birthDate" min="1900-01-01" max="2100-12-31" aria-label="생년월일" />
-          <button class="btn btn-sm" id="birthDraw" type="button" aria-label="내 생일로 행운번호 3게임 뽑기" hidden>내 번호 뽑기</button>
-        </div>
-        <div class="bd-opts">
-          <div class="seg-g" id="birthGender" role="group" aria-label="성별">
-            <button type="button" data-g="m" aria-pressed="true">👨 남성</button>
-            <button type="button" data-g="f" aria-pressed="false">👩 여성</button>
+        <div class="bd-who" id="birthWho">
+          <span class="who-av" id="whoAv">👨</span>
+          <div class="who-bd">
+            <b id="whoName">김재혁님 기준</b>
+            <span id="whoMeta">1992-05-18 · 남성 · 태어난 시 모름</span>
           </div>
-          <select class="bd-time" id="birthTime" aria-label="태어난 시 (모름 가능)"></select>
+          <div class="who-btns">
+            <button class="who-edit" id="birthEditBtn" type="button" aria-label="다른 사람 생년월일로 보기">👤 다른 사람으로 보기</button>
+            <button class="who-edit" id="whoRestore" type="button" aria-label="내 정보 1992-05-18로 돌아가기" hidden>↩ 내 정보로</button>
+          </div>
         </div>
         <div class="bd-games" id="birthGames"></div>
         <div class="bd-acts" id="birthActs" hidden>
@@ -1125,159 +1291,157 @@
         <div class="bd-sharelink" id="birthShareBox" hidden>
           <input type="text" id="birthShareUrl" readonly aria-label="공유 링크" />
         </div>
-        <p class="bd-note">재미로 보는 번호예요 · 당첨을 보장하지 않아요.</p>
-        <p class="bd-note">생일은 이 기기에만 저장되고 링크로 전송되지 않아요.</p>
+        <p class="bd-note">재미로 보는 번호예요 · 당첨을 보장하지 않아요. 생일은 이 기기에만 저장돼요.</p>
       </div>
 
-      <div class="card saju-card" id="sajuCard" aria-labelledby="sajuTag">
-        <div class="sj-head">
-          <span class="sj-tag" id="sajuTag">🔮 만세력 사주 원국</span>
-          <span class="sj-sub" id="sajuSub">—</span>
-        </div>
-        <div class="sj-grid" id="sajuGrid"></div>
-        <div class="sj-elems" id="sajuElems"></div>
-        <p class="sj-line" id="sajuLine">—</p>
-        <div class="sj-today" id="sajuToday"></div>
-        <p class="sj-note" id="sajuNote"></p>
-      </div>
-
-      <div class="fortune" id="fortuneCard">
-        <div class="fc-head">
-          <span class="fc-tag">🔮 오늘의 금전운 · 행운수</span>
-          <span class="fc-date" id="fDate">—</span>
-        </div>
-        <div class="fc-main">
-          <div class="fc-coin" id="fCoin" style="--p:0"><span><b id="fScore">—</b><small>점</small></span></div>
-          <div class="fc-body">
-            <div class="fc-stars" id="fStars">—</div>
-            <p class="fc-line" id="fLine">오늘의 흐름을 읽는 중…</p>
-          </div>
-        </div>
-        <div class="fc-lucky">
-          <span class="fc-k">행운수</span>
-          <span class="fc-balls" id="fNums"></span>
-          <button class="fc-fix" id="fFix" type="button">✨ 고정수로 넣기</button>
-        </div>
-        <div class="fc-meta" id="fMeta"></div>
-        <div class="fc-foot">
-          <span class="fc-zodiac" id="fZodiac">—</span>
-          <button class="fc-birth-btn" id="fBirthBtn" type="button">생일 변경</button>
-        </div>
-        <div class="fc-birth" id="fBirthBox" hidden>
-          <div class="fc-row">
-            <input type="date" id="fBirthInput" min="1900-01-01" max="2100-12-31" aria-label="생년월일" />
-            <button class="btn btn-sm" id="fBirthSave" type="button">적용</button>
-            <button class="btn btn-sm" id="fBirthReset" type="button">기본값</button>
-          </div>
-          <div class="fc-row">
-            <div class="seg-g" id="fGender" role="group" aria-label="성별">
-              <button type="button" data-g="m" aria-pressed="true">👨 남성</button>
-              <button type="button" data-g="f" aria-pressed="false">👩 여성</button>
-            </div>
-            <select class="bd-time" id="fTime" aria-label="태어난 시 (모름 가능)"></select>
-          </div>
-        </div>
-      </div>
-
-      <div class="card">
-        <div class="sim-head">
-          <div class="sim-title">10,000 조합 고속 필터<span id="pipelineTxt">QUALITY → RISK → BALANCE</span></div>
-          <div class="excl" id="exclBox"></div>
-        </div>
-
-        <div class="mode-seg" id="modeSeg" role="tablist" aria-label="전략 모드">
-          <button class="on" data-mode="balance" type="button" role="tab" aria-selected="true">⚖️ 정석 균형형</button>
-          <button data-mode="solo" type="button" role="tab" aria-selected="false">👑 나 혼자 1등 독식형</button>
-        </div>
-
-        <p class="lede" id="modeLede">최근 30회 다출현 상위 5개를 제외한 40개 번호로 10,000개 조합을 만들고, 품질 점수 상위 100개를 추린 뒤 품질·독식 지수로 최종 5개를 선정합니다.</p>
-
-        <button class="btn btn-sm filter-toggle" id="toggleFilter" type="button" aria-expanded="false" aria-controls="filterPanel">
-          <span class="ft-l">🔒 고정수 · 🚫 제외수 직접 지정</span><span class="caret">▼</span>
+      <!-- ---- 사주 원국 · 오늘의 금운 (접어 둠) ---- -->
+      <div class="fold" id="sajuFold">
+        <button class="fold-btn" id="sajuFoldBtn" type="button" aria-expanded="false" aria-controls="sajuFoldBody">
+          <span>🔮 만세력 사주 원국 · 오늘의 금운 · 행운수</span><span class="caret">▼</span>
         </button>
-        <div class="filter-panel" id="filterPanel" hidden>
-          <div class="fpm" role="tablist" aria-label="번호판에서 지정할 대상">
-            <button class="on" data-fmode="fixed" type="button" role="tab" aria-selected="true">🔒 고정수 (최대 4)</button>
-            <button data-fmode="excl" type="button" role="tab" aria-selected="false">🚫 제외수</button>
+        <div id="sajuFoldBody" hidden>
+          <div class="card saju-card" id="sajuCard" aria-labelledby="sajuTag" style="margin-top:10px">
+            <div class="sj-head">
+              <span class="sj-tag" id="sajuTag">🔮 만세력 사주 원국</span>
+              <span class="sj-sub" id="sajuSub">—</span>
+            </div>
+            <div class="sj-grid" id="sajuGrid"></div>
+            <div class="sj-elems" id="sajuElems"></div>
+            <p class="sj-line" id="sajuLine">—</p>
+            <div class="sj-today" id="sajuToday"></div>
+            <p class="sj-note" id="sajuNote"></p>
           </div>
-          <p class="filter-hint" id="filterHint">고정하는 번호를 먼저 고르세요. 고른 번호는 10,000 조합 모두에 반드시 들어갑니다.</p>
-          <div class="numpad" id="numpad" role="group" aria-label="1부터 45까지 번호판"></div>
-          <div class="filter-sum" id="filterSum"></div>
-          <div class="filter-actions">
-            <button class="btn btn-sm" id="resetExcl" type="button">🚫 제외수 AI 추천으로 초기화</button>
-            <button class="btn btn-sm" id="resetFixed" type="button">🔒 고정수 비우기</button>
-            <button class="btn btn-sm" id="resetAll" type="button">전체 초기화</button>
-          </div>
-          <p class="filter-count" id="filterCount">고정 0/4 · 제외 0 · 후보 45개</p>
-        </div>
 
-        <button class="btn btn-primary" id="runSim" type="button" style="margin-top:11px">⚡ 10,000 조합 시뮬레이션 시작</button>
-        <div class="progress" id="progWrap" hidden>
-          <div class="p-bar"><i id="progBar"></i></div>
-          <div class="p-meta"><span id="progTxt">조합 생성 중…</span><span id="progPct">0%</span></div>
+          <div class="fortune" id="fortuneCard" style="margin-top:10px">
+            <div class="fc-head">
+              <span class="fc-tag">🔮 오늘의 금전운 · 행운수</span>
+              <span class="fc-date" id="fDate">—</span>
+            </div>
+            <div class="fc-main">
+              <div class="fc-coin" id="fCoin" style="--p:0"><span><b id="fScore">—</b><small>점</small></span></div>
+              <div class="fc-body">
+                <div class="fc-stars" id="fStars">—</div>
+                <p class="fc-line" id="fLine">오늘의 흐름을 읽는 중…</p>
+              </div>
+            </div>
+            <div class="fc-lucky">
+              <span class="fc-k">행운수</span>
+              <span class="fc-balls" id="fNums"></span>
+              <button class="fc-fix" id="fFix" type="button">✨ 고정수로 넣기</button>
+            </div>
+            <div class="fc-meta" id="fMeta"></div>
+            <div class="fc-foot">
+              <span class="fc-zodiac" id="fZodiac">—</span>
+              <button class="fc-birth-btn" id="fBirthBtn" type="button">생일 변경</button>
+            </div>
+            <div class="fc-birth" id="fBirthBox" hidden>
+              <div class="fc-row">
+                <input type="date" id="fBirthInput" min="1900-01-01" max="2100-12-31" aria-label="생년월일" />
+                <button class="btn btn-sm" id="fBirthSave" type="button">적용</button>
+                <button class="btn btn-sm" id="fBirthReset" type="button">기본값</button>
+              </div>
+              <div class="fc-row">
+                <div class="seg-g" id="fGender" role="group" aria-label="성별">
+                  <button type="button" data-g="m" aria-pressed="true">👨 남성</button>
+                  <button type="button" data-g="f" aria-pressed="false">👩 여성</button>
+                </div>
+                <select class="bd-time" id="fTime" aria-label="태어난 시 (모름 가능)"></select>
+              </div>
+            </div>
+          </div>
         </div>
       </div>
-
-      <div class="brief" id="brief"></div>
-
-      <div class="results" id="simResults"></div>
-      <p class="foot-note" id="simFoot">시뮬레이션은 실행할 때마다 새로 생성되며, 결과는 확률적 참고 자료입니다.</p>
     </section>
 
-    <!-- ============ TAB 2 : 번호 검사기 ============ -->
-    <section class="panel" data-panel="check" hidden>
+    <!-- ============ TAB 3 : 🔬 분석·검사 (번호 검사기 + 건강도) ============ -->
+    <section class="panel" data-panel="analyze" hidden>
       <div class="sec-h">
-        <h2>🧪 번호 검사기</h2>
-        <span class="hint" id="pickHint">6 PICK</span>
+        <h2>🔬 분석 · 검사</h2>
+        <span class="hint" id="anaHint">6 PICK</span>
       </div>
 
-      <div class="card picker-card">
-        <p class="lede" style="margin-bottom:0">1~45번 볼을 6개 골라 보세요. 선택하는 즉시 품질·위험·독식 점수와 등급, 리스크 프로파일이 계산됩니다.</p>
-        <div class="picker" id="picker" role="group" aria-label="1부터 45까지 번호 선택"></div>
-        <div class="picker-bar">
-          <span class="count">선택 <b id="pickCount">0</b><span class="dot"></span>6</span>
-          <div class="picker-actions">
-            <button class="btn btn-sm" id="btnRand" type="button">🎲 랜덤</button>
-            <button class="btn btn-sm" id="btnClear" type="button">지우기</button>
+      <div class="ana-seg" id="anaSeg" role="tablist" aria-label="분석 종류">
+        <button class="on" data-ana="check" type="button" role="tab" aria-selected="true">🧪 번호 검사기</button>
+        <button data-ana="health" type="button" role="tab" aria-selected="false">❤️ 건강도·패턴</button>
+      </div>
+
+      <div id="ana-check">
+        <div class="card picker-card">
+          <p class="lede" style="margin-bottom:0">1~45번 볼을 6개 골라 보세요. 선택하는 즉시 품질·위험·독식 점수와 등급, 리스크 프로파일이 계산됩니다.</p>
+          <div class="picker" id="picker" role="group" aria-label="1부터 45까지 번호 선택"></div>
+          <div class="picker-bar">
+            <span class="count">선택 <b id="pickCount">0</b><span class="dot"></span>6</span>
+            <div class="picker-actions">
+              <button class="btn btn-sm" id="btnRand" type="button">🎲 랜덤</button>
+              <button class="btn btn-sm" id="btnClear" type="button">지우기</button>
+            </div>
           </div>
+          <div class="eval" id="pickEval"></div>
+          <div id="pickExtra"></div>
         </div>
-        <div class="eval" id="pickEval"></div>
-        <div id="pickExtra"></div>
+      </div>
+
+      <div id="ana-health" hidden>
+        <div class="seg" role="tablist" aria-label="건강도 보기 선택">
+          <button class="seg-btn on" data-hview="health" type="button" role="tab" aria-selected="true">건강도 랭킹</button>
+          <button class="seg-btn" data-hview="heat" type="button" role="tab" aria-selected="false">출현 히트맵</button>
+          <button class="seg-btn" data-hview="draws" type="button" role="tab" aria-selected="false">최근 당첨 10회</button>
+        </div>
+
+        <div id="hview-health">
+          <p class="lede">출현 빈도·미출현 기간·번호쌍 강도·트리플 강도를 합산한 건강도 점수입니다. 45번 전체를 높은 순으로 정렬했습니다.</p>
+          <div class="hlist" id="healthList"></div>
+        </div>
+
+        <div id="hview-heat" hidden>
+          <div class="seg" id="heatSeg" style="margin-bottom:10px">
+            <button class="seg-btn" data-win="10" type="button">최근 10회</button>
+            <button class="seg-btn on" data-win="30" type="button">최근 30회</button>
+            <button class="seg-btn" data-win="100" type="button">최근 100회</button>
+          </div>
+          <p class="lede" id="heatLede">최근 30회차에서 각 번호가 나온 횟수입니다. 색이 진할수록 자주 나온 번호입니다.</p>
+          <div class="heatgrid" id="heatGrid"></div>
+          <div class="legend"><span>0회</span><i style="--a:.15"></i><i style="--a:.35"></i><i style="--a:.6"></i><i style="--a:.9"></i><span>다출</span></div>
+        </div>
+
+        <div id="hview-draws" hidden>
+          <p class="lede">최근 10회차 당첨번호와 보너스 번호입니다. 가장 위가 최신 회차입니다.</p>
+          <div id="drawList"></div>
+        </div>
       </div>
     </section>
 
-    <!-- ============ TAB 3 : 건강도 & 패턴 ============ -->
-    <section class="panel" data-panel="health" hidden>
+    <!-- ============ TAB 2 : 🎊 추첨결과 ============ -->
+    <section class="panel" data-panel="prize" hidden>
       <div class="sec-h">
-        <h2>❤️ 건강도 &amp; 패턴</h2>
-        <span class="hint">45 NUMBERS</span>
+        <h2>🎊 추첨결과</h2>
+        <span class="hint" id="pzHint">1·2등 판매점</span>
       </div>
 
-      <div class="seg" role="tablist" aria-label="건강도 보기 선택">
-        <button class="seg-btn on" data-hview="health" type="button" role="tab" aria-selected="true">건강도 랭킹</button>
-        <button class="seg-btn" data-hview="heat" type="button" role="tab" aria-selected="false">출현 히트맵</button>
-        <button class="seg-btn" data-hview="draws" type="button" role="tab" aria-selected="false">최근 당첨 10회</button>
-      </div>
-
-      <div id="hview-health">
-        <p class="lede">출현 빈도·미출현 기간·번호쌍 강도·트리플 강도를 합산한 건강도 점수입니다. 45번 전체를 높은 순으로 정렬했습니다.</p>
-        <div class="hlist" id="healthList"></div>
-      </div>
-
-      <div id="hview-heat" hidden>
-        <div class="seg" id="heatSeg" style="margin-bottom:10px">
-          <button class="seg-btn" data-win="10" type="button">최근 10회</button>
-          <button class="seg-btn on" data-win="30" type="button">최근 30회</button>
-          <button class="seg-btn" data-win="100" type="button">최근 100회</button>
+      <div class="pz-round-row">
+        <button class="round-step" id="pzPrev" type="button" aria-label="한 회차 전(과거)으로">◀</button>
+        <div class="select-wrap">
+          <select id="pzRoundSel" aria-label="추첨결과 회차"></select>
         </div>
-        <p class="lede" id="heatLede">최근 30회차에서 각 번호가 나온 횟수입니다. 색이 진할수록 자주 나온 번호입니다.</p>
-        <div class="heatgrid" id="heatGrid"></div>
-        <div class="legend"><span>0회</span><i style="--a:.15"></i><i style="--a:.35"></i><i style="--a:.6"></i><i style="--a:.9"></i><span>다출</span></div>
+        <button class="round-step" id="pzNext" type="button" aria-label="한 회차 뒤(최신 쪽)으로">▶</button>
+        <button class="btn btn-sm" id="pzLatest" type="button">최신</button>
       </div>
 
-      <div id="hview-draws" hidden>
-        <p class="lede">최근 10회차 당첨번호와 보너스 번호입니다. 가장 위가 최신 회차입니다.</p>
-        <div id="drawList"></div>
+      <div class="pz-win" id="pzWin">
+        <div class="pz-load">당첨번호를 불러오는 중…</div>
+      </div>
+
+      <div class="pz-card" id="pzCard">
+        <div class="pz-head">
+          <span class="pz-tag">🎯 당첨내역 상세</span>
+          <span class="pz-hd" id="pzRoundSub">—</span>
+        </div>
+        <div id="pzBody"><div class="pz-load">당첨내역을 불러오는 중…</div></div>
+        <div class="pz-foot">
+          <a class="pz-off" href="https://www.dhlottery.co.kr/lt645/result" target="_blank" rel="noopener">🔗 동행복권 추첨결과</a>
+          <a class="pz-off ghost" href="https://www.dhlottery.co.kr/wnprchsplcsrch/home" target="_blank" rel="noopener">🏪 당첨판매점 조회</a>
+        </div>
+        <p class="pz-note">동행복권이 발표한 회차별 실제 당첨내역입니다. 1등 금액은 세전 기준이고, 실수령액은 세금(3억 이하 22% · 3억 초과분 33%)을 뺀 추정치예요. 판매점 주소는 동행복권 공개 자료를 그대로 옮겼어요. 공식 사이트는 최신 회차로 열리니, 지난 회차는 사이트에서 회차를 골라 확인해 주세요.</p>
       </div>
     </section>
 
@@ -1299,22 +1463,8 @@
       <div id="mineScore"></div>
       <div id="mineBase"></div>
 
-      <div class="pz-card" id="pzMineCard">
-        <div class="pz-head">
-          <span class="pz-tag">🎯 당첨내역 상세</span>
-          <span class="pz-hd" id="pzMineSub">—</span>
-          <button class="pz-toggle" id="pzMineToggle" type="button" aria-expanded="true" aria-controls="pzMineBody">접기 ▴</button>
-        </div>
-        <div id="pzMineBody">
-          <div id="pzMineInner"><div class="pz-load">당첨내역을 불러오는 중…</div></div>
-          <div class="pz-foot">
-            <a class="pz-off" href="https://www.dhlottery.co.kr/lt645/result" target="_blank" rel="noopener">🔗 동행복권 추첨결과</a>
-            <a class="pz-off ghost" href="https://www.dhlottery.co.kr/wnprchsplcsrch/home" target="_blank" rel="noopener">🏪 당첨판매점 조회</a>
-          </div>
-          <p class="pz-note">동행복권이 발표한 회차별 실제 당첨내역입니다. 1등 금액은 세전 기준이고, 실수령액은 세금(3억 이하 22% · 3억 초과분 33%)을 뺀 추정치예요. 판매점 주소는 동행복권 공개 자료를 그대로 옮겼어요. 공식 사이트는 최신 회차로 열리니, 지난 회차는 사이트에서 회차를 골라 확인해 주세요.</p>
-        </div>
-      </div>
       <div class="tool-row" id="mineTools">
+        <button class="btn btn-sm" id="minePrize" type="button">🎊 이 회차 추첨결과</button>
         <button class="btn btn-sm" id="mineOmr" type="button">📝 OMR 용지로 보기</button>
         <button class="btn btn-sm" id="mineBt" type="button">🎬 전체 역대 백테스트</button>
         <button class="btn btn-sm" id="mineBudget" type="button">💸 예산 보드에 기록</button>
@@ -1419,12 +1569,36 @@
     <div class="web-note" id="webNote" hidden></div>
     <div class="budget-done" id="budgetSaved"></div>
   </section>
+
+  <section class="sheet" id="birthSheet" hidden aria-label="생년월일 · 성별 · 태어난 시 입력">
+    <div class="sheet-head">
+      <h3 id="birthSheetTitle">👤 다른 사람으로 보기</h3>
+      <button class="sheet-close" type="button" data-close="1" aria-label="닫기">✕</button>
+    </div>
+    <p class="bs-note" id="birthSheetLede">생년월일·성별·태어난 시를 넣으면 그 사람 기준으로 사주·행운번호를 다시 뽑아요. 입력한 값은 이 기기에만 저장돼요.</p>
+    <div class="bs-row">
+      <input type="date" id="birthDate" min="1900-01-01" max="2100-12-31" aria-label="생년월일" />
+    </div>
+    <div class="bs-row">
+      <div class="seg-g" id="birthGender" role="group" aria-label="성별">
+        <button type="button" data-g="m" aria-pressed="true">👨 남성</button>
+        <button type="button" data-g="f" aria-pressed="false">👩 여성</button>
+      </div>
+      <select class="bd-time" id="birthTime" aria-label="태어난 시 (모름 가능)"></select>
+    </div>
+    <div class="tool-row">
+      <button class="btn btn-primary" id="birthDraw" type="button">이 사람 기준으로 보기</button>
+    </div>
+    <div class="bs-me">
+      <button class="btn btn-sm" id="bsMine" type="button">↩ 내 정보(1992-05-18)로 복귀</button>
+    </div>
+  </section>
 </div>
 
 <nav class="tabbar" role="tablist" aria-label="화면 선택">
-  <button class="tab is-active" data-tab="rec" type="button" role="tab" aria-selected="true"><span class="ico">🏆</span><span class="txt">추천 센터</span></button>
-  <button class="tab" data-tab="check" type="button" role="tab" aria-selected="false"><span class="ico">🧪</span><span class="txt">번호 검사기</span></button>
-  <button class="tab" data-tab="health" type="button" role="tab" aria-selected="false"><span class="ico">❤️</span><span class="txt">건강도</span></button>
+  <button class="tab is-active" data-tab="rec" type="button" role="tab" aria-selected="true"><span class="ico">🎲</span><span class="txt">추천</span></button>
+  <button class="tab" data-tab="prize" type="button" role="tab" aria-selected="false"><span class="ico">🎊</span><span class="txt">추첨결과</span></button>
+  <button class="tab" data-tab="analyze" type="button" role="tab" aria-selected="false"><span class="ico">🔬</span><span class="txt">분석·검사</span></button>
   <button class="tab" data-tab="mine" type="button" role="tab" aria-selected="false"><span class="ico">🎟️</span><span class="txt">내 조합</span></button>
   <button class="tab" data-tab="spt" type="button" role="tab" aria-selected="false"><span class="ico">🎫</span><span class="txt">스피또</span></button>
 </nav>
@@ -1751,35 +1925,63 @@
   }
 
   /* ---------- tab switching ---------- */
+  function selectAna(view){
+    view = (view === "health") ? "health" : "check";
+    var seg = $("#anaSeg");
+    if (seg){
+      $$("button[data-ana]", seg).forEach(function(b){
+        var on = b.getAttribute("data-ana") === view;
+        b.classList.toggle("on", on);
+        b.setAttribute("aria-selected", on ? "true" : "false");
+      });
+    }
+    var c = $("#ana-check"), h = $("#ana-health");
+    if (c) c.hidden = view !== "check";
+    if (h) h.hidden = view !== "health";
+    var hint = $("#anaHint");
+    if (hint) hint.textContent = view === "health" ? "45 NUMBERS" : "6 PICK";
+  }
+
   function selectTab(id){
     if (id === "birth"){
-      /* 딥링크 ?tab=birth — 추천 센터 안의 생일 카드로 연결 */
+      /* 딥링크 ?tab=birth — 추천 탭의 생일 카드로 연결 */
       id = "rec";
       setTimeout(function(){ scrollBirthIntoView(); }, 60);
     }
+    var anaView = null;
+    if (id === "check" || id === "health"){ anaView = id; id = "analyze"; }
     $$(".tab").forEach(function(t){
       var on = t.getAttribute("data-tab") === id;
       t.classList.toggle("is-active", on);
       t.setAttribute("aria-selected", on ? "true" : "false");
     });
     $$(".panel").forEach(function(p){ p.hidden = p.getAttribute("data-panel") !== id; });
+    if (id === "analyze"){
+      var cur = ($("#ana-health") && !$("#ana-health").hidden) ? "health" : "check";
+      selectAna(anaView || cur);
+    }
+    if (id === "prize"){
+      buildPzRoundSelect();
+      renderPrizePanel();
+      if (!PZ.data) ensurePrizes().catch(function(){});
+    }
     try { window.scrollTo(0, 0); } catch(e){}
   }
 
-  /* ---------- hero ---------- */
+  /* ---------- 최신 회차 배너 ---------- */
   function renderHero(){
-    var d = DATA.latestDraw;
-    $("#tRound").textContent = d.round || "—";
-    $("#tDate").textContent = fmtDate(d.date);
-    $("#tTotal").textContent = (DATA.totalDraws || 0).toLocaleString("ko-KR");
-    $("#tOdd").textContent = (DATA.oddCount || 0).toLocaleString("ko-KR");
-    $("#tEven").textContent = (DATA.evenCount || 0).toLocaleString("ko-KR");
+    var d = DATA.latestDraw || {};
+    var r = $("#tRound"); if (r) r.textContent = d.round || "—";
+    var dt = $("#tDate"); if (dt) dt.textContent = fmtDate(d.date);
     var gen = DATA.generatedAt || "";
     var syncEl = $("#syncTxt");
     if (syncEl && gen.length >= 10) syncEl.textContent = gen.slice(5, 10).replace("-", ".") + " 기준";
-    var html = ballsHTML(d.numbers || [], 34, "");
-    if (d.bonus) html += '<span class="plus">+</span>' + ball(d.bonus, 34, "bonus");
-    $("#tBalls").innerHTML = html;
+    var balls = $("#tBalls");
+    if (balls){
+      var html = ballsHTML(d.numbers || [], 26, "");
+      if (d.bonus) html += '<span class="plus">+</span>' + ball(d.bonus, 26, "bonus");
+      balls.innerHTML = html || '<span class="ball">—</span>';
+    }
   }
 
   /* ---------- bookkeeping of recent 30 excluded ---------- */
@@ -1802,11 +2004,11 @@
     if (label) $("#progTxt").textContent = label;
   }
 
-  function startSim(){
+  function startSim(auto){
     var btn = $("#runSim");
     if (btn.disabled) return;
     btn.disabled = true;
-    btn.textContent = "🔄 시뮬레이션 가동 중…";
+    btn.textContent = "🔄 5게임 뽑는 중…";
     $("#progWrap").hidden = false;
     $("#simResults").innerHTML = "";
     var t0 = (window.performance && performance.now) ? performance.now() : Date.now();
@@ -1826,7 +2028,7 @@
         clearInterval(ticker);
         $("#progWrap").hidden = true;
         btn.disabled = false;
-        btn.textContent = "⚡ 10,000 조합 시뮬레이션 시작";
+        btn.textContent = "🎲 AI 5게임 뽑기";
         toast("시뮬레이션 중 문제가 생겼어요");
         return;
       }
@@ -1835,7 +2037,7 @@
       setTimeout(function(){
         $("#progWrap").hidden = true;
         btn.disabled = false;
-        btn.textContent = "⚡ 다시 시뮬레이션";
+        btn.textContent = "🎲 다른 5게임 뽑기";
         lastTop = result.top5;
         renderSimResults(result);
       }, 260);
@@ -1872,26 +2074,29 @@
       : '';
     host.innerHTML = '<div class="sim-applied">' + modeBadge + fx + exr + '</div>' + top.map(function(item, idx){
       var g = convertScoreToSGrade(item.quality);
-      var stars = new Array(Math.max(1, Math.round(item.monopoly / 20)) + 1).join("★");
       var reasons = reasonItems(item.risk, item.reasons);
+      var sum = 0, odd = 0, k;
+      for (k = 0; k < item.numbers.length; k++){
+        sum += item.numbers[k];
+        if (item.numbers[k] % 2 === 1) odd++;
+      }
       return '' +
         '<article class="combo' + (idx === 0 ? " first" : "") + '" data-nums="' + item.numbers.join(",") + '">' +
           '<div class="cc-head">' +
             '<span class="cc-rank">' + (idx+1) + '</span>' +
-            '<div class="ballrow">' + ballsHTML(item.numbers, 30, "") + '</div>' +
+            '<div class="ballrow">' + ballsHTML(item.numbers, 27, "") + '</div>' +
             '<span class="grade g-' + (g === "S+" ? "SP" : g) + '">' + g + '</span>' +
+            '<button class="btn btn-sm js-save cc-save" type="button">저장</button>' +
           '</div>' +
-          '<div class="metrics">' +
-            metric("품질", item.quality, "quality") +
-            metric("위험", item.risk, "risk") +
-            metric("독식", item.monopoly, "mono") +
+          '<div class="cc-line">' +
+            '<span>품질 <b>' + item.quality + '</b></span>' +
+            '<span>위험 <b>' + item.risk + '</b></span>' +
+            '<span>독식 <b>' + item.monopoly + '</b></span>' +
+            '<span>합계 <b>' + sum + '</b></span>' +
+            '<span>홀:짝 <b>' + odd + ':' + (item.numbers.length - odd) + '</b></span>' +
+            '<span>간격 <b>' + maxGap(item.numbers) + '</b></span>' +
           '</div>' +
-          comboMeta(item.numbers) +
-          '<ul class="reasons">' + reasons + '</ul>' +
-          '<div class="cc-foot">' +
-            '<span class="stars">' + stars + '</span>' +
-            '<button class="btn btn-sm js-save" type="button">저장하기</button>' +
-          '</div>' +
+          '<details class="reasons-d"><summary>이 번호를 고른 이유</summary><ul class="reasons">' + reasons + '</ul></details>' +
         '</article>';
     }).join("");
 
@@ -2031,7 +2236,9 @@
       btn.setAttribute("aria-pressed", on ? "true" : "false");
     });
     $("#pickCount").textContent = picked.length;
-    $("#pickHint").textContent = picked.length + " / 6 PICK";
+    var hint = $("#anaHint");
+    var healthShown = $("#ana-health") && !$("#ana-health").hidden;
+    if (hint && !healthShown) hint.textContent = picked.length + " / 6 PICK";
     renderPickEval();
     if (picked.length === 6 && lastPickCount < 6) scrollEvalIntoView();
     lastPickCount = picked.length;
@@ -2155,14 +2362,23 @@
   /* prize_data.json (= api/prizes) 의 rounds[회차] 를 그린다.
      r=[등수,당첨게임수,1게임당,총당첨금] · at=[자동,수동,반자동] · s=[상호,구분,시도,주소,(게임수)] */
   var PZ = { data:null, pending:null, err:false };
-  var PZ_REG = { top:"all", mine:"all" };
-  var PZ_OPEN = { top:false, mine:true };
-  var PZ_SHOWN = { mine:null };
+  /* 추첨결과 탭 상태 — 회차·판매점 등수(1/2)·등수별 지역 필터 */
+  var PZ_STATE = { round:null, rank:"1", reg:{ "1":"all", "2":"all" } };
   var PZ_CRIT = { 1:"6개 일치", 2:"5개+보너스", 3:"5개 일치", 4:"4개 일치", 5:"3개 일치" };
 
   function prizeRound(round){
     if (!PZ.data || !PZ.data.rounds) return null;
     return PZ.data.rounds[String(round)] || null;
+  }
+
+  function pzSelectedRound(){ return PZ_STATE.round || latestRound(); }
+
+  function pzIsGuro(s){ return String((s && (s[3] || s[2])) || "").indexOf("구로구") >= 0; }
+
+  function pzShopsOf(rec, rank){
+    if (!rec) return [];
+    var list = (rank === "2") ? rec.s2 : rec.s;
+    return Array.isArray(list) ? list : [];
   }
 
   function wonKo(v){
@@ -2190,7 +2406,7 @@
 
   function pzKind(k){ return k === "자동" ? "auto" : (k === "수동" ? "man" : "semi"); }
 
-  function prizeInnerHTML(round, key){
+  function prizeInnerHTML(round){
     var rec = prizeRound(round);
     if (!rec){
       if (!PZ.data && !PZ.err) return '<div class="pz-load">당첨내역을 불러오는 중…</div>';
@@ -2203,20 +2419,25 @@
     var r1 = (rec.r && rec.r[0]) || [1, 0, 0, 0];
     var mix = rec.at || [0, 0, 0];
     var mixSum = (mix[0] + mix[1] + mix[2]) || 1;
-    var shops = rec.s || [];
+    var rank = PZ_STATE.rank === "2" ? "2" : "1";
+    var shops = pzShopsOf(rec, rank);
+    var shops1 = pzShopsOf(rec, "1"), shops2 = pzShopsOf(rec, "2");
     var pct = function(n){ return Math.round(n / mixSum * 100); };
 
-    var regions = {}, order = [];
+    var regions = {}, order = [], guroCount = 0;
     shops.forEach(function(s){
       var rg = s[2] || "기타";
       if (!regions[rg]){ regions[rg] = 0; order.push(rg); }
       regions[rg] += 1;
+      if (pzIsGuro(s)) guroCount += 1;
     });
     order.sort(function(a, b){ return (regions[b] - regions[a]) || String(a).localeCompare(String(b), "ko"); });
-    var reg = PZ_REG[key] || "all";
-    if (reg !== "all" && regions[reg] == null) reg = "all";
+    var reg = PZ_STATE.reg[rank] || "all";
+    if (reg !== "all" && reg !== "구로구" && regions[reg] == null) reg = "all";
 
     var shopGames = shops.reduce(function(a, s){ return a + (s[4] || 1); }, 0);
+    var games1 = shops1.reduce(function(a, s){ return a + (s[4] || 1); }, 0);
+    var games2 = shops2.reduce(function(a, s){ return a + (s[4] || 1); }, 0);
     var bar = "";
     if (mix[0]) bar += '<i class="auto" style="flex:' + mix[0] + '">' + mix[0] + '</i>';
     if (mix[1]) bar += '<i class="man" style="flex:' + mix[1] + '">' + mix[1] + '</i>';
@@ -2232,7 +2453,7 @@
       '<div class="cell">' +
         '<span class="pz-k">1등 배출</span>' +
         '<b class="pz-num">' + (r1[1] || 0).toLocaleString("ko-KR") + '<small>게임</small></b>' +
-        '<span class="pz-sub">' + shops.length + '곳 · 자동 ' + pct(mix[0]) + '%</span>' +
+        '<span class="pz-sub">' + shops1.length + '곳 · 자동 ' + pct(mix[0]) + '%</span>' +
       '</div>' +
     '</div>';
 
@@ -2259,24 +2480,35 @@
     var table = '<div class="pz-tbl">' +
       '<div class="pz-th"><span>등수 · 당첨기준</span><span>1게임당 · 게임 수 · 총액</span></div>' + rows + '</div>';
 
-    var chips = '<button class="pzc' + (reg === "all" ? " on" : "") + '" type="button" data-pz="' + key + '" data-reg="all">전체 ' + shops.length + '</button>' +
+    var chips = '<button class="pzc' + (reg === "all" ? " on" : "") + '" type="button" data-pzrank="' + rank + '" data-reg="all">전체 ' + shops.length + '</button>' +
+      (guroCount ? '<button class="pzc pz-chip-guro' + (reg === "구로구" ? " on" : "") + '" type="button" data-pzrank="' + rank + '" data-reg="구로구">🏠 구로구 ' + guroCount + '</button>' : '') +
       order.map(function(rg){
-        return '<button class="pzc' + (reg === rg ? " on" : "") + '" type="button" data-pz="' + key + '" data-reg="' + esc(rg) + '">' + esc(rg) + ' ' + regions[rg] + '</button>';
+        return '<button class="pzc' + (reg === rg ? " on" : "") + '" type="button" data-pzrank="' + rank + '" data-reg="' + esc(rg) + '">' + esc(rg) + ' ' + regions[rg] + '</button>';
       }).join("");
 
-    var list = reg === "all" ? shops : shops.filter(function(s){ return (s[2] || "기타") === reg; });
-    list = list.slice().sort(function(a, b){ return (b[4] || 1) - (a[4] || 1); });   /* 여러 게임 나온 곳 먼저 */
+    var list = reg === "all" ? shops
+      : (reg === "구로구" ? shops.filter(pzIsGuro)
+        : shops.filter(function(s){ return (s[2] || "기타") === reg; }));
+    list = list.slice().sort(function(a, b){
+      var ga = pzIsGuro(a) ? 1 : 0, gb = pzIsGuro(b) ? 1 : 0;
+      if (ga !== gb) return gb - ga;                 /* 구로구 먼저 */
+      return (b[4] || 1) - (a[4] || 1);              /* 여러 게임 나온 곳 먼저 */
+    });
     var listHTML = list.length ? list.map(function(s){
-      var n = s[4] || 1;
-      return '<div class="pz-shop">' +
+      var n = s[4] || 1, gu = pzIsGuro(s);
+      return '<div class="pz-shop' + (gu ? " guro" : "") + '">' +
         '<span class="pz-kn ' + pzKind(s[1]) + '">' + esc(s[1]) + '</span>' +
-        '<span class="nm">' + esc(s[0]) + (n > 1 ? '<span class="multi">' + n + '게임</span>' : '') + '</span>' +
+        '<span class="nm">' + esc(s[0]) + (gu ? '<span class="guro-tag">구로구</span>' : '') + (n > 1 ? '<span class="multi">' + n + '게임</span>' : '') + '</span>' +
         '<span class="ad">' + esc(s[3] || s[2]) + '</span>' +
       '</div>';
     }).join("") : '<div class="pz-miss" style="padding:10px 0 4px">이 지역 배출 판매점이 없어요.</div>';
 
     var shopsHTML = '<div class="pz-sh">' +
-      '<div class="pz-sh-h"><b>🏪 1등 배출 판매점</b><span>' + shops.length + '곳 · ' + shopGames + '게임</span></div>' +
+      '<div class="pz-rank-tabs" role="tablist" aria-label="판매점 등수">' +
+        '<button type="button" role="tab" data-pzrank="1" aria-selected="' + (rank === "1" ? "true" : "false") + '" class="' + (rank === "1" ? "on" : "") + '">🏪 1등 ' + shops1.length + '곳 · ' + games1 + '게임</button>' +
+        '<button type="button" role="tab" data-pzrank="2" aria-selected="' + (rank === "2" ? "true" : "false") + '" class="' + (rank === "2" ? "on" : "") + '">🏪 2등 ' + shops2.length + '곳 · ' + games2 + '게임</button>' +
+      '</div>' +
+      '<div class="pz-sh-h"><b>' + (rank === "2" ? "2등" : "1등") + ' 배출 판매점</b><span>' + shops.length + '곳 · ' + shopGames + '게임</span></div>' +
       '<div class="pz-chips">' + chips + '</div>' +
       '<div class="pz-list">' + listHTML + '</div>' +
     '</div>';
@@ -2284,61 +2516,86 @@
     return '<div class="pz-in"><div class="pz-main">' + hero + mixHTML + meta + table + '</div>' + shopsHTML + '</div>';
   }
 
-  function renderPrizeTop(){
-    var amt = $("#pzTopAmt"), g = $("#pzTopGames"), mixEl = $("#pzTopMix"), inner = $("#pzTopInner");
-    var d = DATA.latestDraw || {};
-    var rec = prizeRound(d.round);
-    if (!rec){
-      if (amt) amt.textContent = "—";
-      if (g) g.textContent = PZ.err ? "당첨내역을 불러오지 못했어요" : (PZ.data ? "이 회차 내역 없음" : "불러오는 중…");
-      if (mixEl) mixEl.innerHTML = "";
-    } else {
-      var r1 = rec.r[0], mix = rec.at || [0, 0, 0];
-      if (amt) amt.textContent = wonKo(r1[2]) + "원";
-      if (g) g.textContent = (r1[1] || 0).toLocaleString("ko-KR") + "게임";
-      if (mixEl) mixEl.innerHTML =
-        (mix[0] ? '<span class="tkp-b auto">자동 ' + mix[0] + '</span>' : '') +
-        (mix[1] ? '<span class="tkp-b man">수동 ' + mix[1] + '</span>' : '') +
-        (mix[2] ? '<span class="tkp-b semi">반자동 ' + mix[2] + '</span>' : '');
-    }
-    if (inner) inner.innerHTML = d.round ? prizeInnerHTML(d.round, "top") : "";
-  }
-
-  function renderPrizeMine(){
-    var inner = $("#pzMineInner"), sub = $("#pzMineSub");
-    var round = (mineRound != null) ? mineRound : latestRound();
+  /* 🎊 추첨결과 탭 — 당첨번호 카드 */
+  function pzWinHTML(){
+    var round = pzSelectedRound();
     var d = drawByRound(round) || {};
-    if (PZ_SHOWN.mine !== round){ PZ_SHOWN.mine = round; PZ_REG.mine = "all"; }
-    if (sub) sub.textContent = round + "회" + (d && d.date ? " · " + fmtDate(d.date) : "");
-    if (inner) inner.innerHTML = prizeInnerHTML(round, "mine");
+    var rec = prizeRound(round);
+    var r1 = rec && rec.r && rec.r[0];
+    var nums = (d && d.numbers) || [], bonus = d && d.bonus;
+    var amt = r1 ? wonKo(r1[2]) + "원" : (PZ.data ? "당첨내역 없음" : "불러오는 중…");
+    var meta = r1
+      ? ("1등 " + (r1[1] || 0).toLocaleString("ko-KR") + "게임 · 실수령 약 " + wonKo(netPrize(r1[2])) + "원")
+      : "동행복권 발표 기준";
+    return '<div class="pz-win-top"><span class="r">' + round + '회</span><span class="d">' +
+        (d && d.date ? fmtDate(d.date) : "—") + ' 추첨</span></div>' +
+      '<div class="pz-win-balls">' + ballsHTML(nums, 34) +
+        (bonus ? '<span class="plus">+</span>' + ball(bonus, 34, "bonus") : '') + '</div>' +
+      '<div class="pz-win-foot"><span class="amt">' + amt + '<small>1게임당</small></span>' +
+        '<span class="pz-hd">' + meta + '</span></div>';
   }
 
-  function setPrizeOpen(key, open){
-    PZ_OPEN[key] = !!open;
-    var body = $(key === "top" ? "#pzTopBody" : "#pzMineBody");
-    var btn = $(key === "top" ? "#pzTopToggle" : "#pzMineToggle");
-    if (body) body.hidden = !open;
-    if (btn){
-      btn.setAttribute("aria-expanded", open ? "true" : "false");
-      btn.textContent = key === "top" ? (open ? "상세 닫기 ▴" : "당첨내역 상세 ▾") : (open ? "접기 ▴" : "펼치기 ▾");
-    }
+  /* 로또 추천 탭 상단 배너의 1등 금액 */
+  function renderPrizeBanner(){
+    var el = $("#rbAmt");
+    if (!el) return;
+    var rec = prizeRound(latestRound());
+    var r1 = rec && rec.r && rec.r[0];
+    el.textContent = r1 ? "1등 " + wonKo(r1[2]) + "원" : "1등 —";
+  }
+
+  function renderPrizePanel(){
+    var round = pzSelectedRound();
+    var sel = $("#pzRoundSel");
+    if (sel && String(sel.value) !== String(round)) sel.value = String(round);
+    var win = $("#pzWin");
+    if (win) win.innerHTML = pzWinHTML();
+    var d = drawByRound(round) || {};
+    var sub = $("#pzRoundSub");
+    if (sub) sub.textContent = round + "회" + (d.date ? " · " + fmtDate(d.date) : "");
+    var body = $("#pzBody");
+    if (body) body.innerHTML = prizeInnerHTML(round);
+    var hint = $("#pzHint");
+    if (hint && PZ.data && PZ.data.rounds) hint.textContent = "최근 " + Object.keys(PZ.data.rounds).length + "회";
+  }
+
+  function buildPzRoundSelect(){
+    var sel = $("#pzRoundSel");
+    if (!sel) return;
+    var list = roundList();
+    if (!list.length){ sel.innerHTML = ""; return; }
+    var cur = pzSelectedRound();
+    var html = list.map(function(d){
+      var label = d.round + "회" + (d.date ? " · " + fmtDate(d.date) : "");
+      return '<option value="' + d.round + '"' + (d.round === cur ? " selected" : "") + '>' + label + '</option>';
+    }).join("");
+    if (sel.innerHTML !== html) sel.innerHTML = html;
+  }
+
+  function pzStep(delta){
+    var list = roundList();
+    if (!list.length) return;
+    var first = list[0].round, last = list[list.length - 1].round;
+    var next = pzSelectedRound() + delta;
+    if (next > first) next = first;
+    if (next < last) next = last;
+    if (next === pzSelectedRound()) return;
+    PZ_STATE.round = next;
+    renderPrizePanel();
   }
 
   function openRoundPrize(round){
     if (!round) return;
-    mineRound = round;
-    PZ_REG.mine = "all";
-    buildRoundSelect();
-    renderMine();
-    selectTab("mine");
-    setPrizeOpen("mine", true);
+    PZ_STATE.round = round;
+    selectTab("prize");
+    renderPrizePanel();
     setTimeout(function(){
-      var card = $("#pzMineCard");
-      if (card && card.scrollIntoView) card.scrollIntoView({ block: "start", behavior: "smooth" });
+      var card = $("#pzWin");
+      if (card && card.scrollIntoView){ try { card.scrollIntoView({ block: "start", behavior: "smooth" }); } catch(e){} }
     }, 90);
   }
 
-  function renderPrizeAll(){ renderPrizeTop(); renderPrizeMine(); }
+  function renderPrizeAll(){ renderPrizeBanner(); renderPrizePanel(); }
 
   function ensurePrizes(){
     if (PZ.data) return Promise.resolve(PZ.data);
@@ -2609,7 +2866,8 @@
       $("#mineBase").innerHTML = "";
     }
 
-    renderPrizeMine();
+    /* 상세 당첨내역은 🎊 추첨결과 탭에서 — 여기서는 링크만 둔다 */
+    if (PZ.data) renderPrizePanel();
 
     var host = $("#mineList");
     if (!arr.length){
@@ -2795,29 +3053,33 @@
     });
   }
 
+  /* 1탭 순환: 일반 → 🔒 고정수 → 🚫 제외수 → 해제 */
   function tapNumpad(n){
-    if (FEDIT === "fixed"){
-      var i = FIXED.indexOf(n);
-      if (i >= 0) FIXED.splice(i, 1);
-      else {
-        if (FIXED.length >= 4){ toast("고정수는 최대 4개까지예요"); return; }
-        var k = EXCL.indexOf(n);
-        if (k >= 0) EXCL.splice(k, 1);
-        FIXED.push(n);
-        FIXED.sort(function(a,b){ return a - b; });
-        saveExcl();
-      }
-      saveFixed();
-    } else {
-      var j = EXCL.indexOf(n);
-      if (j >= 0) EXCL.splice(j, 1);
-      else {
+    var fi = FIXED.indexOf(n), ei = EXCL.indexOf(n);
+    if (fi < 0 && ei < 0){
+      if (FIXED.length >= 4){
+        /* 고정수가 차 있으면 같은 탭이 다음 단계인 제외수로 넘어간다 */
         if (EXCL.length >= 38){ toast("제외수가 너무 많아요 — 남는 번호가 6개 미만이 돼요"); return; }
-        var m = FIXED.indexOf(n);
-        if (m >= 0){ FIXED.splice(m, 1); saveFixed(); }
         EXCL.push(n);
         EXCL.sort(function(a,b){ return a - b; });
+        saveExcl();
+        toast("고정수가 4개라 🚫 제외수로 넣었어요");
+      } else {
+        FIXED.push(n);
+        FIXED.sort(function(a,b){ return a - b; });
+        saveFixed();
       }
+    } else if (fi >= 0){
+      FIXED.splice(fi, 1);
+      saveFixed();
+      if (EXCL.length >= 38){ toast("제외수가 너무 많아요 — 남는 번호가 6개 미만이 돼요"); }
+      else if (EXCL.indexOf(n) < 0){
+        EXCL.push(n);
+        EXCL.sort(function(a,b){ return a - b; });
+        saveExcl();
+      }
+    } else {
+      EXCL.splice(ei, 1);
       saveExcl();
     }
     syncFilter();
@@ -2825,8 +3087,69 @@
   }
 
   function setFedit(mode){
+    /* 모드 전환 없이 1탭 순환을 쓴다 — 예전 호출과의 호환용 */
     FEDIT = (mode === "excl") ? "excl" : "fixed";
     syncFilter();
+  }
+
+  /* 이전 탭에서 쓰던 필터 요약·힌트도 slim 버튼에 맞춰 갱신한다 */
+  function bandState(z){
+    for (var n = (z - 1) * 10 + 1; n <= Math.min(z * 10, 45); n++){
+      if (EXCL.indexOf(n) < 0) return false;
+    }
+    return true;
+  }
+
+  /* 🔥 핫수 / ❄️ 장기 미출현 / 🍀 행운수 → 고정수 채우기(최대 4) */
+  function applyPreset(kind){
+    var want = [], i;
+    if (kind === "hot"){
+      want = (DATA.pattern45 || []).slice().sort(function(a, b){ return (b.c10 - a.c10) || (a.n - b.n); }).slice(0, 5).map(function(x){ return x.n; });
+    } else if (kind === "cold"){
+      want = (DATA.health45 || []).slice().sort(function(a, b){ return (b.overdue - a.overdue) || (a.n - b.n); }).slice(0, 5).map(function(x){ return x.n; });
+    } else if (kind === "lucky"){
+      want = (FORTUNE && FORTUNE.nums) ? FORTUNE.nums.slice() : [];
+    }
+    want = want.filter(function(n){ return n >= 1 && n <= 45 && FIXED.indexOf(n) < 0; });
+    if (!want.length){
+      toast(kind === "lucky" ? "넣을 행운수가 없어요 — 사주 카드를 먼저 열어 보세요" : "넣을 번호가 없어요"); return;
+    }
+    var room = 4 - FIXED.length;
+    if (room <= 0){ toggleFilter(true); toast("고정수가 이미 4개예요 — 하나를 빼고 다시 눌러 주세요"); return; }
+    var put = want.slice(0, room);
+    for (i = 0; i < put.length; i++){
+      var k = EXCL.indexOf(put[i]);
+      if (k >= 0) EXCL.splice(k, 1);
+      FIXED.push(put[i]);
+    }
+    FIXED.sort(function(a, b){ return a - b; });
+    saveFixed(); saveExcl();
+    toggleFilter(true);
+    syncFilter(); renderExcluded();
+    var label = kind === "hot" ? "🔥 핫수" : (kind === "cold" ? "❄️ 장기 미출현" : "🍀 행운수");
+    toast(label + " " + put.map(pad2).join("·") + " 고정 (고정 " + FIXED.length + "/4)" +
+      (want.length > put.length ? " · 나머지 " + (want.length - put.length) + "개는 고정 4개 제한" : ""));
+  }
+
+  /* 10·20·30·40번대 → 제외수 통째로 넣기/빼기 */
+  function toggleBand(z){
+    z = parseInt(z, 10);
+    if (!(z >= 1 && z <= 5)) return;
+    var band = [], n;
+    for (n = (z - 1) * 10 + 1; n <= Math.min(z * 10, 45); n++) band.push(n);
+    if (bandState(z)){
+      EXCL = EXCL.filter(function(x){ return band.indexOf(x) < 0; });
+      saveExcl(); syncFilter(); renderExcluded();
+      toast(z + "0번대 제외를 풀었어요");
+      return;
+    }
+    var add = band.filter(function(x){ return EXCL.indexOf(x) < 0; });
+    if (EXCL.length + add.length > 38){ toast("제외수가 너무 많아요 — 남는 번호가 6개 미만이 돼요"); return; }
+    FIXED = FIXED.filter(function(x){ return band.indexOf(x) < 0; });
+    for (var i = 0; i < add.length; i++) EXCL.push(add[i]);
+    EXCL.sort(function(a, b){ return a - b; });
+    saveFixed(); saveExcl(); syncFilter(); renderExcluded();
+    toast("🚫 " + z + "0번대 " + add.length + "개를 제외수로 넣었어요");
   }
 
   function syncFilter(){
@@ -2865,9 +3188,12 @@
     var tg = $("#toggleFilter");
     if (tg){
       var badge = (FIXED.length ? " 🔒" + FIXED.length : "") + (EXCL.length ? " 🚫" + EXCL.length : "");
-      tg.innerHTML = '<span class="ft-l">🔒 고정수 · 🚫 제외수 직접 지정' + badge + '</span><span class="caret">▼</span>';
+      tg.innerHTML = '<span class="ft-l">🔒 고정 · 🚫 제외' + badge + '</span><span class="caret">▼</span>';
       tg.classList.toggle("open", !$("#filterPanel").hidden);
     }
+    $$("#bandRow .preset").forEach(function(b){
+      b.classList.toggle("on", bandState(parseInt(b.getAttribute("data-band"), 10)));
+    });
     if (FORTUNE) updateFixBtn();
   }
 
@@ -3261,6 +3587,9 @@
      자정이 지나면 새로 바뀝니다. 서버·API 없이 수 KB의 순수 JS입니다. */
   var K_BIRTH = "lotto_birth";
   var BIRTH_DEFAULT = "1992-05-18";
+  var MY_BIRTH = BIRTH_DEFAULT;      /* 내 정보 — [내 정보로] 복귀 기준 */
+  var OWNER_NAME = "김재혁";
+  var K_MY_GENDER = "lotto_my_gender", K_MY_BTIME = "lotto_my_btime";
   var FORTUNE = null;
 
   var FC_ZODIAC = ["쥐", "소", "호랑이", "토끼", "용", "뱀", "말", "양", "원숭이", "닭", "개", "돼지"];
@@ -3435,13 +3764,28 @@
   function setBirth(v){
     if (!birthInfo(v)){ toast("생년월일을 YYYY-MM-DD 형식으로 넣어 주세요"); return false; }
     writeJSON(K_BIRTH, v);
+    /* 지금 값이 '내 정보'일 때만 내 성별·태어난 시로 기억한다 */
+    if (v === MY_BIRTH){
+      writeJSON(K_MY_GENDER, readGender());
+      var hbNow = readBTime();
+      writeJSON(K_MY_BTIME, hbNow === null ? "" : hbNow);
+    }
     var box = document.getElementById("fBirthBox");
     if (box) box.hidden = true;
+    var sheet = document.getElementById("birthSheet");
+    if (sheet) sheet.hidden = true;
+    var mask = document.getElementById("sheetMask");
+    if (mask){
+      mask.hidden = true;
+      try { document.body.style.overflow = ""; } catch(e){}
+    }
     renderFortune();
     renderBirthday();
     renderSaju();
     syncFilter();
-    toast(v === BIRTH_DEFAULT ? "기본 생일로 되돌렸어요" : "생일을 " + v.replace(/-/g, ".") + "로 바꿨어요");
+    toast(v === MY_BIRTH
+      ? OWNER_NAME + "님 정보(" + v.replace(/-/g, ".") + ")로 돌아왔어요"
+      : "다른 사람 기준(" + v.replace(/-/g, ".") + ")으로 바꿨어요");
     return true;
   }
 
@@ -3450,32 +3794,9 @@
     var fix = document.getElementById("fFix");
     if (fix) fix.addEventListener("click", applyLuckyNumbers);
     var btn = document.getElementById("fBirthBtn");
-    var box = document.getElementById("fBirthBox");
-    if (btn && box){
-      btn.addEventListener("click", function(){
-        box.hidden = !box.hidden;
-        btn.textContent = box.hidden ? "생일 변경" : "생일 닫기";
-        if (!box.hidden){
-          var input = document.getElementById("fBirthInput");
-          if (input){ input.value = FORTUNE ? FORTUNE.birth : BIRTH_DEFAULT; try { input.focus(); } catch(e){} }
-        }
-      });
-    }
-    var save = document.getElementById("fBirthSave");
-    if (save) save.addEventListener("click", function(){
-      var input = document.getElementById("fBirthInput");
-      var v = input ? input.value : "";
-      if (!v){ toast("날짜를 선택해 주세요"); return; }
-      btn.textContent = "생일 변경";
-      setBirth(v);
-    });
-    var reset = document.getElementById("fBirthReset");
-    if (reset) reset.addEventListener("click", function(){
-      if (btn) btn.textContent = "생일 변경";
-      setBirth(BIRTH_DEFAULT);
-    });
+    if (btn) btn.addEventListener("click", function(){ openBirthSheet(); });
 
-    /* 성별 · 태어난 시 — 생일 카드와 금전운 설정 양쪽에서 같은 값을 쓴다 */
+    /* 성별 · 태어난 시 — 생일 시트와 금전운 설정 양쪽에서 같은 값을 쓴다 */
     $$("#birthGender button, #fGender button").forEach(function(b){
       b.addEventListener("click", function(){ setGender(b.getAttribute("data-g")); });
     });
@@ -3483,6 +3804,17 @@
       sel.addEventListener("change", function(){ setBTime(sel.value); });
     });
     fillTimeSelects();
+
+    /* 예전 금전운 카드의 생일 적용·초기화 버튼도 시트와 같은 처리로 */
+    var save = document.getElementById("fBirthSave");
+    if (save) save.addEventListener("click", function(){
+      var input = document.getElementById("fBirthInput");
+      var v = input ? input.value : "";
+      if (!v){ toast("날짜를 선택해 주세요"); return; }
+      setBirth(v);
+    });
+    var reset = document.getElementById("fBirthReset");
+    if (reset) reset.addEventListener("click", function(){ setBirth(MY_BIRTH); });
   }
 
   /* ===================== 🎂 생일 행운번호 (3게임) ===================== */
@@ -3652,10 +3984,29 @@
     if (!card) return;
     var birth = birthCurrent();
     var bio = birthInfo(birth) || birthInfo(BIRTH_DEFAULT);
+    var gender = readGender(), hb = readBTime();
+    var mine = (birth === MY_BIRTH);
+
+    /* 생일은 기본으로 김재혁님 정보에 고정 — 요약 카드만 보이고 입력 폼은 시트에 있다 */
     var dateTxt = document.getElementById("birthDateTxt");
-    if (dateTxt) dateTxt.textContent = birth.replace(/-/g, ".") + " · " +
-      (readGender() === "f" ? "👩" : "👨") + " " + bio.zodiac + "띠";
+    if (dateTxt) dateTxt.textContent = birth.replace(/-/g, ".") + " · " + bio.zodiac + "띠";
+    var whoName = document.getElementById("whoName");
+    if (whoName) whoName.textContent = mine ? (OWNER_NAME + "님 기준") : "다른 사람 기준";
+    var whoMeta = document.getElementById("whoMeta");
+    if (whoMeta) whoMeta.textContent = birth + " · " + (gender === "f" ? "여성" : "남성") + " · " +
+      (hb === null ? "태어난 시 모름" : (SJ_SI_LABEL[hb] || ""));
+    var av = document.getElementById("whoAv");
+    if (av) av.textContent = gender === "f" ? "👩" : "👨";
+    var who = document.getElementById("birthWho");
+    if (who) who.classList.toggle("mine", mine);
+    var restore = document.getElementById("whoRestore");
+    if (restore) restore.hidden = mine || RECEIVE_BIRTH;
+    var edit = document.getElementById("birthEditBtn");
+    if (edit) edit.textContent = mine ? "👤 다른 사람으로 보기" : "✏️ 정보 수정";
+
     var input = document.getElementById("birthDate");
+    var sheetEl = document.getElementById("birthSheet");
+    var sheetOpen = !!(sheetEl && !sheetEl.hidden);
     var drawBtn = document.getElementById("birthDraw");
     var invite = document.getElementById("birthInvite");
     var invT = document.getElementById("birthInviteT");
@@ -3667,10 +4018,10 @@
       /* 받는 사람 — 생일을 넣기 전에는 저장도 전송도 하지 않는다 */
       if (invite) invite.hidden = false;
       if (invT) invT.textContent = "🎁 친구가 보낸 행운 보드";
-      if (invS) invS.textContent = "내 생일 입력하고 행운번호 받기 — 생일은 이 기기에만 남고 친구에게 가지 않아요.";
+      if (invS) invS.textContent = "생일을 넣고 [내 번호 뽑기]를 누르면 A·B·C 세 게임이 나와요.";
       if (dateTxt) dateTxt.textContent = "친구 링크로 열었어요";
-      if (drawBtn) drawBtn.hidden = false;
-      if (input) input.value = "";
+      if (drawBtn) drawBtn.textContent = "내 번호 뽑기";
+      if (input && !sheetOpen && document.activeElement !== input) input.value = "";
       BIRTH_GAMES = [];
       BIRTH_CACHE_KEY = "";
       if (host) host.innerHTML = '<p class="bd-hint">생일을 넣고 <b>내 번호 뽑기</b>를 누르면 A·B·C 세 게임이 나와요.</p>';
@@ -3681,13 +4032,44 @@
     if (invite) invite.hidden = !RECEIVE_BIRTH;
     if (invT) invT.textContent = "🎂 내 생일로 뽑은 행운번호";
     if (invS) invS.textContent = "다른 번호가 필요하면 [다른 번호 3게임]을 눌러 보세요.";
-    if (drawBtn) drawBtn.hidden = true;
-    if (input && input.value !== birth) input.value = birth;
-    var want = birth + "|" + readGender() + "|" + readBTime() + "|" + BIRTH_SLOT + "|" + kstToday().key;
+    if (drawBtn) drawBtn.textContent = "이 사람 기준으로 보기";
+    if (input && !sheetOpen && document.activeElement !== input) input.value = birth;
+    var want = birth + "|" + gender + "|" + hb + "|" + BIRTH_SLOT + "|" + kstToday().key;
     if (!BIRTH_GAMES.length || BIRTH_CACHE_KEY !== want) birthBuild(BIRTH_SLOT);
     if (host) host.innerHTML = BIRTH_GAMES.map(birthGameHTML).join("");
     if (acts) acts.hidden = false;
     markBirthAdded();
+  }
+
+  /* 👤 생년월일 입력 시트 */
+  function openBirthSheet(){
+    var receive = RECEIVE_BIRTH && !RECEIVE_DONE;
+    var input = document.getElementById("birthDate");
+    if (input) input.value = receive ? "" : birthCurrent();   /* 받는 사람 생일을 미리 채우지 않는다 */
+    syncSajuPrefs();
+    var t = document.getElementById("birthSheetTitle");
+    if (t) t.textContent = receive ? "🎂 내 생일 넣고 행운번호 받기" : "👤 다른 사람으로 보기";
+    var lede = document.getElementById("birthSheetLede");
+    if (lede) lede.textContent = receive
+      ? "생일을 넣고 [내 번호 뽑기]를 누르면 A·B·C 세 게임이 나와요. 입력한 값은 이 기기에만 저장되고 친구에게 가지 않아요."
+      : "생년월일·성별·태어난 시를 넣으면 그 사람 기준으로 사주·행운번호를 다시 뽑아요. 조회 뒤 [내 정보로]를 누르면 바로 돌아와요.";
+    var draw = document.getElementById("birthDraw");
+    if (draw) draw.textContent = receive ? "내 번호 뽑기" : "이 사람 기준으로 보기";
+    var me = document.getElementById("bsMine");
+    if (me) me.hidden = receive;
+    openSheet("birthSheet");
+  }
+
+  function backToMine(){
+    /* 다른 사람을 보며 바꾼 성별·태어난 시는 내 정보로 돌아올 때 내 값으로 되돌린다 */
+    var g = readJSON(K_MY_GENDER, "m");
+    writeJSON(K_GENDER, g === "f" ? "f" : "m");
+    var t = readJSON(K_MY_BTIME, "");
+    writeJSON(K_BTIME, t === null || t === undefined ? "" : String(t));
+    if (setBirth(MY_BIRTH)){
+      closeSheet();
+      toast(OWNER_NAME + "님 정보(" + MY_BIRTH.replace(/-/g, ".") + ")로 돌아왔어요");
+    }
   }
 
   function birthAdd(idx){
@@ -3809,19 +4191,8 @@
     if (input){
       input.addEventListener("change", function(){
         var v = String(input.value || "");
-        if (RECEIVE_BIRTH && !RECEIVE_DONE){
-          /* 받는 사람은 [내 번호 뽑기]로만 진행 — 입력만으로 저장하지 않는다 */
-          if (v && !birthInfo(v)) toast("생년월일을 YYYY-MM-DD 형식으로 넣어 주세요");
-          return;
-        }
-        if (!v){ input.value = birthCurrent(); toast("생년월일을 골라 주세요"); return; }
-        if (!birthInfo(v)){ input.value = birthCurrent(); toast("생년월일을 YYYY-MM-DD 형식으로 넣어 주세요"); return; }
-        setBirth(v);
-      });
-      input.addEventListener("input", function(){
-        if (RECEIVE_BIRTH && !RECEIVE_DONE) return;
-        var v = String(input.value || "");
-        if (v && birthInfo(v)) setBirth(v);   /* 날짜를 고르는 즉시 반영 */
+        /* 날짜를 고르는 것만으로는 바꾸지 않는다 — 시트의 [이 사람 기준으로 보기]에서 조회 */
+        if (v && !birthInfo(v)) toast("생년월일을 YYYY-MM-DD 형식으로 넣어 주세요");
       });
     }
     var draw = document.getElementById("birthDraw");
@@ -3829,8 +4200,12 @@
       var v = input ? String(input.value || "") : "";
       if (!v){ toast("생일을 먼저 넣어 주세요"); return; }
       if (!birthInfo(v)){ toast("생년월일을 YYYY-MM-DD 형식으로 넣어 주세요"); return; }
-      RECEIVE_DONE = true;
-      if (setBirth(v)){ renderBirthday(); toast("행운번호 3게임을 뽑았어요 — 내 조합에 담아 보세요"); }
+      if (RECEIVE_BIRTH && !RECEIVE_DONE){
+        RECEIVE_DONE = true;
+        if (setBirth(v)) toast("행운번호 3게임을 뽑았어요 — 내 조합에 담아 보세요");
+        return;
+      }
+      setBirth(v);
     });
     var host = document.getElementById("birthGames");
     if (host) host.addEventListener("click", function(ev){
@@ -3849,6 +4224,12 @@
       renderBirthday();
       toast(BIRTH_SLOT === 0 ? "A·B·C 게임으로 돌아왔어요" : "다른 번호 3게임을 뽑았어요");
     });
+    var editBtn = document.getElementById("birthEditBtn");
+    if (editBtn) editBtn.addEventListener("click", openBirthSheet);
+    var restoreBtn = document.getElementById("whoRestore");
+    if (restoreBtn) restoreBtn.addEventListener("click", backToMine);
+    var bsMine = document.getElementById("bsMine");
+    if (bsMine) bsMine.addEventListener("click", backToMine);
     renderBirthday();
   }
 
@@ -4341,7 +4722,7 @@
   /* ---------- init ---------- */
   function renderAll(){
     renderHero();
-    renderPrizeTop();
+    renderPrizeBanner();
     syncMode();
     syncFilter();
     renderExcluded();
@@ -4350,6 +4731,7 @@
     renderHeat();
     renderDraws();
     buildRoundSelect();
+    buildPzRoundSelect();
     renderMine();
     updateMineHint();
     renderSpeetto();
@@ -4380,36 +4762,85 @@
       t.addEventListener("click", function(){ selectTab(t.getAttribute("data-tab")); });
     });
 
-    /* 당첨내역 상세 — 접기/펼치기 · 지역 칩 · 회차 이동 (한 번만 위임 등록) */
-    var pzTopBtn = $("#pzTopToggle");
-    if (pzTopBtn){
-      pzTopBtn.addEventListener("click", function(){
-        setPrizeOpen("top", !PZ_OPEN.top);
-        if (PZ_OPEN.top && !PZ.data) ensurePrizes().catch(function(){});
-      });
-    }
-    var pzMineBtn = $("#pzMineToggle");
-    if (pzMineBtn){
-      pzMineBtn.addEventListener("click", function(){ setPrizeOpen("mine", !PZ_OPEN.mine); });
-    }
+    /* 상단 회차 배너 → 🎊 추첨결과 탭 */
+    var banner = $("#roundBanner");
+    if (banner) banner.addEventListener("click", function(){
+      PZ_STATE.round = latestRound();
+      selectTab("prize");
+    });
+
+    /* 추첨결과 — 회차 이동 · 등수별 판매점 필터 (다시 그려지므로 위임) */
+    var pzSel = $("#pzRoundSel");
+    if (pzSel) pzSel.addEventListener("change", function(){
+      var r = parseInt(pzSel.value, 10);
+      if (r){ PZ_STATE.round = r; renderPrizePanel(); }
+    });
+    var pzPrev = $("#pzPrev");
+    if (pzPrev) pzPrev.addEventListener("click", function(){ pzStep(-1); });
+    var pzNext = $("#pzNext");
+    if (pzNext) pzNext.addEventListener("click", function(){ pzStep(1); });
+    var pzLatest = $("#pzLatest");
+    if (pzLatest) pzLatest.addEventListener("click", function(){
+      PZ_STATE.round = latestRound(); renderPrizePanel(); toast("최신 회차로 왔어요");
+    });
+    var pzBody = $("#pzBody");
+    if (pzBody) pzBody.addEventListener("click", function(ev){
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var tab = t.closest("[data-pzrank]");
+      if (tab && !t.closest("[data-reg]")){
+        PZ_STATE.rank = tab.getAttribute("data-pzrank") === "2" ? "2" : "1";
+        renderPrizePanel();
+        return;
+      }
+      var chip = t.closest(".pzc[data-reg]");
+      if (chip){
+        var rk = chip.getAttribute("data-pzrank") === "2" ? "2" : PZ_STATE.rank;
+        PZ_STATE.rank = rk;
+        PZ_STATE.reg[rk] = chip.getAttribute("data-reg") || "all";
+        renderPrizePanel();
+      }
+    });
+
     document.addEventListener("click", function(ev){
       var t = ev.target;
       if (!t || !t.closest) return;
-      var chip = t.closest(".pzc[data-reg]");
-      if (chip){
-        var key = chip.getAttribute("data-pz") === "top" ? "top" : "mine";
-        PZ_REG[key] = chip.getAttribute("data-reg") || "all";
-        var inner = $(key === "top" ? "#pzTopInner" : "#pzMineInner");
-        var round = key === "top" ? latestRound() : ((mineRound != null) ? mineRound : latestRound());
-        if (inner) inner.innerHTML = prizeInnerHTML(round, key);
-        return;
-      }
       var jump = t.closest("[data-pzround]");
       if (jump) openRoundPrize(parseInt(jump.getAttribute("data-pzround"), 10));
     });
-    setPrizeOpen("mine", true);
-    setPrizeOpen("top", false);
     ensurePrizes().catch(function(){});
+
+    /* 분석·검사 내부 탭 */
+    var anaSeg = $("#anaSeg");
+    if (anaSeg) anaSeg.addEventListener("click", function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest("[data-ana]") : null;
+      if (!b) return;
+      selectAna(b.getAttribute("data-ana"));
+    });
+
+    /* 사주 원국·오늘의 금운 접기 */
+    var foldBtn = $("#sajuFoldBtn"), foldBody = $("#sajuFoldBody");
+    if (foldBtn && foldBody) foldBtn.addEventListener("click", function(){
+      var open = foldBody.hidden;
+      foldBody.hidden = !open;
+      foldBtn.classList.toggle("open", open);
+      foldBtn.setAttribute("aria-expanded", open ? "true" : "false");
+      if (open){ renderSaju(); if (!FORTUNE) renderFortune(); }
+    });
+
+    /* 고정수·제외수 프리셋 */
+    var presetRow = $("#presetRow");
+    if (presetRow) presetRow.addEventListener("click", function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest("[data-preset]") : null;
+      if (!b) return;
+      applyPreset(b.getAttribute("data-preset"));
+    });
+    var bandRow = $("#bandRow");
+    if (bandRow) bandRow.addEventListener("click", function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest("[data-band]") : null;
+      if (!b) return;
+      toggleBand(b.getAttribute("data-band"));
+    });
 
     $$("#sptFilter .spt-chip").forEach(function(b){
       b.addEventListener("click", function(){
@@ -4523,6 +4954,9 @@
     $("#omrBudget").addEventListener("click", function(){ openBudget(omrGames); });
 
     /* 내 조합 도구 */
+    $("#minePrize").addEventListener("click", function(){
+      openRoundPrize(mineRound != null ? mineRound : latestRound());
+    });
     $("#mineOmr").addEventListener("click", function(){
       var saved = readSaved().slice(0,5).map(function(c){ return c.numbers; });
       if (!saved.length){ toast("저장한 조합이 없어요"); return; }
@@ -4597,8 +5031,15 @@
     if (RECEIVE_BIRTH){
       selectTab("rec");
       setTimeout(scrollBirthIntoView, 90);
+      if (!RECEIVE_DONE) setTimeout(openBirthSheet, 420);
     } else if (BIRTH_DEEP){
       selectTab("birth");
+    } else {
+      /* 첫 화면에서 바로 AI 5게임이 보이도록 한 번 자동으로 뽑아 둔다 */
+      setTimeout(function(){
+        var host = $("#simResults");
+        if (host && !host.children.length) startSim(true);
+      }, 380);
     }
   }
 
@@ -4632,6 +5073,16 @@
     birthShareBase: birthShareBase,
     renderBirthday: renderBirthday,
     selectTab: selectTab,
+    selectAna: selectAna,
+    openBirthSheet: openBirthSheet,
+    backToMine: backToMine,
+    applyPreset: applyPreset,
+    toggleBand: toggleBand,
+    tapNumpad: tapNumpad,
+    renderPrizePanel: renderPrizePanel,
+    openRoundPrize: openRoundPrize,
+    get myBirth(){ return MY_BIRTH; },
+    get prizeState(){ return { round: pzSelectedRound(), data: !!PZ.data, rank: PZ_STATE.rank, reg: { "1": PZ_STATE.reg["1"], "2": PZ_STATE.reg["2"] } }; },
     get birthGames(){ return BIRTH_GAMES; },
     get birthState(){ return { receive: RECEIVE_BIRTH, done: RECEIVE_DONE, slot: BIRTH_SLOT, key: BIRTH_CACHE_KEY }; },
     /* 만세력 검증용 */
