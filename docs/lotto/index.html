@@ -6,6 +6,20 @@
 <meta name="color-scheme" content="light dark" />
 <meta name="description" content="동행복권 최신 회차 로또 6/45 번호 인텔리전스와 스피또500·1000·2000 발행현황(입고율·등수별 잔여·1등 배출 판매점)" />
 <title>로또 &amp; 스피또 AI 보드</title>
+<!-- 카카오톡·문자 미리보기(OG). 생일 값은 여기에도, 공유 링크에도 넣지 않습니다. -->
+<meta property="og:type" content="website" />
+<meta property="og:site_name" content="로또 &amp; 스피또 AI 보드" />
+<meta property="og:title" content="🎂 생일 넣으면 행운번호 3게임 — 로또 AI 보드" />
+<meta property="og:description" content="생일만 넣으면 A·B·C 행운번호 3게임을 뽑아 주는 로또 보드예요. 친구가 보낸 링크로 바로 시작해 보세요." />
+<meta property="og:url" content="https://anj842624-prog.github.io/LOTTO/lotto/" />
+<meta property="og:image" content="https://anj842624-prog.github.io/LOTTO/lotto/og-card.png" />
+<meta property="og:image:width" content="1200" />
+<meta property="og:image:height" content="630" />
+<meta name="twitter:card" content="summary_large_image" />
+<meta name="twitter:title" content="🎂 생일 넣으면 행운번호 3게임 — 로또 AI 보드" />
+<meta name="twitter:description" content="생일만 넣으면 A·B·C 행운번호 3게임을 뽑아 주는 로또 보드예요." />
+<meta name="twitter:image" content="https://anj842624-prog.github.io/LOTTO/lotto/og-card.png" />
+<!-- og:image 는 docs/lotto/og-card.png(1200×630) 파일입니다. 파일이 없으면 그림 없이 제목·설명만 보입니다. -->
 <style>
   *{box-sizing:border-box}
   [hidden]{display:none!important}
@@ -581,6 +595,54 @@
   .web-note[hidden]{display:none!important}
   .budget-done{margin-top:9px;font-size:11px;color:var(--ok);font-weight:700}
 
+  /* ---------- 🎂 생일 행운번호 ---------- */
+  .birth-card{
+    position:relative;overflow:hidden;margin:0 0 10px;padding:13px 14px 12px;border-radius:16px;
+    background:linear-gradient(165deg,var(--brand-soft),var(--surface) 58%);
+    border:1px solid var(--brand-line);box-shadow:var(--shadow);
+  }
+  .birth-card::after{
+    content:"";position:absolute;right:-34px;top:-40px;width:110px;height:110px;border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle,rgba(234,179,8,.26),rgba(234,179,8,0) 68%);
+  }
+  .bd-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px}
+  .bd-tag{font-size:12.5px;font-weight:800;letter-spacing:-.03em;color:var(--brand-ink)}
+  .bd-date{font-family:var(--mono);font-size:10px;color:var(--muted);text-align:right;min-width:0}
+  .bd-invite{margin-top:9px;padding:9px 11px;border-radius:11px;border:1px dashed var(--brand-line);background:var(--surface)}
+  .bd-invite .t{font-size:12.5px;font-weight:800;letter-spacing:-.02em}
+  .bd-invite .s{margin-top:3px;font-size:11px;line-height:1.5;color:var(--ink2)}
+  .bd-set{display:flex;align-items:center;gap:7px;margin-top:10px}
+  .bd-set input{
+    flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink);
+    border-radius:10px;padding:9px 9px;font-family:var(--mono);font-size:12px;min-height:44px;
+  }
+  .bd-set .btn{flex:0 0 auto;min-height:44px}
+  .bd-games{display:grid;gap:7px;margin-top:10px}
+  .bd-hint{margin:2px 0 0;font-size:11.5px;line-height:1.6;color:var(--muted);text-align:center;padding:6px 2px}
+  .bd-game{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:9px 10px;min-width:0}
+  .bd-game.first{border-color:var(--brand-line)}
+  .bd-g-top{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+  .bd-letter{
+    flex:0 0 auto;width:20px;height:20px;border-radius:6px;background:#15181d;color:#fff;
+    font-family:var(--mono);font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center;
+  }
+  .bd-g-top .ballrow{flex:1;min-width:0;gap:6px}
+  .bd-score{display:flex;gap:9px;flex-wrap:wrap;font-family:var(--mono);font-size:10px;color:var(--muted)}
+  .bd-score b{color:var(--ink2);font-weight:800}
+  .bd-g-foot{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;margin-top:7px}
+  .bd-g-foot .btn{min-height:36px;padding:7px 11px;font-size:11.5px;border-radius:9px;margin-left:auto}
+  .bd-g-foot .btn.done{color:var(--muted);border-color:var(--line);background:transparent;cursor:default}
+  .bd-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}
+  .bd-acts .btn{min-height:44px;flex:1 1 auto;padding:10px 11px;font-size:12px;border-radius:11px}
+  .bd-acts .btn.primary{background:linear-gradient(160deg,#f5cc44,#e5a706);color:#1b1503;border-color:#cf9c05}
+  .bd-sharelink{display:flex;align-items:center;gap:6px;margin-top:8px}
+  .bd-sharelink input{
+    flex:1;min-width:0;border:1px solid var(--line);background:var(--surface);color:var(--ink2);
+    border-radius:9px;padding:8px 9px;font-family:var(--mono);font-size:10.5px;min-height:38px;
+  }
+  .bd-note{margin:7px 0 0;font-size:10px;line-height:1.55;color:var(--muted)}
+  .bd-note b{color:var(--ink2);font-weight:700}
+
   /* ---------- tabbar ---------- */
   .tabbar{
     position:fixed;left:0;right:0;bottom:0;z-index:50;
@@ -747,6 +809,32 @@
       <div class="sec-h">
         <h2>🏆 AI 추천 센터</h2>
         <span class="hint">10,000 SIM</span>
+      </div>
+
+      <div class="card birth-card" id="birthCard" aria-labelledby="birthTag">
+        <div class="bd-head">
+          <span class="bd-tag" id="birthTag">🎂 생일 행운번호</span>
+          <span class="bd-date" id="birthDateTxt">—</span>
+        </div>
+        <div class="bd-invite" id="birthInvite" hidden>
+          <div class="t" id="birthInviteT">🎁 친구가 보낸 행운 보드</div>
+          <div class="s" id="birthInviteS">내 생일 입력하고 행운번호 받기 — 생일은 이 기기에만 남고 친구에게 가지 않아요.</div>
+        </div>
+        <div class="bd-set">
+          <input type="date" id="birthDate" min="1900-01-01" max="2100-12-31" aria-label="생년월일" />
+          <button class="btn btn-sm" id="birthDraw" type="button" aria-label="내 생일로 행운번호 3게임 뽑기" hidden>내 번호 뽑기</button>
+        </div>
+        <div class="bd-games" id="birthGames"></div>
+        <div class="bd-acts" id="birthActs" hidden>
+          <button class="btn btn-sm" id="birthSaveAll" type="button" aria-label="3게임 모두 내 조합에 담기">3게임 모두 담기</button>
+          <button class="btn btn-sm primary" id="birthShare" type="button" aria-label="친구에게 생일 행운번호 링크 공유">친구에게 공유</button>
+          <button class="btn btn-sm" id="birthOther" type="button" aria-label="다른 번호 3게임 보기">다른 번호 3게임</button>
+        </div>
+        <div class="bd-sharelink" id="birthShareBox" hidden>
+          <input type="text" id="birthShareUrl" readonly aria-label="공유 링크" />
+        </div>
+        <p class="bd-note">재미로 보는 번호예요 · 당첨을 보장하지 않아요.</p>
+        <p class="bd-note">생일은 이 기기에만 저장되고 링크로 전송되지 않아요.</p>
       </div>
 
       <div class="fortune" id="fortuneCard">
@@ -1290,14 +1378,17 @@
     var nums = numbers.slice().sort(function(a,b){return a-b;});
     var q = calculateQualityScore(nums);
     var rr = calculateRiskMatrix(nums, POPULAR_NUMBERS);
-    arr.push({
+    var rec = {
       id: "c" + Date.now().toString(36) + Math.floor(Math.random()*1000),
       numbers: nums,
       quality: q,
       risk: rr.risk,
       monopoly: monopolyScore(nums),
       savedAt: new Date().toISOString()
-    });
+    };
+    /* meta.source 는 선택 항목 — 없으면 기존 저장 항목과 똑같은 모양으로 남는다 */
+    if (meta && meta.source) rec.source = String(meta.source);
+    arr.push(rec);
     writeSaved(arr);
     renderMine();
     updateMineHint();
@@ -1306,6 +1397,11 @@
 
   /* ---------- tab switching ---------- */
   function selectTab(id){
+    if (id === "birth"){
+      /* 딥링크 ?tab=birth — 추천 센터 안의 생일 카드로 연결 */
+      id = "rec";
+      setTimeout(function(){ scrollBirthIntoView(); }, 60);
+    }
     $$(".tab").forEach(function(t){
       var on = t.getAttribute("data-tab") === id;
       t.classList.toggle("is-active", on);
@@ -1787,7 +1883,7 @@
       var rankCls = ev.rank === 0 ? "miss" : ("r" + ev.rank);
       return '<div class="saved' + (ev.rank >= 1 ? " win" : "") + '">' +
         '<div class="sv-head">' +
-          '<span class="sv-idx">#' + pad2(row.idx + 1) + ' · ' + (c.quality != null ? "품질 " + c.quality : "조합") + '</span>' +
+          '<span class="sv-idx">#' + pad2(row.idx + 1) + ' · ' + (c.quality != null ? "품질 " + c.quality : "조합") + (c.source === "birth" ? " · 🎂 생일" : "") + '</span>' +
           '<span class="rank ' + rankCls + '">' + rankLabel[ev.rank] + '</span>' +
         '</div>' +
         '<div class="ballrow">' + ballHtml + '</div>' +
@@ -2132,7 +2228,9 @@
       '<span class="fc-chip"><i class="fc-dot" style="--c:' + f.color.hex + '"></i>행운색 <b>' + f.color.name + '</b></span>' +
       '<span class="fc-chip">방향 <b>' + f.dir + '</b></span>' +
       '<span class="fc-chip">시간 <b>' + f.time + '</b></span>';
-    document.getElementById("fZodiac").textContent = f.bio.zodiac + "띠 · " + f.bio.star + " · " + f.birth.replace(/-/g, ".");
+    document.getElementById("fZodiac").textContent = (RECEIVE_BIRTH && !RECEIVE_DONE)
+      ? "내 생일을 넣으면 내 기준으로 바뀝니다"
+      : (f.bio.zodiac + "띠 · " + f.bio.star + " · " + f.birth.replace(/-/g, "."));
     var input = document.getElementById("fBirthInput");
     if (input) input.value = f.birth;
     updateFixBtn();
@@ -2177,13 +2275,15 @@
   }
 
   function setBirth(v){
-    if (!birthInfo(v)){ toast("생년월일을 YYYY-MM-DD 형식으로 넣어 주세요"); return; }
+    if (!birthInfo(v)){ toast("생년월일을 YYYY-MM-DD 형식으로 넣어 주세요"); return false; }
     writeJSON(K_BIRTH, v);
     var box = document.getElementById("fBirthBox");
     if (box) box.hidden = true;
     renderFortune();
+    renderBirthday();
     syncFilter();
     toast(v === BIRTH_DEFAULT ? "기본 생일로 되돌렸어요" : "생일을 " + v.replace(/-/g, ".") + "로 바꿨어요");
+    return true;
   }
 
   function bootFortune(){
@@ -2215,6 +2315,366 @@
       if (btn) btn.textContent = "생일 변경";
       setBirth(BIRTH_DEFAULT);
     });
+  }
+
+  /* ===================== 🎂 생일 행운번호 (3게임) ===================== */
+  /* 기존 유틸(hashStr·rngFrom·kstToday·birthInfo·sampleSix·계산 함수·saveCombo·readSaved)만 재사용한다.
+     생일 값은 localStorage 에만 남기고, 링크·OG·외부 요청에는 절대 넣지 않는다. */
+  var BIRTH_FALLBACK_URL = "https://anj842624-prog.github.io/LOTTO/lotto/";
+  var BIRTH_LETTERS = ["A", "B", "C"];
+  var BIRTH_SLOT = 0;          /* 0 = A·B·C / 3 = 다른 번호 3게임 */
+  var BIRTH_GAMES = [];
+  var BIRTH_CACHE_KEY = "";
+  var RECEIVE_BIRTH = false;   /* ?from=birth 로 들어온 '받는 사람' 모드 */
+  var RECEIVE_DONE = false;
+  var BIRTH_DEEP = false;      /* ?tab=birth */
+
+  function birthCurrent(){
+    var v = readJSON(K_BIRTH, BIRTH_DEFAULT);
+    return birthInfo(v) ? v : BIRTH_DEFAULT;
+  }
+
+  /* 생일 유래 수: 월, 일, 연도 끝 2자리, (월+일) → 각각 1~45 */
+  function birthDerived(bio){
+    var raw = [bio.m, bio.d, bio.y % 100, bio.m + bio.d];
+    var out = [];
+    for (var i = 0; i < raw.length; i++){
+      var n = ((raw[i] - 1) % 45 + 45) % 45 + 1;
+      if (out.indexOf(n) < 0) out.push(n);
+    }
+    out.sort(function(a, b){ return a - b; });
+    return out;
+  }
+
+  function birthWeightOf(n, bset){
+    if (bset.indexOf(n) >= 0) return 2.4;
+    if (n >= 32) return 1.12;
+    if (POPULAR_NUMBERS.indexOf(n) >= 0) return 0.82;
+    return 1.0;
+  }
+
+  /* 6개 비복원 가중 추출 */
+  function birthWeightedSix(rng, bset){
+    var pool = [], i;
+    for (i = 1; i <= 45; i++) pool.push({ n: i, w: birthWeightOf(i, bset) });
+    var out = [];
+    for (i = 0; i < 6; i++){
+      var total = 0, j;
+      for (j = 0; j < pool.length; j++) total += pool[j].w;
+      var r = rng() * total, idx = pool.length - 1;
+      for (j = 0; j < pool.length; j++){
+        r -= pool[j].w;
+        if (r <= 0){ idx = j; break; }
+      }
+      out.push(pool[idx].n);
+      pool.splice(idx, 1);
+    }
+    out.sort(function(a, b){ return a - b; });
+    return out;
+  }
+
+  function birthConstraintCheck(nums, bset){
+    var born = 0, high = 0, low = 0, odd = 0, sum = 0;
+    for (var i = 0; i < nums.length; i++){
+      var n = nums[i];
+      if (bset.indexOf(n) >= 0) born++;
+      if (n >= 32) high++;
+      if (n <= 31) low++;
+      if (n % 2 === 1) odd++;
+      sum += n;
+    }
+    return born >= 1 && born <= 2 && high >= 2 && low <= 4 && odd >= 2 && odd <= 4 && sum >= 100 && sum <= 185;
+  }
+
+  /* 생일 + 기준일 + 슬롯 → 언제 다시 계산해도 같은 6개 */
+  function birthGameAt(birth, baseKey, slot){
+    var bio = birthInfo(birth) || birthInfo(BIRTH_DEFAULT);
+    var bset = birthDerived(bio);
+    var rng = rngFrom(hashStr("birth|" + birth + "|" + baseKey + "|" + slot + "|v1"));
+    var nums = null, i;
+    for (i = 0; i < 600; i++){
+      var cand = birthWeightedSix(rng, bset);
+      if (birthConstraintCheck(cand, bset)){ nums = cand; break; }
+    }
+    if (!nums){
+      /* 600회 모두 빗나가면 균등 추출 폴백 — 빈 배열이나 예외 없이 반드시 6개 */
+      var all = [];
+      for (i = 1; i <= 45; i++) all.push(i);
+      for (i = 0; i < 600; i++){
+        var u = sampleSix(all, rng);
+        if (birthConstraintCheck(u, bset)){ nums = u; break; }
+      }
+      if (!nums) nums = sampleSix(all, rng);
+    }
+    return nums;
+  }
+
+  function birthBuild(slot){
+    var birth = birthCurrent();
+    var base = kstToday().key;
+    var out = [];
+    for (var i = 0; i < 3; i++){
+      var nums = birthGameAt(birth, base, slot + i);
+      var q = calculateQualityScore(nums);
+      out.push({
+        slot: slot + i,
+        numbers: nums,
+        quality: q,
+        risk: calculateRiskMatrix(nums, POPULAR_NUMBERS).risk,
+        monopoly: monopolyScore(nums),
+        grade: convertScoreToSGrade(q)
+      });
+    }
+    BIRTH_SLOT = slot;
+    BIRTH_GAMES = out;
+    BIRTH_CACHE_KEY = birth + "|" + slot + "|" + base;
+    return out;
+  }
+
+  function birthSum(nums){
+    var s = 0;
+    for (var i = 0; i < nums.length; i++) s += nums[i];
+    return s;
+  }
+
+  function birthGameHTML(g, idx){
+    var letter = BIRTH_LETTERS[idx] || "?";
+    var gcls = g.grade === "S+" ? "SP" : g.grade;
+    return '<div class="bd-game' + (idx === 0 && BIRTH_SLOT === 0 ? " first" : "") + '">' +
+      '<div class="bd-g-top">' +
+        '<span class="bd-letter">' + letter + '</span>' +
+        '<div class="ballrow">' + ballsHTML(g.numbers, 27, "") + '</div>' +
+        '<span class="grade g-' + gcls + '">' + g.grade + '</span>' +
+      '</div>' +
+      '<div class="bd-g-foot">' +
+        '<div class="bd-score">' +
+          '<span>품질 <b>' + g.quality + '</b></span>' +
+          '<span>위험 <b>' + g.risk + '</b></span>' +
+          '<span>독식 <b>' + g.monopoly + '</b></span>' +
+          '<span>합계 <b>' + birthSum(g.numbers) + '</b></span>' +
+        '</div>' +
+        '<button class="btn btn-sm bd-add" type="button" data-bd="' + idx +
+          '" aria-label="' + letter + ' 게임을 내 조합에 담기">내 조합에 담기</button>' +
+      '</div>' +
+    '</div>';
+  }
+
+  function markBirthAdded(){
+    var host = document.getElementById("birthGames");
+    if (!host) return;
+    var saved = readSaved(), keys = {}, i;
+    for (i = 0; i < saved.length; i++) keys[saved[i].numbers.join(",")] = 1;
+    $$("#birthGames .bd-add").forEach(function(btn){
+      var idx = parseInt(btn.getAttribute("data-bd"), 10);
+      var g = BIRTH_GAMES[idx];
+      if (!g) return;
+      var has = !!keys[g.numbers.join(",")];
+      btn.classList.toggle("done", has);
+      btn.disabled = has;
+      btn.textContent = has ? "담긴 ✓" : "내 조합에 담기";
+    });
+  }
+
+  function renderBirthday(){
+    var card = document.getElementById("birthCard");
+    if (!card) return;
+    var birth = birthCurrent();
+    var bio = birthInfo(birth) || birthInfo(BIRTH_DEFAULT);
+    var dateTxt = document.getElementById("birthDateTxt");
+    if (dateTxt) dateTxt.textContent = birth.replace(/-/g, ".") + " · " + bio.zodiac + "띠";
+    var input = document.getElementById("birthDate");
+    var drawBtn = document.getElementById("birthDraw");
+    var invite = document.getElementById("birthInvite");
+    var invT = document.getElementById("birthInviteT");
+    var invS = document.getElementById("birthInviteS");
+    var host = document.getElementById("birthGames");
+    var acts = document.getElementById("birthActs");
+
+    if (RECEIVE_BIRTH && !RECEIVE_DONE){
+      /* 받는 사람 — 생일을 넣기 전에는 저장도 전송도 하지 않는다 */
+      if (invite) invite.hidden = false;
+      if (invT) invT.textContent = "🎁 친구가 보낸 행운 보드";
+      if (invS) invS.textContent = "내 생일 입력하고 행운번호 받기 — 생일은 이 기기에만 남고 친구에게 가지 않아요.";
+      if (dateTxt) dateTxt.textContent = "친구 링크로 열었어요";
+      if (drawBtn) drawBtn.hidden = false;
+      if (input) input.value = "";
+      BIRTH_GAMES = [];
+      BIRTH_CACHE_KEY = "";
+      if (host) host.innerHTML = '<p class="bd-hint">생일을 넣고 <b>내 번호 뽑기</b>를 누르면 A·B·C 세 게임이 나와요.</p>';
+      if (acts) acts.hidden = true;
+      return;
+    }
+
+    if (invite) invite.hidden = !RECEIVE_BIRTH;
+    if (invT) invT.textContent = "🎂 내 생일로 뽑은 행운번호";
+    if (invS) invS.textContent = "다른 번호가 필요하면 [다른 번호 3게임]을 눌러 보세요.";
+    if (drawBtn) drawBtn.hidden = true;
+    if (input && input.value !== birth) input.value = birth;
+    var want = birth + "|" + BIRTH_SLOT + "|" + kstToday().key;
+    if (!BIRTH_GAMES.length || BIRTH_CACHE_KEY !== want) birthBuild(BIRTH_SLOT);
+    if (host) host.innerHTML = BIRTH_GAMES.map(birthGameHTML).join("");
+    if (acts) acts.hidden = false;
+    markBirthAdded();
+  }
+
+  function birthAdd(idx){
+    var g = BIRTH_GAMES[idx];
+    if (!g) return;
+    var saved = readSaved(), key = g.numbers.join(","), i;
+    for (i = 0; i < saved.length; i++){
+      if (saved[i].numbers.join(",") === key){ toast("이미 내 조합에 있는 번호예요"); markBirthAdded(); return; }
+    }
+    saveCombo(g.numbers, { source: "birth" });
+    toast((BIRTH_LETTERS[idx] || "") + " 게임을 내 조합에 담았어요");
+    markBirthAdded();
+  }
+
+  function birthAddAll(){
+    if (!BIRTH_GAMES.length) return;
+    var saved = readSaved(), keys = {}, added = 0, i;
+    for (i = 0; i < saved.length; i++) keys[saved[i].numbers.join(",")] = 1;
+    for (i = 0; i < BIRTH_GAMES.length; i++){
+      var key = BIRTH_GAMES[i].numbers.join(",");
+      if (keys[key]) continue;
+      keys[key] = 1;
+      saveCombo(BIRTH_GAMES[i].numbers, { source: "birth" });
+      added++;
+    }
+    toast(added ? added + "게임을 내 조합에 담았어요" : "이미 세 게임 모두 담겨 있어요");
+    markBirthAdded();
+  }
+
+  /* 공유 링크 기준 주소 — 미니앱 내부(about:srcdoc)·로컬·file 이면 GitHub Pages 주소로 */
+  function birthShareBase(){
+    var href = "";
+    try { href = String(location.href || ""); } catch(e){ href = ""; }
+    if (!/^https?:/i.test(href)) return BIRTH_FALLBACK_URL;
+    if (/srcdoc|^about:/i.test(href)) return BIRTH_FALLBACK_URL;
+    try {
+      var host = location.hostname || "";
+      if (!host) return BIRTH_FALLBACK_URL;
+      var path = String(location.pathname || "/");
+      if (!/^\/[^\s]*$/.test(path)) path = "/";
+      return String(location.protocol) + "//" + host + path;
+    } catch(e){ return BIRTH_FALLBACK_URL; }
+  }
+
+  function birthShareRef(){
+    var code = hashStr("ref|" + Date.now() + "|" + Math.random()).toString(36).toUpperCase();
+    return (code + "AAAA").slice(0, 5);
+  }
+
+  /* 친구에게는 ?from=birth 와 참조 코드만 간다 — 생일 값은 링크에 담지 않는다 */
+  function birthShareUrl(){
+    return birthShareBase() + "?from=birth&ref=" + birthShareRef();
+  }
+
+  function birthCopyLegacy(text){
+    try {
+      var ta = document.createElement("textarea");
+      ta.value = text;
+      ta.setAttribute("readonly", "readonly");
+      ta.style.position = "fixed";
+      ta.style.left = "-9999px";
+      ta.style.top = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      var ok = false;
+      try { ok = document.execCommand("copy"); } catch(e){ ok = false; }
+      document.body.removeChild(ta);
+      return ok;
+    } catch(e){ return false; }
+  }
+
+  function birthShowLink(url, msg){
+    var box = document.getElementById("birthShareBox");
+    var input = document.getElementById("birthShareUrl");
+    if (input) input.value = url;
+    if (box) box.hidden = false;
+    if (msg) toast(msg);
+  }
+
+  function birthShare(){
+    var url = birthShareUrl();
+    var text = "생일만 넣으면 행운번호 3게임을 뽑아 줘요. 내 생일로 한번 해봐요!";
+    var nav = null;
+    try { nav = navigator; } catch(e){ nav = null; }
+    var copyThen = function(){
+      if (birthCopyLegacy(url)) birthShowLink(url, "공유 링크를 복사했어요");
+      else birthShowLink(url, "링크를 복사하지 못했어요 — 아래 링크를 길게 눌러 복사해 주세요");
+    };
+    var copyAsync = function(){
+      if (nav && nav.clipboard && nav.clipboard.writeText){
+        nav.clipboard.writeText(url).then(function(){ birthShowLink(url, "공유 링크를 복사했어요"); }).catch(copyThen);
+      } else copyThen();
+    };
+    try {
+      if (nav && nav.share){
+        nav.share({ title: "로또 생일 행운번호", text: text, url: url }).then(function(){
+          birthShowLink(url, "공유 창을 열었어요");
+        }).catch(function(err){
+          if (err && err.name === "AbortError"){ birthShowLink(url, "공유를 취소했어요 — 링크는 여기 있어요"); return; }
+          copyAsync();
+        });
+        return;
+      }
+    } catch(e){}
+    copyAsync();
+  }
+
+  function scrollBirthIntoView(){
+    var card = document.getElementById("birthCard");
+    if (card && card.scrollIntoView){
+      try { card.scrollIntoView({ behavior: "smooth", block: "start" }); } catch(e){}
+    }
+  }
+
+  function birthBoot(){
+    var input = document.getElementById("birthDate");
+    if (input){
+      input.addEventListener("change", function(){
+        var v = String(input.value || "");
+        if (RECEIVE_BIRTH && !RECEIVE_DONE){
+          /* 받는 사람은 [내 번호 뽑기]로만 진행 — 입력만으로 저장하지 않는다 */
+          if (v && !birthInfo(v)) toast("생년월일을 YYYY-MM-DD 형식으로 넣어 주세요");
+          return;
+        }
+        if (!v){ input.value = birthCurrent(); toast("생년월일을 골라 주세요"); return; }
+        if (!birthInfo(v)){ input.value = birthCurrent(); toast("생년월일을 YYYY-MM-DD 형식으로 넣어 주세요"); return; }
+        setBirth(v);
+      });
+      input.addEventListener("input", function(){
+        if (RECEIVE_BIRTH && !RECEIVE_DONE) return;
+        var v = String(input.value || "");
+        if (v && birthInfo(v)) setBirth(v);   /* 날짜를 고르는 즉시 반영 */
+      });
+    }
+    var draw = document.getElementById("birthDraw");
+    if (draw) draw.addEventListener("click", function(){
+      var v = input ? String(input.value || "") : "";
+      if (!v){ toast("생일을 먼저 넣어 주세요"); return; }
+      if (!birthInfo(v)){ toast("생년월일을 YYYY-MM-DD 형식으로 넣어 주세요"); return; }
+      RECEIVE_DONE = true;
+      if (setBirth(v)){ renderBirthday(); toast("행운번호 3게임을 뽑았어요 — 내 조합에 담아 보세요"); }
+    });
+    var host = document.getElementById("birthGames");
+    if (host) host.addEventListener("click", function(ev){
+      var t = ev && ev.target;
+      var btn = (t && t.closest) ? t.closest(".bd-add") : null;
+      if (!btn) return;
+      birthAdd(parseInt(btn.getAttribute("data-bd"), 10));
+    });
+    var allBtn = document.getElementById("birthSaveAll");
+    if (allBtn) allBtn.addEventListener("click", birthAddAll);
+    var shareBtn = document.getElementById("birthShare");
+    if (shareBtn) shareBtn.addEventListener("click", birthShare);
+    var otherBtn = document.getElementById("birthOther");
+    if (otherBtn) otherBtn.addEventListener("click", function(){
+      birthBuild(BIRTH_SLOT === 0 ? 3 : 0);
+      renderBirthday();
+      toast(BIRTH_SLOT === 0 ? "A·B·C 게임으로 돌아왔어요" : "다른 번호 3게임을 뽑았어요");
+    });
+    renderBirthday();
   }
 
   /* ===================== 역대 전체 회차 백테스트 ===================== */
@@ -2623,6 +3083,13 @@
   }
 
   function init(){
+    /* ?from=birth · ?tab=birth — 생일 화면 진입 */
+    try {
+      var qs = String(location.search || "");
+      RECEIVE_BIRTH = /[?&]from=birth(?:[&=#]|$)/.test(qs);
+      BIRTH_DEEP = /[?&]tab=birth(?:[&=#]|$)/.test(qs);
+    } catch(e){ RECEIVE_BIRTH = false; BIRTH_DEEP = false; }
+
     if (!DATA.totalDraws){
       toast("데이터를 불러오지 못했어요");
     }
@@ -2631,6 +3098,7 @@
     syncPicker();
     buildNumpad();
     bootFortune();
+    birthBoot();
     syncFilter();
 
     $$(".tab").forEach(function(t){
@@ -2775,6 +3243,14 @@
     });
 
     refreshFromBackend();
+
+    /* 생일 화면 먼저 보여 주기 */
+    if (RECEIVE_BIRTH){
+      selectTab("rec");
+      setTimeout(scrollBirthIntoView, 90);
+    } else if (BIRTH_DEEP){
+      selectTab("birth");
+    }
   }
 
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
@@ -2796,7 +3272,19 @@
     get fortune(){ return FORTUNE; },
     computeFortune: computeFortune,
     applyLuckyNumbers: applyLuckyNumbers,
-    setBirth: setBirth
+    setBirth: setBirth,
+    birthGameAt: birthGameAt,
+    birthDerived: birthDerived,
+    birthConstraintCheck: birthConstraintCheck,
+    birthBuild: birthBuild,
+    birthAdd: birthAdd,
+    birthAddAll: birthAddAll,
+    birthShareUrl: birthShareUrl,
+    birthShareBase: birthShareBase,
+    renderBirthday: renderBirthday,
+    selectTab: selectTab,
+    get birthGames(){ return BIRTH_GAMES; },
+    get birthState(){ return { receive: RECEIVE_BIRTH, done: RECEIVE_DONE, slot: BIRTH_SLOT, key: BIRTH_CACHE_KEY }; }
   };
 })();
 </script>
