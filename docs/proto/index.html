@@ -1,6 +1,6 @@
 <!DOCTYPE html>
 <html lang="ko" data-wide>
-<!-- data build 2026-12-12 09:20 KST · 147회차 배당 갱신 -->
+<!-- data build 2026-12-12 09:40 KST · 147회차 배당 갱신 · 종료 경기 모델 가드 -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -889,12 +889,13 @@ function afterLoad() {
   $('#rnd').textContent = DATA.round + '회차';
   $('#fstamp').textContent = '최근 갱신 ' + fmtStamp(DATA.updatedAt || DATA.updated);
   const ai = DATA.advInfo || {};
-  const nGo = (DATA.matches || []).filter(x => x.adv && x.adv.conf && !x.adv.conf.noBet).length;
+  const openList = (DATA.matches || []).filter(x => !isMatchClosed(x));
+  const nGo = openList.filter(x => x.adv && x.adv.conf && !x.adv.conf.noBet).length;
   const mh = $('#mhealth');
   if (mh) mh.innerHTML = '모델 기준 ' + esc(fmtStamp(DATA.advUpdated || DATA.updatedAt)) +
     ' · ρ ' + (ai.rho != null ? ai.rho : '—') + ' · 1골차 ×' + (ai.gamma != null ? Number(ai.gamma).toFixed(2) : '—') +
     ' · 핸디무 편향 ' + (ai.bias && ai.bias.hcD != null ? (ai.bias.hcD > 0 ? '+' : '') + ai.bias.hcD + 'pp' : '—') +
-    ' · 추천 ' + nGo + ' / 관망 ' + ((DATA.matches || []).length - nGo);
+    ' · 추천 ' + nGo + ' / 관망 ' + (openList.length - nGo);
   const src = $('#srcStamp');
   if (src) src.textContent = (DATA.updated || DATA.updatedAt || '—');
   $('#t1').textContent = '🎯 ' + DATA.round + '회차 축구';
@@ -1092,7 +1093,10 @@ function quantile(sorted, p) {
   return sorted[lo] * (1 - (i - lo)) + sorted[hi] * (i - lo);
 }
 function computeFilters() {
-  const tot = DATA.matches.map(m => m.model.expTotal).sort((a, b) => a - b);
+  /* 마감·종료 경기는 모델 값이 없거나 의미가 없으므로 분위 계산에서 뺀다 */
+  const tot = (DATA.matches || []).filter(m => m.model && !isMatchClosed(m))
+    .map(m => m.model.expTotal).sort((a, b) => a - b);
+  if (!tot.length) { OU_HI = 3.50; OU_LO = 2.60; return; }
   OU_HI = Math.max(3.50, quantile(tot, 0.85));   // 다득점 · 오버 3.5 후보
   OU_LO = Math.min(2.60, quantile(tot, 0.12));   // 저득점 · 언더 2.5 후보
 }
