@@ -2508,7 +2508,7 @@
       return '<div class="sj-col dim"><div class="sj-cap">' + cap + '</div>' +
         '<div class="sj-ch" style="margin-top:14px"><span class="sj-hz">—</span>' +
         '<span class="sj-ko">태어난 시</span></div>' +
-        '<span class="sj-el" style="margin-top:12px">모름 · 3주</span></div>';
+        '<span class="sj-el" style="margin-top:12px">시주 없음</span></div>';
     }
     var g = idx % 10, z = idx % 12;
     var gek = sjGanEl(g), zek = SJ_ZHI_EL[z];
@@ -2594,7 +2594,7 @@
         chips += '<span class="sj-chip ' + (rel.yongHit > 0 ? "up" : "dn") + '">용신 ' +
           (rel.yongHit > 0 ? "+" : "") + rel.yongHit + '</span>';
       }
-      chips += '<span class="sj-chip">행운수 <b>' + SJ_LUCK[sj.yong].digits.join("·") + '</b> 끝수</span>';
+      chips += '<span class="sj-chip">행운 끝수 <b>' + SJ_LUCK[sj.yong].digits.join("·") + '</b></span>';
       todayEl.innerHTML = chips;
     }
 
