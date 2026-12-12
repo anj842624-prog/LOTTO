@@ -1132,6 +1132,8 @@
   .pz-rank-tabs button.on{background:var(--surface);color:var(--ink);box-shadow:var(--shadow)}
   .pz-rank-tabs button.on[data-rank="2"]{color:#1e40af;background:rgba(37,99,235,.1)}
   .pz-chip-guro{border-color:var(--brand-line)!important;background:var(--brand-soft)!important;color:var(--brand-ink)!important}
+  .pz-guro-none{margin:0 0 6px;font-size:9px;line-height:1.5;color:var(--muted)}
+  .pz-guro-none b{color:var(--brand-ink)}
   .pz-shop.guro{border-color:var(--brand-line);background:linear-gradient(100deg,var(--brand-soft),var(--surface2) 72%)}
   .pz-shop .guro-tag{font-family:var(--mono);font-size:7.5px;font-weight:900;color:#4a3200;background:var(--brand);border-radius:4px;padding:0 4px;flex:0 0 auto}
   .pz-shop .ad{white-space:normal;overflow:visible;line-height:1.4}
@@ -2510,6 +2512,8 @@
       '</div>' +
       '<div class="pz-sh-h"><b>' + (rank === "2" ? "2등" : "1등") + ' 배출 판매점</b><span>' + shops.length + '곳 · ' + shopGames + '게임</span></div>' +
       '<div class="pz-chips">' + chips + '</div>' +
+      (guroCount ? '' : '<p class="pz-guro-none">이 회차는 <b>구로구</b> ' + (rank === "2" ? "2등" : "1등") + ' 배출 판매점이 없어요 — ' +
+        (rank === "2" ? '다른 회차를 ◀ ▶로 확인해 보세요.' : '2등 탭도 확인해 보세요.') + '</p>') +
       '<div class="pz-list">' + listHTML + '</div>' +
     '</div>';
 
