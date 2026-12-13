@@ -5934,11 +5934,6 @@
     out.innerHTML = '<b>📋 가계부에 넣을 요약</b><br>' +
       '<span style="opacity:.8">아래 글자를 길게 누르면 복사할 수 있어요.</span>' +
       '<textarea readonly aria-label="가계부 요약">' + esc(text) + '</textarea>';
-    try {
-      if (navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(text).then(function(){ toast("요약을 클립보드에도 복사했어요"); }).catch(function(){});
-      }
-    } catch (e){}
     toast("가계부 요약을 열었어요");
   }
 
