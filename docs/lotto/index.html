@@ -5421,6 +5421,7 @@
         games: games,
         source: r.source || "manual",
         note: r.note || "",
+        qr: r.qr || "",
         syncAt: r.syncAt || ""
       });
     }
@@ -5606,13 +5607,18 @@
     var amount = parseInt(rec.amount, 10) || games.length * PICK_PRICE;
     if (!(rec.round > 0) || !(amount > 0)) return { ok: false, why: "empty" };
 
-    /* 같은 회차에 같은 번호 조합이 이미 있으면 중복으로 보지 않는다 */
+    /* 같은 QR을 다시 읽은 것은 중복, 같은 번호라도 시간이 지나 따로 산 것이면 따로 센다 */
+    if (rec.qr){
+      for (var q = 0; q < arr.length; q++) if (arr[q].qr && arr[q].qr === rec.qr) return { ok: false, why: "dup" };
+    }
     if (games.length){
       var sig = games.map(function(x){ return x.join(","); }).sort().join(";");
       for (var j = 0; j < arr.length; j++){
         if (arr[j].round !== rec.round || !arr[j].games.length) continue;
         var other = arr[j].games.map(function(x){ return x.join(","); }).sort().join(";");
-        if (other === sig) return { ok: false, why: "dup" };
+        if (other !== sig) continue;
+        var made = Date.parse(arr[j].at || "");
+        if (!made || (Date.now() - made) < 10 * 60 * 1000) return { ok: false, why: "dup" };
       }
     }
     var item = {
@@ -5623,6 +5629,7 @@
       games: games,
       source: rec.source || "manual",
       note: rec.note || "",
+      qr: rec.qr || "",
       syncAt: ""
     };
     arr.push(item);
@@ -5998,7 +6005,7 @@
       if (!parsed){ toast("먼저 QR을 읽어 주세요"); return; }
       var round = parseInt($("#qrRound").value, 10) || parsed.round;
       var amount = parseInt(String($("#qrAmount").value || "").replace(/[^\d]/g, ""), 10) || parsed.games.length * PICK_PRICE;
-      var res = addPurchase({ round: round, amount: amount, games: parsed.games, source: QR_STATE.source });
+      var res = addPurchase({ round: round, amount: amount, games: parsed.games, source: QR_STATE.source, qr: parsed.raw });
       if (!res.ok){ toast(res.why === "dup" ? "이미 등록된 티켓이에요" : "등록하지 못했어요"); return; }
       closeSheet();
       renderLedger();
