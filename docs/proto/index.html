@@ -449,7 +449,7 @@
   .minibar.blue i u { background: var(--blue); }
   .empty2 { font-size: 10px; color: var(--faint); line-height: 1.45; }
   /* ── 프로 상세: 결론·핸디·분포·폼 ── */
-  .mhealth { font-size: 8.5px; color: var(--faint); font-family: var(--mono); margin-top: 6px; line-height: 1.55; letter-spacing: -.02em; }
+  .mhealth { font-size: 8.5px; color: var(--faint); font-family: var(--mono); margin: 0 2px; padding: 0 10px 10px; line-height: 1.55; letter-spacing: -.02em; }
   .concl { border: 1px solid var(--line); background: linear-gradient(180deg, var(--orange-soft), transparent 92%); }
   .ctop { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
   .cpick { font-size: 13px; font-weight: 800; letter-spacing: -.03em; }
@@ -982,7 +982,6 @@
       <span class="fstamp" id="fstamp">최근 갱신 —</span>
       <a class="refreshbtn" id="refreshBtn" data-refresh="1" href="prompt:프로토 축구 보드 목록·배당·경기 결과를 지금 최신으로 갱신해줘"><span class="ic">🔄</span> 목록 갱신하기</a>
     </div>
-    <div class="mhealth" id="mhealth">모델 —</div>
   </div>
 
   <nav class="tabs" id="tabs">
@@ -1021,6 +1020,7 @@
     <div class="legend">
       <span class="dot"></span> 픽은 <b>기대수익(EV)</b> 기준 · EV가 마이너스인 경기는 <b>관망 권장</b>으로 표시 · <b>배당 1.50 미만은 추천 픽·추천 조합에서 제외</b>(경기 카드·상세 분석에는 그대로 남습니다) · 폼·득실은 <b>자국 리그 경기만</b> 집계, 아래 <b>상세 분석 ▾</b>에 핸디 확률·득실차 분포·표본이 펼쳐집니다
     </div>
+    <div class="mhealth" id="mhealth">모델 —</div>
     </details>
 
     <div class="sechead">
