@@ -2275,11 +2275,11 @@
   function fmtDate(s){ return s ? String(s).replace(/-/g,".") : "—"; }
   function esc(s){ return String(s).replace(/[&<>"]/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;","\"":"&quot;"}[c]; }); }
   function ballColor(n){
-    if (n <= 10) return "#eab308";
+    if (n <= 10) return "#f0b21c";
     if (n <= 20) return "#2563eb";
-    if (n <= 30) return "#dc2626";
+    if (n <= 30) return "#e03a3e";
     if (n <= 40) return "#6b7280";
-    return "#16a34a";
+    return "#12a35f";
   }
   function ball(n, size, extra){
     return '<span class="ball' + (extra ? " "+extra : "") + '" style="--bs:' + size + 'px;--c:' + ballColor(n) + '">' + pad2(n) + '</span>';
