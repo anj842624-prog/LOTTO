@@ -1664,7 +1664,7 @@
         <div id="ldList"></div>
         <div id="ldSettleHost"></div>
         <div class="ld-foot">
-          <button class="btn btn-sm" id="ldCopy" type="button">📋 요약 복사</button>
+          <button class="btn btn-sm" id="ldCopy" type="button">📋 요약 보기</button>
           <a class="btn btn-sm" id="ldSync" href="prompt:로또 실구매 장부에 등록한 지출과 당첨금을 가계부에 반영해 줘">💵 가계부에 반영</a>
         </div>
         <div class="ld-sync" id="ldSyncOut" hidden></div>
@@ -1812,7 +1812,7 @@
       <button class="sheet-close" type="button" data-close="1" aria-label="닫기">✕</button>
     </div>
     <p class="en-lede">로또 용지 위쪽 QR을 찍은 사진을 고르거나, 휴대폰 카메라로 QR을 찍었을 때 나오는 <b>m.dhlottery.co.kr/?v=…</b> 주소를 붙여넣으세요. 한 장에 5게임이면 5,000원으로 바로 잡혀요.</p>
-    <label class="qr-pick" for="qrFile">🖼️ QR 사진 고르기<small>용지 전체가 크게 나온 사진이 잘 읽혀요</small></label>
+    <label class="qr-pick" for="qrFile">📷 QR 사진 찍기 · 고르기<small>카메라로 찍거나 앨범에서 골라도 돼요 — 용지 전체가 크게 나온 사진이 잘 읽혀요</small></label>
     <input type="file" id="qrFile" accept="image/*" hidden />
     <div class="en-row">
       <input type="url" id="qrUrl" placeholder="https://m.dhlottery.co.kr/?v=…" aria-label="QR 주소 붙여넣기" />
@@ -5924,24 +5924,22 @@
     return true;
   }
 
+  /* 복사 버튼은 클립보드를 못 써도 되도록, 항상 고를 수 있는 글자로 보여 준다 */
   function copyLedgerSummary(){
     var t = gradeLedger(readLedger());
     var text = ledgerSummaryText(t);
-    var done = function(ok){
-      toast(ok ? "장부 요약을 복사했어요" : "복사가 안 되면 아래 칸에서 직접 골라 주세요");
-      var out = $("#ldSyncOut");
-      if (!ok && out){
-        out.hidden = false;
-        out.innerHTML = '<b>아래 요약을 길게 눌러 복사해 주세요.</b><textarea readonly>' + esc(text) + '</textarea>';
-      }
-    };
+    var out = $("#ldSyncOut");
+    if (!out) return;
+    out.hidden = false;
+    out.innerHTML = '<b>📋 가계부에 넣을 요약</b><br>' +
+      '<span style="opacity:.8">아래 글자를 길게 누르면 복사할 수 있어요.</span>' +
+      '<textarea readonly aria-label="가계부 요약">' + esc(text) + '</textarea>';
     try {
       if (navigator.clipboard && navigator.clipboard.writeText){
-        navigator.clipboard.writeText(text).then(function(){ done(true); }).catch(function(){ done(false); });
-        return;
+        navigator.clipboard.writeText(text).then(function(){ toast("요약을 클립보드에도 복사했어요"); }).catch(function(){});
       }
     } catch (e){}
-    done(false);
+    toast("가계부 요약을 열었어요");
   }
 
   function bindLedger(){
