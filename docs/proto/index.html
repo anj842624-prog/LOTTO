@@ -3194,10 +3194,7 @@ function renderMocks() {
   if (cnt2) cnt2.textContent = '🧪 지금 고른 조합 모의 픽 담기';
   const list = $('#mokList');
   if (!list) return;
-  if (!mocks.length) {
-    list.innerHTML = '<div class="empty"><b>아직 모의 픽이 없어요</b>경기 목록에서 픽을 고른 뒤 🧪 모의 모드를 켜고 담으면 가상 10,000원 픽이 여기에 쌓여요. 실제 돈은 한 푼도 나가지 않아요.</div>';
-    return;
-  }
+  if (!mocks.length) { list.innerHTML = ''; return; }
   const rows = mocks.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts)).map((e, i) => {
     const r = mokResult(e), live = mokLive(e), st = Number(e.stake) || 0, when = new Date(e.ts);
     const wh = (when.getMonth() + 1) + '.' + String(when.getDate()).padStart(2, '0');
