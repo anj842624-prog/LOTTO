@@ -3,8 +3,8 @@
   "title": "축구토토 승무패 75회차",
   "kicker": "⚽ PL·라리가 주말 14경기 · 이월 0원(새 판)",
   "subtitle": "12.12(토) 23:00 마감 · 14경기 여론 vs 해외시장 비교",
-  "updatedAt": "26.12.12 10:11 기준",
-  "prize": "1등 예상 1억 267만 원(발매 4억 1,070만 · 이월 0원)",
+  "updatedAt": "26.12.14 10:15 기준 (75회차 결과 확정)",
+  "prize": "1등 이월 (0명 · 4억 7,723만 원 다음 회차 이월) · 총 발매 19억 893만 원",
   "upsetSummary": "① ③ ⑦ ⑩ ⑪ ⑫ ⑭",
   "tightSummary": "",
   "matches": [
@@ -302,7 +302,9 @@
       },
       "riskScore": 46.8,
       "riskReason": "여론·시장 최대 괴리 11.3%p · 무승부 확률 35.8% · 주전 결장 비중 큼 · 모형·시장 홈 확률 +12.6%p 차 · 양팀 최근 5경기 합산 2승",
-      "riskLevel": "high"
+      "riskLevel": "high",
+      "actualResult": "패",
+      "actualScore": "0-2"
     },
     {
       "id": 2,
@@ -541,7 +543,9 @@
       },
       "riskScore": 41.3,
       "riskReason": "여론·시장 최대 괴리 16.3%p · 무승부 확률 30.9% · 양팀 최근 5경기 합산 2승 · 원정 여론 과열 +16.3%p",
-      "riskLevel": "high"
+      "riskLevel": "high",
+      "actualResult": "패",
+      "actualScore": "0-3"
     },
     {
       "id": 3,
@@ -823,7 +827,9 @@
       },
       "riskScore": 29.9,
       "riskReason": "여론·시장 최대 괴리 11.8%p · 주전 결장 비중 큼 · 홈 여론 과열 +11.8%p",
-      "riskLevel": "medium"
+      "riskLevel": "medium",
+      "actualResult": "무",
+      "actualScore": "0-0"
     },
     {
       "id": 4,
@@ -1076,7 +1082,9 @@
       },
       "riskScore": 23.4,
       "riskReason": "여론·시장 최대 괴리 16.9%p · 홈 여론 과열 +16.9%p",
-      "riskLevel": "medium"
+      "riskLevel": "medium",
+      "actualResult": "승",
+      "actualScore": "2-0"
     },
     {
       "id": 5,
@@ -1328,7 +1336,9 @@
       },
       "riskScore": 17.7,
       "riskReason": "여론·시장 최대 괴리 2.1%p · 주전 결장 비중 큼 · 양팀 최근 5경기 합산 3승",
-      "riskLevel": "medium"
+      "riskLevel": "medium",
+      "actualResult": "무",
+      "actualScore": "3-3"
     },
     {
       "id": 6,
@@ -1580,7 +1590,9 @@
       },
       "riskScore": 29.7,
       "riskReason": "여론·시장 최대 괴리 12.6%p · 주전 결장 비중 큼 · 모형·시장 홈 확률 -7.2%p 차 · 홈 여론 과열 +12.6%p",
-      "riskLevel": "medium"
+      "riskLevel": "medium",
+      "actualResult": "무",
+      "actualScore": "1-1"
     },
     {
       "id": 7,
@@ -1833,7 +1845,9 @@
       },
       "riskScore": 24.3,
       "riskReason": "여론·시장 최대 괴리 13.6%p · 주전 결장 비중 큼 · 홈 여론 과열 +13.6%p",
-      "riskLevel": "medium"
+      "riskLevel": "medium",
+      "actualResult": "무",
+      "actualScore": "2-2"
     },
     {
       "id": 8,
@@ -2107,7 +2121,9 @@
       },
       "riskScore": 33.9,
       "riskReason": "여론·시장 최대 괴리 12.3%p · 무승부 확률 27.5% · 주전 결장 비중 큼 · 홈 여론 과열 +12.3%p",
-      "riskLevel": "high"
+      "riskLevel": "high",
+      "actualResult": "승",
+      "actualScore": "4-1"
     },
     {
       "id": 9,
@@ -2401,7 +2417,9 @@
       },
       "riskScore": 26.4,
       "riskReason": "여론·시장 최대 괴리 5.6%p · 주전 결장 비중 큼 · 양팀 최근 5경기 합산 2승",
-      "riskLevel": "medium"
+      "riskLevel": "medium",
+      "actualResult": "승",
+      "actualScore": "2-1"
     },
     {
       "id": 10,
@@ -2653,7 +2671,9 @@
       },
       "riskScore": 39.1,
       "riskReason": "여론·시장 최대 괴리 10.9%p · 무승부 확률 33.4% · 주전 결장 비중 큼",
-      "riskLevel": "high"
+      "riskLevel": "high",
+      "actualResult": "무",
+      "actualScore": "2-2"
     },
     {
       "id": 11,
@@ -2905,7 +2925,9 @@
       },
       "riskScore": 39.2,
       "riskReason": "여론·시장 최대 괴리 17.9%p · 무승부 확률 30.6% · 주전 결장 비중 큼 · 원정 여론 과열 +17.9%p",
-      "riskLevel": "high"
+      "riskLevel": "high",
+      "actualResult": "무",
+      "actualScore": "1-1"
     },
     {
       "id": 12,
@@ -3129,7 +3151,9 @@
       },
       "riskScore": 29.0,
       "riskReason": "여론·시장 최대 괴리 6.8%p · 무승부 확률 31.5% · 개장 대비 홈 승 확률 -2.1%p 이동 · 모형·시장 홈 확률 +10.0%p 차 · 양팀 최근 5경기 합산 3승",
-      "riskLevel": "medium"
+      "riskLevel": "medium",
+      "actualResult": "패",
+      "actualScore": "0-6"
     },
     {
       "id": 13,
@@ -3395,7 +3419,9 @@
       },
       "riskScore": 35.7,
       "riskReason": "여론·시장 최대 괴리 14.7%p · 주전 결장 비중 큼 · 양팀 최근 5경기 합산 0승 · 홈 여론 과열 +14.7%p",
-      "riskLevel": "high"
+      "riskLevel": "high",
+      "actualResult": "승",
+      "actualScore": "2-0"
     },
     {
       "id": 14,
@@ -3626,7 +3652,9 @@
       },
       "riskScore": 28.1,
       "riskReason": "여론·시장 최대 괴리 9.4%p · 무승부 확률 26.4% · 모형·시장 홈 확률 +7.4%p 차 · 양팀 최근 5경기 합산 1승",
-      "riskLevel": "medium"
+      "riskLevel": "medium",
+      "actualResult": "승",
+      "actualScore": "2-1"
     }
   ],
   "history": [
