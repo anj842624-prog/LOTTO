@@ -1449,6 +1449,592 @@
   .spt-rk:first-child .left:not(.zero){
     font-variant-numeric:tabular-nums;
   }
+
+
+  /* =====================================================================
+     v5 · PROTO CLEAN  (2026-12-14 밤)
+     프로토 보드와 같은 결: 화이트 카드 · 네이비 잉크 · 민트 포인트 · 모노 숫자
+     장식(금색 그라데이션·광택 볼·절취선·리본)은 걷어내고 위계와 여백으로 정리
+     ===================================================================== */
+  :root{
+    --bg:#eef1f5; --bg-deep:#e7ebf1;
+    --surface:#ffffff; --surface2:#f4f6f9; --surface3:#e9edf3;
+    --ink:#0d1526; --ink2:#33415a; --muted:#6b7789; --faint:#8a96a8;
+    --line:#e2e8ef; --line2:#eef2f7;
+
+    --brand:#0e9f85; --brand-ink:#0b7a67; --brand-soft:#e5f7f2; --brand-line:#cdeee6;
+    --money:#b45309; --money-soft:#fdf3e3; --money-line:#f2dfc4;
+
+    --ok:#15803d; --ok-soft:#e8f6ec;
+    --warn:#b45309; --risk:#d92d20; --risk-soft:#fdeceb;
+    --info:#2563eb; --info-soft:#eaf0fe;
+
+    --cta-1:#14b8a6; --cta-2:#0e9f85; --cta-ink:#ffffff;
+
+    --nav-bg:rgba(255,255,255,.96);
+    --shadow:0 1px 2px rgba(13,21,38,.05), 0 10px 24px -20px rgba(13,21,38,.28);
+    --shadow-lg:0 2px 6px rgba(13,21,38,.06), 0 18px 40px -26px rgba(13,21,38,.35);
+    --ring:0 0 0 3px rgba(14,159,133,.22);
+
+    --r-card:16px; --r-in:11px;
+    --paper:#f7f9fb; --paper-line:#e6ebf2; --paper-grid:rgba(13,21,38,.045);
+    --foil-1:#e6eaf0; --foil-2:#f6f8fb; --foil-3:#dfe5ed;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --bg:#080d15; --bg-deep:#060a11;
+      --surface:#111a28; --surface2:#17212f; --surface3:#1e2a3a;
+      --ink:#eef3f9; --ink2:#cfd9e6; --muted:#9aa8bb; --faint:#6d7b8e;
+      --line:#24303f; --line2:#1a2432;
+
+      --brand:#2dd4bf; --brand-ink:#5eead4; --brand-soft:#0c2c29; --brand-line:#1d4b45;
+      --money:#fbbf24; --money-soft:#2f250d; --money-line:#4a3a12;
+
+      --ok:#4ade80; --ok-soft:#102c1e;
+      --warn:#fbbf24; --risk:#f97066; --risk-soft:#35191a;
+      --info:#7ba7ff; --info-soft:#121e33;
+
+      --cta-1:#2dd4bf; --cta-2:#14b8a6; --cta-ink:#04231f;
+
+      --nav-bg:rgba(17,26,40,.97);
+      --shadow:0 1px 2px rgba(0,0,0,.5), 0 10px 26px -20px #000;
+      --shadow-lg:0 2px 8px rgba(0,0,0,.55), 0 18px 44px -26px #000;
+      --ring:0 0 0 3px rgba(45,212,191,.28);
+
+      --paper:#121b28; --paper-line:#263244; --paper-grid:rgba(255,255,255,.05);
+      --foil-1:#2b3542; --foil-2:#4a5666; --foil-3:#1d2634;
+    }
+  }
+  html[data-theme="dark"]{
+    --bg:#080d15; --bg-deep:#060a11;
+    --surface:#111a28; --surface2:#17212f; --surface3:#1e2a3a;
+    --ink:#eef3f9; --ink2:#cfd9e6; --muted:#9aa8bb; --faint:#6d7b8e;
+    --line:#24303f; --line2:#1a2432;
+    --brand:#2dd4bf; --brand-ink:#5eead4; --brand-soft:#0c2c29; --brand-line:#1d4b45;
+    --money:#fbbf24; --money-soft:#2f250d; --money-line:#4a3a12;
+    --ok:#4ade80; --ok-soft:#102c1e;
+    --warn:#fbbf24; --risk:#f97066; --risk-soft:#35191a;
+    --info:#7ba7ff; --info-soft:#121e33;
+    --cta-1:#2dd4bf; --cta-2:#14b8a6; --cta-ink:#04231f;
+    --nav-bg:rgba(17,26,40,.97);
+    --paper:#121b28; --paper-line:#263244;
+  }
+
+  body{
+    background:var(--bg);
+    background-image:
+      radial-gradient(120% 42% at 50% 0%, rgba(20,184,166,.07), transparent 60%),
+      radial-gradient(90% 28% at 100% 0%, rgba(37,99,235,.04), transparent 58%);
+    background-repeat:no-repeat;
+  }
+  @media (prefers-color-scheme: dark){
+    body{background-image:radial-gradient(120% 42% at 50% 0%, rgba(45,212,191,.09), transparent 60%), radial-gradient(90% 28% at 100% 0%, rgba(37,99,235,.06), transparent 58%)}
+  }
+  .app{max-width:760px;padding:14px 14px calc(92px + env(safe-area-inset-bottom))}
+
+  /* ── 헤더 ── */
+  .hero-top{padding:6px 2px 12px;align-items:flex-start}
+  .brand{gap:0}
+  .brand-mark{display:none}
+  .brand h1{font-size:20px;letter-spacing:-.045em;font-weight:800}
+  .brand p{margin-top:3px;font-family:var(--sans);font-size:10.5px;font-weight:600;color:var(--faint);letter-spacing:-.01em;text-transform:none}
+  .live{
+    font-family:var(--mono);font-size:9.5px;font-weight:700;color:var(--muted);
+    background:var(--surface);border:1px solid var(--line);padding:6px 9px;border-radius:999px;
+    box-shadow:none;
+  }
+  .live i{display:none}
+
+  /* ── 최신 회차 ── */
+  .round-banner{
+    padding:13px 14px;border-radius:var(--r-card);border:1px solid var(--line);
+    background:var(--surface);box-shadow:var(--shadow);
+  }
+  .round-banner::before{display:none}
+  .round-banner .rb-r{border-left:0;padding-left:0;margin-left:0;align-self:auto;justify-content:flex-end;gap:5px}
+  .round-banner .rb-r::before,.round-banner .rb-r::after{display:none}
+  .rb-l{gap:8px}
+  .rb-round{font-size:10px;color:var(--faint);letter-spacing:0}
+  .rb-round b{font-size:13px;color:var(--ink);letter-spacing:-.02em}
+  .rb-balls{gap:4px}
+  .rb-amt{
+    background:none;border:0;padding:0;border-radius:0;
+    font-family:var(--mono);font-size:11px;font-weight:800;color:var(--money);letter-spacing:-.02em;
+  }
+  .rb-go{font-size:10px;font-weight:700;color:var(--faint)}
+  .rb-go b{font-size:11px;color:var(--brand);margin-left:1px}
+
+  /* ── 섹션 · 카드 ── */
+  .sec-h{margin:20px 2px 9px;align-items:baseline}
+  .sec-h h2{font-size:15px;font-weight:800;letter-spacing:-.035em}
+  .sec-h .hint{
+    font-family:var(--mono);font-size:9px;font-weight:700;color:var(--faint);
+    background:var(--surface2);border:1px solid var(--line);border-radius:999px;padding:3px 8px;
+  }
+  .card{border-radius:var(--r-card);border:1px solid var(--line);box-shadow:var(--shadow);padding:15px 14px}
+  .lede{font-size:12px;line-height:1.62;color:var(--muted)}
+  .lede b{color:var(--ink2)}
+  .foot-note{font-size:10px;color:var(--faint);margin-top:16px}
+
+  /* ── 번호 볼: 광택 없이 평평하게 ── */
+  .ball{
+    background:var(--c);box-shadow:inset 0 0 0 1px rgba(0,0,0,.05);
+    text-shadow:none;font-weight:800;letter-spacing:-.05em;
+  }
+  .ball[data-z="1"]{color:#3d2b00}
+  .ball.dim{background:var(--surface2);color:var(--muted);box-shadow:inset 0 0 0 1px var(--line)}
+  .ball.hit,.ball.bhit{box-shadow:0 0 0 2px var(--surface),0 0 0 3.5px var(--brand)}
+  .ball.bonus{outline:1.5px dashed rgba(255,255,255,.85);outline-offset:-3px}
+  .ballrow{gap:5px}
+
+  /* ── 버튼 ── */
+  .btn{border-radius:var(--r-in);border:1px solid var(--line);background:var(--surface);font-size:12.5px;font-weight:700;padding:10px 12px;box-shadow:none}
+  .btn:hover{background:var(--surface2);border-color:var(--line)}
+  .btn.primary,.btn-primary{
+    background:var(--brand);color:#fff;border:1px solid transparent;border-radius:var(--r-in);
+    box-shadow:none;font-size:13.5px;font-weight:800;padding:12px;letter-spacing:-.02em;
+  }
+  html[data-theme="dark"] .btn.primary,html[data-theme="dark"] .btn-primary{color:var(--cta-ink)}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .btn.primary,:root:not([data-theme="light"]) .btn-primary{color:var(--cta-ink)}}
+  .btn.primary:active,.btn-primary:active{transform:none;filter:brightness(.96)}
+  .btn-sm{padding:8px 11px;font-size:11.5px;border-radius:10px}
+  .btn-sm.primary,.btn-sm.btn-primary{padding:8px 11px;font-size:11.5px}
+  .tool-row{gap:6px}
+
+  /* ── AI 추천 카드 ── */
+  .ai-card{padding:14px 14px 13px}
+  .ai-head{margin-bottom:10px}
+  .ai-tag{font-size:15px;letter-spacing:-.04em}
+  .ai-sub{font-size:10px;color:var(--faint)}
+  .ai-sub #pipelineTxt{font-size:9px;color:var(--brand-ink);letter-spacing:0}
+  .ai-n{font-size:8.5px;color:var(--faint);background:var(--surface2);border:1px solid var(--line);padding:3px 7px}
+  .ai-cta{margin-top:11px}
+  .mode-seg{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:3px;gap:3px;margin-bottom:10px}
+  .mode-seg button{padding:9px 6px;font-size:12px;border-radius:9px}
+  .mode-seg button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(13,21,38,.10)}
+  .mode-seg button.on[data-mode="solo"]{background:var(--surface);color:var(--money);box-shadow:0 1px 2px rgba(13,21,38,.10)}
+  .lede-fold summary{font-size:10.5px;color:var(--faint)}
+  .filter-toggle-slim{background:var(--surface2);border:1px solid var(--line);border-radius:11px;padding:10px 12px;font-size:11.5px;color:var(--ink2)}
+  .filter-toggle-slim:hover{background:var(--surface3)}
+  .filter-panel{background:var(--surface2);border:1px solid var(--line);border-radius:12px;padding:12px}
+  .filter-tip,.filter-count{font-size:10px;color:var(--faint)}
+  .numchip{font-size:10px;min-width:23px;padding:2px 5px;border-radius:6px;background:var(--surface);border:1px solid var(--line);color:var(--ink2)}
+  .numchip.ex{color:var(--risk);border-color:var(--risk-soft);background:var(--risk-soft)}
+  .preset{font-size:10.5px;padding:6px 9px;border:1px solid var(--line);border-radius:8px;background:var(--surface);color:var(--ink2);font-weight:700}
+  .preset.hot{color:var(--risk);background:var(--surface);border-color:var(--line)}
+  .preset.cold{color:var(--info);background:var(--surface);border-color:var(--line)}
+  .preset.lucky{color:var(--brand-ink);background:var(--surface);border-color:var(--line)}
+  .preset.band.on{background:var(--risk-soft);border-color:transparent;color:var(--risk)}
+
+  /* 번호판 — 종이 그리드 대신 단정한 판 */
+  .card.picker-card{background:var(--surface);border-color:var(--line)}
+  .picker,.numpad,.btp-grid{
+    background:var(--surface2);background-image:none;border:1px solid var(--line);
+    border-radius:12px;padding:10px;box-shadow:none;
+  }
+  .np{background:var(--surface);color:var(--zc,var(--ink2));box-shadow:inset 0 0 0 1px var(--line)}
+  .np.fx{
+    background:var(--ink);color:#fff;box-shadow:none;transform:none;font-weight:800;
+  }
+  .np.ex{background:var(--risk);color:#fff;box-shadow:none}
+
+  /* 결과 조합 카드 */
+  .results{gap:8px;margin-top:12px}
+  .combo{border-radius:13px;border:1px solid var(--line);box-shadow:none;padding:11px 12px 10px;background:var(--surface)}
+  .combo.first{background:var(--surface);border-color:var(--brand-line);box-shadow:none}
+  .cc-rank{width:22px;height:22px;border-radius:7px;background:var(--surface2);color:var(--faint);font-size:10.5px}
+  .combo.first .cc-rank{background:var(--brand-soft);color:var(--brand-ink);box-shadow:none}
+  .cc-line{font-size:10px;color:var(--faint);gap:2px 9px}
+  .cc-line b{color:var(--ink2)}
+  .cc-meta .chip{font-size:9px;padding:2px 6px;border-radius:6px;background:var(--surface2);color:var(--muted);border:0}
+  .stars{color:var(--money)}
+  .metrics{gap:6px}
+  .m-bar{height:4px;background:var(--surface3)}
+  .m-bar i{background:var(--brand)}
+  .m-bar.risk i{background:var(--risk)}
+  .m-val{font-size:11px;color:var(--ink2)}
+  .m-lbl{font-size:10px;color:var(--faint)}
+  .sim-applied .badge{background:var(--surface2);color:var(--muted);border:1px solid var(--line);font-size:10px;padding:3px 8px}
+  .sim-applied .badge.solo{background:var(--money-soft);color:var(--money);border-color:transparent}
+  .p-bar{height:4px;background:var(--surface3)}
+  .p-bar i{background:var(--brand)}
+  .p-meta{font-size:9.5px;color:var(--faint)}
+
+  /* ── 접이식 ── */
+  .fold-btn{border:1px solid var(--line);background:var(--surface);border-radius:11px;padding:11px 13px;font-size:11.5px;color:var(--ink2);box-shadow:none}
+  .fold-btn .caret{color:var(--faint)}
+
+  /* ── 생일 카드 ── */
+  .birth-card::after{display:none}
+  .birth-card{background:var(--surface)}
+  .bd-tag{font-size:14px;letter-spacing:-.03em}
+  .bd-date{font-size:9.5px;color:var(--faint)}
+  .bd-who{background:var(--surface2);border-radius:11px;padding:9px 10px}
+  .who-av{background:var(--surface);box-shadow:inset 0 0 0 1px var(--line)}
+  .who-edit{border:1px solid var(--line);background:var(--surface);color:var(--muted);font-size:10px;border-radius:8px}
+  .bd-game{border:1px solid var(--line);border-radius:12px;background:var(--surface);box-shadow:none}
+  .bd-game.first{border-color:var(--brand-line);background:var(--surface)}
+  .bd-letter{background:var(--surface2);color:var(--muted);box-shadow:none}
+  .bd-game.first .bd-letter{background:var(--brand-soft);color:var(--brand-ink)}
+  .bd-score b{color:var(--brand-ink)}
+  .bd-note{color:var(--faint)}
+
+  /* ── 사주 · 금운 ── */
+  .saju-card::after,.fortune::after{display:none}
+  .saju-card,.fortune{background:var(--surface)}
+  .sj-col{background:var(--surface2);border-radius:10px}
+  .sj-ch{color:var(--ink)}
+  .sj-track{background:var(--surface3)}
+  .sj-fill{background:var(--brand)}
+  .fc-coin{background:var(--money-soft);box-shadow:none;border:1px solid var(--money-line)}
+  .fc-coin span,.fc-coin b{color:var(--money)}
+  .fc-chip{background:var(--surface2);color:var(--muted)}
+  .fc-fix{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-ink);border-radius:9px;font-size:11px}
+
+  /* ── 내 조합 ─이 ── */
+  .select-wrap select{border:1px solid var(--line);background:var(--surface);border-radius:11px;font-size:12.5px;font-weight:700;color:var(--ink)}
+  .round-step{border:1px solid var(--line);background:var(--surface);border-radius:11px;color:var(--muted)}
+  .saved{border:1px solid var(--line);border-radius:13px;box-shadow:none;background:var(--surface)}
+  .saved.win{border-color:var(--brand-line);background:var(--surface)}
+  .rank{background:var(--surface2);color:var(--muted);border-radius:6px;box-shadow:none}
+  .rank.r1{background:var(--money-soft);color:var(--money)}
+  .rank.r2{background:var(--info-soft);color:var(--info)}
+  .rank.r3,.rank.r4,.rank.r5{background:var(--brand-soft);color:var(--brand-ink)}
+  .score{border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
+  .score::before{display:none}
+  .score-head{padding:14px 14px 4px}
+  .score-best{padding:4px 14px 10px}
+  .score-grid{padding:0 14px 10px}
+  .score-rank{padding:0 14px 10px}
+  .score-lucky{padding:10px 14px 12px;border-top:1px solid var(--line2)}
+  .score-cell{background:var(--surface2);border-radius:10px}
+  .score-best .v{color:var(--money)}
+  .score-rank span{background:var(--surface);border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:9px}
+  .score-rank span.hit{color:var(--brand-ink);background:var(--brand-soft);border-color:transparent}
+  .sv-hit b{color:var(--brand-ink)}
+  .del{color:var(--faint);border-color:var(--line)}
+
+  /* ── 📒 장부 (receipt) ── */
+  .ledger{
+    border-radius:var(--r-card);border:1px solid var(--line);background:var(--surface);
+    box-shadow:var(--shadow);padding:14px 14px 12px;margin-bottom:11px;
+  }
+  .ld-head{align-items:baseline;padding:0 0 10px;border-bottom:1px dashed var(--line)}
+  .ld-tag{font-family:var(--mono);font-size:8.5px;font-weight:800;letter-spacing:.14em;color:var(--faint);text-transform:uppercase}
+  .ld-sub{font-size:9px;color:var(--faint)}
+  .ld-kpi{grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;padding:11px 0 0}
+  .ld-cell{background:var(--surface2);border-radius:10px;padding:9px 10px;border:1px solid transparent}
+  .ld-cell.main{background:var(--surface2);border:1px solid transparent}
+  .ld-k{font-size:8.5px;font-weight:800;color:var(--faint);letter-spacing:.02em}
+  .ld-v{font-size:16px;font-weight:800;letter-spacing:-.05em;margin-top:3px;font-variant-numeric:tabular-nums}
+  .ld-v.money{color:var(--money)}
+  .ld-v.up{color:var(--ok)}.ld-v.down{color:var(--risk)}
+  .ld-ranks{display:flex;flex-wrap:wrap;gap:4px;padding-top:10px}
+  .ld-rank{
+    display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:9px;font-weight:800;
+    color:var(--faint);background:var(--surface2);border-radius:6px;padding:3px 6px;white-space:nowrap;
+  }
+  .ld-rank b{color:var(--ink2);font-weight:800}
+  .ld-rank.hit{background:var(--brand-soft);color:var(--brand-ink)}
+  .ld-rank.hit b{color:var(--brand-ink)}
+  .ld-flow{display:flex;align-items:center;gap:4px;flex-wrap:wrap;padding-top:10px}
+  .ld-flow .fk{font-family:var(--mono);font-size:8.5px;font-weight:800;color:var(--faint);letter-spacing:.06em;margin-right:2px}
+  .ld-dot{width:15px;height:15px;border-radius:50%;border:1px solid var(--line);font-family:var(--mono);font-size:7.5px;font-weight:800;color:var(--faint);display:inline-flex;align-items:center;justify-content:center}
+  .ld-dot.h{background:var(--brand);border-color:var(--brand);color:#fff}
+  .ld-dot.m{background:var(--risk-soft);border-color:transparent;color:var(--risk)}
+  .ld-dot.p{background:var(--surface2);color:var(--faint)}
+  .ld-flow .fhit{margin-left:auto;font-family:var(--mono);font-size:9px;color:var(--faint)}
+  .ld-bar{height:5px;margin:11px 0 0;background:var(--surface3)}
+  .ld-bar i{background:var(--brand)}
+  .ld-cap{justify-content:space-between;margin:6px 0 0;font-size:8.5px;color:var(--faint)}
+  .ld-cap b{color:var(--ink2)}
+  .ld-pend{padding-top:8px;font-size:9.5px;color:var(--faint);line-height:1.5}
+  .ld-pend b{color:var(--brand-ink)}
+
+  /* 장부 입력 카드 */
+  .ld-add{border:1px solid var(--line);border-radius:var(--r-card);background:var(--surface);box-shadow:var(--shadow);padding:14px;margin-bottom:11px}
+  .ld-add-head{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:9px}
+  .ld-add-head h3{margin:0;font-size:13.5px;font-weight:800;letter-spacing:-.03em}
+  .ld-add-head span{font-size:9px;color:var(--faint)}
+  .ld-kind{display:grid;grid-template-columns:1fr 1fr;gap:3px;background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:3px;margin-bottom:9px}
+  .ld-kind button{border:0;background:transparent;color:var(--muted);font-size:11.5px;font-weight:800;padding:8px 4px;border-radius:8px;cursor:pointer}
+  .ld-kind button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(13,21,38,.10)}
+  .ld-form{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+  .ld-form label{display:flex;flex-direction:column;gap:3px;font-size:8.5px;font-weight:800;color:var(--faint);min-width:0}
+  .ld-form .wide{grid-column:1/-1}
+  .ld-form input,.ld-form select{
+    border:1px solid var(--line);background:var(--surface2);color:var(--ink);border-radius:9px;
+    padding:8px 9px;font-family:var(--mono);font-size:12px;font-weight:700;width:100%;min-width:0;
+    font-variant-numeric:tabular-nums;outline:none;
+  }
+  .ld-form input:focus,.ld-form select:focus{border-color:var(--brand);background:var(--surface)}
+  .ld-chips{display:flex;gap:5px;flex-wrap:wrap;margin-top:8px}
+  .ld-chip{
+    border:1px solid var(--line);background:var(--surface);color:var(--ink2);border-radius:8px;
+    font-family:var(--mono);font-size:10px;font-weight:800;padding:6px 8px;cursor:pointer;white-space:nowrap;
+  }
+  .ld-chip.on{border-color:transparent;background:var(--brand-soft);color:var(--brand-ink)}
+  .ld-addfoot{display:flex;gap:6px;margin-top:10px;flex-wrap:wrap}
+  .ld-addfoot .btn{flex:1 1 auto}
+  .ld-more-acts{display:flex;gap:6px;flex-wrap:wrap;margin-top:7px}
+  .ld-more-acts .btn{flex:1 1 30%;font-size:10.5px;padding:8px 6px}
+
+  /* 이번 주 구매 */
+  .ld-week{margin:0 0 11px;padding:12px 13px;border-radius:12px;border:1px solid var(--line);background:var(--surface)}
+  .ld-week .w-t{font-size:11px;font-weight:800;color:var(--ink)}
+  .ld-week .w-t small{font-family:var(--mono);font-size:9px;font-weight:700;color:var(--faint)}
+  .ld-week .w-row .n{font-size:8px;color:var(--faint);background:var(--surface2);border:1px solid var(--line)}
+  .ld-week .w-empty{font-size:10px;color:var(--faint);line-height:1.55}
+  .ld-week .w-foot{border-top:1px dashed var(--line)}
+  .ld-week .ld-x{border-color:var(--line);color:var(--faint);background:var(--surface)}
+
+  /* 장부 리스트 */
+  .ld-list{padding:0}
+  .ld-item{border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:10px 11px;margin-top:7px;box-shadow:none}
+  .ld-item.pending{background:var(--surface2);border-style:dashed}
+  .ld-it .r{font-size:10.5px;font-weight:800;color:var(--ink)}
+  .ld-it .r small{font-weight:700;color:var(--faint);font-size:9px}
+  .ld-it .a{font-size:10.5px;color:var(--ink2)}
+  .ld-it .a.win{color:var(--brand-ink)}
+  .ld-g .rr{font-size:8px;color:var(--faint);background:var(--surface2)}
+  .ld-g .rr.hit{color:var(--brand-ink);background:var(--brand-soft)}
+  .ld-item-foot{border-top:1px solid var(--line2)}
+  .ld-st{font-size:9.5px;color:var(--muted)}
+  .ld-st.win{color:var(--brand-ink);font-weight:800}
+  .ld-x{border:1px solid var(--line);background:var(--surface);color:var(--faint);font-size:9px;font-weight:800;border-radius:6px;padding:3px 7px}
+  .ld-x.edit{color:var(--ink2)}
+  .ld-x.armed{border-color:var(--risk);color:var(--risk);background:var(--risk-soft)}
+  .ld-empty{font-size:10.5px;color:var(--muted);line-height:1.6;padding:12px;border:1px dashed var(--line);border-radius:12px;background:var(--surface2)}
+  .ld-settle{margin:0 0 11px;border:1px solid var(--line);border-radius:12px;background:var(--surface);padding:11px 12px}
+  .ld-settle .t{font-size:10.5px;font-weight:800;color:var(--ink)}
+  .ld-settle .row{font-family:var(--mono);font-size:10px;color:var(--muted);padding:5px 0;border-top:1px solid var(--line2)}
+  .ld-settle .row .neg{color:var(--risk)}.ld-settle .row .pos{color:var(--brand-ink)}
+  .ld-foot{gap:6px;padding:11px 0 0;border-top:1px dashed var(--line);margin-top:11px}
+  .ld-note{font-size:9px;color:var(--faint);line-height:1.6}
+  .ld-note b{color:var(--ink2)}
+  .ld-sync textarea{border:1px solid var(--line);background:var(--surface2);border-radius:10px;font-size:10px;color:var(--ink2)}
+
+  /* ── 추첨결과 ── */
+  .pz-win{border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);padding:14px}
+  .pz-win-top .r{font-size:15px}
+  .pz-win-top .d{font-size:9.5px;color:var(--faint)}
+  .pz-win-foot{border-top:1px solid var(--line2)}
+  .pz-win-foot .amt{color:var(--money);font-size:11px}
+  .pz-rank-tabs{background:var(--surface2);border:1px solid var(--line);border-radius:10px;padding:3px}
+  .pz-rank-tabs button{font-size:11px;padding:8px 4px;border-radius:8px}
+  .pz-rank-tabs button.on{background:var(--surface);color:var(--ink);box-shadow:0 1px 2px rgba(13,21,38,.10)}
+  .pz-rank-tabs button.on[data-rank="2"]{color:var(--info);background:var(--surface)}
+  .pz-card{border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow)}
+  .pz-head{border-bottom:1px solid var(--line);padding:13px 14px 11px}
+  .pz-tag{font-size:13px}
+  .pz-hero .cell{background:var(--surface2);border-radius:10px;border:1px solid transparent}
+  .pz-hero .cell.main{background:var(--surface2);border:1px solid transparent}
+  .pz-amt{color:var(--money);font-size:clamp(16px,4.6vw,20px)}
+  .pz-k{font-size:9px;color:var(--faint)}
+  .pz-sub{font-size:8.5px;color:var(--faint)}
+  .pz-bar{height:16px;border-radius:6px;background:var(--surface3)}
+  .pz-bar i{font-size:8px}
+  .pz-bar i.auto{background:#3f6fd1}
+  .pz-bar i.man{background:#b45309}
+  .pz-bar i.semi{background:#7c5cd6}
+  .pz-legend span{font-size:8px;background:var(--surface2);border-radius:5px;padding:2px 5px}
+  .pz-legend span.auto{color:#3f6fd1;background:var(--info-soft)}
+  .pz-legend span.man{color:var(--money);background:var(--money-soft)}
+  .pz-legend span.semi{color:#7c5cd6;background:rgba(124,92,214,.10)}
+  .pz-meta{font-size:8.5px;color:var(--faint)}
+  .pz-th{font-size:8.5px;color:var(--faint)}
+  .pz-row{border-top:1px solid var(--line2)}
+  .pz-rk{background:var(--surface2);color:var(--ink2);border-radius:6px;font-size:9px;padding:2px 5px}
+  .pz-row.r1 .pz-rk{background:var(--money-soft);color:var(--money)}
+  .pz-row.r1 .pz-am{color:var(--money);font-size:13px}
+  .pz-am{font-size:11px}
+  .pz-det{font-size:8px;color:var(--faint)}
+  .pz-shop{background:var(--surface2);border-radius:9px}
+  .pz-kn{background:var(--surface);font-size:7.5px}
+  .pz-kn.auto{color:#3f6fd1;background:var(--info-soft)}
+  .pz-kn.man{color:var(--money);background:var(--money-soft)}
+  .pz-kn.semi{color:#7c5cd6;background:rgba(124,92,214,.12)}
+  .pz-shop .nm .multi{background:var(--brand);color:#fff}
+  .pz-off{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-ink);border-radius:9px;font-size:10px;padding:7px 10px}
+  .pz-off.ghost{background:var(--surface2);border-color:var(--line);color:var(--muted)}
+  .pz-more{color:var(--brand-ink);border:1px dashed var(--line);border-radius:9px;font-size:9px}
+  .pz-note{font-size:8.5px;color:var(--faint)}
+  .pzc{background:var(--surface2);color:var(--muted);font-size:8.5px}
+  .pzc.on{background:var(--brand-soft);color:var(--brand-ink);box-shadow:none}
+
+  /* ── 스피또 ── */
+  .md-jump{
+    border:1px solid var(--line);background:var(--surface);border-radius:11px;box-shadow:none;
+    padding:10px 12px;color:var(--ink2);font-size:11px;
+  }
+  .md-jump .ico{color:var(--money)}
+  .spt-refresh-bar{border:1px solid var(--line);background:var(--surface);border-radius:12px;box-shadow:none;padding:11px 12px}
+  .spt-refresh-bar .basis b{font-family:var(--mono);font-size:10.5px;color:var(--ink)}
+  .spt-refresh-bar .basis span{font-size:9px;color:var(--faint)}
+  .spt-refresh{background:var(--brand-soft);border:1px solid var(--brand-line);color:var(--brand-ink);border-radius:9px;font-size:10px;font-weight:800;padding:8px 10px}
+  .spt-pick-head .t{font-size:13.5px;letter-spacing:-.03em}
+  .spt-pick{border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);background:var(--surface);overflow:hidden}
+  .spt-pick-head{padding:13px 14px 10px}
+  .spt-pick-head .s{font-size:9px;color:var(--faint)}
+  .spt-duel{border-top:1px solid var(--line)}
+  .spt-side{background:var(--surface);padding:11px 13px}
+  .spt-side.good{background:var(--surface)}
+  .spt-side.bad{background:var(--surface2)}
+  .spt-side + .spt-side{border-left:1px solid var(--line)}
+  .spt-side .cap{font-size:8.5px;color:var(--faint);font-weight:800}
+  .spt-side.good .cap{color:var(--brand-ink)}
+  .spt-side.bad .cap{color:var(--risk)}
+  .spt-side .nm{font-size:14px;letter-spacing:-.03em}
+  .spt-side .nm small{font-family:var(--mono);font-size:9.5px;color:var(--faint);font-weight:700}
+  .spt-side .kv{font-size:9.5px;color:var(--muted);border-top:1px solid var(--line2)}
+  .spt-side .kv b{color:var(--ink);font-family:var(--mono);font-weight:800}
+  .spt-bars{border-top:1px solid var(--line);padding:10px 14px 12px}
+  .spt-bars .cap{font-size:8.5px;color:var(--faint)}
+  .spt-bar .n{font-size:8.5px;color:var(--muted)}
+  .spt-bar .track{background:var(--surface3);height:5px;border-radius:999px}
+  .spt-bar .fill{background:var(--brand);border-radius:999px}
+  .spt-bar.hot .fill{background:var(--brand)}
+  .spt-bar.b0 .fill{background:var(--faint)}
+  .spt-bar .v{font-family:var(--mono);font-size:8.5px;color:var(--faint)}
+  .spt-card{border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);background:var(--surface)}
+  .spt-card::before{display:none}
+  .spt-card[data-tag="hot"]{border-color:var(--brand-line)}
+  .spt-card[data-tag="soldout"]{border-color:var(--line)}
+  .spt-card-head{padding:13px 14px 0}
+  .spt-card-name{font-size:15px;letter-spacing:-.03em}
+  .spt-card-name span{font-family:var(--mono);font-size:10px;color:var(--faint);font-weight:700}
+  .spt-card-sub{font-size:9px;color:var(--faint)}
+  .spt-tag{font-family:var(--mono);font-size:8px;font-weight:800;border-radius:5px;padding:2px 6px;background:var(--surface2);color:var(--muted)}
+  .spt-tag.hot{background:var(--brand-soft);color:var(--brand-ink)}
+  .spt-tag.soldout{background:var(--risk-soft);color:var(--risk)}
+  .spt-tag.new{background:var(--money-soft);color:var(--money)}
+  .spt-gauge-top .lbl{font-size:8.5px;color:var(--faint)}
+  .spt-gauge-top .pct{font-family:var(--mono);font-size:13px;color:var(--ink)}
+  .spt-track{height:5px;background:var(--surface3);border-radius:999px}
+  .spt-track .fill{background:var(--brand);border-radius:999px;background-image:none}
+  .spt-track .fill.zero{background:var(--faint);background-image:none}
+  .spt-ranks{border-top:1px solid var(--line2)}
+  .spt-rk{border-top:1px solid var(--line2);padding:7px 0;align-items:start}
+  .spt-rk .pos{margin-top:1px}
+  .spt-rk:first-child{border-top:0}
+  .spt-rk .pos{font-family:var(--mono);font-size:9px;color:var(--faint);font-weight:800;background:var(--surface2);border-radius:5px;padding:1px 5px}
+  .spt-rk .pos.r1{background:var(--money-soft);color:var(--money)}
+  .spt-rk .prize{font-family:var(--mono);font-size:10px;color:var(--ink2)}
+  .spt-rk .left{font-family:var(--mono);font-size:10px;color:var(--ink);font-weight:800}
+  .spt-rk .left.zero{color:var(--faint)}
+  .spt-rk .left.warn{color:var(--risk)}
+  .spt-rk .left small{color:var(--faint);font-weight:700}
+  .spt-foot{border-top:1px dashed var(--line);font-size:8.5px;color:var(--faint)}
+  .spt-chip{background:var(--surface);border:1px solid var(--line);color:var(--muted);border-radius:8px;font-size:10px;font-weight:700;padding:6px 9px}
+  .spt-chip.on{background:var(--ink);border-color:transparent;color:#fff}
+  .spt-store{background:var(--surface2);border-radius:9px}
+  .spt-store .nm{font-size:11px}
+  .spt-store .ad{font-size:9px;color:var(--faint)}
+  .spt-store .rd{font-family:var(--mono);font-size:9px;color:var(--faint)}
+  .spt-store .rd b{color:var(--ink2)}
+  .spt-search input{border:1px solid var(--line);background:var(--surface2);border-radius:10px;font-size:11px;color:var(--ink);padding:9px 11px}
+  .md-card{border:1px solid var(--line);border-radius:var(--r-card);box-shadow:var(--shadow);background:var(--surface)}
+  .md-bar input{border:1px solid var(--line);background:var(--surface2);border-radius:9px;font-size:10.5px;padding:8px 10px}
+  .md-row{border-top:1px solid var(--line2)}
+  .md-rk{background:var(--surface2);color:var(--muted);border-radius:5px;font-size:8.5px}
+  .md-row.top1 .md-rk{background:var(--money-soft);color:var(--money)}
+  .md-note{font-size:8.5px;color:var(--faint)}
+  .amt{border:1px solid var(--line);background:var(--surface);border-radius:10px;box-shadow:none;font-size:11.5px;color:var(--ink2)}
+  .amt.def{background:var(--brand-soft);border-color:var(--brand-line);color:var(--brand-ink)}
+
+  /* ── 하단 탭: 떠 있는 알약 → 화면 폭 전체 바 ── */
+  .tabbar{
+    left:0;right:0;bottom:0;transform:none;
+    grid-template-columns:repeat(6,minmax(0,1fr));gap:0;
+    padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+    background:var(--nav-bg);border:0;border-top:1px solid var(--line);border-radius:0;
+    box-shadow:0 -1px 0 rgba(13,21,38,.02);backdrop-filter:saturate(1.8) blur(20px);
+  }
+  .tab{padding:5px 2px 4px;border-radius:9px;gap:2px;color:var(--faint)}
+  .tab .ico{font-size:16px;filter:none;opacity:1;transition:none}
+  .tab .txt{font-size:9px;font-weight:700;letter-spacing:-.02em}
+  .tab.is-active{background:var(--ink);color:#fff;border-radius:9px}
+  html[data-theme="dark"] .tab.is-active{background:var(--brand-soft);color:var(--brand-ink);box-shadow:inset 0 0 0 1px var(--brand-line)}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .tab.is-active{background:var(--brand-soft);color:var(--brand-ink);box-shadow:inset 0 0 0 1px var(--brand-line)}}
+  .tab.is-active .ico{transform:none}
+  .tab.is-active .txt{font-weight:800}
+  .toast{bottom:calc(74px + env(safe-area-inset-bottom));background:var(--ink);color:var(--surface);font-size:11.5px;padding:9px 14px}
+  html[data-theme="dark"] .toast{background:var(--surface3);color:var(--ink)}
+
+  /* ── 바텀시트 ── */
+  .sheet-mask{background:rgba(8,13,21,.42);backdrop-filter:blur(2px)}
+  .sheet{border-radius:18px 18px 0 0;background:var(--surface);box-shadow:var(--shadow-lg);padding:16px 15px calc(18px + env(safe-area-inset-bottom))}
+  .sheet-head h3{font-size:14px;letter-spacing:-.03em}
+  .sheet-close{background:var(--surface2);border:1px solid var(--line);color:var(--muted);border-radius:8px}
+  .omr-paper{border:1px solid var(--line);background:var(--paper)}
+  .omr-cap .t1{color:var(--ink)}
+  .omr-tag{background:var(--surface2);color:var(--muted)}
+  .omr-bub{border:1px solid var(--line)}
+  .omr-bub.mark{background:var(--ink);border-color:var(--ink);color:#fff}
+  .en-lede{font-size:10.5px;color:var(--muted)}
+  .en-row input{border:1px solid var(--line);background:var(--surface2);border-radius:9px;color:var(--ink);font-family:var(--mono);font-size:12px}
+  .en-cand{border:1px solid var(--line);background:var(--surface);border-radius:9px}
+  .en-cand.on{border-color:var(--brand);background:var(--brand-soft)}
+  .qr-pick{border:1.5px dashed var(--line);background:var(--surface2);color:var(--ink2);border-radius:12px}
+  .qr-pick small{color:var(--faint)}
+  .qr-note{font-size:9px;color:var(--faint)}
+
+  /* ── 와이드 ── */
+  @media (min-width:820px){
+    html[data-wide] .app{max-width:900px;padding:22px 26px calc(96px + env(safe-area-inset-bottom))}
+    html[data-wide] .tabbar{left:0;right:0;transform:none;width:auto;min-width:0;max-width:none;bottom:0;
+      grid-template-columns:repeat(6,96px);justify-content:center}
+    html[data-wide] .tabbar .tab{padding:6px 10px}
+    html[data-wide] .toast{bottom:80px}
+    html[data-wide] .round-banner .ball{--bs:30px!important}
+  }
+  @media (max-width:360px){
+    .tab .txt{font-size:8.5px}
+    .tab .ico{font-size:15px}
+    .app{padding-left:12px;padding-right:12px}
+    .ld-kpi{gap:6px}
+    .ld-v{font-size:14.5px}
+  }
+
+  /* ── 2차 다듬기 ── */
+  .live{border:0;background:none;padding:0;color:var(--faint);font-family:var(--mono);font-size:9.5px}
+  .now-tag{background:var(--brand-soft);color:var(--brand-ink);border:1px solid var(--brand-line);border-radius:5px;padding:1.5px 5px;font-size:8.5px}
+  .grade{min-width:34px;padding:4px 8px;border-radius:8px;font-size:11.5px}
+  .g-SP{background:var(--money-soft);color:var(--money);border-color:var(--money-line);box-shadow:none}
+  .g-S{background:var(--brand-soft);color:var(--brand-ink);border-color:var(--brand-line)}
+  .g-A{background:var(--info-soft);color:var(--info);border-color:transparent}
+  .g-B{background:var(--surface2);color:var(--ink2);border-color:var(--line)}
+  .g-C{background:var(--money-soft);color:var(--money);border-color:transparent}
+  .g-D{background:var(--risk-soft);color:var(--risk);border-color:transparent}
+  .pz-win-foot .amt{border:0;background:none;padding:0;border-radius:0}
+  .pz-round-row{align-items:stretch}
+  .pz-round-row .btn{min-height:0;height:44px}
+  .pz-round-row .select-wrap select{height:44px}
+  .round-row .round-step{display:flex;align-items:center;justify-content:center;min-height:44px}
+  .spt-refresh{background:var(--surface);border:1px solid var(--line);color:var(--ink2);font-weight:700}
+  .spt-refresh .tri{filter:none}
+  .ld-chips{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+  .ld-chip{padding:7px 4px;text-align:center}
+  .ld-addfoot .btn{padding:12px}
+  .amt{border:1px solid var(--line);background:var(--surface);box-shadow:none}
+  .amt small{color:var(--faint)}
+  .amt.def{background:var(--brand-soft);border-color:var(--brand-line)}
+  .draw-pz{background:var(--surface2);border-color:var(--line);color:var(--muted)}
+
+
+  /* 입력 포커스 — 기본 검은 테두리 대신 브랜드 링 */
+  input:focus,select:focus,textarea:focus,button:focus{outline:none}
+  input:focus-visible,select:focus-visible,textarea:focus-visible,button:focus-visible{outline:none;box-shadow:var(--ring)}
+  textarea.en-area:focus{border-color:var(--brand);background:var(--surface)}
+  .en-row input:focus,.ld-form input:focus,.ld-form select:focus{border-color:var(--brand);background:var(--surface);box-shadow:none}
+  .round-row .select-wrap select{min-height:44px}
+  .spt-rk .prize small,.spt-rk .left small{display:block;margin-top:1px}
+
+
+  .h-bar i{background:var(--brand)}
+  .bts-bar i{background:var(--brand)}
+  .h-bar{background:var(--surface3)}
+  .bts-bar{background:var(--surface3)}
 </style>
 </head>
 <body>
@@ -1457,13 +2043,12 @@
   <header>
     <div class="hero-top">
       <div class="brand">
-        <div class="brand-mark" aria-hidden="true">🧠</div>
         <div>
-          <h1>로또 &amp; 스피또 AI 보드</h1>
-          <p>LOTTO INTELLIGENCE · v3.4</p>
+          <h1>로또 &amp; 스피또</h1>
+          <p>동행복권 6/45 · 스피또 발행현황</p>
         </div>
       </div>
-      <span class="live"><i></i><span id="syncTxt">SYNC</span></span>
+      <span class="live"><span id="syncTxt">최근 갱신 —</span></span>
     </div>
 
     <button class="round-banner" id="roundBanner" type="button" aria-label="최신 회차 당첨번호 — 추첨결과 탭으로 이동">
@@ -1473,7 +2058,7 @@
       </span>
       <span class="rb-r">
         <span class="rb-amt" id="rbAmt">1등 —</span>
-        <span class="rb-go">🎊 추첨결과 <b>›</b></span>
+        <span class="rb-go">추첨결과 <b>→</b></span>
       </span>
     </button>
   </header>
@@ -1482,7 +2067,7 @@
     <!-- ============ TAB 1 : 🎲 추천 ============ -->
     <section class="panel" data-panel="rec">
       <div class="sec-h">
-        <h2>🎲 오늘의 추천</h2>
+        <h2>오늘의 추천</h2>
         <span class="hint" id="recHint">AI 5 + 생일 3</span>
       </div>
 
@@ -1659,7 +2244,7 @@
     <!-- ============ TAB 3 : 🔬 분석·검사 (번호 검사기 + 건강도) ============ -->
     <section class="panel" data-panel="analyze" hidden>
       <div class="sec-h">
-        <h2>🔬 분석 · 검사</h2>
+        <h2>분석 · 검사</h2>
         <span class="hint" id="anaHint">6 PICK</span>
       </div>
 
@@ -1736,7 +2321,7 @@
     <!-- ============ TAB 2 : 🎊 추첨결과 ============ -->
     <section class="panel" data-panel="prize" hidden>
       <div class="sec-h">
-        <h2>🎊 추첨결과</h2>
+        <h2>추첨결과</h2>
         <span class="hint" id="pzHint">1·2등 판매점</span>
       </div>
 
@@ -1770,7 +2355,7 @@
     <!-- ============ TAB 4 : 내 조합 · 당첨확인 ============ -->
     <section class="panel" data-panel="mine" hidden>
       <div class="sec-h">
-        <h2>🎫 내 조합 · 당첨확인</h2>
+        <h2>내 조합 · 당첨 확인</h2>
         <span class="hint" id="mineCount">0 SAVED</span>
       </div>
 
@@ -1782,31 +2367,6 @@
         <button class="round-step" id="roundNext" type="button" aria-label="한 회차 뒤(최신 쪽)으로">▶</button>
       </div>
 
-      <!-- ---- 🧾 실구매 장부 · 실전 수익률 ---- -->
-      <div class="ledger" id="ledgerCard">
-        <div class="ld-head">
-          <span class="ld-tag">🧾 실구매 장부 · 실전 수익률</span>
-          <span class="ld-sub" id="ldSub">—</span>
-        </div>
-        <div class="ld-kpi" id="ldKpi"></div>
-        <div class="ld-bar" id="ldBar"><i id="ldRoiBar"></i></div>
-        <div class="ld-cap" id="ldCap"></div>
-        <div id="ldWeek"></div>
-        <div class="ld-acts">
-          <button class="btn btn-sm btn-primary" id="ldQr" type="button">📷 QR·사진</button>
-          <button class="btn btn-sm" id="ldPick" type="button">⚡ 조합에서</button>
-          <button class="btn btn-sm" id="ldManual" type="button">✍️ 직접 입력</button>
-        </div>
-        <div id="ldList"></div>
-        <div id="ldSettleHost"></div>
-        <div class="ld-foot">
-          <button class="btn btn-sm" id="ldCopy" type="button">📋 요약 보기</button>
-          <a class="btn btn-sm" id="ldSync" href="prompt:로또 실구매 장부에 등록한 지출과 당첨금을 가계부에 반영해 줘">💵 가계부에 반영</a>
-        </div>
-        <div class="ld-sync" id="ldSyncOut" hidden></div>
-        <p class="ld-note">등록한 내역은 이 보드에만 쌓여요. <b>1게임 1,000원</b>으로 투자금을 잡고, 1~3등은 그 회차 실제 당첨금, 4·5등은 5만·5천원으로 계산해요.</p>
-      </div>
-
       <div id="mineScore"></div>
       <div id="mineBase"></div>
 
@@ -1815,15 +2375,79 @@
         <button class="btn btn-sm" id="mineOmr" type="button">📝 OMR 용지로 보기</button>
         <button class="btn btn-sm" id="mineBt" type="button">🎬 전체 역대 백테스트</button>
         <button class="btn btn-sm" id="mineBudget" type="button">💸 예산 보드에 기록</button>
+        <button class="btn btn-sm" id="mineGoLedger" type="button">📒 내 장부</button>
       </div>
       <div id="mineBtOut"></div>
       <div id="mineList" style="margin-top:12px"></div>
       <p class="foot-note">저장한 조합은 이 기기의 이 앱에 남습니다. 삭제하면 되돌릴 수 없습니다.</p>
     </section>
+
+    <!-- ============ TAB : 📒 내 장부 ============ -->
+    <section class="panel" data-panel="ledger" hidden>
+      <div class="sec-h">
+        <h2>내 장부</h2>
+        <span class="hint" id="ldHint">LEDGER</span>
+      </div>
+
+      <div class="ledger" id="ledgerCard">
+        <div class="ld-head">
+          <span class="ld-tag">LOTTERY LEDGER</span>
+          <span class="ld-sub" id="ldSub">—</span>
+        </div>
+        <div class="ld-kpi" id="ldKpi"></div>
+        <div class="ld-ranks" id="ldRanks"></div>
+        <div class="ld-flow" id="ldFlow"></div>
+        <div class="ld-pend" id="ldPend"></div>
+        <div class="ld-bar" id="ldBar"><i id="ldRoiBar"></i></div>
+        <div class="ld-cap" id="ldCap"></div>
+      </div>
+
+      <div class="ld-add">
+        <div class="ld-add-head"><h3>➕ 기록 추가</h3><span>추첨이 끝나면 자동 채점돼요</span></div>
+        <div class="ld-kind" id="ldKind">
+          <button class="on" type="button" data-kind="lotto">로또 6/45</button>
+          <button type="button" data-kind="speetto">스피또</button>
+        </div>
+        <div class="ld-form" id="ldFormLotto">
+          <label>회차<input id="ldfRound" type="number" min="1" max="2000" inputmode="numeric" aria-label="회차" /></label>
+          <label>게임 수<input id="ldfGames" type="number" min="1" max="5" inputmode="numeric" value="1" aria-label="게임 수" /></label>
+          <label class="wide">금액 (원)<input id="ldfAmount" type="number" min="0" step="1000" inputmode="numeric" placeholder="1,000" aria-label="구매 금액" /></label>
+        </div>
+        <div class="ld-form" id="ldFormSpeetto" hidden>
+          <label>게임<select id="ldfGame" aria-label="스피또 게임">
+            <option value="SP1000">스피또1000 · 1,000원</option>
+            <option value="SP2000">스피또2000 · 2,000원</option>
+            <option value="SP500">스피또500 · 500원</option>
+          </select></label>
+          <label>장수<input id="ldfTickets" type="number" min="1" max="50" inputmode="numeric" value="1" aria-label="장수" /></label>
+          <label class="wide">당첨금 (원) <span style="font-weight:700;color:var(--faint)">모르면 비워 두세요</span><input id="ldfWin" type="number" min="0" step="1000" inputmode="numeric" placeholder="0" aria-label="당첨금" /></label>
+        </div>
+        <div class="ld-chips" id="ldChips"></div>
+        <div class="ld-addfoot">
+          <button class="btn primary" id="ldfAdd" type="button">기록 추가</button>
+        </div>
+        <div class="ld-more-acts">
+          <button class="btn btn-sm" id="ldQr" type="button">📷 QR·사진</button>
+          <button class="btn btn-sm" id="ldPick" type="button">⚡ 조합에서</button>
+          <button class="btn btn-sm" id="ldManual" type="button">✍️ 번호 직접</button>
+        </div>
+      </div>
+
+      <div id="ldWeek"></div>
+      <div id="ldList"></div>
+      <div id="ldSettleHost"></div>
+
+      <div class="ld-foot">
+        <button class="btn btn-sm" id="ldCopy" type="button">📋 요약 보기</button>
+        <a class="btn btn-sm" id="ldSync" href="prompt:로또·스피또 장부에 등록한 지출과 당첨금을 가계부에 반영해 줘">💵 가계부에 반영</a>
+      </div>
+      <div class="ld-sync" id="ldSyncOut" hidden></div>
+      <p class="ld-note">등록한 내역은 이 보드에만 쌓여요. 로또는 <b>1게임 1,000원</b>으로 투자금을 잡고 1~3등은 그 회차 실제 당첨금, 4·5등은 5만·5천원으로 계산해요. 스피또는 산 금액과 당첨금을 직접 적어요.</p>
+    </section>
     <!-- ============ TAB 5 : 스피또 ============ -->
     <section class="panel" data-panel="spt" hidden>
       <div class="sec-h">
-        <h2>🎫 스피또 발행현황</h2>
+        <h2>스피또 발행현황</h2>
         <span class="hint" id="sptHint">SPEETTO</span>
       </div>
 
@@ -1839,7 +2463,7 @@
       <div id="sptCards"></div>
 
       <div class="sec-h" style="margin-top:20px">
-        <h2>🏪 최근 1등 배출 판매점</h2>
+        <h2>최근 1등 배출 판매점</h2>
         <span class="hint" id="sptStoreHint">RANK 1</span>
       </div>
       <div class="spt-filter" id="sptFilter" role="group" aria-label="게임별 필터">
@@ -1854,7 +2478,7 @@
       <p class="spt-note">당첨 잔여수량은 발행 당첨 매수에서 지급 매수를 뺀 공개 수치예요. 미판매 당첨권과 구매 후 미청구 당첨권은 구분되지 않고, 입고율(출고율)은 판매점으로 나간 비율이지 판매율이 아니에요.</p>
 
       <div class="sec-h" style="margin-top:20px">
-        <h2>🏆 로또 1등 명당 · 구로구</h2>
+        <h2>로또 1등 명당 · 구로구</h2>
         <span class="hint" id="mdHint">GURO</span>
       </div>
       <div class="md-card" id="mdCard">
@@ -1998,12 +2622,40 @@
     </div>
     <p class="qr-note">번호를 모르는 구매는 금액만 넣어도 돼요. 그때는 투자금에만 잡히고 당첨금은 0원으로 계산돼요.</p>
   </section>
+
+  <!-- 장부 기록 수정 -->
+  <section class="sheet" id="ldEditSheet" hidden aria-label="장부 기록 수정">
+    <div class="sheet-head">
+      <h3 id="ldEditTitle">기록 수정</h3>
+      <button class="sheet-close" type="button" data-close="1" aria-label="닫기">✕</button>
+    </div>
+    <p class="en-lede" id="ldEditLede">회차와 금액을 고칠 수 있어요.</p>
+    <div class="ld-form" id="ldEditLotto">
+      <label>회차<input id="lEround" type="number" min="1" max="2000" inputmode="numeric" aria-label="회차" /></label>
+      <label>금액 (원)<input id="lEamount2" type="number" min="0" step="1000" inputmode="numeric" aria-label="금액" /></label>
+    </div>
+    <div class="ld-form" id="ldEditSpeetto" hidden>
+      <label>게임<select id="lEgame" aria-label="스피또 게임">
+        <option value="SP1000">스피또1000 · 1,000원</option>
+        <option value="SP2000">스피또2000 · 2,000원</option>
+        <option value="SP500">스피또500 · 500원</option>
+      </select></label>
+      <label>장수<input id="lEtickets" type="number" min="1" max="50" inputmode="numeric" aria-label="장수" /></label>
+      <label class="wide">산 금액 (원)<input id="lEamount" type="number" min="0" step="500" inputmode="numeric" aria-label="산 금액" /></label>
+      <label class="wide">당첨금 (원)<input id="lEwin" type="number" min="0" step="1000" inputmode="numeric" aria-label="당첨금" /></label>
+    </div>
+    <div class="tool-row">
+      <button class="btn primary" id="ldEditSave" type="button">저장</button>
+    </div>
+    <p class="qr-note">당첨금을 0원으로 두면 낙첨으로 계산해요. 스피또는 긁은 뒤 당첨금을 여기서 적어 주세요.</p>
+  </section>
 </div>
 
 <nav class="tabbar" role="tablist" aria-label="화면 선택">
   <button class="tab is-active" data-tab="rec" type="button" role="tab" aria-selected="true"><span class="ico">🎲</span><span class="txt">추천</span></button>
-  <button class="tab" data-tab="prize" type="button" role="tab" aria-selected="false"><span class="ico">🎊</span><span class="txt">추첨결과</span></button>
-  <button class="tab" data-tab="analyze" type="button" role="tab" aria-selected="false"><span class="ico">🔬</span><span class="txt">분석·검사</span></button>
+  <button class="tab" data-tab="prize" type="button" role="tab" aria-selected="false"><span class="ico">🎊</span><span class="txt">결과</span></button>
+  <button class="tab" data-tab="ledger" type="button" role="tab" aria-selected="false"><span class="ico">📒</span><span class="txt">장부</span></button>
+  <button class="tab" data-tab="analyze" type="button" role="tab" aria-selected="false"><span class="ico">🔬</span><span class="txt">분석</span></button>
   <button class="tab" data-tab="mine" type="button" role="tab" aria-selected="false"><span class="ico">🎟️</span><span class="txt">내 조합</span></button>
   <button class="tab" data-tab="spt" type="button" role="tab" aria-selected="false"><span class="ico">🎫</span><span class="txt">스피또</span></button>
 </nav>
@@ -2284,7 +2936,8 @@
     return "#12a35f";
   }
   function ball(n, size, extra){
-    return '<span class="ball' + (extra ? " "+extra : "") + '" style="--bs:' + size + 'px;--c:' + ballColor(n) + '">' + pad2(n) + '</span>';
+    var z = n <= 10 ? "1" : (n <= 20 ? "2" : (n <= 30 ? "3" : (n <= 40 ? "4" : "5")));
+    return '<span class="ball' + (extra ? " "+extra : "") + '" data-z="' + z + '" style="--bs:' + size + 'px;--c:' + ballColor(n) + '">' + pad2(n) + '</span>';
   }
   function ballsHTML(nums, size, extra){
     return nums.map(function(n){ return ball(n, size, extra); }).join("");
@@ -2388,6 +3041,9 @@
       else if ($("#ana-bt") && !$("#ana-bt").hidden) cur = "bt";
       selectAna(anaView || cur);
     }
+    if (id === "ledger"){
+      renderLedger();
+    }
     if (id === "prize"){
       buildPzRoundSelect();
       renderPrizePanel();
@@ -2403,7 +3059,7 @@
     var dt = $("#tDate"); if (dt) dt.textContent = fmtDate(d.date);
     var gen = DATA.generatedAt || "";
     var syncEl = $("#syncTxt");
-    if (syncEl && gen.length >= 10) syncEl.textContent = gen.slice(5, 10).replace("-", ".") + " 기준";
+    if (syncEl && gen.length >= 10) syncEl.textContent = gen.slice(5, 10).replace("-", ".") + " " + gen.slice(11, 16) + " 갱신";
     var balls = $("#tBalls");
     if (balls){
       var html = ballsHTML(d.numbers || [], 26, "");
@@ -5087,7 +5743,7 @@
         rows += '<div class="spt-rk">' +
           '<span class="pos' + (r.rank === 1 ? ' r1' : '') + '">' + r.rank + '등</span>' +
           '<span class="prize">' + esc(r.prize) + '<small>잔여율 ' + r.remainingPct + '%</small></span>' +
-          '<span class="left ' + cls + '">' + r.remaining + ' / ' + r.total + '매<small>' + (r.remaining <= 0 ? '소진' : '남음') + '</small></span>' +
+          '<span class="left ' + cls + '">' + Number(r.remaining).toLocaleString("ko-KR") + ' / ' + Number(r.total).toLocaleString("ko-KR") + '매<small>' + (r.remaining <= 0 ? '소진' : '남음') + '</small></span>' +
         '</div>';
       });
       cards += '<div class="spt-card" data-tag="' + tag.cls + '">' +
@@ -5529,13 +6185,27 @@
   var LD_SHOW = 40;
   var LEDGER = [];
   var SRC_LABEL = { qr: "QR", photo: "사진", paste: "링크", combo: "조합", manual: "직접", ai: "AI" };
+  var SP_PRICE = { SP1000: 1000, SP2000: 2000, SP500: 500 };
+  var SP_NAME = { SP1000: "스피또1000", SP2000: "스피또2000", SP500: "스피또500" };
+  var LD_KIND = "lotto";
+  var LD_EDIT = "";
   var ENTRY_SRC = "manual";
   var ENT_AUTO = true;
   var QR_STATE = { parsed: null, source: "qr" };
 
   function wonText(v){ return (v || 0).toLocaleString("ko-KR") + "원"; }
   function signedWon(v){ return (v > 0 ? "+" : "") + (v || 0).toLocaleString("ko-KR") + "원"; }
-  function roiText(v){ return (v > 0 ? "+" : "") + Number(v || 0).toFixed(1) + "%"; }
+  function roiText(v){
+    v = Number(v || 0);
+    var sign = v > 0 ? "+" : "";
+    if (Math.abs(v) >= 1000) return sign + Math.round(v).toLocaleString("ko-KR") + "%";
+    return sign + v.toFixed(1) + "%";
+  }
+  function pctText(v){
+    v = Number(v) || 0;
+    if (v >= 1000) return Math.round(v).toLocaleString("ko-KR") + "%";
+    return v.toFixed(1) + "%";
+  }
   function nextRound(){ return (latestRound() || 0) + 1; }
 
   function readLedger(){
@@ -5544,7 +6214,24 @@
     var out = [];
     for (var i = 0; i < raw.length; i++){
       var r = raw[i];
-      if (!r || !(parseInt(r.round, 10) > 0)) continue;
+      if (!r) continue;
+
+      /* 스피또 — 회차 대신 게임·장수, 당첨금은 직접 적는다 */
+      if (r.kind === "speetto"){
+        var sp = SP_PRICE[r.game] ? r.game : "SP1000";
+        var tk = Math.max(1, parseInt(r.tickets, 10) || 1);
+        out.push({
+          id: String(r.id || ("s" + i + Date.now().toString(36))),
+          kind: "speetto", round: 0, at: r.at || "",
+          amount: parseInt(r.amount, 10) || tk * SP_PRICE[sp],
+          games: [], source: r.source || "manual", note: r.note || "", qr: "",
+          syncAt: r.syncAt || "", game: sp, tickets: tk,
+          win: Math.max(0, parseInt(r.win, 10) || 0)
+        });
+        continue;
+      }
+
+      if (!(parseInt(r.round, 10) > 0)) continue;
       var games = [];
       if (Array.isArray(r.games)){
         for (var j = 0; j < r.games.length && games.length < 5; j++){
@@ -5554,6 +6241,7 @@
       }
       out.push({
         id: String(r.id || ("p" + i + Date.now().toString(36))),
+        kind: "lotto",
         round: parseInt(r.round, 10),
         at: r.at || "",
         amount: parseInt(r.amount, 10) || games.length * PICK_PRICE,
@@ -5561,7 +6249,8 @@
         source: r.source || "manual",
         note: r.note || "",
         qr: r.qr || "",
-        syncAt: r.syncAt || ""
+        syncAt: r.syncAt || "",
+        game: "", tickets: 0, win: 0
       });
     }
     return out;
@@ -5596,10 +6285,17 @@
   }
 
   function gradePurchase(rec){
+    if (rec.kind === "speetto"){
+      var spSpend = rec.amount || 0;
+      var spWin = Math.max(0, rec.win || 0);
+      return { rec: rec, kind: "speetto", round: 0, draw: null,
+               spend: spSpend, win: spWin, pending: false, best: 0,
+               counts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, games: [], noteOnly: false };
+    }
     var draw = drawOfRound(rec.round);
     var spend = rec.amount || rec.games.length * PICK_PRICE;
-    var res = { rec: rec, round: rec.round, draw: draw, spend: spend, win: 0, pending: !draw,
-                best: 0, counts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, games: [] };
+    var res = { rec: rec, kind: "lotto", round: rec.round, draw: draw, spend: spend, win: 0, pending: !draw,
+                best: 0, counts: { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 }, games: [], noteOnly: !rec.games.length };
     for (var i = 0; i < rec.games.length; i++){
       var g = rec.games[i];
       if (!draw){ res.games.push({ numbers: g, rank: 0, hits: 0, bonus: false, prize: 0, pending: true }); continue; }
@@ -5614,7 +6310,7 @@
 
   function gradeLedger(arr){
     var rows = [], spend = 0, win = 0, counts = { 1: 0, 2: 0, 3: 0, 4: 0, 5: 0 };
-    var best = 0, games = 0, pending = 0, hitRounds = 0;
+    var best = 0, games = 0, pending = 0, hitRounds = 0, spHits = 0, spSpend = 0, spWin = 0, spTickets = 0;
     for (var i = 0; i < arr.length; i++){
       var g = gradePurchase(arr[i]);
       rows.push(g);
@@ -5623,46 +6319,79 @@
       for (var r = 1; r <= 5; r++) counts[r] += g.counts[r];
       if (g.best && (!best || g.best < best)) best = g.best;
       if (g.win > 0) hitRounds++;
+      if (g.kind === "speetto"){
+        spSpend += g.spend; spWin += g.win; spTickets += (g.rec.tickets || 1);
+        if (g.win > 0) spHits++;
+      }
     }
-    rows.sort(function(a, b){ return b.round - a.round; });
+    rows.sort(function(a, b){
+      var ax = a.rec.at || "", bx = b.rec.at || "";
+      if (ax && bx && ax !== bx) return bx < ax ? -1 : 1;
+      return b.round - a.round;
+    });
     var roi = spend ? (win - spend) / spend * 100 : 0;
-    return { rows: rows, spend: spend, win: win, roi: roi, counts: counts, best: best,
-             games: games, pending: pending, hitRounds: hitRounds };
+    var recovery = spend ? win / spend * 100 : 0;
+    return { rows: rows, spend: spend, win: win, roi: roi, recovery: recovery,
+             counts: counts, best: best, games: games, pending: pending, hitRounds: hitRounds,
+             spHits: spHits, spSpend: spSpend, spWin: spWin, spTickets: spTickets };
   }
 
   function ldGameHTML(g, idx){
     var cls = g.rank ? "rr hit" : "rr";
     var rankTxt = g.pending ? "추첨 전" : (g.rank ? g.rank + "등" : (g.hits >= 2 ? g.hits + "개" : "—"));
     return '<div class="ld-g"><span class="lab">' + "ABCDE".charAt(idx) + '</span>' +
-      ballsHTML(g.numbers, 17, "") + '<span class="' + cls + '">' + rankTxt + '</span></div>';
+      ballsHTML(g.numbers, 16, "") + '<span class="' + cls + '">' + rankTxt + '</span></div>';
+  }
+
+  function ldWhen(g){
+    if (g.kind === "speetto"){
+      var d = String(g.rec.at || "").slice(0, 10);
+      return d ? fmtDate(d) + " 구매" : "직접 기록";
+    }
+    return g.draw ? fmtDate(g.draw.date) : "추첨 전";
   }
 
   function ldItemHTML(g){
-    var rec = g.rec;
-    var when = g.draw ? fmtDate(g.draw.date) : "추첨 전";
-    var head = '<div class="ld-it"><span class="r">' + g.round + '회<small>' + when + ' · ' + (SRC_LABEL[rec.source] || "직접") + '</small></span>' +
-      '<span class="a' + (g.win ? " win" : "") + '">' + wonText(rec.amount) + (g.win ? ' → ' + wonText(g.win) : '') + '</span></div>';
+    var rec = g.rec, id = esc(rec.id);
+    if (g.kind === "speetto"){
+      var hit = g.win > 0;
+      var status = hit ? "🎉 당첨 " + signedWon(g.win) : (g.win === 0 ? "당첨금 0원 · 수정에서 바꿀 수 있어요" : "낙첨");
+      return '<div class="ld-item">' +
+        '<div class="ld-it"><span class="r">' + esc(SP_NAME[rec.game] || "스피또") + '<small> · ' + rec.tickets + '장 · ' + ldWhen(g) + '</small></span>' +
+        '<span class="a' + (hit ? " win" : "") + '">' + wonText(g.spend) + (hit ? ' → ' + wonText(g.win) : '') + '</span></div>' +
+        '<div class="ld-games"><div class="ld-g"><span class="lab">—</span><span class="ld-more" style="padding:0">1장 ' +
+        wonText(SP_PRICE[rec.game] || 1000) + ' · 긁은 뒤 당첨금을 적어요</span></div></div>' +
+        '<div class="ld-item-foot"><span class="ld-st' + (hit ? " win" : "") + '">' + status + '</span>' +
+        '<span style="display:flex;gap:4px"><button class="ld-x edit" type="button" data-ldedit="' + id + '">수정</button>' +
+        '<button class="ld-x" type="button" data-ldel="' + id + '">삭제</button></span></div></div>';
+    }
+    var when = ldWhen(g);
+    var head = '<div class="ld-it"><span class="r">' + g.round + '회<small> · ' + when + ' · ' + (SRC_LABEL[rec.source] || "직접") + '</small></span>' +
+      '<span class="a' + (g.win ? " win" : "") + '">' + wonText(g.spend) + (g.win ? ' → ' + wonText(g.win) : '') + '</span></div>';
     var games = "";
-    for (var i = 0; i < g.games.length && i < 5; i++) games += ldGameHTML(g.games[i], i);
-    if (!g.games.length) games = '<div class="ld-g"><span class="lab">—</span><span class="ld-more">번호는 안 적고 금액만 기록했어요</span></div>';
-    if (g.games.length > 5) games += '<div class="ld-more">… 외 ' + (g.games.length - 5) + '게임</div>';
-    var status = g.pending ? "⏳ 추첨 전" : (g.win ? "🎉 당첨 " + signedWon(g.win) : "낙첨");
+    for (var i = 0; i < g.games.length && i < 3; i++) games += ldGameHTML(g.games[i], i);
+    if (!g.games.length) games = '<div class="ld-g"><span class="lab">—</span><span class="ld-more" style="padding:0">번호 없이 금액만 기록했어요</span></div>';
+    if (g.games.length > 3) games += '<div class="ld-more">… 외 ' + (g.games.length - 3) + '게임</div>';
+    var status = g.pending ? "⏳ 추첨 전" : (g.win ? "🎉 당첨 " + signedWon(g.win) : (g.noteOnly ? "번호 미기록" : "낙첨"));
     return '<div class="ld-item' + (g.pending ? " pending" : "") + '">' + head +
       '<div class="ld-games">' + games + '</div>' +
       '<div class="ld-item-foot"><span class="ld-st' + (g.win ? " win" : "") + '">' + status + '</span>' +
-      '<button class="ld-x" type="button" data-ldel="' + esc(rec.id) + '">삭제</button></div></div>';
+      '<span style="display:flex;gap:4px"><button class="ld-x edit" type="button" data-ldedit="' + id + '">수정</button>' +
+      '<button class="ld-x" type="button" data-ldel="' + id + '">삭제</button></span></div></div>';
   }
 
   function ledgerSummaryText(t){
     var lines = [];
-    lines.push("🧾 로또 실구매 장부 요약");
-    var wk = t.rows.filter(function(r){ return r.round === nextRound(); });
+    lines.push("📒 로또·스피또 장부 요약");
+    var wk = t.rows.filter(function(r){ return r.kind === "lotto" && r.round === nextRound(); });
     var wkAmt = 0, wkGames = 0;
     wk.forEach(function(r){ wkAmt += r.rec.amount; wkGames += r.rec.games.length; });
     lines.push("· 이번 주(" + nextRound() + "회): " + (wk.length ? wkGames + "게임 " + wonText(wkAmt) : "아직 미등록"));
-    lines.push("· 누적 투자 " + wonText(t.spend) + " / 당첨 " + wonText(t.win) + " / 수익률 " + roiText(t.roi));
+    lines.push("· 누적 투자 " + wonText(t.spend) + " / 당첨 " + wonText(t.win) + " / 회수율 " + (t.spend ? pctText(t.recovery) : "—"));
+    lines.push("· 순손익 " + signedWon(t.win - t.spend) + " (" + roiText(t.roi) + ")");
     lines.push("· 최고 " + (t.best ? t.best + "등" : "낙첨") + " · 5등 이상 " + t.hitRounds + "장");
-    var done = t.rows.filter(function(r){ return !r.pending; });
+    if (t.spTickets) lines.push("· 스피또 " + t.spTickets + "장 " + wonText(t.spSpend) + " / 당첨 " + t.spHits + "건 " + wonText(t.spWin));
+    var done = t.rows.filter(function(r){ return r.kind === "lotto" && !r.pending; });
     if (done.length){
       var last = done[0];
       lines.push("· 최근 정산 " + last.round + "회: " + wonText(last.spend) + " → " + wonText(last.win) + " (" + signedWon(last.win - last.spend) + ")");
@@ -5677,49 +6406,81 @@
     var t = gradeLedger(LEDGER);
     var diff = t.win - t.spend;
 
+    /* 요약 4칸 — 프로토 장부와 같은 순서: 투자 · 당첨 · 순손익 · 회수율 */
     $("#ldKpi").innerHTML =
-      '<div class="ld-cell"><span class="ld-k">누적 투자</span><span class="ld-v">' + wonText(t.spend) + '</span></div>' +
-      '<div class="ld-cell"><span class="ld-k">누적 당첨</span><span class="ld-v' + (t.win ? " up" : "") + '">' + wonText(t.win) + '</span></div>' +
-      '<div class="ld-cell main"><span class="ld-k">실전 수익률</span><span class="ld-v' + (diff > 0 ? " up" : (diff < 0 ? " down" : "")) + '">' +
-        (t.spend ? roiText(t.roi) : "—") + '</span></div>';
+      '<div class="ld-cell"><span class="ld-k">총 투자금</span><span class="ld-v">' + wonText(t.spend) + '</span></div>' +
+      '<div class="ld-cell"><span class="ld-k">총 당첨금</span><span class="ld-v' + (t.win ? " money" : "") + '">' + wonText(t.win) + '</span></div>' +
+      '<div class="ld-cell"><span class="ld-k">순손익</span><span class="ld-v' + (diff > 0 ? " up" : (diff < 0 ? " down" : "")) + '">' + (t.spend ? signedWon(diff) : "—") + '</span></div>' +
+      '<div class="ld-cell"><span class="ld-k">회수율</span><span class="ld-v' + (t.recovery >= 100 ? " up" : "") + '">' + (t.spend ? pctText(t.recovery) : "—") + '</span></div>';
+
+    /* 등수별 분포 */
+    var rankHtml = "";
+    for (var r = 1; r <= 5; r++){
+      rankHtml += '<span class="ld-rank' + (t.counts[r] ? " hit" : "") + '"><b>' + r + '등</b> ' + t.counts[r] + '</span>';
+    }
+    if (t.spHits) rankHtml += '<span class="ld-rank hit"><b>스피또</b> ' + t.spHits + '</span>';
+    $("#ldRanks").innerHTML = rankHtml;
+
+    /* 최근 흐름 */
+    var settled = t.rows.filter(function(r){ return !r.pending; }).slice(0, 12).reverse();
+    var dots = "", hits = 0, miss = 0;
+    for (var i = 0; i < settled.length; i++){
+      var g = settled[i];
+      var cls = g.win > 0 ? "h" : (g.noteOnly ? "p" : "m");
+      if (g.win > 0) hits++; else if (!g.noteOnly) miss++;
+      dots += '<span class="ld-dot ' + cls + '">' + (g.win > 0 ? "적" : (g.noteOnly ? "·" : "낙")) + '</span>';
+    }
+    $("#ldFlow").innerHTML = '<span class="fk">최근 흐름</span>' + (dots || '<span class="ld-dot p">·</span>') +
+      '<span class="fhit">적중 ' + hits + ' / ' + (hits + miss) + '</span>';
+
+    /* 대기 */
+    var pend = t.rows.filter(function(r){ return r.pending; });
+    if (pend.length){
+      var pg = 0; pend.forEach(function(x){ pg += x.spend; });
+      $("#ldPend").innerHTML = '⏳ <b>' + pend.length + '장 · ' + wonText(pg) + '</b>은 아직 추첨 전이에요 — 토요일 추첨 뒤 자동으로 채점돼요.';
+    } else {
+      $("#ldPend").innerHTML = "";
+    }
+
+    $("#ldSub").innerHTML = (latestRound() ? latestRound() + "회까지 반영" : "데이터 확인 중") +
+      '<br>' + LEDGER.length + '건 · 로또 ' + t.games + '게임' + (t.spTickets ? ' · 스피또 ' + t.spTickets + '장' : '');
+    $("#ldHint").textContent = LEDGER.length ? "실전 " + LEDGER.length + "건" : "LEDGER";
 
     var bar = $("#ldRoiBar");
     if (bar) bar.style.width = (t.spend ? Math.min(100, Math.max(0, t.win / t.spend * 100)) : 0) + "%";
 
-    $("#ldSub").innerHTML = (latestRound() ? latestRound() + "회까지 반영" : "데이터 확인 중") +
-      '<br>' + LEDGER.length + '장 · ' + t.games + '게임' + (t.pending ? ' · 대기 ' + t.pending : '');
-
     $("#ldCap").innerHTML = LEDGER.length
-      ? '<span>손익 <b>' + signedWon(diff) + '</b></span><span>5등 이상 <b>' + t.hitRounds + '장</b> · 최고 <b>' + (t.best ? t.best + '등' : '—') + '</b></span>'
-      : '<span>아직 등록한 티켓이 없어요</span><span>1게임 = 1,000원</span>';
+      ? '<span>수익률 <b>' + roiText(t.roi) + '</b></span><span>당첨 <b>' + t.hitRounds + '건</b> · 최고 <b>' + (t.best ? t.best + '등' : (t.spHits ? '스피또' : '—')) + '</b></span>'
+      : '<span>아직 등록한 기록이 없어요</span><span>1게임 = 1,000원</span>';
 
-    /* 이번 주 구매 */
+    /* 이번 주 구매 (로또) */
     var nr = nextRound();
-    var wk = LEDGER.filter(function(r){ return r.round === nr; });
+    var wk = LEDGER.filter(function(r){ return r.kind === "lotto" && r.round === nr; });
     var wkRows = "", wkAmt = 0, wkGames = 0, wkShown = 0;
-    for (var i = 0; i < wk.length; i++){
-      var rec = wk[i];
+    for (var w = 0; w < wk.length; w++){
+      var rec = wk[w];
       wkAmt += rec.amount; wkGames += rec.games.length;
       for (var j = 0; j < rec.games.length && wkShown < 5; j++){
         wkRows += '<div class="w-row"><span class="n">' + (SRC_LABEL[rec.source] || "직접") + '</span>' + ballsHTML(rec.games[j], 18, "") + '</div>';
         wkShown++;
       }
-      if (!rec.games.length) wkRows += '<div class="w-row"><span class="n">금액</span><span class="ld-more" style="padding:0">' + wonText(rec.amount) + ' (번호 미기록)</span></div>';
+      if (!rec.games.length) wkRows += '<div class="w-row"><span class="n">금액</span><span class="ld-more" style="padding:0">' + wonText(rec.amount) + ' · 번호 미기록</span></div>';
     }
-    if (wkGames > wkShown) wkRows += '<div class="w-row"><span class="ld-more" style="padding:0">… 외 ' + (wkGames - wkShown) + '게임은 아래 등록 내역에서</span></div>';
-    $("#ldWeek").innerHTML = '<div class="ld-week"><div class="w-t"><span>🗓️ ' + nr + '회 구매</span><span><small>' + (wk.length ? wkGames + '게임 · ' + wonText(wkAmt) : '아직 등록 전') + '</small></span></div>' +
-      (wk.length ? '<div class="w-g">' + wkRows + '</div><div class="w-foot"><button class="ld-x" type="button" data-ldweek="1">이번 주 등록 비우기</button></div>' : '<div class="w-empty">이번 주에 산 용지를 QR로 찍거나 조합에서 골라 등록하면 실전 수익률이 쌓여요.</div>') + '</div>';
+    if (wkGames > wkShown) wkRows += '<div class="w-row"><span class="ld-more" style="padding:0">… 외 ' + (wkGames - wkShown) + '게임은 아래 기록에서</span></div>';
+    $("#ldWeek").innerHTML = '<div class="ld-week"><div class="w-t"><span>🗓️ ' + nr + '회 구매</span><span><small>' + (wk.length ? (wkGames ? wkGames + '게임 · ' : '') + wonText(wkAmt) : '아직 등록 전') + '</small></span></div>' +
+      (wk.length ? '<div class="w-g">' + wkRows + '</div><div class="w-foot"><button class="ld-x" type="button" data-ldweek="1">이번 주 비우기</button></div>'
+        : '<div class="w-empty">이번 주에 산 용지를 QR로 찍거나 조합에서 골라 등록하면 실전 기록이 쌓여요.</div>') + '</div>';
 
-    /* 등록 내역 — 이번 주 구매는 위 카드에서 보여 주므로 지난 회차만 */
-    var rows = t.rows.filter(function(r){ return r.round !== nr; }).slice(0, LD_SHOW);
+    /* 기록 — 이번 주 구매는 위 카드에서 보여 주므로 지난 회차만 */
+    var rows = t.rows.filter(function(x){ return !(x.kind === "lotto" && x.round === nr); }).slice(0, LD_SHOW);
     $("#ldList").innerHTML = rows.length
       ? rows.map(ldItemHTML).join("")
       : (LEDGER.length
-        ? '<div class="ld-empty">이번 주 구매는 위 카드에 있어요.<br>토요일 추첨이 끝나면 여기에 회차별 당첨 결과가 쌓여요.</div>'
-        : '<div class="ld-empty">아직 실구매 장부가 비어 있어요.<br>위 <b>📷 QR·사진</b>이나 <b>⚡ 조합에서</b>로 이번 주에 산 로또를 등록해 보세요.</div>');
+        ? '<div class="ld-empty">이번 주 구매는 위 카드에 있어요.<br>토요일 추첨이 끝나면 여기에 회차별 결과가 쌓여요.</div>'
+        : '<div class="ld-empty">아직 장부가 비어 있어요.<br>위에서 <b>1게임 1,000원</b>처럼 빠르게 적거나, <b>📷 QR·사진</b>으로 이번 주에 산 로또를 등록해 보세요.</div>');
 
     /* 회차 정산 */
-    var done = t.rows.filter(function(r){ return !r.pending; });
+    var done = t.rows.filter(function(x){ return x.kind === "lotto" && !x.pending; });
     if (done.length){
       var sr = "";
       for (var k = 0; k < done.length && k < 4; k++){
@@ -5727,10 +6488,143 @@
         var dd = d.win - d.spend;
         sr += '<div class="row"><span>' + d.round + '회 · ' + wonText(d.spend) + ' → ' + wonText(d.win) + '</span><span class="' + (dd < 0 ? 'neg' : (dd > 0 ? 'pos' : '')) + '">' + signedWon(dd) + '</span></div>';
       }
-      $("#ldSettleHost").innerHTML = '<div class="ld-settle"><div class="t">🧮 회차별 정산 <span style="font-weight:700;color:var(--muted);font-size:9px">(추첨 끝난 회차)</span></div><div class="rows">' + sr + '</div></div>';
+      $("#ldSettleHost").innerHTML = '<div class="ld-settle"><div class="t">회차별 정산 <span style="font-weight:700;color:var(--faint);font-size:9px">(추첨 끝난 회차)</span></div><div class="rows">' + sr + '</div></div>';
     } else {
       $("#ldSettleHost").innerHTML = "";
     }
+  }
+
+  /* ---- 입력 폼 ---- */
+  function ldChips(){
+    var host = $("#ldChips");
+    if (!host) return;
+    var html = "";
+    if (LD_KIND === "lotto"){
+      var cur = parseInt(($("#ldfGames") || {}).value, 10) || 1;
+      [1, 2, 3, 5].forEach(function(n){
+        html += '<button class="ld-chip' + (n === cur ? " on" : "") + '" type="button" data-ldg="' + n + '">' + n + '게임 · ' + (n * PICK_PRICE).toLocaleString("ko-KR") + '원</button>';
+      });
+    } else {
+      var tk = parseInt(($("#ldfTickets") || {}).value, 10) || 1;
+      var price = SP_PRICE[($("#ldfGame") || {}).value] || 1000;
+      [1, 3, 5].forEach(function(n){
+        html += '<button class="ld-chip' + (n === tk ? " on" : "") + '" type="button" data-ldt="' + n + '">' + n + '장 · ' + (n * price).toLocaleString("ko-KR") + '원</button>';
+      });
+    }
+    host.innerHTML = html;
+  }
+
+  function ldKindSync(){
+    var isSp = LD_KIND === "speetto";
+    var fl = $("#ldFormLotto"), fs = $("#ldFormSpeetto");
+    if (fl) fl.hidden = isSp;
+    if (fs) fs.hidden = !isSp;
+    $$("#ldKind button").forEach(function(b){
+      var on = b.getAttribute("data-kind") === LD_KIND;
+      b.classList.toggle("on", on);
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    ldChips();
+  }
+
+  function ldFormSync(){
+    if (LD_KIND === "lotto"){
+      var g = parseInt(($("#ldfGames") || {}).value, 10) || 1;
+      var amt = $("#ldfAmount");
+      if (amt) amt.value = g * PICK_PRICE;
+      if (!$("#ldfRound").value) $("#ldfRound").value = nextRound();
+    }
+    ldChips();
+  }
+
+  function ldAdd(){
+    if (LD_KIND === "lotto"){
+      var round = parseInt(($("#ldfRound") || {}).value, 10);
+      var games = parseInt(($("#ldfGames") || {}).value, 10) || 1;
+      var rawAmt = String(($("#ldfAmount") || {}).value || "").replace(/[^\d]/g, "");
+      var amount = parseInt(rawAmt, 10) || games * PICK_PRICE;
+      if (!(round > 0)){ toast("회차를 확인해 주세요"); return; }
+      if (!(amount > 0)){ toast("금액을 넣어 주세요"); return; }
+      var res = addPurchase({ round: round, amount: amount, games: [], source: "manual", note: games + "게임" });
+      if (!res.ok){ toast(res.why === "dup" ? "이미 같은 기록이 있어요" : "등록하지 못했어요"); return; }
+      renderLedger();
+      toast(round + "회 · " + games + "게임 " + wonText(amount) + " 기록!");
+      $("#ldfGames").value = 1;
+      ldFormSync();
+      return;
+    }
+    var game = ($("#ldfGame") || {}).value || "SP1000";
+    var tickets = parseInt(($("#ldfTickets") || {}).value, 10) || 1;
+    var win = parseInt(String(($("#ldfWin") || {}).value || "").replace(/[^\d]/g, ""), 10) || 0;
+    var spend = tickets * (SP_PRICE[game] || 1000);
+    var ok = addSpeetto({ source: "manual", game: game, tickets: tickets, amount: spend, win: win });
+    if (!ok){ toast("등록하지 못했어요"); return; }
+    renderLedger();
+    toast((SP_NAME[game] || "스피또") + " " + tickets + "장 " + wonText(spend) + " 기록!");
+    if ($("#ldfWin")) $("#ldfWin").value = "";
+  }
+
+  function addSpeetto(rec){
+    var arr = readLedger();
+    var game = SP_PRICE[rec.game] ? rec.game : "SP1000";
+    var tickets = Math.max(1, parseInt(rec.tickets, 10) || 1);
+    var item = {
+      id: "s" + Date.now().toString(36) + Math.floor(Math.random() * 1000).toString(36),
+      kind: "speetto", round: 0, at: new Date().toISOString(),
+      amount: parseInt(rec.amount, 10) || tickets * SP_PRICE[game],
+      games: [], source: rec.source || "manual", note: rec.note || "", qr: "", syncAt: "",
+      game: game, tickets: tickets, win: Math.max(0, parseInt(rec.win, 10) || 0)
+    };
+    arr.push(item);
+    writeLedger(arr);
+    return true;
+  }
+
+  /* ---- 수정 시트 ---- */
+  function openLdEdit(id){
+    var rec = readLedger().filter(function(r){ return r.id === id; })[0];
+    if (!rec) return;
+    LD_EDIT = rec.id;
+    var isSp = rec.kind === "speetto";
+    $("#ldEditTitle").textContent = isSp ? "스피또 기록 수정" : "로또 기록 수정";
+    $("#ldEditLede").textContent = isSp
+      ? "산 장수와 당첨금을 고쳐 주세요. 당첨금을 0원으로 두면 낙첨으로 계산해요."
+      : "회차와 금액을 고칠 수 있어요. 번호는 그대로 두고 다시 채점해요.";
+    $("#ldEditLotto").hidden = isSp;
+    $("#ldEditSpeetto").hidden = !isSp;
+    if (isSp){
+      $("#lEgame").value = rec.game || "SP1000";
+      $("#lEtickets").value = rec.tickets || 1;
+      $("#lEamount").value = rec.amount || 0;
+      $("#lEwin").value = rec.win || 0;
+    } else {
+      $("#lEround").value = rec.round;
+      $("#lEamount2").value = rec.amount;
+    }
+    openSheet("ldEditSheet");
+  }
+
+  function saveLdEdit(){
+    var arr = readLedger();
+    var rec = arr.filter(function(r){ return r.id === LD_EDIT; })[0];
+    if (!rec){ closeSheet(); return; }
+    if (rec.kind === "speetto"){
+      var game = $("#lEgame").value;
+      var tickets = Math.max(1, parseInt($("#lEtickets").value, 10) || 1);
+      rec.game = SP_PRICE[game] ? game : "SP1000";
+      rec.tickets = tickets;
+      rec.amount = parseInt(String($("#lEamount").value || "").replace(/[^\d]/g, ""), 10) || tickets * SP_PRICE[rec.game];
+      rec.win = Math.max(0, parseInt(String($("#lEwin").value || "").replace(/[^\d]/g, ""), 10) || 0);
+    } else {
+      var round = parseInt($("#lEround").value, 10);
+      if (!(round > 0)){ toast("회차를 확인해 주세요"); return; }
+      rec.round = round;
+      rec.amount = parseInt(String($("#lEamount2").value || "").replace(/[^\d]/g, ""), 10) || rec.amount;
+    }
+    writeLedger(arr);
+    closeSheet();
+    renderLedger();
+    toast("기록을 고쳤어요");
   }
 
   /* ---- 등록 ---- */
@@ -6022,11 +6916,17 @@
     for (var i = 0; i < arr.length; i++){
       var rec = arr[i];
       if (rec.syncAt) continue;
+      var g = gradePurchase(rec);
+      if (rec.kind === "speetto"){
+        var sday = (rec.at || "").slice(0, 10);
+        items.push({ date: sday, category: "스피또", item: (SP_NAME[rec.game] || "스피또") + " " + rec.tickets + "장", amount: rec.amount, ref: rec.id });
+        if (g.win > 0) incomes.push({ date: sday, category: "스피또 당첨", item: (SP_NAME[rec.game] || "스피또") + " 당첨", amount: g.win, ref: rec.id });
+        continue;
+      }
       var draw = drawOfRound(rec.round);
       var day = (rec.at || "").slice(0, 10) || (draw && draw.date) || "";
       rounds[rec.round] = true;
       items.push({ date: day, category: "로또", item: "로또 " + rec.round + "회 " + (rec.games.length || 1) + "게임", amount: rec.amount, ref: rec.id });
-      var g = gradePurchase(rec);
       if (g.win > 0){
         incomes.push({ date: day, category: "로또 당첨", item: "로또 " + rec.round + "회 " + (g.best || 5) + "등", amount: g.win, ref: rec.id });
       }
@@ -6086,6 +6986,7 @@
   function bindLedger(){
     var card = $("#ledgerCard");
     if (!card) return;
+    var host = card.closest ? (card.closest(".panel") || card) : card;
     $("#ldQr").addEventListener("click", openQrSheet);
     $("#ldPick").addEventListener("click", function(){
       openEnterSheet({ source: "combo", title: "⚡ 조합에서 실구매 등록", lede: "이번 주에 실제로 산 게임을 눌러 담아 주세요. AI 추천과 저장 조합이 후보로 나와요." });
@@ -6096,7 +6997,40 @@
     $("#ldCopy").addEventListener("click", copyLedgerSummary);
     $("#ldSync").addEventListener("click", function(){ ledgerSyncClick(); });
 
-    card.addEventListener("click", function(ev){
+    /* 빠른 기록 폼 */
+    $("#ldfRound").value = nextRound();
+    var kindBox = $("#ldKind");
+    if (kindBox) kindBox.addEventListener("click", function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest("[data-kind]") : null;
+      if (!b) return;
+      LD_KIND = b.getAttribute("data-kind") === "speetto" ? "speetto" : "lotto";
+      ldKindSync();
+    });
+    var chips = $("#ldChips");
+    if (chips) chips.addEventListener("click", function(ev){
+      var t = ev.target && ev.target.closest ? ev.target.closest("[data-ldg],[data-ldt]") : null;
+      if (!t) return;
+      if (t.hasAttribute("data-ldg")){
+        $("#ldfGames").value = t.getAttribute("data-ldg");
+        var amt = $("#ldfAmount");
+        if (amt) amt.value = parseInt(t.getAttribute("data-ldg"), 10) * PICK_PRICE;
+      } else {
+        $("#ldfTickets").value = t.getAttribute("data-ldt");
+      }
+      ldChips();
+    });
+    var gamesIn = $("#ldfGames");
+    if (gamesIn) gamesIn.addEventListener("input", ldFormSync);
+    var spGame = $("#ldfGame"), spTk = $("#ldfTickets");
+    if (spGame) spGame.addEventListener("change", ldChips);
+    if (spTk) spTk.addEventListener("input", ldChips);
+    var addBtn = $("#ldfAdd");
+    if (addBtn) addBtn.addEventListener("click", ldAdd);
+    var ldOut = $("#mineGoLedger");
+    if (ldOut) ldOut.addEventListener("click", function(){ selectTab("ledger"); });
+    ldKindSync();
+
+    host.addEventListener("click", function(ev){
       var t = ev.target;
       if (!t || !t.closest) return;
       var wkBtn = t.closest("[data-ldweek]");
@@ -6104,28 +7038,41 @@
         if (!wkBtn.classList.contains("armed")){
           wkBtn.classList.add("armed");
           wkBtn.textContent = "정말 비울까요?";
-          setTimeout(function(){ if (wkBtn.isConnected){ wkBtn.classList.remove("armed"); wkBtn.textContent = "이번 주 등록 비우기"; } }, 2600);
+          setTimeout(function(){ if (wkBtn.isConnected){ wkBtn.classList.remove("armed"); wkBtn.textContent = "이번 주 비우기"; } }, 2600);
           return;
         }
         var nr = nextRound();
-        writeLedger(readLedger().filter(function(r){ return r.round !== nr; }));
+        writeLedger(readLedger().filter(function(r){ return !(r.kind === "lotto" && r.round === nr); }));
         renderLedger();
-        toast("이번 주 등록을 비웠어요");
+        toast("이번 주 기록을 비웠어요");
         return;
       }
       var del = t.closest("[data-ldel]");
-      if (!del) return;
-      if (!del.classList.contains("armed")){
-        del.classList.add("armed");
-        del.textContent = "정말? 삭제";
-        setTimeout(function(){ if (del.isConnected){ del.classList.remove("armed"); del.textContent = "삭제"; } }, 2600);
+      if (del){
+        if (!del.classList.contains("armed")){
+          del.classList.add("armed");
+          del.textContent = "정말? 삭제";
+          setTimeout(function(){ if (del.isConnected){ del.classList.remove("armed"); del.textContent = "삭제"; } }, 2600);
+          return;
+        }
+        var id = del.getAttribute("data-ldel");
+        writeLedger(readLedger().filter(function(r){ return r.id !== id; }));
+        renderLedger();
+        toast("장부에서 지웠어요");
         return;
       }
-      var id = del.getAttribute("data-ldel");
-      var left = readLedger().filter(function(r){ return r.id !== id; });
-      writeLedger(left);
-      renderLedger();
-      toast("장부에서 지웠어요");
+      var edit = t.closest("[data-ldedit]");
+      if (edit) openLdEdit(edit.getAttribute("data-ldedit"));
+    });
+
+    var saveEdit = $("#ldEditSave");
+    if (saveEdit) saveEdit.addEventListener("click", saveLdEdit);
+    var eTk = $("#lEtickets"), eGame = $("#lEgame"), eAmt = $("#lEamount");
+    if (eTk && eGame && eAmt) eTk.addEventListener("input", function(){
+      eAmt.value = (parseInt(eTk.value, 10) || 1) * (SP_PRICE[eGame.value] || 1000);
+    });
+    if (eGame && eAmt) eGame.addEventListener("change", function(){
+      eAmt.value = (parseInt(($("#lEtickets") || {}).value, 10) || 1) * (SP_PRICE[eGame.value] || 1000);
     });
 
     var file = $("#qrFile");
