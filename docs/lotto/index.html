@@ -1994,6 +1994,13 @@
     .app{padding-left:12px;padding-right:12px}
     .ld-kpi{gap:6px}
     .ld-v{font-size:14.5px}
+    .round-banner{flex-direction:row;align-items:center;gap:8px}
+    .round-banner .rb-r{flex-direction:column;align-items:flex-end;width:auto;padding-left:0}
+    .round-banner .rb-go{display:block}
+    .round-banner .ball{--bs:24px!important}
+    .rb-amt{font-size:10.5px}
+    .ai-card .combo .cc-head .ball{--bs:22px!important}
+    .cc-save{padding:6px 8px!important;font-size:10.5px!important}
   }
 
   /* ── 2차 다듬기 ── */
@@ -2035,6 +2042,9 @@
   .bts-bar i{background:var(--brand)}
   .h-bar{background:var(--surface3)}
   .bts-bar{background:var(--surface3)}
+
+  .ld-form select{font-family:var(--sans);font-size:11.5px;font-weight:700;padding:8px 6px;text-overflow:ellipsis}
+  .ld-form input::placeholder{font-family:var(--sans);font-size:10.5px;font-weight:600;color:var(--faint)}
 </style>
 </head>
 <body>
@@ -2420,7 +2430,7 @@
             <option value="SP500">스피또500 · 500원</option>
           </select></label>
           <label>장수<input id="ldfTickets" type="number" min="1" max="50" inputmode="numeric" value="1" aria-label="장수" /></label>
-          <label class="wide">당첨금 (원) <span style="font-weight:700;color:var(--faint)">모르면 비워 두세요</span><input id="ldfWin" type="number" min="0" step="1000" inputmode="numeric" placeholder="0" aria-label="당첨금" /></label>
+          <label class="wide">당첨금 (원)<input id="ldfWin" type="number" min="0" step="1000" inputmode="numeric" placeholder="모르면 비워 두세요" aria-label="당첨금" /></label>
         </div>
         <div class="ld-chips" id="ldChips"></div>
         <div class="ld-addfoot">
@@ -6477,7 +6487,7 @@
       ? rows.map(ldItemHTML).join("")
       : (LEDGER.length
         ? '<div class="ld-empty">이번 주 구매는 위 카드에 있어요.<br>토요일 추첨이 끝나면 여기에 회차별 결과가 쌓여요.</div>'
-        : '<div class="ld-empty">아직 장부가 비어 있어요.<br>위에서 <b>1게임 1,000원</b>처럼 빠르게 적거나, <b>📷 QR·사진</b>으로 이번 주에 산 로또를 등록해 보세요.</div>');
+        : '');
 
     /* 회차 정산 */
     var done = t.rows.filter(function(x){ return x.kind === "lotto" && !x.pending; });
