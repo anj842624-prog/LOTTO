@@ -1,8 +1,8 @@
 {
-  "name": "승무패 라이브 보드",
-  "short_name": "승무패 보드",
+  "name": "승무패",
+  "short_name": "승무패",
   "start_url": "./",
   "display": "standalone",
-  "background_color": "#f3f5f1",
-  "theme_color": "#0f8a4b"
+  "background_color": "#eef1f5",
+  "theme_color": "#0e9f85"
 }

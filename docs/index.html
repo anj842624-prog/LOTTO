@@ -3,54 +3,65 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-<title>승무패 라이브 보드</title>
+<title>승무패</title>
 <link rel="manifest" href="manifest.json">
 <style>
   :root {
-    --bg: #f3f5f1;
+    /* v7 · 매치데이 슬립 토큰 (프로토 v6와 동일 계열) */
+    --paper: #eef1f5;
+    --bg: #eef1f5;
     --surface: #ffffff;
-    --surface-2: #ecf0e9;
-    --border: #dce3d8;
-    --text: #131914;
-    --text-muted: #58645a;
-    --accent: #0f8a4b;
-    --accent-soft: #e2f5ea;
-    --accent-text: #086334;
-    --upset: #c85a08;
-    --upset-soft: #fff0e4;
-    --tight: #3b5bdb;
-    --tight-soft: #edf2ff;
-    --danger: #c92a2a;
-    --danger-soft: #ffe9e9;
-    --win: #1c7ed6;
-    --draw: #868e96;
-    --loss: #e8590c;
-    --bar-bg: rgba(255, 255, 255, 0.94);
-    --shadow: 0 2px 12px rgba(19, 25, 20, 0.05);
-    --mono: 'JetBrains Mono', 'Pretendard', monospace;
+    --surface-2: #f4f6f9;
+    --border: #e2e8ef;
+    --text: #0d1526;
+    --ink-2: #202c40;
+    --text-muted: #5a6779;
+    --faint: #8a96a8;
+    --accent: #0e9f85;
+    --accent-soft: #e5f7f2;
+    --accent-text: #0b7d69;
+    --upset: #b45309;
+    --upset-soft: #fdf3e3;
+    --tight: #2563eb;
+    --tight-soft: #eaf0fe;
+    --danger: #d92d20;
+    --danger-soft: #fdeceb;
+    --win: #0e9f85;
+    --draw: #8a96a8;
+    --loss: #d92d20;
+    --bar-bg: rgba(255, 255, 255, 0.86);
+    --shadow: 0 1px 2px rgba(13, 21, 38, .05), 0 10px 28px -18px rgba(13, 21, 38, .35);
+    --mono: 'JetBrains Mono', 'Pretendard', ui-monospace, SFMono-Regular, monospace;
+    --r: 16px;
+    --r-sm: 12px;
+    --on-brand: #ffffff;
   }
   @media (prefers-color-scheme: dark) {
     :root {
-      --bg: #0c110e;
-      --surface: #151c18;
-      --surface-2: #1d2621;
-      --border: #2a362f;
-      --text: #edf2ee;
-      --text-muted: #98a69b;
-      --accent: #25b86c;
-      --accent-soft: #133121;
-      --accent-text: #6ce3a2;
-      --upset: #ff922b;
-      --upset-soft: #33200f;
-      --tight: #748ffc;
-      --tight-soft: #1a213d;
-      --danger: #ff6b6b;
-      --danger-soft: #3a1a1a;
-      --win: #4dabf7;
-      --draw: #adb5bd;
-      --loss: #ff922b;
-      --bar-bg: rgba(21, 28, 24, 0.94);
-      --shadow: 0 2px 14px rgba(0, 0, 0, 0.38);
+      --paper: #080d15;
+      --bg: #080d15;
+      --surface: #111a28;
+      --surface-2: #17212f;
+      --border: #24303f;
+      --text: #eef3f9;
+      --ink-2: #d3dde9;
+      --text-muted: #9aa8bb;
+      --faint: #6d7b8e;
+      --accent: #2dd4bf;
+      --accent-soft: #0c2c29;
+      --accent-text: #5eead4;
+      --upset: #fbbf24;
+      --upset-soft: #2f250d;
+      --tight: #7ba7ff;
+      --tight-soft: #121e33;
+      --danger: #f97066;
+      --danger-soft: #35191a;
+      --win: #2dd4bf;
+      --draw: #6d7b8e;
+      --loss: #f97066;
+      --bar-bg: rgba(17, 26, 40, 0.88);
+      --shadow: 0 1px 2px rgba(0, 0, 0, .5), 0 10px 30px -18px rgba(0, 0, 0, .8);
+      --on-brand: #04231f;
     }
   }
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
@@ -1057,49 +1068,430 @@
   @media (min-width: 920px) {
     .jp-opts { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; }
   }
+
+  /* ═══════════════════════════════════════════════════════════════
+     v7 · MATCHDAY SLIP  —  프로토 v6와 같은 디자인 언어
+     화이트 카드 · 네이비 잉크 · 민트 포인트 · JetBrains Mono 숫자
+     ═══════════════════════════════════════════════════════════════ */
+  body {
+    background-image:
+      radial-gradient(120% 44% at 50% 0%, rgba(20, 184, 166, .10), transparent 62%),
+      radial-gradient(90% 30% at 100% 0%, rgba(37, 99, 235, .05), transparent 60%);
+    background-repeat: no-repeat;
+    -webkit-font-smoothing: antialiased;
+  }
+  @media (prefers-color-scheme: dark) {
+    body {
+      background-image:
+        radial-gradient(120% 44% at 50% 0%, rgba(45, 212, 191, .13), transparent 62%),
+        radial-gradient(90% 30% at 100% 0%, rgba(37, 99, 235, .10), transparent 60%);
+    }
+  }
+  .wrap { max-width: 1040px; padding: 0 14px calc(132px + env(safe-area-inset-bottom)); }
+
+  /* ───── 헤더 (압축) ───── */
+  .apphead { padding: 14px 2px 2px; }
+  .apphead .ah-top { display: flex; align-items: flex-start; gap: 8px; }
+  .apphead .ah-id { min-width: 0; flex: 1 1 auto; }
+  .apphead h1 {
+    margin: 0; font-size: 21px; font-weight: 800; letter-spacing: -.045em;
+    display: flex; align-items: center; gap: 7px; flex-wrap: wrap; row-gap: 4px;
+  }
+  .apphead h1 .rnd {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 700; letter-spacing: 0;
+    color: var(--accent-text); background: var(--accent-soft);
+    padding: 4px 9px; border-radius: 999px; line-height: 1;
+  }
+  .apphead .sub {
+    display: block; margin: 5px 0 0; font-size: 11px; color: var(--text-muted);
+    letter-spacing: -.01em; line-height: 1.45;
+  }
+  .apphead .kickerline {
+    display: block; margin: 4px 0 0; font-size: 10.5px; color: var(--text-muted);
+    line-height: 1.45;
+  }
+  .refresh-btn {
+    flex: none; display: inline-flex; align-items: center; gap: 4px;
+    border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+    font-family: inherit; font-size: 10.5px; font-weight: 700;
+    padding: 6px 10px; border-radius: 999px; cursor: pointer;
+    box-shadow: 0 1px 2px rgba(13,21,38,.05); white-space: nowrap;
+  }
+  .refresh-btn:active { border-color: var(--accent); color: var(--accent-text); }
+  .refresh-btn.spin .ic { display: inline-block; animation: rspin .9s linear infinite; }
+  @keyframes rspin { to { transform: rotate(360deg); } }
+
+  .banner {
+    display: grid; grid-template-columns: 1.5fr 1fr 1fr; gap: 7px; margin: 10px 0 0;
+  }
+  .banner.two { grid-template-columns: 1.7fr 1fr; }
+  .bchip {
+    min-width: 0; background: var(--surface); border: 1px solid var(--border);
+    border-radius: var(--r-sm); padding: 8px 10px 9px;
+    box-shadow: 0 1px 2px rgba(13,21,38,.05);
+  }
+  .bchip .k {
+    display: block; font-size: 9px; font-weight: 700; color: var(--faint);
+    letter-spacing: .01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .bchip .v {
+    display: block; margin-top: 3px; font-size: 11.5px; font-weight: 800;
+    letter-spacing: -.02em; line-height: 1.34;
+    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+  }
+  .bchip .v.mono { font-family: var(--mono); font-size: 12px; letter-spacing: -.03em; }
+  @media (max-width: 420px) {
+    .banner { grid-template-columns: 1.6fr 1fr 1fr; gap: 6px; }
+    .bchip { padding: 7px 8px 8px; }
+    .bchip .v { font-size: 10.5px; }
+    .bchip .k { font-size: 8.5px; }
+    .apphead h1 { font-size: 19px; }
+  }
+  .apphead .legend {
+    display: flex; align-items: center; gap: 10px; margin: 8px 1px 0;
+    font-size: 9.5px; color: var(--faint); flex-wrap: wrap;
+  }
+  .apphead .legend span { display: inline-flex; align-items: center; gap: 4px; }
+  .apphead .legend i.dot { position: static; display: inline-block; width: 6px; height: 6px; border-radius: 50%; }
+  .apphead .freshrow {
+    display: flex; align-items: center; gap: 8px; margin-top: 9px;
+    padding-top: 8px; border-top: 1px dashed var(--border);
+  }
+  .apphead .fstamp {
+    font-family: var(--mono); font-size: 9.5px; color: var(--faint); letter-spacing: -.02em;
+    min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .apphead .fstamp b { color: var(--text-muted); font-weight: 700; }
+
+  /* ───── 탭바 (한 줄 · 390px 가로 스크롤 0) ───── */
+  .mode-switch {
+    position: sticky; top: 0; z-index: 30;
+    display: flex; flex-direction: row; gap: 3px; align-items: stretch;
+    background: var(--bar-bg);
+    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    border: 0; border-bottom: 1px solid var(--border);
+    border-radius: 0; padding: 7px 10px; margin: 8px -14px 12px;
+    overflow-x: auto; scrollbar-width: none;
+  }
+  .mode-switch::-webkit-scrollbar { display: none; }
+  .ms-row { display: contents; }
+  .mode-btn {
+    flex: 1 1 0; min-width: 0; display: inline-flex; align-items: center;
+    justify-content: center; gap: 3px; border: 0; background: none;
+    color: var(--text-muted); font-family: inherit; font-size: 11.5px; font-weight: 700;
+    letter-spacing: -.02em; padding: 9px 5px; border-radius: 11px;
+    cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    transition: background .14s, color .14s;
+  }
+  .mode-btn.lead { font-size: 11.5px; padding: 9px 5px; }
+  .mode-btn .em { font-size: 11px; line-height: 1; flex: none; }
+  .mode-btn .tx { overflow: hidden; text-overflow: ellipsis; }
+  .mode-btn.active { background: var(--text); color: var(--bg); box-shadow: none; }
+  @media (max-width: 430px) {
+    .mode-btn { font-size: 11px; padding: 9px 3px; gap: 2px; }
+    .mode-btn .em { font-size: 10px; }
+  }
+  @media (min-width: 760px) {
+    .mode-switch { justify-content: center; }
+    .mode-btn { flex: 0 1 auto; padding: 9px 18px; font-size: 12.5px; }
+  }
+
+  /* ───── 공통 카드 표면 ───── */
+  .deep-card, .ck-card, .jp-card, .card, .score-board, .grade-table {
+    border-radius: var(--r); border-color: var(--border);
+  }
+  .card { box-shadow: 0 1px 2px rgba(13,21,38,.05); }
+  .card.upset-card { border-left: 3px solid var(--upset); }
+  .card.tight-card { border-left: 3px solid var(--tight); }
+  .tabs { gap: 4px; padding: 2px 0 4px; }
+  .tab { border-radius: 10px; font-weight: 700; }
+  .tab.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+  .tab, .mode-btn, .round-pill, .bar-btn { -webkit-tap-highlight-color: transparent; }
+
+  /* ═══════════════════════════════════════════════════════════════
+     🧾 슬립 채점 — 오답 노트 & 누적 아카이브
+     ═══════════════════════════════════════════════════════════════ */
+  .review-view.open { gap: 10px; }
+  .rv-pills { display: flex; gap: 5px; overflow-x: auto; padding: 1px 1px 3px; scrollbar-width: none; }
+  .rv-pills::-webkit-scrollbar { display: none; }
+  .rv-pill {
+    flex: none; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-muted); font-family: var(--mono); font-size: 11px; font-weight: 700;
+    padding: 6px 10px; border-radius: 999px; cursor: pointer; letter-spacing: -.02em;
+    display: inline-flex; align-items: center; gap: 4px;
+  }
+  .rv-pill .dotm { width: 5px; height: 5px; border-radius: 50%; background: var(--accent); flex: none; }
+  .rv-pill .dotx { width: 5px; height: 5px; border-radius: 50%; background: var(--danger); flex: none; }
+  .rv-pill.active { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .rc-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+    padding: 12px 13px; box-shadow: 0 1px 2px rgba(13,21,38,.05);
+  }
+  .rc-top { display: flex; align-items: center; gap: 7px; flex-wrap: wrap; row-gap: 5px; }
+  .rc-round { font-family: var(--mono); font-size: 15px; font-weight: 800; letter-spacing: -.04em; }
+  .rc-date { font-size: 10.5px; color: var(--faint); }
+  .rc-src {
+    margin-left: auto; font-size: 9px; font-weight: 800; padding: 3px 7px; border-radius: 5px;
+    background: var(--accent-soft); color: var(--accent-text); white-space: nowrap;
+  }
+  .rc-src.wait { background: var(--surface-2); color: var(--text-muted); }
+  .rc-slip {
+    margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border);
+    font-size: 11.5px; color: var(--text-muted); line-height: 1.5;
+  }
+  .rc-slip b { color: var(--text); font-weight: 800; }
+  .rc-slip .m { font-family: var(--mono); letter-spacing: -.02em; }
+  .rc-acts { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 9px; }
+
+  .rv-kpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .rv-kpi .cell {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm);
+    padding: 9px 10px 10px; min-width: 0; box-shadow: 0 1px 2px rgba(13,21,38,.05);
+  }
+  .rv-kpi .l { font-size: 9.5px; font-weight: 700; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rv-kpi .v {
+    font-family: var(--mono); font-size: 20px; font-weight: 800; letter-spacing: -.05em;
+    line-height: 1.2; margin-top: 2px; font-feature-settings: "tnum";
+  }
+  .rv-kpi .v small { font-size: 10px; font-weight: 700; color: var(--faint); letter-spacing: 0; }
+  .rv-kpi .v.good { color: var(--accent-text); }
+  .rv-kpi .v.bad { color: var(--danger); }
+  .rv-kpi .s { font-size: 9.5px; color: var(--text-muted); margin-top: 2px; line-height: 1.4; }
+
+  .rv-sechead { display: flex; align-items: center; gap: 7px; margin: 5px 2px 0; }
+  .rv-sechead h3 { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.03em; }
+  .rv-sechead .n { font-family: var(--mono); font-size: 9.5px; color: var(--faint); }
+  .rv-sechead .r { margin-left: auto; font-size: 9.5px; color: var(--faint); }
+
+  /* 경기별 오답 카드 */
+  .gm-list { display: flex; flex-direction: column; gap: 7px; }
+  .gm-card {
+    position: relative; overflow: hidden; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--r-sm);
+    padding: 9px 11px 10px 13px; box-shadow: 0 1px 2px rgba(13,21,38,.05);
+  }
+  .gm-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--border); }
+  .gm-card.hit::before { background: linear-gradient(180deg, var(--accent), var(--accent-text)); }
+  .gm-card.miss::before { background: var(--danger); }
+  .gm-card.none::before { background: var(--faint); opacity: .4; }
+  .gm-head { display: flex; align-items: center; gap: 6px; min-width: 0; flex-wrap: wrap; row-gap: 4px; }
+  .gm-no {
+    font-family: var(--mono); font-size: 10px; font-weight: 700; letter-spacing: .04em;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 5px;
+    padding: 1px 5px; flex: none;
+  }
+  .gm-teams {
+    min-width: 0; flex: 1 1 auto; font-size: 13.5px; font-weight: 800; letter-spacing: -.035em;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .gm-teams .vs { font-family: var(--mono); font-size: 8.5px; color: var(--faint); font-weight: 700; margin: 0 3px; }
+  .gm-score {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 800; letter-spacing: -.04em;
+    color: var(--text); flex: none; font-feature-settings: "tnum";
+  }
+  .gm-res {
+    flex: none; font-size: 10px; font-weight: 800; padding: 2px 7px; border-radius: 5px;
+    letter-spacing: -.01em;
+  }
+  .gm-res.w { background: var(--accent-soft); color: var(--accent-text); }
+  .gm-res.d { background: var(--surface-2); color: var(--text-muted); }
+  .gm-res.l { background: var(--danger-soft); color: var(--danger); }
+  .gm-mark {
+    flex: none; width: 18px; height: 18px; border-radius: 50%; display: inline-flex;
+    align-items: center; justify-content: center; font-size: 10px; font-weight: 800;
+  }
+  .gm-mark.hit { background: var(--accent-soft); color: var(--accent-text); }
+  .gm-mark.miss { background: var(--danger-soft); color: var(--danger); }
+  .gm-mark.none { background: var(--surface-2); color: var(--text-muted); }
+
+  .gm-tags { display: flex; gap: 4px; flex-wrap: wrap; margin-top: 6px; }
+  .gm-tag {
+    font-size: 9px; font-weight: 800; letter-spacing: -.01em; padding: 2px 6px; border-radius: 5px;
+    background: var(--surface-2); color: var(--text-muted); white-space: nowrap;
+  }
+  .gm-tag.cause { background: var(--danger-soft); color: var(--danger); }
+  .gm-tag.xg { background: var(--upset-soft); color: var(--upset); }
+  .gm-tag.ok { background: var(--accent-soft); color: var(--accent-text); }
+
+  .gm-lines { margin-top: 7px; display: flex; flex-direction: column; gap: 3px; }
+  .gm-line { display: grid; grid-template-columns: 52px minmax(0, 1fr); align-items: center; gap: 6px; }
+  .gm-line .k {
+    font-family: var(--mono); font-size: 8.5px; font-weight: 700; color: var(--faint);
+    letter-spacing: -.01em; white-space: nowrap;
+  }
+  .gm-line .v {
+    min-width: 0; font-size: 11px; color: var(--text); display: flex; align-items: center;
+    gap: 4px; flex-wrap: wrap; row-gap: 3px;
+  }
+  .gm-line .v .m { font-family: var(--mono); font-weight: 700; letter-spacing: -.02em; }
+  .gm-line .v .dim { color: var(--faint); }
+  .pk-chip {
+    display: inline-flex; align-items: center; justify-content: center; min-width: 20px;
+    height: 18px; padding: 0 5px; border-radius: 5px; font-size: 10px; font-weight: 800;
+    background: var(--surface-2); color: var(--text-muted); border: 1px solid transparent;
+  }
+  .pk-chip.hit { background: var(--accent); color: #fff; }
+  .pk-chip.miss { background: var(--danger-soft); color: var(--danger); }
+  .pk-chip.dim2 { opacity: .55; }
+  .pk-chip.rec { background: var(--surface-2); color: var(--text); border-color: var(--border); }
+  .pk-chip.rec.hit { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+  .vbars { display: inline-flex; gap: 3px; align-items: center; min-width: 0; }
+  .vbars .seg {
+    display: inline-flex; align-items: center; gap: 2px; font-family: var(--mono);
+    font-size: 9px; color: var(--faint); letter-spacing: -.03em;
+  }
+  .vbars .seg b { font-weight: 700; color: var(--text-muted); }
+  .vbars .seg.on { color: var(--text); }
+  .vbars .seg.on b { color: var(--text); }
+  .vbars .seg.on::before { background: var(--accent); }
+  .vbars .seg::before { content: ""; width: 4px; height: 4px; border-radius: 50%; background: var(--border); }
+  .vbars .seg.on::before { background: var(--accent); }
+  .vbars.win .seg.on::before { background: var(--accent); }
+  .gm-nodata { font-size: 10px; color: var(--faint); }
+  .rv-empty {
+    background: var(--surface); border: 1px dashed var(--border); border-radius: var(--r);
+    padding: 14px; text-align: center; font-size: 12px; color: var(--text-muted);
+  }
+
+  /* 누적 아카이브 */
+  .arch-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+    padding: 12px 13px; box-shadow: 0 1px 2px rgba(13,21,38,.05);
+  }
+  .arch-top { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+  .arch-top h3 { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.03em; }
+  .arch-top .meta { font-family: var(--mono); font-size: 9.5px; color: var(--faint); margin-left: auto; }
+  .arch-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 7px; margin-top: 9px; }
+  .arch-cmp .box {
+    background: var(--surface-2); border-radius: var(--r-sm); padding: 9px 10px; min-width: 0;
+  }
+  .arch-cmp .box.me { background: var(--accent-soft); }
+  .arch-cmp .k { font-size: 9.5px; font-weight: 800; color: var(--text-muted); }
+  .arch-cmp .v {
+    font-family: var(--mono); font-size: 19px; font-weight: 800; letter-spacing: -.05em;
+    line-height: 1.2; margin-top: 1px; font-feature-settings: "tnum";
+  }
+  .arch-cmp .box.me .v { color: var(--accent-text); }
+  .arch-cmp .s { font-size: 9px; color: var(--faint); font-family: var(--mono); letter-spacing: -.02em; }
+
+  .arch-group { margin-top: 13px; }
+  .arch-group h4 {
+    margin: 0 0 6px; font-size: 10.5px; font-weight: 800; color: var(--text-muted);
+    letter-spacing: -.01em; display: flex; align-items: center; gap: 5px;
+  }
+  .arch-group h4 .hint { font-weight: 600; color: var(--faint); font-size: 9px; font-family: var(--mono); }
+  .bar-row { display: grid; grid-template-columns: 56px minmax(0, 1fr) 74px; align-items: center; gap: 7px; padding: 3px 0; }
+  .bar-row .lab { font-size: 10.5px; font-weight: 700; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bar-row .track { height: 6px; border-radius: 999px; background: var(--surface-2); overflow: hidden; display: flex; }
+  .bar-row .fill { height: 100%; border-radius: 999px; background: var(--accent); }
+  .bar-row .fill.low { background: var(--danger); }
+  .bar-row .fill.mid { background: var(--upset); }
+  .bar-row .val {
+    font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--text-muted);
+    text-align: right; letter-spacing: -.03em; white-space: nowrap;
+  }
+  .bar-row .val b { color: var(--text); }
+  .arch-note { margin: 9px 0 0; font-size: 10.5px; color: var(--text-muted); line-height: 1.55; }
+  .arch-note b { color: var(--text); }
+  .insight-list { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
+  .insight {
+    display: flex; gap: 7px; align-items: flex-start; font-size: 11px; line-height: 1.5;
+    background: var(--upset-soft); border-radius: var(--r-sm); padding: 8px 9px; color: var(--text);
+  }
+  .insight .ic { flex: none; font-size: 11px; line-height: 1.4; }
+  .insight b { font-weight: 800; }
+  .insight .m { font-family: var(--mono); letter-spacing: -.02em; }
+
+  /* 다음 회차 경고 패널 */
+  .warn-card {
+    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--upset);
+    border-radius: var(--r); padding: 11px 12px; margin-bottom: 10px;
+    box-shadow: 0 1px 2px rgba(13,21,38,.05);
+  }
+  .warn-card .wh { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .warn-card .wh h3 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: -.03em; }
+  .warn-card .wh .cnt {
+    font-family: var(--mono); font-size: 9.5px; font-weight: 700; color: var(--upset);
+    background: var(--upset-soft); padding: 2px 6px; border-radius: 5px;
+  }
+  .warn-card .wh .mode { margin-bottom: 0; margin-left: auto; font-size: 9px; color: var(--faint); }
+  .warn-item { display: flex; gap: 7px; margin-top: 8px; padding-top: 8px; border-top: 1px dashed var(--border); }
+  .warn-item:first-of-type { border-top: 0; padding-top: 7px; }
+  .warn-item .wi-no {
+    flex: none; font-family: var(--mono); font-size: 9.5px; font-weight: 800; color: var(--upset);
+    background: var(--upset-soft); border-radius: 5px; padding: 2px 5px; height: 17px; line-height: 1.3;
+  }
+  .warn-item .wi-b { min-width: 0; }
+  .warn-item .wi-t { font-size: 11.5px; font-weight: 800; letter-spacing: -.02em; }
+  .warn-item .wi-t .m { font-family: var(--mono); font-weight: 700; color: var(--text-muted); }
+  .warn-item .wi-d { font-size: 10.5px; color: var(--text-muted); line-height: 1.5; margin-top: 1px; }
+  .warn-item .wi-tip {
+    display: inline-block; margin-top: 3px; font-size: 9.5px; font-weight: 800;
+    color: var(--accent-text); background: var(--accent-soft); border-radius: 5px; padding: 2px 6px;
+  }
+  .ck-warn {
+    flex: none; display: inline-flex; align-items: center; gap: 2px;
+    font-size: 8.5px; font-weight: 800; color: var(--upset);
+    background: var(--upset-soft); border-radius: 4px; padding: 1px 4px; margin-right: 3px;
+    letter-spacing: -.02em;
+  }
+  .ck-warn .lbl { white-space: nowrap; }
+  @media (max-width: 470px) { .ck-warn { padding: 1px 3px; } .ck-warn .lbl { display: none; } }
+  .ck-row .ck-mt { display: flex; align-items: center; gap: 3px; min-width: 0; }
+  .ck-row .ck-mt .nm { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .card-warn {
+    display: inline-flex; align-items: center; gap: 2px; font-size: 8.5px; font-weight: 800;
+    color: var(--upset); background: var(--upset-soft); border-radius: 5px; padding: 2px 6px;
+  }
+  @media (max-width: 420px) {
+    .rv-kpi .v { font-size: 18px; }
+    .arch-cmp .v { font-size: 17px; }
+    .bar-row { grid-template-columns: 50px minmax(0, 1fr) 68px; }
+    .gm-line { grid-template-columns: 46px minmax(0, 1fr); }
+  }
+  @media (min-width: 860px) {
+    .gm-list { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+    .rv-kpi { gap: 9px; }
+    .arch-cmp { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  }
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="hero">
-    <span class="kicker" id="heroKicker">⚽ 2026-27 UCL 6차전 · 1회 이월</span>
-    <h1 id="heroTitle">축구토토 승무패 74회차</h1>
-    <p class="sub" id="heroSub">오늘(12.08 화) 23:00 마감 · 14경기 여론 vs 해외시장 비교</p>
-    <div class="hero-stats">
-      <div class="stat-box">
-        <div class="stat-label">1등 예상적중금</div>
-        <div class="stat-val" id="heroPrize">7.94억 원</div>
+  <header class="apphead">
+    <div class="ah-top">
+      <div class="ah-id">
+        <h1><span id="heroTitle">승무패</span><span class="rnd" id="heroRound">75회차</span></h1>
+        <span class="sub" id="heroSub">12.12(토) 23:00 마감 · 14경기 여론 vs 해외시장 비교</span>
+        <span class="kickerline" id="heroKicker">⚽ PL·라리가 주말 14경기 · 이월 0원(새 판)</span>
       </div>
-      <div class="stat-box">
-        <div class="stat-label">이변 핵심 3곳</div>
-        <div class="stat-val" id="heroUpset">④ ⑦ ⑫</div>
-      </div>
-      <div class="stat-box">
-        <div class="stat-label">초접전 4곳</div>
-        <div class="stat-val" id="heroTight">⑩ ⑪ ⑧ ⑭</div>
-      </div>
+      <button class="refresh-btn" id="refreshBtn" type="button"><span class="ic">🔄</span>갱신</button>
+    </div>
+    <div class="banner">
+      <div class="bchip"><span class="k">1등 예상적중금</span><span class="v" id="heroPrize">–</span></div>
+      <div class="bchip" id="chipUpset"><span class="k">이변 핵심</span><span class="v mono" id="heroUpset">–</span></div>
+      <div class="bchip" id="chipTight"><span class="k">초접전</span><span class="v mono" id="heroTight">–</span></div>
     </div>
     <div class="legend">
       <span><i class="dot" style="background:var(--win)"></i>홈 승</span>
       <span><i class="dot" style="background:var(--draw)"></i>무승부</span>
       <span><i class="dot" style="background:var(--loss)"></i>원정 승(패)</span>
     </div>
-  </div>
+    <div class="freshrow"><span class="fstamp" id="heroStamp">갱신 –</span></div>
+  </header>
 
-  <div class="mode-switch" role="tablist">
-    <div class="ms-row main">
-      <button class="mode-btn lead active" id="modeCurrent" data-mode="current">🎯 75회차</button>
-      <button class="mode-btn lead" id="modePlan" data-mode="plan">🎰 독식 로또형</button>
-    </div>
-    <div class="ms-row sub">
-      <button class="mode-btn" id="modeReview" data-mode="review">🧾 슬립 채점</button>
-      <button class="mode-btn" id="modeHistory" data-mode="history">📚 지난 회차</button>
-      <button class="mode-btn" id="modeSim" data-mode="sim">🎲 시뮬레이터</button>
-    </div>
-  </div>
+  <nav class="mode-switch" role="tablist">
+    <button class="mode-btn lead active" id="modeCurrent" data-mode="current"><span class="em">🎯</span><span class="tx" id="tabCurrentTx">75회차</span></button>
+    <button class="mode-btn lead" id="modePlan" data-mode="plan"><span class="em">🎰</span><span class="tx">독식</span></button>
+    <button class="mode-btn" id="modeReview" data-mode="review"><span class="em">🧾</span><span class="tx">채점</span></button>
+    <button class="mode-btn" id="modeHistory" data-mode="history"><span class="em">📚</span><span class="tx" id="tabHistoryTx">지난 5</span></button>
+    <button class="mode-btn" id="modeSim" data-mode="sim"><span class="em">🎲</span><span class="tx">시뮬</span></button>
+  </nav>
 
   <div id="currentView">
   <div id="riskBanner"></div>
+  <div id="warnPanel"></div>
 
   <div class="ck-card" id="checklistCard">
     <div class="ck-head" id="ckHead">
@@ -1168,10 +1560,10 @@
   <div class="sim-view" id="simView"></div>
 
   <p class="disclaimer">
-    여론 = 베트맨 12/8 17:12 기준 투표율 · 시장 = 해외 배당 마진 제거 확률(12/5~6).<br>
-    배당 추이 = Pinnacle 1X2 개장(11/25) → 12/8 현재 · 홈/원정 성적 = UCL 26/27 벤뉴별 기록(Statosphere·ESPN).<br>
+    배당 추이 = Pinnacle 1X2 개장 → 현재 · 홈/원정 성적 = 해당 리그 홈/원정 기록.<br>
     예상 스코어·확률 = 포아송 모형(xG·홈/원정·결장·선발 평점) 60% + 시장 40% · 평점은 분석가 평가(1~10).<br>
-    예상 라인업·결장은 12/7~8 예상 XI 기준이며 킥오프 1시간 전 공식 선발로 확정됩니다 · 건전한 범위에서 이용하세요.
+    여론 = 베트맨 실시간 투표율 · 시장 = 해외 배당 마진 제거 확률 · 라인업·결장은 예상 XI 기준(킥오프 1시간 전 공식 선발로 확정)입니다.<br>
+    🧾 슬립 채점 = 베트맨 공식 결과 · 70~75회차 누적 아카이브는 이 기기에 쌓입니다 · 건전한 범위에서 이용하세요.
   </p>
 </div>
 
@@ -1284,29 +1676,42 @@ function setMemo(id, text) {
 }
 
 /* ───────────────────────────── 보드 반영 ───────────────────────────── */
-function applyBoard(data) {
+function applyBoard(data, live) {
   if (!data || !Array.isArray(data.matches) || !data.matches.length) return;
+  if (live) boardLive = true;
   BOARD = data;
   MATCHES.length = 0;
   data.matches.forEach(m => MATCHES.push(m));
-  const mc = document.getElementById("modeCurrent");
-  if (mc) mc.textContent = "🎯 " + (data.round || 74) + "회차";
-  const mh = document.getElementById("modeHistory");
-  if (mh) mh.textContent = "📚 지난 " + ((data.history && data.history.length) || 0) + "회차";
+  const rq = data.round || 74;
+  const mc = document.getElementById("tabCurrentTx");
+  if (mc) mc.textContent = rq + "회차";
+  const hr = document.getElementById("heroRound");
+  if (hr) hr.textContent = rq + "회차";
+  const mh = document.getElementById("tabHistoryTx");
+  if (mh) mh.textContent = "지난 " + ((data.history && data.history.length) || 0);
   if (data.kicker) document.getElementById("heroKicker").textContent = data.kicker;
-  if (data.title) document.getElementById("heroTitle").textContent = data.title;
-  if (data.subtitle) {
-    document.getElementById("heroSub").textContent =
-      data.updatedAt ? data.subtitle + " · " + data.updatedAt + (data.lineupUpdatedAt ? " · " + data.lineupUpdatedAt : "") : data.subtitle;
-  }
+  if (data.subtitle) document.getElementById("heroSub").textContent = data.subtitle;
   if (data.prize) document.getElementById("heroPrize").textContent = data.prize;
   if (data.upsetSummary) document.getElementById("heroUpset").textContent = data.upsetSummary;
   if (data.tightSummary) document.getElementById("heroTight").textContent = data.tightSummary;
+  const cU = document.getElementById("chipUpset"), cT = document.getElementById("chipTight");
+  if (cU) cU.style.display = data.upsetSummary ? "" : "none";
+  if (cT) cT.style.display = data.tightSummary ? "" : "none";
+  const bnr = document.querySelector(".banner");
+  if (bnr) bnr.classList.toggle("two", !data.tightSummary);
+  const stampBits = [];
+  if (data.updatedAt) stampBits.push("갱신 " + data.updatedAt);
+  if (data.lineupUpdatedAt) stampBits.push("라인업 " + data.lineupUpdatedAt);
+  const hs = document.getElementById("heroStamp");
+  if (hs) hs.textContent = stampBits.length ? stampBits.join(" · ") : "갱신 시각 없음";
   const dc = document.getElementById("detailCount");
   if (dc) dc.textContent = MATCHES.length;
+  invalidateStats();
+  accrueArchive();
   renderTypeTabs();
   render();
   renderRiskBanner();
+  renderWarnings();
   renderFinalCombo();
   renderJackpot();
   if (activeDetailId !== null) renderDetail(activeDetailId);
@@ -1359,6 +1764,7 @@ function cardHTML(m) {
         (hasMemo ? '<span class="num-badge" style="background:var(--accent-soft);color:var(--accent-text);">📝</span>' : '') +
       '</div>' +
       '<span class="tag ' + tagCls + '">' + m.badge + '</span>' +
+      (function () { const wm = currentWarnMap()[m.id]; return wm ? '<span class="card-warn" title="' + escText(wm.title) + '">⚠️ ' + escText(wm.short) + '</span>' : ""; })() +
     '</div>' +
     '<div class="teams" data-open="' + m.id + '" style="cursor:pointer;">' +
       '<div class="team">' + m.home + '<span class="team-sub">' + m.homeSub + '</span></div>' +
@@ -1859,6 +2265,541 @@ function renderDetail(id) {
 }
 
 /* ───────────────────────────── 내 슬립 채점 ───────────────────────────── */
+const ARCHIVE = [{"round":75,"date":"12.12 마감 · 12.14 결과 확정","league":"PL 15R · 라리가 16R","prize":"1등 이월 (0명 · 4억 7,723만 원) · 총 발매 19억 893만 원","matches":[{"id":1,"home":"풀럼","away":"브렌트퍼드","score":"0-2","result":"패","pub":[21.6,37.6,40.9],"rec":["패","무"],"mkt":[31,27,42],"pred":"2-1","mp":[43.6,24.1,32.3]},{"id":2,"home":"입스위치","away":"뉴캐슬U","score":"0-3","result":"패","pub":[14.3,24.8,60.9],"rec":["패"],"mkt":[27,27,47],"pred":"0-1","mp":[32.8,26.5,40.7]},{"id":3,"home":"리버풀","away":"리즈U","score":"0-0","result":"무","pub":[55.1,27.2,17.7],"rec":["승","무"],"mkt":[53,25,22],"pred":"1-0","mp":[52.5,24.4,23.1]},{"id":4,"home":"비야레알","away":"라요바예","score":"2-0","result":"승","pub":[75.4,16.1,8.6],"rec":["승"],"mkt":[58,22,20],"pred":"2-1","mp":[59.1,21.1,19.8]},{"id":5,"home":"맨체스C","away":"첼시","score":"3-3","result":"무","pub":[57.0,26.0,17.0],"rec":["승"],"mkt":[62,20,18],"pred":"2-1","mp":[61.9,19.9,18.2]},{"id":6,"home":"베티스","away":"라싱산탄","score":"1-1","result":"무","pub":[76.4,14.5,9.1],"rec":["승"],"mkt":[69,17,14],"pred":"2-1","mp":[61.8,19.1,19.1]},{"id":7,"home":"AT마드","away":"발렌시아","score":"2-2","result":"무","pub":[80.3,12.8,6.9],"rec":["승","무"],"mkt":[71,19,10],"pred":"1-0","mp":[67.1,20.4,12.5]},{"id":8,"home":"아스널","away":"본머스","score":"4-1","result":"승","pub":[68.1,19.2,12.7],"rec":["승"],"mkt":[59,23,18],"pred":"1-0","mp":[56.5,23.2,20.3]},{"id":9,"home":"브라이턴","away":"에버턴","score":"2-1","result":"승","pub":[53.3,30.7,16.1],"rec":["승"],"mkt":[58,23,19],"pred":"2-1","mp":[58.4,21.4,20.2]},{"id":10,"home":"선덜랜드","away":"노팅엄F","score":"2-2","result":"무","pub":[20.8,36.4,42.9],"rec":["패","무"],"mkt":[31,30,39],"pred":"1-2","mp":[35.8,26.5,37.7]},{"id":11,"home":"데포아코","away":"A빌바오","score":"1-1","result":"무","pub":[14.5,35.1,50.4],"rec":["패"],"mkt":[30,28,42],"pred":"1-2","mp":[32.4,26.0,41.6]},{"id":12,"home":"코번트리","away":"A빌라","score":"0-6","result":"패","pub":[23.4,27.4,49.2],"rec":["패"],"mkt":[25,28,47],"pred":"1-2","mp":[35.0,24.9,40.1]},{"id":13,"home":"소시에다","away":"헤타페","score":"2-0","result":"승","pub":[76.1,15.5,8.4],"rec":["승"],"mkt":[60,23,17],"pred":"2-1","mp":[54.5,23.2,22.3]},{"id":14,"home":"크리스털","away":"맨체스U","score":"2-1","result":"승","pub":[19.9,29.3,50.8],"rec":["패","무"],"mkt":[29,26,45],"pred":"1-2","mp":[36.4,24.4,39.2]}]},{"round":74,"date":"26.12.08 마감 · 12.10 발표","league":"UCL 6차전","prize":"1등 1명 독식 11억 5,463만 원 · 이월 0원(소진)","matches":[{"id":1,"home":"비킹FK","away":"페예노르","score":"3:2","result":"승","pub":[56.3,22.0,21.7],"rec":["승"],"mkt":[42,25,33],"pred":"2-1","mp":[39.4,24.7,35.9]},{"id":2,"home":"바르셀로나","away":"맨시티","score":"2:1","result":"승","pub":[64.0,19.6,16.4],"rec":["승","무"],"mkt":[50,21,29],"pred":"2-1","mp":[47.0,21.2,31.8]},{"id":3,"home":"AS로마","away":"스포르팅","score":"0:0","result":"무","pub":[67.9,18.7,13.4],"rec":["승"],"mkt":[64,21,15],"pred":"2-1","mp":[49.2,21.8,29.0]},{"id":4,"home":"A빌라","away":"PSG","score":"1:1","result":"무","pub":[11.7,15.4,72.9],"rec":["승","무"],"mkt":[26,23,50],"pred":"1-2","mp":[36.7,21.5,41.8]},{"id":5,"home":"맨유","away":"라이프치히","score":"1:1","result":"무","pub":[50.9,22.7,26.3],"rec":["승"],"mkt":[49,22,29],"pred":"2-1","mp":[52.1,20.7,27.2]},{"id":6,"home":"나폴리","away":"클뤼브뤼헤","score":"2:1","result":"승","pub":[52.1,23.0,24.9],"rec":["무"],"mkt":[54,22,24],"pred":"2-1","mp":[45.2,20.3,34.5]},{"id":7,"home":"AEK아테네","away":"갈라타사라이","score":"3:3","result":"무","pub":[21.2,24.9,53.9],"rec":["승","무"],"mkt":[36,27,37],"pred":"2-1","mp":[40.2,25.4,34.4]},{"id":8,"home":"베티스","away":"코모1907","score":"0:0","result":"무","pub":[42.3,28.9,28.8],"rec":["무"],"mkt":[36,25,39],"pred":"1-2","mp":[32.7,24.0,43.3]},{"id":9,"home":"슬로반브","away":"샤흐타르","score":"0:3","result":"패","pub":[10.9,20.2,68.9],"rec":["패"],"mkt":[19,23,58],"pred":"0-2","mp":[18.3,21.8,59.9]},{"id":10,"home":"아스널","away":"레알마드리드","score":"2:4","result":"패","pub":[33.2,34.7,32.1],"rec":["승","무"],"mkt":[43,24,33],"pred":"2-1","mp":[39.3,21.6,39.1]},{"id":11,"home":"도르트문트","away":"인터밀란","score":"2:1","result":"승","pub":[35.6,31.5,32.9],"rec":["승"],"mkt":[38,26,36],"pred":"2-1","mp":[46.0,22.2,31.8]},{"id":12,"home":"PSV","away":"AT마드리드","score":"1:1","result":"무","pub":[15.4,19.1,65.5],"rec":["승","무"],"mkt":[28,24,48],"pred":"1-2","mp":[33.0,23.5,43.5]},{"id":13,"home":"슈투트가르트","away":"릴OSC","score":"0:1","result":"패","pub":[63.0,21.6,15.5],"rec":["승"],"mkt":[53,23,24],"pred":"1-0","mp":[52.6,23.2,24.2]},{"id":14,"home":"LASK","away":"페네르바흐체","score":"2:2","result":"무","pub":[23.2,29.0,47.8],"rec":["무"],"mkt":[33,25,41],"pred":"1-2","mp":[36.7,23.4,39.9]}]},{"round":73,"date":"26.12.05 마감 · 12.07 발표","league":"PL·라리가","prize":"1등 이월 (0명) · 이월금 5억 3,658만 원","matches":[{"id":1,"home":"A빌라","away":"크리스털","score":"3:3","result":"무"},{"id":2,"home":"본머스","away":"헐시티","score":"0:2","result":"패"},{"id":3,"home":"리즈U","away":"입스위치","score":"2:1","result":"승"},{"id":4,"home":"맨체스U","away":"코번트리","score":"3:1","result":"승"},{"id":5,"home":"라요바예","away":"레반테","score":"2:1","result":"승"},{"id":6,"home":"비야레알","away":"소시에다","score":"3:1","result":"승"},{"id":7,"home":"브렌트퍼","away":"맨체스C","score":"1:1","result":"무"},{"id":8,"home":"오사수나","away":"엘체","score":"2:0","result":"승"},{"id":9,"home":"에버턴","away":"풀럼","score":"2:2","result":"무"},{"id":10,"home":"뉴캐슬U","away":"선덜랜드","score":"0:1","result":"패"},{"id":11,"home":"A빌바오","away":"레알마드","score":"1:1","result":"무"},{"id":12,"home":"토트넘","away":"아스널","score":"1:1","result":"무"},{"id":13,"home":"헤타페","away":"발렌시아","score":"0:3","result":"패"},{"id":14,"home":"AT마드","away":"베티스","score":"5:6","result":"패"}]},{"round":72,"date":"26.11.28 마감 · 11.30 발표","league":"PL·라리가","prize":"1등 1명 (4억 7,983만 원)","matches":[{"id":1,"home":"리즈U","away":"코번트리","score":"3:0","result":"승"},{"id":2,"home":"맨체스U","away":"브렌트퍼","score":"0:4","result":"패"},{"id":3,"home":"말라가","away":"A빌바오","score":"3:4","result":"패"},{"id":4,"home":"입스위치","away":"A빌라","score":"2:2","result":"무"},{"id":5,"home":"엘체","away":"AT마드","score":"2:3","result":"패"},{"id":6,"home":"에버턴","away":"리버풀","score":"1:1","result":"무"},{"id":7,"home":"발렌시아","away":"오사수나","score":"1:1","result":"무"},{"id":8,"home":"브라이턴","away":"뉴캐슬U","score":"0:1","result":"패"},{"id":9,"home":"크리스털","away":"헐시티","score":"2:3","result":"패"},{"id":10,"home":"풀럼","away":"본머스","score":"1:2","result":"패"},{"id":11,"home":"선덜랜드","away":"토트넘","score":"0:2","result":"패"},{"id":12,"home":"아스널","away":"맨체스C","score":"2:2","result":"무"},{"id":13,"home":"셀타비고","away":"비야레알","score":"1:2","result":"패"},{"id":14,"home":"소시에다","away":"세비야","score":"2:4","result":"패"}]},{"round":71,"date":"26.11.24 마감 · 11.26 발표","league":"UCL 5차전","prize":"1등 4명 (각 2억 8,426만 원)","matches":[{"id":1,"home":"보되글림","away":"LASK","score":"1:0","result":"승"},{"id":2,"home":"갈라타사","away":"A빌라","score":"1:0","result":"승"},{"id":3,"home":"맨체스C","away":"나폴리","score":"2:2","result":"무"},{"id":4,"home":"아스널","away":"도르트문","score":"1:1","result":"무"},{"id":5,"home":"페예노르","away":"포르투","score":"0:1","result":"패"},{"id":6,"home":"라이프치","away":"RC랑스","score":"3:1","result":"승"},{"id":7,"home":"슬로반브","away":"베티스","score":"0:2","result":"패"},{"id":8,"home":"코모1907","away":"AEK아테","score":"1:0","result":"승"},{"id":9,"home":"슬라프라","away":"비야레알","score":"0:1","result":"패"},{"id":10,"home":"인테르","away":"슈투트가","score":"2:0","result":"승"},{"id":11,"home":"스포르CP","away":"맨체스U","score":"2:2","result":"무"},{"id":12,"home":"클뤼브뤼","away":"리버풀","score":"0:3","result":"패"},{"id":13,"home":"릴OSC","away":"바이뮌헨","score":"2:1","result":"승"},{"id":14,"home":"SH도네츠","away":"페네르SK","score":"0:1","result":"패"}]},{"round":70,"date":"26.11.21 마감 · 11.23 발표","league":"PL·라리가","prize":"1등 이월 (0명) · 이월금 5억 2,371만 원","matches":[{"id":1,"home":"A빌라","away":"선덜랜드","score":"0:0","result":"무"},{"id":2,"home":"본머스","away":"노팅엄F","score":"2:0","result":"승"},{"id":3,"home":"첼시","away":"리즈U","score":"1:4","result":"패"},{"id":4,"home":"코번트리","away":"크리스털","score":"3:2","result":"승"},{"id":5,"home":"토트넘","away":"입스위치","score":"2:0","result":"승"},{"id":6,"home":"라요바예","away":"발렌시아","score":"0:1","result":"패"},{"id":7,"home":"뉴캐슬U","away":"아스널","score":"2:2","result":"무"},{"id":8,"home":"세비야","away":"베티스","score":"1:1","result":"무"},{"id":9,"home":"레알마드","away":"셀타비고","score":"2:1","result":"승"},{"id":10,"home":"헐시티","away":"브라이턴","score":"2:0","result":"승"},{"id":11,"home":"라싱산탄","away":"소시에다","score":"3:2","result":"승"},{"id":12,"home":"리버풀","away":"맨체스U","score":"4:0","result":"승"},{"id":13,"home":"오사수나","away":"말라가","score":"1:0","result":"승"},{"id":14,"home":"헤타페","away":"AT마드","score":"0:3","result":"패"}]}];
+
+/* ═══════════════════════════════════════════════════════════════════
+   누적 아카이브 (70~75회차) · 오답 원인 태깅 · 약점 통계 · 다음 회차 경고
+   ─ 회차 데이터는 (1) 이 파일의 ARCHIVE, (2) localStorage `betman_arch_<회차>`,
+     (3) data.json 의 history / 현재 회차 matches 를 합쳐서 만든다.
+     새 회차 결과가 data.json 에 들어오면 페이지가 그 회차 분석값을 localStorage 에
+     한 번만 스냅샷해 두므로, 자동 업데이트가 history 를 5회차로 줄여도 누적은 남는다.
+   ═══════════════════════════════════════════════════════════════════ */
+let boardLive = false;   /* api/latest 로 실제 데이터를 받았는지 (기기에 쌓는 스냅샷은 이때만) */
+const TEAM_LEAGUE = {};
+("풀럼 브렌트퍼드 브렌트퍼 입스위치 뉴캐슬U 리버풀 리즈U 맨체스C 첼시 아스널 본머스 브라이턴 에버턴 " +
+ "선덜랜드 노팅엄F 코번트리 A빌라 크리스털 맨체스U 토트넘 헐시티").split(" ").forEach(t => TEAM_LEAGUE[t] = "EPL");
+("비야레알 라요바예 베티스 라싱산탄 AT마드 AT마드리드 발렌시아 데포아코 A빌바오 소시에다 헤타페 " +
+ "레알마드 레반테 오사수나 엘체 말라가 셀타비고 세비야").split(" ").forEach(t => TEAM_LEAGUE[t] = "라리가");
+
+function matchLeague(home, away) {
+  const a = TEAM_LEAGUE[home], b = TEAM_LEAGUE[away];
+  if (a && a === b) return a;
+  return "유럽대항";
+}
+function archKey(r) { return "betman_arch_" + r; }
+function isResult(v) { return ORDER.indexOf(v) >= 0; }
+function normPicks(v) { return Array.isArray(v) ? v.filter(x => ORDER.indexOf(x) >= 0) : []; }
+function scoreMargin(score) {
+  if (!score) return -1;
+  const p = String(score).replace(":", "-").split("-").map(Number);
+  if (p.length !== 2 || isNaN(p[0]) || isNaN(p[1])) return -1;
+  return Math.abs(p[0] - p[1]);
+}
+function predResult(pred) {
+  if (!pred) return null;
+  const p = String(pred).replace(":", "-").split("-").map(Number);
+  if (p.length !== 2) return null;
+  return p[0] > p[1] ? "승" : (p[0] === p[1] ? "무" : "패");
+}
+function pctStr(v) { return (v * 100).toFixed(1).replace(".0", "") + "%"; }
+
+/* 저장된 회차 스냅샷 (페이지가 결과가 확정된 회차를 한 번만 기록) */
+function storedArch(r) {
+  const v = lsJSON(archKey(r), null);
+  return (v && Array.isArray(v.matches) && v.matches.length) ? v : null;
+}
+function saveArchSnapshot(obj) {
+  const key = archKey(obj.round);
+  const raw = JSON.stringify(obj);
+  if (lsGet(key) === raw) return false;
+  return lsSet(key, raw);
+}
+
+/* 회차 하나를 합쳐서 만든다: ARCHIVE → data.json history → 현재 회차 보드 → 저장 스냅샷 */
+function resolvedRound(r) {
+  const out = { round: r, date: "", league: "", prize: "", matches: [] };
+  const byId = {};
+  function put(m) {
+    if (!m || m.id == null) return;
+    const cur = byId[m.id] || { id: m.id };
+    Object.keys(m).forEach(k => { if (m[k] !== null && m[k] !== undefined && m[k] !== "") cur[k] = m[k]; });
+    byId[m.id] = cur;
+  }
+  const base = ARCHIVE.find(x => x.round === r);
+  if (base) { out.date = base.date || ""; out.league = base.league || ""; out.prize = base.prize || ""; (base.matches || []).forEach(put); }
+  const h = (BOARD.history || []).find(x => x.round === r);
+  if (h) {
+    out.date = out.date || h.date || "";
+    out.prize = out.prize || h.prize || "";
+    (h.matches || []).forEach(m => put({ id: m.id, home: m.home, away: m.away, score: m.score, result: m.result }));
+  }
+  if (r === roundNow()) {
+    MATCHES.forEach(m => {
+      const cur = byId[m.id] || {};
+      put({
+        id: m.id, home: m.home, away: m.away,
+        result: isResult(m.actualResult) ? m.actualResult : null,
+        score: m.actualScore || null,
+        pub: cur.pub ? null : (m.pub || null),
+        rec: cur.rec ? null : (m.rec || null),
+        pred: cur.pred ? null : (m.predictedScore || null),
+        mp: cur.mp ? null : (m.modelProb || null),
+        time: m.time || ""
+      });
+    });
+  }
+  const st = storedArch(r);
+  if (st) {
+    out.date = out.date || st.date || "";
+    out.prize = out.prize || st.prize || "";
+    (st.matches || []).forEach(put);
+  }
+  out.matches = Object.keys(byId).map(k => byId[k]).sort((a, b) => a.id - b.id);
+  out.matches.forEach(m => { m.pub = Array.isArray(m.pub) ? m.pub : null; m.rec = Array.isArray(m.rec) ? m.rec : null; });
+  return out;
+}
+
+/* 결과가 확정된 회차를 localStorage 에 쌓는다 (값이 바뀔 때만) */
+function accrueArchive() {
+  if (!boardLive) return;   /* 페이지에 박힌 기본값이 아니라 실제 갱신본만 기록 */
+  const r = roundNow();
+  const resolved = MATCHES.filter(m => isResult(m.actualResult));
+  if (resolved.length) {
+    saveArchSnapshot({
+      round: r,
+      date: (BOARD.subtitle || "").replace(/ · .*$/, ""),
+      prize: BOARD.prize || "",
+      updatedAt: BOARD.updatedAt || "",
+      matches: MATCHES.map(m => ({
+        id: m.id, home: m.home, away: m.away,
+        result: isResult(m.actualResult) ? m.actualResult : null,
+        score: m.actualScore || null, pub: m.pub || null, rec: m.rec || null,
+        pred: m.predictedScore || null, mp: m.modelProb || null
+      }))
+    });
+  }
+  (BOARD.history || []).forEach(h => {
+    if (!h.matches || !h.matches.length) return;
+    const have = storedArch(h.round);
+    const need = h.matches.some(m => {
+      const cur = have && have.matches.find(x => x.id === m.id);
+      return !cur || cur.result !== m.result || cur.score !== m.score;
+    });
+    if (!need) return;
+    saveArchSnapshot({
+      round: h.round, date: h.date || "", prize: h.prize || "", updatedAt: h.date || "",
+      matches: h.matches.map(m => ({ id: m.id, home: m.home, away: m.away, result: m.result, score: m.score }))
+    });
+  });
+}
+
+function latestUrl() {
+  return location.hostname.endsWith("github.io")
+    ? "./data.json?t=" + Date.now()
+    : "api/latest?t=" + Date.now();
+}
+function loadLatest() {
+  return fetch(latestUrl())
+    .then(r => r.ok ? r.json() : null)
+    .then(d => { if (d && Array.isArray(d.matches) && d.matches.length) { applyBoard(d, true); return true; } return false; })
+    .catch(() => false);
+}
+
+function roundList() {
+  const set = new Set();
+  ARCHIVE.forEach(x => set.add(x.round));
+  (BOARD.history || []).forEach(h => set.add(h.round));
+  if (typeof savedSlipRounds === "function") savedSlipRounds().forEach(r => set.add(r));
+  set.add(roundNow());
+  return Array.from(set).sort((a, b) => b - a);
+}
+
+function livePicks() {
+  const out = {};
+  MATCHES.forEach(m => { const p = getPick(m.id); if (p.length) out[m.id] = p; });
+  return out;
+}
+
+function roundRows(r) {
+  const rr = resolvedRound(r);
+  const slip = savedSlip(r);
+  const picks = slip && slip.picks ? slip.picks : (r === roundNow() ? livePicks() : {});
+  return rr.matches.map(m => {
+    const my = normPicks(picks[m.id]);
+    const rec = m.rec || [];
+    const result = isResult(m.result) ? m.result : null;
+    return Object.assign({}, m, {
+      round: r,
+      league: m.league || matchLeague(m.home, m.away),
+      result: result,
+      picks: my,
+      rec: rec,
+      hit: result && my.length ? my.indexOf(result) >= 0 : null,
+      mhit: result && rec.length ? rec.indexOf(result) >= 0 : null,
+      picked: my.length > 0
+    });
+  });
+}
+
+/* ───────────── 오답 원인 태깅 ───────────── */
+function causeOf(row) {
+  if (!row.result || !row.picked) return null;
+  if (row.hit === true) {
+    if (row.picks.length > 1) return { tag: "복식 커버", cls: "ok", secondary: [], sub: row.picks.join("·") + " 두 갈래로 받아냈어요" };
+    return null;
+  }
+  const pub = row.pub;
+  const idx = ORDER.indexOf(row.result);
+  const margin = scoreMargin(row.score);
+  const sideMax = pub ? Math.max(pub[0], pub[2]) : null;
+  const pickedShare = pub ? Math.max.apply(null, row.picks.map(p => pub[ORDER.indexOf(p)] || 0)) : null;
+  let tag = "오답", sub = "";
+  if (row.result === "무") {
+    if (sideMax !== null && sideMax >= 60) { tag = "정배 무승부 덫"; sub = "여론 " + Math.round(sideMax) + "% 우세팀이 무승부로 묶였어요"; }
+    else { tag = "접전 무승부 함정"; sub = "한 끗 차 접전에서 무승부가 나왔어요"; }
+  } else if (margin >= 3) {
+    tag = "대승 이변 " + margin + "골차"; sub = row.score + "로 한쪽으로 크게 기울었어요";
+  } else if (row.picks.length === 1) {
+    if (pickedShare !== null && pickedShare >= 55) { tag = "정배 이변"; sub = "여론 " + Math.round(pickedShare) + "% 단통이 뒤집혔어요"; }
+    else { tag = "단통 함정"; sub = "접전 단통이 반대쪽으로 갔어요"; }
+  } else if (row.picks.length >= 2) {
+    tag = "복식 미커버"; sub = row.picks.join("·") + " 두 갈래를 모두 피해갔어요";
+  }
+  const sec = [];
+  const pr = predResult(row.pred);
+  if (pr && pr !== row.result) sec.push({ tag: "xG 역전", cls: "xg" });
+  if (row.mhit === false) sec.push({ tag: "AI 모델도 오답", cls: "" });
+  if (row.result === "패" && margin >= 2) sec.push({ tag: "원정 다득점", cls: "" });
+  return { tag: tag, cls: "cause", sub: sub, secondary: sec.slice(0, 2) };
+}
+
+/* ───────────── 누적 통계 ───────────── */
+let _statsCache = null;
+function invalidateStats() { _statsCache = null; _warnCache = null; }
+
+function archiveStats() {
+  if (_statsCache) return _statsCache;
+  const rounds = roundList();
+  const rows = [];
+  rounds.forEach(r => roundRows(r).forEach(x => { if (x.result) rows.push(x); }));
+  const mine = rows.filter(x => x.picked);
+  const model = rows.filter(x => x.rec && x.rec.length);
+  const sum = (arr, k) => arr.reduce((a, x) => a + (x[k] === true ? 1 : 0), 0);
+
+  const stat = { rounds: rounds.length, matches: rows.length, mine: { n: mine.length, hits: sum(mine, "hit") }, model: { n: model.length, hits: sum(model, "mhit") } };
+  stat.mine.rate = stat.mine.n ? stat.mine.hits / stat.mine.n : 0;
+  stat.model.rate = stat.model.n ? stat.model.hits / stat.model.n : 0;
+
+  const groups = (list, keyFn) => {
+    const map = {};
+    list.forEach(x => {
+      const k = keyFn(x);
+      if (!k) return;
+      if (!map[k]) map[k] = { key: k, n: 0, hits: 0, mhits: 0, mn: 0, draws: 0, drawHits: 0 };
+      map[k].n++;
+      if (x.hit === true) map[k].hits++;
+      if (x.rec && x.rec.length) { map[k].mn++; if (x.mhit === true) map[k].mhits++; }
+      if (x.result === "무") { map[k].draws++; if (x.hit === true) map[k].drawHits++; }
+    });
+    return Object.keys(map).map(k => {
+      const g = map[k];
+      g.rate = g.n ? g.hits / g.n : 0;
+      g.mrate = g.mn ? g.mhits / g.mn : 0;
+      return g;
+    });
+  };
+  stat.byLeague = groups(mine, x => x.league).sort((a, b) => b.n - a.n);
+  stat.byResult = ["승", "무", "패"].map(l => groups(mine, x => x.result === l ? l : null)[0] || { key: l, n: 0, hits: 0, rate: 0, draws: 0, drawHits: 0, mn: 0, mhits: 0, mrate: 0 });
+  const bracketOf = x => {
+    if (!x.pub) return null;
+    const share = Math.max.apply(null, x.picks.map(p => x.pub[ORDER.indexOf(p)] || 0));
+    const lo = Math.min(75, Math.floor(share / 15) * 15);
+    return lo + "~" + (lo + 15) + "%";
+  };
+  stat.byBracket = groups(mine, bracketOf).sort((a, b) => parseInt(a.key) - parseInt(b.key));
+  stat.wrongs = mine.filter(x => x.hit === false);
+  const causes = {};
+  mine.forEach(x => { const c = causeOf(x); if (c && x.hit === false) causes[c.tag.replace(/ \d+골차/, "")] = (causes[c.tag.replace(/ \d+골차/, "")] || 0) + 1; });
+  stat.causes = Object.keys(causes).map(k => ({ tag: k, n: causes[k] })).sort((a, b) => b.n - a.n);
+  _statsCache = stat;
+  return stat;
+}
+
+/* ───────────── 반복 약점 패턴 → 다음 회차 경고 ───────────── */
+function weaknessPatterns(st) {
+  const pats = [];
+  const shareOf = (m, label) => (m.pub ? (m.pub[ORDER.indexOf(label)] || 0) : null);
+  const isSingle = m => m.rec && m.rec.length === 1;
+  const drawP = m => (m.drawModel && typeof m.drawModel.prob === "number") ? m.drawModel.prob : null;
+
+  const weakB = st.byBracket.filter(b => b.n >= 4 && b.rate <= 0.6).sort((a, b) => a.rate - b.rate)[0];
+  const drawG = st.byResult.find(b => b.key === "무");
+  const weakL = st.byLeague.filter(g => g.n >= 4 && g.rate < 0.7).sort((a, b) => a.rate - b.rate)[0];
+  const singleWrong = st.wrongs.filter(x => x.picks.length === 1).length;
+
+  if (weakB) {
+    pats.push({
+      key: "bracket",
+      short: "구간 주의",
+      title: "여론 " + weakB.key + " 구간 단통에서 " + weakB.hits + "/" + weakB.n + " (" + pctStr(weakB.rate) + ")",
+      desc: "우세가 애매한 구간 — 단통보다 복식이 안전해요.",
+      tip: "복식(승무·패무)으로 받치기",
+      test: m => isSingle(m) && shareOf(m, m.rec[0]) !== null && shareOf(m, m.rec[0]) >= parseInt(weakB.key) && shareOf(m, m.rec[0]) < parseInt(weakB.key) + 15
+    });
+  }
+  if (drawG && drawG.n >= 4 && drawG.rate < 0.7) {
+    pats.push({
+      key: "draw60",
+      short: "무승부 덫",
+      title: "정배 무승부 덫 · 무승부 " + drawG.hits + "/" + drawG.n + " (" + pctStr(drawG.rate) + ")",
+      desc: "60%↑ 우세팀이 비킨 경기가 반복됐어요(베티스 76%·AS로마 68%).",
+      tip: "정배 카드엔 무승부 보험 1장",
+      test: m => isSingle(m) && shareOf(m, m.rec[0]) !== null && shareOf(m, m.rec[0]) >= 60 && (drawP(m) === null || drawP(m) >= 20)
+    });
+  }
+  if (weakL) {
+    pats.push({
+      key: "league",
+      short: weakL.key + " 약점",
+      title: weakL.key + " 적중률 " + weakL.hits + "/" + weakL.n + " (" + pctStr(weakL.rate) + ")",
+      desc: "무승부가 잦고 홈 우세가 흔들린 리그예요.",
+      tip: "무승부 확률 20%↑ 경기는 복식",
+      test: m => matchLeague(m.home, m.away) === weakL.key && isSingle(m) && (drawP(m) === null || drawP(m) >= 20)
+    });
+  }
+  if (singleWrong >= 3) {
+    pats.push({
+      key: "single",
+      short: "단통 줄이기",
+      title: "단통 오답 " + singleWrong + "건 · 복식보다 손실이 커요",
+      desc: "1픽은 정배가 확실할 때만 가는 게 좋아요.",
+      tip: "핵심 3경기만 단통, 나머지는 복식",
+      test: m => isSingle(m) && shareOf(m, m.rec[0]) !== null && shareOf(m, m.rec[0]) < 65
+    });
+  }
+  return pats;
+}
+
+let _warnCache = null;
+function currentWarnMap() {
+  if (_warnCache) return _warnCache;
+  const map = {};
+  if (typeof MATCHES === "undefined" || !MATCHES.length) return (_warnCache = map);
+  const st = archiveStats();
+  const pats = weaknessPatterns(st);
+  if (!pats.length) return map;
+  MATCHES.forEach(m => {
+    for (let i = 0; i < pats.length; i++) {
+      if (pats[i].test(m)) { map[m.id] = { short: pats[i].short, title: pats[i].title, tip: pats[i].tip }; break; }
+    }
+  });
+  _warnCache = map;
+  return map;
+}
+
+function renderWarnings() {
+  const el = document.getElementById("warnPanel");
+  if (!el) return;
+  if (!MATCHES.length) { el.innerHTML = ""; return; }
+  const st = archiveStats();
+  const pats = weaknessPatterns(st);
+  if (!pats.length) { el.innerHTML = ""; return; }
+  const closed = MATCHES.every(m => isResult(m.actualResult));
+  let affected = 0;
+  const items = pats.map((p, i) => {
+    const hit = MATCHES.filter(m => p.test(m));
+    affected += hit.length;
+    const list = hit.length
+      ? hit.slice(0, 8).map(m => CIRCLED[m.id - 1] + " " + escText(m.home)).join(" · ") + (hit.length > 8 ? " 외 " + (hit.length - 8) : "")
+      : "이번 회차엔 해당 유형이 없어요";
+    return '<div class="warn-item">' +
+      '<span class="wi-no">P' + (i + 1) + '</span>' +
+      '<div class="wi-b"><div class="wi-t">' + escText(p.title) + '</div>' +
+      '<div class="wi-d">' + escText(p.desc) + (hit.length ? '<br>' + list : "") + '</div>' +
+      '<span class="wi-tip">🛡 ' + escText(p.tip) + '</span></div></div>';
+  }).join("");
+  el.innerHTML = '<div class="warn-card">' +
+    '<div class="wh"><h3>⚠️ 다음 회차 자동 주의</h3><span class="cnt">패턴 ' + pats.length + ' · 경기 ' + affected + '</span>' +
+    '<span class="mode">' + (closed ? roundNow() + "회차 결과 기준 · 다음 회차 개설 대기" : roundNow() + "회차 체크리스트에 적용 중") + '</span></div>' +
+    items + '</div>';
+}
+
+/* ───────────── 🧾 슬립 채점 렌더 ───────────── */
+function chipHTML(label, cls) { return '<span class="pk-chip ' + (cls || "") + '">' + label + '</span>'; }
+
+function gmCardHTML(row, i) {
+  const hasRes = isResult(row.result);
+  const cls = !hasRes ? "none" : (row.hit === true ? "hit" : (row.hit === false ? "miss" : "none"));
+  const mark = !hasRes ? "·" : (row.hit === true ? "✓" : (row.hit === false ? "✗" : "·"));
+  const c = causeOf(row);
+  const resCls = row.result === "승" ? "w" : (row.result === "무" ? "d" : "l");
+
+  const tags = [];
+  if (c && c.tag) tags.push('<span class="gm-tag ' + c.cls + '">' + escText(c.tag) + '</span>');
+  (c && c.secondary ? c.secondary : []).forEach(s => tags.push('<span class="gm-tag ' + (s.cls || "") + '">' + escText(s.tag) + '</span>'));
+  if (!hasRes) tags.push('<span class="gm-tag">결과 발표 대기</span>');
+
+  const myChips = row.picks.length
+    ? row.picks.map(l => chipHTML(l, !hasRes ? "dim2" : (l === row.result ? "hit" : "miss"))).join("")
+    : '<span class="gm-nodata">픽 없음</span>';
+  const recChips = row.rec && row.rec.length
+    ? row.rec.map(l => chipHTML(l, hasRes && l === row.result ? "rec hit" : "rec")).join("")
+    : '<span class="gm-nodata">모델 픽 없음</span>';
+  const vote = row.pub
+    ? '<span class="vbars">' + ["승", "무", "패"].map((l, k) =>
+        '<span class="seg' + (hasRes && l === row.result ? " on" : "") + '">' + l + ' <b>' + Math.round(row.pub[k]) + '</b></span>').join("") + '</span>'
+    : '<span class="gm-nodata">투표율 미기록</span>';
+
+  return '<article class="gm-card ' + cls + '">' +
+    '<div class="gm-head">' +
+      '<span class="gm-no">' + CIRCLED[row.id - 1] + '</span>' +
+      '<span class="gm-teams">' + escText(row.home) + '<span class="vs">vs</span>' + escText(row.away) + '</span>' +
+      '<span class="gm-mark ' + cls + '">' + mark + '</span>' +
+    '</div>' +
+    (tags.length ? '<div class="gm-tags">' + tags.join("") + '</div>' : "") +
+    '<div class="gm-lines">' +
+      '<div class="gm-line"><span class="k">실제</span><span class="v">' +
+        (hasRes ? '<span class="m">' + escText(String(row.score || "–").replace(/:/g, "-")) + '</span><span class="gm-res ' + resCls + '">' + row.result + '</span>' : '<span class="gm-nodata">아직 결과가 없어요</span>') +
+      '</span></div>' +
+      '<div class="gm-line"><span class="k">내 픽</span><span class="v">' + myChips + '</span></div>' +
+      '<div class="gm-line"><span class="k">AI 모델</span><span class="v">' + recChips + '</span></div>' +
+      '<div class="gm-line"><span class="k">베트맨 투표</span><span class="v">' + vote + '</span></div>' +
+    '</div>' +
+  '</article>';
+}
+
+function barRow(label, hits, n, extra) {
+  const rate = n ? hits / n : 0;
+  const cls = rate < 0.55 ? "low" : (rate < 0.7 ? "mid" : "");
+  return '<div class="bar-row">' +
+    '<span class="lab">' + escText(label) + '</span>' +
+    '<span class="track"><span class="fill ' + cls + '" style="width:' + Math.max(2, Math.round(rate * 100)) + '%"></span></span>' +
+    '<span class="val"><b>' + hits + '</b>/' + n + ' ' + (extra || pctStr(rate)) + '</span></div>';
+}
+
+function renderReview() {
+  const view = document.getElementById("reviewView");
+  if (!view) return;
+  const rounds = roundList();
+  if (reviewRound === null || rounds.indexOf(reviewRound) < 0) reviewRound = rounds[0];
+  const round = reviewRound;
+  const rr = resolvedRound(round);
+  const rows = roundRows(round);
+  const isCurrent = round === roundNow();
+  const slip = savedSlip(round);
+  const resolvedN = rows.filter(x => isResult(x.result)).length;
+  const hits = rows.filter(x => x.hit === true).length;
+  const mHits = rows.filter(x => x.mhit === true).length;
+  const mN = rows.filter(x => x.rec && x.rec.length && isResult(x.result)).length;
+  const wrongs = rows.filter(x => x.hit === false);
+
+  let html = "";
+
+  /* 회차 선택 */
+  html += '<div class="rv-pills">' + rounds.map(r => {
+    const rrows = roundRows(r);
+    const rh = rrows.filter(x => x.hit === true).length;
+    const rn = rrows.filter(x => isResult(x.result)).length;
+    const hasSlip = !!savedSlip(r);
+    const dot = !rn ? "" : (rn === rrows.length && rh >= Math.ceil(rrows.length * 0.6) ? '<span class="dotm"></span>' : (rn === rrows.length ? '<span class="dotx"></span>' : ""));
+    return '<button class="rv-pill' + (r === round ? " active" : "") + '" data-rr="' + r + '">' + dot + r + '회차' +
+      (hasSlip ? ' <span class="m">' + rh + '/' + rrows.length + '</span>' : "") + '</button>';
+  }).join("") + '</div>';
+
+  /* 회차 헤더 */
+  const srcLabel = resolvedN === rows.length && rows.length ? "베트맨 공식 결과" : (resolvedN ? "결과 " + resolvedN + "/" + rows.length : "결과 발표 대기");
+  html += '<div class="rc-card">' +
+    '<div class="rc-top"><span class="rc-round">' + round + '회차</span>' +
+      (rr.date ? '<span class="rc-date">' + escText(rr.date) + '</span>' : "") +
+      '<span class="rc-src' + (resolvedN === rows.length && rows.length ? "" : " wait") + '">' + escText(srcLabel) + '</span></div>' +
+    '<div class="rc-slip">' + (slip
+      ? (isCurrent ? "지금 고른 픽" : "내 슬립") + ' · <b>' + slip.games + '경기</b> · <span class="m">' + Number(slip.combos).toLocaleString() + '조합 · ' + Number(slip.cost).toLocaleString() + '원</span> · 저장 <span class="m">' + slipTime(slip) + '</span>'
+      : (isCurrent
+        ? '저장한 슬립이 없어요. 지금 고른 픽으로 채점합니다. <b>저장</b>을 누르면 이 회차 기록으로 남아요.'
+        : '이 회차에 저장된 슬립이 없어요. 아래 오답 원인은 AI 모델 픽과 베트맨 투표율 기준으로 볼 수 있어요.')) + '</div>' +
+    (isCurrent ? '<div class="rc-acts">' +
+      '<button class="bar-btn dark" id="saveSlipBtn">' + (slip ? "현재 픽으로 다시 저장" : "현재 픽 저장") + '</button>' +
+      (slip ? '<button class="bar-btn" id="clearSlipBtn">슬립 지우기</button>' : "") + '</div>' : "") +
+  '</div>';
+
+  /* 핵심 KPI */
+  if (resolvedN) {
+    html += '<div class="rv-kpi">' +
+      '<div class="cell"><div class="l">내 적중</div><div class="v ' + (hits >= 9 ? "good" : (hits <= 6 ? "bad" : "")) + '">' + hits +
+        '<small>/' + rows.length + '</small></div><div class="s">' + pctStr(rows.length ? hits / rows.length : 0) + ' · 오답 ' + wrongs.length + '</div></div>' +
+      '<div class="cell"><div class="l">AI 모델</div><div class="v">' + (mN ? mHits + '<small>/' + mN + '</small>' : "–") +
+        '</div><div class="s">' + (mN ? pctStr(mHits / mN) + (hits > mHits ? " · 내가 앞섬" : (hits < mHits ? " · 모델이 앞섬" : " · 동률")) : "모델 픽 없음") + '</div></div>' +
+      '<div class="cell"><div class="l">살아남은 조합</div><div class="v">' + (slip ? Math.round(gradeSlip(slip, round).alive).toLocaleString() : "–") +
+        '<small>' + (slip ? '/' + Number(slip.combos).toLocaleString() : "") + '</small></div><div class="s">' +
+        (slip ? (gradeSlip(slip, round).alive > 0 ? (resolvedN === rows.length ? "전 경기 반영" : "결과 반영 중") : "전멸") : "슬립 없음") + '</div></div>' +
+    '</div>';
+  }
+
+  /* 경기별 오답 노트 */
+  html += '<div class="rv-sechead"><h3>🔎 경기별 오답 원인 · 4줄 비교</h3><span class="n">' + rows.length + '경기</span>' +
+    '<span class="r">' + (isCurrent ? "저장 전에는 지금 고른 픽" : "저장 슬립 기준") + '</span></div>';
+  html += '<div class="gm-list">' + rows.map(gmCardHTML).join("") + '</div>';
+
+  /* 누적 아카이브 */
+  const st = archiveStats();
+  const topCause = st.causes[0];
+  html += '<div class="arch-card">' +
+    '<div class="arch-top"><h3>📊 누적 아카이브 & 내 약점</h3><span class="meta">' + st.rounds + '회차 · ' + st.matches + '경기</span></div>' +
+    '<div class="arch-cmp">' +
+      '<div class="box me"><div class="k">내 픽 누적</div><div class="v">' + pctStr(st.mine.rate).replace("%", "") + '<small>%</small></div><div class="s">' + st.mine.hits + "/" + st.mine.n + '경기</div></div>' +
+      '<div class="box"><div class="k">AI 모델 누적</div><div class="v">' + pctStr(st.model.rate).replace("%", "") + '<small>%</small></div><div class="s">' + st.model.hits + "/" + st.model.n + '경기</div></div>' +
+      '<div class="box"><div class="k">무승부 적중</div><div class="v">' + (st.byResult[1].n ? pctStr(st.byResult[1].rate).replace("%", "") : "–") + '<small>%</small></div><div class="s">' + st.byResult[1].hits + "/" + st.byResult[1].n + '경기</div></div>' +
+      '<div class="box"><div class="k">최다 오답 원인</div><div class="v" style="font-size:14px;letter-spacing:-.02em;">' + (topCause ? escText(topCause.tag) : "–") + '</div><div class="s">' + (topCause ? topCause.n + "건" : "") + '</div></div>' +
+    '</div>' +
+    '<div class="arch-group"><h4>리그별 적중률 <span class="hint">내 픽 / AI 모델</span></h4>' +
+      st.byLeague.map(g => barRow(g.key, g.hits, g.n, pctStr(g.rate))).join("") +
+      '<p class="arch-note">' + st.byLeague.map(g => g.key + " 모델 " + g.mhits + "/" + g.mn).join(" · ") + '</p></div>' +
+    '<div class="arch-group"><h4>결과 유형별 적중률 <span class="hint">승 / 무 / 패</span></h4>' +
+      st.byResult.map(g => g.n ? barRow(g.key === "무" ? "무승부" : (g.key === "승" ? "홈승" : "원정승"), g.hits, g.n, pctStr(g.rate)) : "").join("") + '</div>' +
+    '<div class="arch-group"><h4>투표율 구간별 오답 분포 <span class="hint">내가 고른 쪽의 여론 %</span></h4>' +
+      (st.byBracket.length ? st.byBracket.map(g => barRow(g.key, g.hits, g.n, '<b>' + (g.n - g.hits) + '</b>오답')).join("")
+        : '<p class="arch-note">투표율 데이터가 있는 회차가 아직 없어요.</p>') + '</div>' +
+    (function () {
+      const ins = [];
+      const wb = st.byBracket.filter(b => b.n >= 4 && b.rate <= 0.6).sort((a, b) => a.rate - b.rate)[0];
+      if (wb) ins.push('<div class="insight"><span class="ic">🎯</span><div>가장 약한 구간은 <b>여론 ' + wb.key + '</b> — <span class="m">' + wb.hits + '/' + wb.n + '</span> (' + pctStr(wb.rate) + '). 단통 대신 복식으로 받치면 오답을 줄일 수 있어요.</div></div>');
+      const wl = st.byLeague.filter(g => g.n >= 4).sort((a, b) => a.rate - b.rate)[0];
+      if (wl && wl.rate < 0.75) ins.push('<div class="insight"><span class="ic">🧭</span><div><b>' + wl.key + '</b> 적중률 <span class="m">' + wl.hits + '/' + wl.n + '</span> (' + pctStr(wl.rate) + ')로 리그 편차가 있어요.</div></div>');
+      const dg = st.byResult[1];
+      if (dg && dg.n >= 4) ins.push('<div class="insight"><span class="ic">⚖️</span><div>무승부 <span class="m">' + dg.hits + '/' + dg.n + '</span>. 정배(60%↑) 무승부 덫이 ' + st.wrongs.filter(x => x.result === "무" && x.pub && Math.max(x.pub[0], x.pub[2]) >= 60).length + '건이었어요.</div></div>');
+      return ins.length ? '<div class="insight-list">' + ins.join("") + '</div>' : "";
+    })() +
+    '<p class="arch-note">70~73회차는 결과만 보관돼 있어 투표율·모델 픽 통계에서 빠지고, 74·75회차는 투표율·모델 픽까지 비교해요. 새 회차 결과가 들어오면 이 기록에 자동으로 쌓입니다.</p>' +
+  '</div>';
+
+  if (!resolvedN && !slip) {
+    html = '<div class="rv-empty">이 회차는 아직 결과가 없어요. 결과가 발표되면 14경기 오답 원인과 누적 통계가 바로 채워집니다.</div>' + html;
+  }
+
+  view.innerHTML = html;
+  invalidateStats();
+
+  view.querySelectorAll("[data-rr]").forEach(b => b.addEventListener("click", () => {
+    reviewRound = Number(b.dataset.rr);
+    renderReview();
+  }));
+  const sb = document.getElementById("saveSlipBtn");
+  if (sb) sb.addEventListener("click", saveSlip);
+  const cb = document.getElementById("clearSlipBtn");
+  if (cb) cb.addEventListener("click", () => {
+    if (cb.dataset.armed === "1") {
+      lsDel(slipKey(reviewRound));
+      toast("슬립을 지웠어요");
+      renderReview();
+    } else {
+      cb.dataset.armed = "1";
+      cb.textContent = "정말 지울까요? 한 번 더 누르기";
+      cb.style.color = "var(--danger)";
+    }
+  });
+}
+
+
 function savedSlip(round) { return lsJSON(slipKey(round), null); }
 
 function saveSlip() {
@@ -1887,6 +2828,13 @@ function resultMap(round) {
     MATCHES.forEach(m => { if (ORDER.indexOf(m.actualResult) >= 0) { map[m.id] = m.actualResult; n++; } });
     if (n) return { map: map, source: "보드", resolved: n };
   }
+  if (typeof resolvedRound === "function") {
+    const rr = resolvedRound(round);
+    const map = {};
+    let n = 0;
+    rr.matches.forEach(m => { if (ORDER.indexOf(m.result) >= 0) { map[m.id] = m.result; n++; } });
+    if (n) return { map: map, source: "아카이브", resolved: n };
+  }
   return { map: {}, source: "없음", resolved: 0 };
 }
 
@@ -1894,6 +2842,10 @@ function matchesForRound(r) {
   if (r === roundNow()) return MATCHES.map(m => ({ id: m.id, home: m.home, away: m.away, time: m.time }));
   const h = (BOARD.history || []).find(x => x.round === r);
   if (h && Array.isArray(h.matches)) return h.matches.map(m => ({ id: m.id, home: m.home, away: m.away, time: m.time || "" }));
+  if (typeof resolvedRound === "function") {
+    const rr = resolvedRound(r);
+    if (rr.matches.length) return rr.matches.map(m => ({ id: m.id, home: m.home, away: m.away, time: m.time || "" }));
+  }
   return [];
 }
 
@@ -1938,102 +2890,6 @@ function sourceLabel(g) {
   if (g.source === "공식") return "베트맨 공식 결과";
   if (g.source === "보드") return "자동 반영 결과";
   return g.resolved ? "일부 반영" : "결과 발표 대기";
-}
-
-function renderReview() {
-  const view = document.getElementById("reviewView");
-  const rounds = savedSlipRounds();
-  if (reviewRound === null || rounds.indexOf(reviewRound) < 0) reviewRound = rounds[0];
-  const round = reviewRound;
-  const isCurrent = round === roundNow();
-  const slip = savedSlip(round);
-  const list = matchesForRound(round);
-  const range = historyRangeLabel();
-
-  let html = "";
-
-  if (rounds.length > 1) {
-    html += '<div class="round-pills">' + rounds.map(r =>
-      '<button class="round-pill ' + (r === round ? "active" : "") + '" data-rr="' + r + '">' + r + '회차</button>').join("") + '</div>';
-  }
-
-  html += '<div class="deep-card">' +
-    '<div class="sec-head"><h3>🧾 ' + round + '회차 내 슬립</h3>' +
-      '<span class="hint">' + (slip ? "저장 " + slipTime(slip) : "저장 안 됨") + '</span></div>' +
-    (slip
-      ? '<p>' + slip.games + '경기 · ' + Number(slip.combos).toLocaleString() + '조합 · ' + Number(slip.cost).toLocaleString() + '원으로 저장되어 있어요. 결과가 나오면 아래에서 바로 채점됩니다.</p>'
-      : (isCurrent
-        ? '<p>아직 저장한 슬립이 없어요. 지금 고른 픽을 저장해 두면 결과 발표 후 <b>적중 X / 14</b>로 자동 채점되고 복기 기록에 남습니다.</p>'
-        : '<p>이 회차에 저장된 슬립이 없어요.</p>')) +
-    (isCurrent
-      ? '<div class="review-actions" style="margin-top:10px;">' +
-          '<button class="bar-btn dark" id="saveSlipBtn">' + (slip ? "현재 픽으로 다시 저장" : "현재 픽 저장") + '</button>' +
-          (slip ? '<button class="bar-btn" id="clearSlipBtn">슬립 지우기</button>' : "") +
-        '</div>'
-      : "") +
-  '</div>';
-
-  if (slip) {
-    const g = gradeSlip(slip, round);
-    const total = g.total || MATCHES.length;
-    const scored = g.resolved > 0;
-    const scoreCls = !scored ? "" : (g.hits >= 10 ? "good" : (g.hits <= 6 ? "bad" : ""));
-    html += '<div class="score-board">' +
-      '<div class="score-cell"><div class="l">적중 (' + total + '경기 중)</div>' +
-        '<div class="v ' + scoreCls + '">' + (scored ? g.hits : "–") + ' <span style="font-size:13px;color:var(--text-muted);">/ ' + total + '</span></div>' +
-        '<div class="s">' + sourceLabel(g) + (scored && !g.complete ? " " + g.resolved + "/" + total : "") + '</div></div>' +
-      '<div class="score-cell"><div class="l">살아남은 조합</div>' +
-        '<div class="v">' + Math.round(g.alive).toLocaleString() + ' <span style="font-size:13px;color:var(--text-muted);">/ ' + Number(slip.combos).toLocaleString() + '</span></div>' +
-        '<div class="s">' + (!scored ? "결과 발표 대기" : (g.alive > 0 ? (g.complete ? "1등 후보 유지!" : "결과 반영 중") : "전멸")) + '</div></div>' +
-    '</div>';
-
-    html += '<div class="grade-table">' +
-      g.rows.map(r => {
-        const mark = r.hit === true ? "✓" : (r.hit === false ? "✗" : "·");
-        const markCls = r.hit === true ? "hit" : (r.hit === false ? "miss" : "none");
-        const chips = r.picks.length
-          ? r.picks.map(l => '<i class="' + (r.actual ? (l === r.actual ? "hit" : "miss") : "") + '">' + l + '</i>').join("")
-          : '<i class="none">-</i>';
-        const badgeCls = r.actual === "승" ? "win" : (r.actual === "무" ? "draw" : (r.actual === "패" ? "loss" : "none"));
-        return '<div class="grade-row">' +
-          '<span class="gid">' + r.m.id + '</span>' +
-          '<span class="gteam">' + r.m.home + ' vs ' + r.m.away + '</span>' +
-          '<span class="mine-chips">' + chips + '</span>' +
-          '<span class="res-badge ' + badgeCls + '">' + (r.actual || "-") + '</span>' +
-          '<span class="gmark ' + markCls + '">' + mark + '</span>' +
-        '</div>';
-      }).join("") +
-    '</div>';
-
-    if (!g.complete) {
-      html += '<div class="slip-wait"><b>⏳ 경기 결과 발표 후 자동으로 채점됩니다</b>' +
-        (g.resolved
-          ? g.resolved + "/" + total + " 경기 결과가 이미 반영됐어요. 나머지 경기도 발표되는 대로 자동으로 채워집니다."
-          : "저장해 둔 픽은 그대로 두시면 베트맨 공식 결과가 들어오는 순간 채점돼요. 직접 입력하지 않으셔도 됩니다.") +
-        (range ? " (직전 " + range + "는 바로 채점 가능)" : "") + '</div>';
-    }
-  }
-
-  view.innerHTML = html;
-
-  view.querySelectorAll("[data-rr]").forEach(b => b.addEventListener("click", () => {
-    reviewRound = Number(b.dataset.rr);
-    renderReview();
-  }));
-  const sb = document.getElementById("saveSlipBtn");
-  if (sb) sb.addEventListener("click", saveSlip);
-  const cb = document.getElementById("clearSlipBtn");
-  if (cb) cb.addEventListener("click", () => {
-    if (cb.dataset.armed === "1") {
-      lsDel(slipKey(reviewRound));
-      toast("슬립을 지웠어요");
-      renderReview();
-    } else {
-      cb.dataset.armed = "1";
-      cb.textContent = "정말 지울까요? 한 번 더 누르기";
-      cb.style.color = "var(--danger)";
-    }
-  });
 }
 
 function slipTime(slip) {
@@ -2203,12 +3059,15 @@ function ckTally() {
 function renderChecklist() {
   const rows = document.getElementById("ckRows");
   if (!rows) return;
+  const warnMap = currentWarnMap();
   rows.innerHTML = MATCHES.map(m => {
     const p = getPick(m.id);
     const hot = p.some(l => ckValue(m, ORDER.indexOf(l)));
-    return '<div class="ck-row' + (p.length ? " on" : "") + (hot ? " hot" : "") + '">' +
+    const wm = warnMap[m.id];
+    return '<div class="ck-row' + (p.length ? " on" : "") + (hot ? " hot" : "") + (wm ? " warn" : "") + '">' +
       '<span class="ck-no">' + CIRCLED[m.id - 1] + '</span>' +
-      '<span class="ck-mt">' + escText(m.home) + ' <i>vs</i> ' + escText(m.away) + '</span>' +
+      '<span class="ck-mt">' + (wm ? '<span class="ck-warn" title="' + escText(wm.title) + '">⚠️<span class="lbl">' + escText(wm.short) + '</span></span>' : '') +
+        '<span class="nm">' + escText(m.home) + ' <i>vs</i> ' + escText(m.away) + '</span></span>' +
       '<div class="ck-opts">' + ORDER.map((lbl, i) =>
         '<button class="ck-btn' + (p.indexOf(lbl) >= 0 ? " sel " + "wdl".charAt(i) : "") + (ckValue(m, i) ? " v" : "") +
           '" data-ck="' + m.id + '" data-lbl="' + lbl + '" aria-pressed="' + (p.indexOf(lbl) >= 0) + '">' +
@@ -2593,6 +3452,17 @@ document.querySelectorAll(".mode-btn").forEach(btn => {
   btn.addEventListener("click", () => setMode(btn.dataset.mode));
 });
 
+/* 🔄 목록 갱신 — 미니앱은 api/latest, PC 웹은 ./data.json */
+function refreshBoard() {
+  const btn = document.getElementById("refreshBtn");
+  if (btn) btn.classList.add("spin");
+  loadLatest()
+    .then(ok => toast(ok ? "보드를 갱신했어요" : "갱신할 데이터가 없어요"))
+    .then(() => { if (btn) btn.classList.remove("spin"); });
+}
+const refreshButton = document.getElementById("refreshBtn");
+if (refreshButton) refreshButton.addEventListener("click", refreshBoard);
+
 /* ── 체크리스트 카드 (🎯 회차 탭 맨 위) ── */
 document.getElementById("ckHead").addEventListener("click", () => {
   ckOpen = !ckOpen;
@@ -2648,12 +3518,13 @@ document.addEventListener("keydown", (e) => {
 
 /* ───────────────────────────── 시작 ───────────────────────────── */
 applyBoard(BOARD);
+loadLatest();
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") {
-    fetch(location.hostname.endsWith("github.io") ? "./data.json?t=" + Date.now() : "api/latest")
+    fetch(latestUrl())
       .then(r => r.ok ? r.json() : null)
-      .then(d => { if (d) applyBoard(d); })
+      .then(d => { if (d && d.matches) applyBoard(d, true); })
       .catch(() => {});
   }
 });
