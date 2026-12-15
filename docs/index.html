@@ -2467,10 +2467,10 @@ function causeOf(row) {
   }
   const sec = [];
   const pr = predResult(row.pred);
+  if (row.result === "패" && margin >= 2) sec.push({ tag: "원정 다득점", cls: "" });
   if (pr && pr !== row.result) sec.push({ tag: "xG 역전", cls: "xg" });
   if (row.mhit === false) sec.push({ tag: "AI 모델도 오답", cls: "" });
-  if (row.result === "패" && margin >= 2) sec.push({ tag: "원정 다득점", cls: "" });
-  return { tag: tag, cls: "cause", sub: sub, secondary: sec.slice(0, 2) };
+  return { tag: tag, cls: "cause", sub: sub, secondary: sec.slice(0, 3) };
 }
 
 /* ───────────── 누적 통계 ───────────── */
