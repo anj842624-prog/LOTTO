@@ -2133,6 +2133,72 @@
   .fj-body .fj-fill{background:var(--brand)}
   .sjx-games .bd-games{margin-top:10px}
 
+  /* ================= 📜 종합 사주 감정서 (2026-12-15) ================= */
+  .sjx-rp{padding:0;overflow:hidden}
+  .sjx-rp-top{position:relative;display:flex;align-items:center;gap:10px;padding:15px 14px 13px;
+    background:linear-gradient(150deg,var(--brand-soft),var(--surface) 76%);border-bottom:1px solid var(--line2)}
+  .sjx-rp-top::after{content:"評";position:absolute;right:-4px;bottom:-24px;font-family:"Hahmlet",serif;font-size:78px;line-height:1;
+    color:var(--brand);opacity:.10;pointer-events:none}
+  .sjx-rp-seal{position:relative;z-index:1;flex:0 0 38px;width:38px;height:38px;border-radius:11px;display:flex;align-items:center;justify-content:center;
+    font-family:"Hahmlet",serif;font-size:19px;font-weight:700;color:var(--cta-ink);
+    background:linear-gradient(160deg,var(--cta-1),var(--cta-2));box-shadow:0 8px 18px -14px rgba(14,159,133,.9)}
+  .sjx-rp-hd{position:relative;z-index:1;display:flex;flex-direction:column;min-width:0;gap:1px}
+  .sjx-rp-kick{font-family:var(--mono);font-size:8.5px;font-weight:800;letter-spacing:.08em;color:var(--brand-ink)}
+  .sjx-rp-name{font-size:14px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+  .sjx-rp-meta{font-family:var(--mono);font-size:9px;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sjx-rp-hero{padding:13px 14px 0}
+  .sjx-rp-one{margin:0;font-size:13px;line-height:1.62;font-weight:700;letter-spacing:-.025em;color:var(--ink)}
+  .sjx-rp-one b{color:var(--brand-ink);font-weight:800}
+  .sjx-rp-chips{display:flex;flex-wrap:wrap;gap:5px;margin-top:9px}
+  .sjx-rp-chip{display:inline-flex;align-items:center;gap:4px;padding:4px 8px;border-radius:8px;background:var(--surface2);
+    border:1px solid var(--line);font-size:9.5px;font-weight:700;color:var(--ink2);white-space:nowrap}
+  .sjx-rp-chip b{color:var(--ink);font-weight:800;font-family:var(--mono)}
+  .sjx-rp-chip.gold{background:var(--money-soft);border-color:var(--money-line);color:var(--money)}
+  .sjx-rp-chip.gold b{color:var(--money)}
+  .sjx-rp-tools{display:flex;align-items:center;gap:8px;padding:11px 14px 3px}
+  .sjx-rp-tools-t{flex:1;min-width:0;font-size:9px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .sjx-rp-all{flex:0 0 auto;border:1px solid var(--line);background:var(--surface);color:var(--ink2);font-size:10px;font-weight:800;
+    padding:0 9px;height:30px;border-radius:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .sjx-rp-all:active{background:var(--surface2)}
+  .sjx-rp-body{padding:2px 14px 15px}
+  .sjx-rp-sec{border-top:1px solid var(--line2)}
+  .sjx-rp-sec:first-child{border-top:0}
+  .sjx-rp-sec>summary{display:flex;align-items:center;gap:8px;padding:12px 0;cursor:pointer;list-style:none;-webkit-tap-highlight-color:transparent}
+  .sjx-rp-sec>summary::-webkit-details-marker{display:none}
+  .sjx-rp-sec>summary .n{flex:0 0 21px;width:21px;height:21px;border-radius:7px;display:flex;align-items:center;justify-content:center;
+    font-family:var(--mono);font-size:10px;font-weight:800;color:var(--brand-ink);background:var(--brand-soft);
+    box-shadow:inset 0 0 0 1px var(--brand-line)}
+  .sjx-rp-sec>summary .tt{flex:1;min-width:0;font-size:12.5px;font-weight:800;letter-spacing:-.03em;color:var(--ink)}
+  .sjx-rp-sec>summary .cv{font-size:9px;color:var(--muted);transition:transform .18s ease}
+  .sjx-rp-sec[open]>summary .cv{transform:rotate(180deg)}
+  .sjx-rp-sec .bd{padding:0 0 13px}
+  .sjx-rp-sec .bd p{margin:0 0 9px;font-size:11.5px;line-height:1.8;color:var(--ink2);letter-spacing:-.01em}
+  .sjx-rp-sec .bd p:last-child{margin-bottom:0}
+  .sjx-rp-sec .bd b{color:var(--ink);font-weight:800}
+  .sjx-rp-lead{margin:0 0 8px!important;font-size:12.5px!important;font-weight:800!important;line-height:1.55!important;color:var(--ink)!important}
+  .sjx-rp-ul{margin:8px 0 10px;padding:0;list-style:none;display:grid;gap:5px}
+  .sjx-rp-ul li{position:relative;padding-left:12px;font-size:11px;line-height:1.7;color:var(--ink2)}
+  .sjx-rp-ul li::before{content:"";position:absolute;left:3px;top:8px;width:4px;height:4px;border-radius:50%;background:var(--brand);opacity:.65}
+  .sjx-rp-ul li b{color:var(--ink);font-weight:800}
+  .sjx-rp-stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:2px 0 10px}
+  .sjx-rp-stat{border:1px solid var(--line);border-radius:10px;background:var(--surface2);padding:8px 9px;min-width:0}
+  .sjx-rp-stat .k{display:block;font-size:8.5px;font-weight:800;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .sjx-rp-stat .v{display:block;font-family:var(--mono);font-size:14px;font-weight:800;color:var(--ink);margin-top:2px;line-height:1.2}
+  .sjx-rp-stat .v small{font-family:var(--sans);font-size:8.5px;font-weight:700;color:var(--muted);margin-left:2px}
+  .sjx-rp-gold{margin:10px 0 11px;border:1px solid var(--money-line);border-radius:13px;padding:11px 12px;
+    background:linear-gradient(160deg,var(--money-soft),var(--surface) 88%)}
+  .sjx-rp-gold-h{display:flex;align-items:baseline;gap:6px;font-size:11.5px;font-weight:800;color:var(--money)}
+  .sjx-rp-gold-h .gz{margin-left:auto;font-family:"Hahmlet",serif;font-size:15px;font-weight:700;color:var(--money)}
+  .sjx-rp-gold p{margin:6px 0 0!important;font-size:11px!important;line-height:1.74!important;color:var(--ink2)!important}
+  .sjx-rp-sec .sjx-note{margin-top:8px}
+  @media (min-width:820px){
+    html[data-wide] .sjx-rp-sec .bd p{font-size:12px}
+    html[data-wide] .sjx-rp-ul li{font-size:11.5px}
+    html[data-wide] .sjx-rp-one{font-size:14px}
+    html[data-wide] .sjx-rp-body{padding:4px 18px 18px}
+    html[data-wide] .sjx-rp-top,html[data-wide] .sjx-rp-hero,html[data-wide] .sjx-rp-tools{padding-left:18px;padding-right:18px}
+  }
+
   @media (min-width:820px){
     html[data-wide] .sjx-col{padding:14px 6px 15px;gap:7px}
     html[data-wide] .sjx-hz b{font-size:30px}
@@ -2370,6 +2436,24 @@
         <div class="sjx-elems" id="sajuElems"></div>
         <p class="sj-line" id="sajuLine">—</p>
         <div class="sjx-yong" id="sjYong"></div>
+      </div>
+
+      <!-- ── 📜 종합 사주 감정서 (2026-12-15) ── -->
+      <div class="card sjx-rp" id="sjReport">
+        <div class="sjx-rp-top">
+          <span class="sjx-rp-seal" aria-hidden="true">評</span>
+          <div class="sjx-rp-hd">
+            <span class="sjx-rp-kick">종합 사주 감정서 · 6개 항목</span>
+            <b class="sjx-rp-name" id="sjRpName">—</b>
+            <span class="sjx-rp-meta" id="sjRpMeta">—</span>
+          </div>
+        </div>
+        <div class="sjx-rp-hero" id="sjRpHero"></div>
+        <div class="sjx-rp-tools">
+          <span class="sjx-rp-tools-t">항목을 누르면 펼쳐져요 · 운세는 참고용</span>
+          <button class="sjx-rp-all" id="sjRpAll" type="button" aria-label="감정서 6개 항목 모두 펼치기">모두 펼치기</button>
+        </div>
+        <div class="sjx-rp-body" id="sjRpBody"></div>
       </div>
 
       <!-- ── 대운 ── -->
@@ -4990,6 +5074,467 @@
     }
   }
 
+  /* ---------- 📜 종합 사주 감정서 (2026-12-15) ---------- */
+  /* 명식에서 계산한 값(일간·월지·십성·신강약·용신·대운·세운)만으로 6개 항목을 조립합니다.
+     생일·성별·태어난 시를 바꾸면 그 사주에 맞는 문장으로 다시 만들어집니다. */
+  var SJ_HAP_PAIR = [[0, 5], [1, 6], [2, 7], [3, 8], [4, 9]];
+  var SJ_HAP_EL = [2, 3, 4, 0, 1];              /* 甲己土 · 乙庚金 · 丙辛水 · 丁壬木 · 戊癸火 */
+  var SJ_CATS = ["비겁", "식상", "재성", "관성", "인성"];
+  var SJ_CAT_OF = { "비견": 0, "겁재": 0, "식신": 1, "상관": 1, "편재": 2, "정재": 2, "편관": 3, "정관": 3, "편인": 4, "정인": 4 };
+  var SJ_SEASON = [
+    "子月은 한겨울의 한가운데라 만물이 안으로 저장하는 달이에요. 겉은 조용해도 속에 힘을 쌓는 계절이라 생각이 깊고 쉽게 드러내지 않아요.",
+    "丑月은 겨울의 끝, 얼음 밑에서 봄을 준비하는 달이에요. 묵묵히 버티는 힘이 좋고 느려 보여도 끝까지 해내요.",
+    "寅月은 초봄이라 얼었던 땅을 뚫고 새싹이 올라오는 달이에요. 시작하는 힘과 앞장서는 기질이 있어요.",
+    "卯月은 봄의 절정이라 초목이 무성해지는 달이에요. 부드럽게 밀고 나가는 추진력과 감각이 좋아요.",
+    "辰月은 늦봄에서 초여름으로 넘어가는 달이에요. 땅이 물을 머금은 것처럼 유연하고 적응이 빨라요.",
+    "巳月은 초여름이라 볕이 왕성해지기 직전의 달이에요. 잎을 넓게 펴 빛을 향해 뻗는 계절이라 표현과 열정이 밖으로 잘 나와요.",
+    "午月은 한여름 정오라 볕이 가장 센 달이에요. 존재감과 승부욕이 크고 사람을 끌어당기는 힘이 있어요.",
+    "未月은 늦여름이라 더위가 한풀 꺾이며 열매가 여무는 달이에요. 마무리와 정리에 강하고 실속을 챙겨요.",
+    "申月은 초가을이라 결실을 거두고 정리하는 달이에요. 결단이 빠르고 정확한 편이에요.",
+    "酉月은 한가을이라 곡식이 완전히 익어 단단해지는 달이에요. 완성도와 디테일에 예민해요.",
+    "戌月은 늦가을이라 잎을 떨어뜨리고 다음을 준비하는 달이에요. 책임감과 보관의 힘이 있어요.",
+    "亥月은 초겨울이라 물이 깊어지고 만물이 쉬는 달이에요. 생각이 크고 포용력이 넓어요."
+  ];
+  /* 태어난 달의 기운이 일간에게 하는 역할 — sjElRel 결과 순서 */
+  var SJ_REL_MONTH = [
+    "태어난 달과 내 기운이 같은 결이라 성향이 진하게 드러나고 장단점도 선명해요.",
+    "태어난 달의 기운이 나를 채워 주는 자리라, 계절이 든든한 배경이 돼요.",
+    "내가 계절로 기운을 내보내는 구조라 재능은 크지만 체력이 먼저 달릴 수 있어요.",
+    "계절이 나를 누르는 구조라 어릴 때부터 압박을 견디는 힘이 붙었어요. 대신 스스로를 너무 몰지 마세요.",
+    "내가 계절을 다스리는 구조라 원하는 것을 밀어붙여 이루는 힘이 있어요. 대신 주변이 지칠 수 있어요."
+  ];
+  var SJ_EL_BODY = [
+    { part: "간·담·눈·힘줄", sign: "눈이 먼저 피로해지고 목·어깨가 굳는 쪽", care: "한 시간에 한 번 일어나 목을 돌리고 초록 채소와 눈 휴식을 챙기기" },
+    { part: "심장·혈관·잠", sign: "가슴 두근거림, 늦은 밤 각성, 입안이 마르는 쪽", care: "카페인과 야식을 줄이고 저녁에 가벼운 유산소로 열 빼기" },
+    { part: "위·비장·소화", sign: "식후 더부룩함, 졸림, 몸이 붓는 쪽", care: "정해진 시간에 천천히 씹어 먹고 찬 음료 줄이기" },
+    { part: "폐·기관지·피부", sign: "환절기 기침, 건조한 피부와 코막힘", care: "물을 나눠 자주 마시고 미세먼지 심한 날은 마스크와 환기 챙기기" },
+    { part: "신장·방광·허리", sign: "허리가 시리고 잘 붓고 밤에 화장실을 자주 가는 쪽", care: "허리와 발목을 따뜻하게 하고 물을 한 번에 몰아 마시지 않기" }
+  ];
+  var SJ_JOB = [
+    ["기획·교육·출판·콘텐츠", "유통·물류·무역", "의류·뷰티·바이오", "사람을 키우는 일(강사·코치)"],
+    ["영업·마케팅·방송", "요식·서비스", "디자인·공연", "전자·통신·IT 서비스"],
+    ["부동산·건설·인테리어", "금융·보험·회계", "공공·행정·중개", "식품·유통 관리"],
+    ["제조·설비·자동차", "반도체·정밀·금속", "법무·감사·품질관리", "군·경·보안"],
+    ["무역·해운·항공·여행", "금융투자·데이터", "소프트웨어·보안", "상담·연구·심리"]
+  ];
+  var SJ_SPOUSE = [
+    "물이 고인 자리 — 감정을 천천히 여는 대신 한 번 열면 깊어요. 말보다 분위기로 마음을 전하는 편이라, 가끔은 한마디로 표현해 주세요.",
+    "겨울 흙의 자리 — 무뚝뚝해 보여도 속은 따뜻하고 한 번 정한 사람을 오래 지켜요. 표현을 조금만 더하면 관계가 훨씬 편해져요.",
+    "새싹이 솟는 자리 — 관계에서 먼저 움직이고 이끄는 쪽이에요. 상대가 따라오는 속도를 기다려 주면 오래가요.",
+    "봄풀의 자리 — 다정하고 감각이 좋아 분위기를 잘 만들어요. 싫은 말을 미루다 쌓이면 한 번에 터지니 그때그때 말해요.",
+    "물 머금은 흙의 자리 — 받아 주는 힘이 커서 사람이 모여요. 대신 남의 일을 떠안아 지치는 걸 조심해요.",
+    "한낮의 불씨 자리 — 좋아하면 확실하게 표현하고 관계의 온도가 높아요. 상대의 리듬을 존중하면 오래 타요.",
+    "한여름 정오의 자리 — 사람을 끌어당기는 힘이 세요. 자존심 싸움으로 번지지 않게 한 걸음 물러서는 게 관건이에요.",
+    "여무는 곡식의 자리 — 편안하고 정이 많아 함께 있으면 마음이 놓여요. 속마음을 미리 말해 두면 오해가 줄어요.",
+    "결실을 거두는 자리 — 말이 분명하고 약속을 지켜요. 정답을 먼저 주기보다 상대 이야기를 끝까지 듣는 게 좋아요.",
+    "익은 곡식의 자리 — 깔끔하고 기준이 분명해요. 작은 흠을 짚기 전에 좋은 점을 먼저 말하면 관계가 부드러워져요.",
+    "늦가을 흙의 자리 — 책임감이 강하고 믿음직해요. 혼자 짊어지려 하지 말고 도움을 요청해요.",
+    "깊은 물의 자리 — 마음이 넓고 포용력이 있어요. 다만 속을 다 보여주지 않아 상대가 서운해할 수 있어요."
+  ];
+  var SJ_CAT_TXT = {
+    "비겁": { line: "내 힘으로 밀고 나가는 사람", plus: "추진력과 승부욕이 있고, 친구·동료와 함께할 때 힘이 커져요.", watch: "사람 때문에 나가는 돈과 자존심 싸움을 조심해요." },
+    "식상": { line: "만들고 말하고 표현하는 사람", plus: "손재주와 말재주, 아이디어가 좋아 결과물로 증명해요.", watch: "하고 싶은 게 많아 벌여 놓고 끝을 못 맺기 쉬워요." },
+    "재성": { line: "현실 감각으로 결과를 만드는 사람", plus: "숫자와 셈이 빠르고 맡은 일을 끝까지 끌고 가요.", watch: "일이 먼저라 사람을 놓치거나 돈 걱정을 혼자 안기 쉬워요." },
+    "관성": { line: "책임과 규칙으로 신뢰를 쌓는 사람", plus: "맡은 자리를 지키고 조직에서 인정받는 힘이 있어요.", watch: "눈치를 보거나 스스로를 너무 몰아붙이지 않게 해요." },
+    "인성": { line: "배우고 생각하며 깊어지는 사람", plus: "이해가 빠르고 직감이 좋아 남이 못 보는 맥락을 짚어요.", watch: "생각이 길어져 시작이 늦거나 혼자만의 세계로 새기 쉬워요." }
+  };
+  var SJ_LOVE = [
+    "좋아하면 먼저 다가가고 관계를 키우는 쪽이에요. 상대가 자라는 걸 보며 안정을 느껴요.",
+    "감정이 빠르고 표현이 분명해요. 설렘이 식지 않게 일상의 작은 이벤트가 약이에요.",
+    "천천히 알아가고 한 번 정하면 오래가요. 다만 마음을 말로 안 하면 상대가 모를 수 있어요.",
+    "선이 분명하고 믿음이 중요해요. 서운한 걸 그때 말하면 관계가 깔끔하게 유지돼요.",
+    "대화와 정서적 교감이 우선이에요. 혼자만의 시간도 필요하다는 걸 미리 알려 주세요."
+  ];
+  var SJ_WORK_STYLE = {
+    "비견": "동료와 어깨를 나란히 할 때 힘이 나요",
+    "겁재": "경쟁이 붙으면 오히려 집중이 살아나요",
+    "식신": "편하게 오래 할 수 있는 일에서 성과가 나요",
+    "상관": "틀을 깨는 기획·표현 쪽에서 빛나요",
+    "편재": "사람을 만나고 판을 키우는 일이 맞아요",
+    "정재": "정해진 루틴을 지키는 일에서 신뢰를 얻어요",
+    "편관": "책임이 큰 자리에 서면 오히려 강해져요",
+    "정관": "조직·자격처럼 규칙이 분명한 판이 편해요",
+    "편인": "혼자 깊게 파고드는 전문직이 어울려요",
+    "정인": "배우고 가르치는 자리에서 오래 갈 수 있어요"
+  };
+  var SJ_YEAR_TEN = {
+    "비견": "내 힘으로 밀어붙이는 해라 주도권은 좋지만 지출이 같이 늘어요.",
+    "겁재": "경쟁과 나눔이 같이 오는 해라 사람 사이에서 돈이 오가요.",
+    "식신": "먹고 즐기고 만드는 일이 잘 풀리는 해라 결과물을 남기기 좋아요.",
+    "상관": "재주와 말이 크게 드러나는 해라 만들고 알리는 일에 좋아요.",
+    "편재": "큰돈이 움직이는 해라 벌이가 늘지만 씀씀이도 함께 커져요.",
+    "정재": "꾸준한 돈이 쌓이는 해라 월급·저축 관리에 좋아요.",
+    "편관": "압박과 책임이 오는 해라 버티면 실력이 남아요.",
+    "정관": "직장과 자리가 세워지는 해라 자격·승진·계약에 좋아요.",
+    "편인": "혼자 파고드는 해라 공부·연구·정리에 어울려요.",
+    "정인": "배움과 보호를 받는 해라 윗사람의 도움을 받기 좋아요."
+  };
+  var SJ_YEAR_CAT = [
+    "내 힘으로 밀어붙이는 해라 주도권은 좋지만 지출이 같이 늘어요.",
+    "표현과 결과물이 밖으로 나오는 해라 만들고 알리는 일에 좋아요.",
+    "돈이 실제로 움직이는 해라 벌이가 늘지만 씀씀이도 함께 커져요.",
+    "직장과 책임이 무거워지는 해라 자리를 잡기엔 좋고 대신 압박이 와요.",
+    "배우고 정리하는 해라 공부·자격을 넣기 좋고 결정은 천천히 해도 돼요."
+  ];
+
+  var SJ_TEN_SHORT = {
+    "비견": "나와 같은 편", "겁재": "경쟁과 나눔", "식신": "먹고 노는 재능", "상관": "재주와 말재주",
+    "편재": "움직이는 돈", "정재": "쌓는 돈", "편관": "압박과 성장", "정관": "직장·자격",
+    "편인": "혼자 파는 공부", "정인": "배움·보호"
+  };
+  /* 받침에 맞춰 조사를 고릅니다 (토를/금을, 화가/목이 …) */
+  function sjHasFinal(w){
+    var s = String(w).replace(/<[^>]*>/g, "").replace(/[)\]]+$/, "");
+    if (!s) return true;
+    var c = s.charCodeAt(s.length - 1);
+    if (c < 0xac00 || c > 0xd7a3) return true;
+    return ((c - 0xac00) % 28) !== 0;
+  }
+  function sjJ(w, kind){
+    var f = sjHasFinal(w);
+    if (kind === "을를") return f ? "을" : "를";
+    if (kind === "이가") return f ? "이" : "가";
+    if (kind === "은는") return f ? "은" : "는";
+    if (kind === "과와") return f ? "과" : "와";
+    if (kind === "으로") return f ? "으로" : "로";
+    if (kind === "이에요") return f ? "이에요" : "예요";
+    return "";
+  }
+  function sjDaeunTone(tg, tz){
+    var a = SJ_CAT_OF[tg], b = SJ_CAT_OF[tz];
+    if ((a === 2 && b === 3) || (a === 3 && b === 2)) return "돈과 자리가 함께 세워지는";
+    if (a === 2 || b === 2) return "돈이 실제로 움직이는";
+    if (a === 3 || b === 3) return "자리와 책임이 세워지는";
+    if (a === 1 || b === 1) return "재능이 결과물로 나오는";
+    if (a === 4 || b === 4) return "배우고 정리하는";
+    return "내 힘으로 밀고 나가는";
+  }
+  function sjHapEl(a, b){
+    for (var i = 0; i < 5; i++){
+      var p = SJ_HAP_PAIR[i];
+      if ((p[0] === a && p[1] === b) || (p[1] === a && p[0] === b)) return SJ_HAP_EL[i];
+    }
+    return -1;
+  }
+  function sjElRel(from, to){
+    if (from === to) return 0;
+    if ((from + 1) % 5 === to) return 1;
+    if ((to + 1) % 5 === from) return 2;
+    if ((from + 2) % 5 === to) return 3;
+    return 4;
+  }
+  function sjCnt(n){ var r = Math.round(n); return r <= 0 ? 0 : r; }
+  function sjTenDist(sj){
+    var dg = sj.p.dayIdx % 10, w = [0, 0, 0, 0, 0], ex = {};
+    var idxs = [sj.p.yearIdx, sj.p.monthIdx, sj.p.dayIdx, sj.p.hourIdx];
+    for (var i = 0; i < idxs.length; i++){
+      var idx = idxs[i];
+      if (idx === null || idx === undefined) continue;
+      if (i !== 2){
+        var t = sjTenGod(dg, idx % 10);
+        w[SJ_CAT_OF[t]] += 1;
+        ex[t] = (ex[t] || 0) + 1;
+      }
+      var hid = SJ_HID[idx % 12];
+      for (var j = 0; j < hid.length; j++){
+        var ht = sjTenGod(dg, hid[j][0]);
+        w[SJ_CAT_OF[ht]] += hid[j][1];
+        ex[ht] = (ex[ht] || 0) + hid[j][1];
+      }
+    }
+    var order = [0, 1, 2, 3, 4].sort(function(a, b){ return (w[b] - w[a]) || (a - b); });
+    return { w: w, ex: ex, top: order[0], second: order[1], order: order };
+  }
+  function sjYearGz(y){ var k = ((y - 4) % 60 + 60) % 60; return { idx: k, gan: k % 10, zhi: k % 12 }; }
+  function sjDaeunScore(sj, d){
+    var dg = sj.p.dayIdx % 10, dz = sj.p.dayIdx % 12;
+    var ge = sjGanEl(d.gan), ze = SJ_ZHI_EL[d.zhi];
+    var hap = sjHapEl(dg, d.gan), s = 0, tags = [];
+    if (hap === sj.yong){ s += 5; tags.push("용신합"); }
+    else if (hap >= 0){ s += 1; tags.push("천간합"); }
+    if (ge === sj.yong){ s += 3; tags.push("용신천간"); }
+    if (ze === sj.yong){ s += 2; tags.push("용신지지"); }
+    var tg = sjTenGod(dg, d.gan);
+    if (tg === "정재" || tg === "정관" || tg === "정인" || tg === "식신") s += 1;
+    if (Math.abs(d.zhi - dz) === 6) s -= 2;
+    var br = sjBranchRel(d.zhi, dz);
+    if (br.labels.indexOf("육합") >= 0) s += 1;
+    if (br.labels.indexOf("형") >= 0) s -= 1;
+    if (br.labels.indexOf("해") >= 0) s -= 1;
+    if (br.labels.indexOf("파") >= 0) s -= 1;
+    return { score: s, tags: tags, hap: hap, ge: ge, ze: ze, tg: tg };
+  }
+  function sjGoldenPick(sj, list, age){
+    var best = null, i, cur = -1, limit;
+    for (i = 0; i < list.length; i++) if (age >= list[i].a1 && age <= list[i].a2){ cur = i; break; }
+    limit = cur < 0 ? 2 : cur + 2;                    /* 앞으로 세 번 안의 대운에서 고릅니다 */
+    for (i = 0; i < list.length; i++){
+      if (list[i].a2 < age) continue;                 /* 지나간 대운은 제외 */
+      if (i > limit) break;
+      var sc = sjDaeunScore(sj, list[i]);
+      if (!best || sc.score > best.score) best = { i: i, d: list[i], score: sc.score, tags: sc.tags, ten: sc.tg };
+    }
+    if (!best && list.length){
+      var last = list.length - 1, lc = sjDaeunScore(sj, list[last]);
+      best = { i: last, d: list[last], score: lc.score, tags: lc.tags, ten: lc.tg };
+    }
+    return best;
+  }
+  function sjSecHTML(n, title, body){
+    return '<details class="sjx-rp-sec"' + (n === 1 ? ' open' : '') + '>' +
+      '<summary><span class="n">' + n + '</span><span class="tt">' + title + '</span><span class="cv">▾</span></summary>' +
+      '<div class="bd">' + body + '</div></details>';
+  }
+  function sjSupportPct(sj){
+    var total = sj.pow[0] + sj.pow[1] + sj.pow[2] + sj.pow[3] + sj.pow[4] || 1;
+    return Math.round((sj.pow[sj.dayEl] + sj.pow[(sj.dayEl + 4) % 5]) / total * 100);
+  }
+  function sjHeroOne(sj){
+    var g = sj.p.dayIdx % 10, seasonZ = SJ_MZHI[sj.p.mi];
+    return SJ_ZHI.charAt(seasonZ) + "月에 태어난 <b>" + SJ_GAN.charAt(g) + SJ_EL[sj.dayEl] + "(" + SJ_GAN_IMG[g] + ")</b> — " +
+      (sj.strongBody ? SJ_EL[sj.strong] + " 기운이 넘치는 가운데 " : "뿌리가 얇은 가운데 ") +
+      "부족한 <b>" + SJ_EL[sj.yong] + "</b>" + sjJ(SJ_EL[sj.yong], "을를") + " 채울 때 결실이 커지는 사주";
+  }
+
+  /* 1. 총평 */
+  function sjSecBig(sj){
+    var g = sj.p.dayIdx % 10, seasonZ = SJ_MZHI[sj.p.mi], mEl = SJ_ZHI_EL[seasonZ];
+    var rel = sjElRel(mEl, sj.dayEl), support = sjSupportPct(sj);
+    var hasHour = sj.p.hourIdx !== null && sj.p.hourIdx !== undefined;
+    var howMany = hasHour ? "여덟" : "여섯";
+    var p1 = '<p>태어난 해·달·일' + (hasHour ? '·시' : '') + (hasHour ? "를" : "을") + ' 세운 명식은 <b>' + SJ_GAN.charAt(g) + SJ_EL[sj.dayEl] +
+      "(" + SJ_GAN_KO.charAt(g) + ")</b> 일간이 <b>" + SJ_ZHI.charAt(seasonZ) + "月</b>(" + SJ_EL[mEl] + ")에 태어난 사주예요. " +
+      SJ_SEASON[seasonZ] + " " + SJ_REL_MONTH[rel] + "</p>";
+    var p2 = "<p>" + howMany + " 글자의 오행 세력을 재 보면 <b>" + SJ_EL[sj.strong] + "</b>" + sjJ(SJ_EL[sj.strong], "이가") + " 가장 두껍고 <b>" + SJ_EL[sj.yong] +
+      "</b>" + sjJ(SJ_EL[sj.yong], "이가") + " 가장 얇아요. 일간을 도와주는 힘이 <b>" + support + "%</b>라 <b>" + (sj.strongBody ? "신강" : "신약") + "</b> 쪽에 서 있어요. " +
+      (sj.strongBody
+        ? "기운이 넉넉해서 내 주관이 뚜렷하고, 내 방식대로 밀고 나가는 힘이 좋아요."
+        : "기운이 얇은 대신 주변의 기운을 잘 받아 쓰고, 사람과 상황을 읽는 감각이 좋아요.") + "</p>";
+    var p3 = "<p>그래서 이 사주의 숙제는 <b>" + SJ_EL[sj.yong] + "(" + SJ_EL_HZ[sj.yong] + ")</b>" + sjJ(SJ_EL[sj.yong], "을를") + " 채우는 일이에요. " +
+      "부족한 기운은 약점이 아니라 <b>채울수록 커지는 여지</b>예요 — " + SJ_EL_TIP[sj.yong] + " 같은 방식으로 일상에 조금씩 넣어 보세요. " +
+      "이 기운이 강한 해나 대운이 오면 같은 노력에도 결과가 더 잘 붙어요.</p>";
+    var p4 = "<p>정리하면, 이 사주는 <b>" + SJ_GAN_IMG[g] + "</b>의 결을 가진 사람이 <b>" + SJ_EL[sj.strong] +
+      "</b>" + sjJ(SJ_EL[sj.strong], "이가") + " 센 판에서 <b>" + SJ_EL[sj.yong] + "</b>" + sjJ(SJ_EL[sj.yong], "을를") + " 무기로 쓸 때 가장 좋은 모습이 나와요. 급하게 판을 바꾸기보다 <b>한 방향으로 10년을 쌓는</b> 쪽이 이 사주에 잘 맞습니다.</p>";
+    return sjSecHTML(1, "총평 · 내 사주의 큰 그림", p1 + p2 + p3 + p4);
+  }
+
+  /* 2. 성격과 기질 */
+  function sjSecPerson(sj){
+    var d = sjTenDist(sj), dg = sj.p.dayIdx % 10;
+    var t1 = SJ_CAT_TXT[SJ_CATS[d.top]], t2 = SJ_CAT_TXT[SJ_CATS[d.second]];
+    var counts = SJ_CATS.map(function(c, i){ return c + " " + sjCnt(d.w[i]); }).join(" · ");
+    var p1 = '<p class="sjx-rp-lead">' + t1.line + "</p>" +
+      "<p>명식의 십성을 지장간까지 세어 보면 <b>" + counts + "</b> — <b>" + SJ_CATS[d.top] + "</b>" + sjJ(SJ_CATS[d.top], "이가") + " 가장 두껍고 <b>" +
+      SJ_CATS[d.second] + "</b>" + sjJ(SJ_CATS[d.second], "이가") + " 뒤를 받쳐요. " + (t1 === t2 ? "" : "그래서 " + t2.plus + " ") + "겉으로 보이는 모습보다 <b>속에서 반복되는 행동 패턴</b>이 이쪽으로 기울어요.</p>";
+    var rows = "", idxs = [sj.p.yearIdx, sj.p.monthIdx, sj.p.dayIdx, sj.p.hourIdx];
+    for (var i = 0; i < 4; i++){
+      if (idxs[i] === null || idxs[i] === undefined) continue;
+      var t = sjTenGod(dg, idxs[i] % 10);
+      var tag = i === 2 ? "일간 " + SJ_GAN.charAt(dg) + "(" + SJ_GAN_IMG[dg] + ")" : t;
+      var desc = i === 2 ? "내 본체" : (SJ_TEN_EASY[t] + ", " + ["집안·어린 시절의 바탕", "사회에서 쓰는 방식", "", "나중과 자식 자리"][i]);
+      rows += "<li><b>" + ["년주", "월주", "일주", "시주"][i] + " " + SJ_GAN.charAt(idxs[i] % 10) + SJ_ZHI.charAt(idxs[i] % 12) +
+        " · " + tag + "</b> — " + desc + "</li>";
+    }
+    var p2 = "<p>기둥마다 실린 기운은 이래요.</p><ul class=\"sjx-rp-ul\">" + rows + "</ul>";
+    var bullets = "<li>강점 — " + t1.plus + "</li>";
+    if (t2 !== t1) bullets += "<li>강점 — " + t2.plus + "</li>";
+    bullets += "<li>주의 — " + t1.watch + "</li>";
+    if (t2 !== t1) bullets += "<li>주의 — " + t2.watch + "</li>";
+    var p3 = "<p>이 구조가 만드는 장단점을 정리하면 이래요.</p><ul class=\"sjx-rp-ul\">" + bullets + "</ul>";
+    var p4 = "<p>" + (sj.strongBody
+      ? "기운이 강한 <b>신강</b>이라 내 주관이 분명하고 남에게 휘둘리기보다 내 방식대로 가는 걸 좋아해요. 대신 고집이 되면 기회를 놓치니, 한 번씩 <b>다른 의견을 끝까지 들어 보는 것</b>이 성장의 열쇠예요."
+      : "기운이 얇은 <b>신약</b>이라 상대의 기분을 빨리 읽고 맞춰 주는 편이에요. 덕분에 어디서든 미움을 덜 사지만, 내 의견을 미루다 지칠 수 있으니 <b>작은 것부터 분명히 말하는 연습</b>이 힘이 돼요.") + "</p>";
+    return sjSecHTML(2, "성격과 기질 · 겉과 속", p1 + p2 + p3 + p4);
+  }
+
+  /* 3. 재물운과 직업 */
+  function sjSecMoney(sj){
+    var d = sjTenDist(sj), dg = sj.p.dayIdx % 10;
+    var out = d.w[1], mon = d.w[2], off = d.w[3], self = d.w[0], res = d.w[4];
+    var jeong = d.ex["정재"] || 0, pyeon = d.ex["편재"] || 0;
+    var stats = '<div class="sjx-rp-stats">' +
+      '<div class="sjx-rp-stat"><span class="k">식상 · 씨앗</span><span class="v">' + sjCnt(out) + "<small>세력</small></span></div>" +
+      '<div class="sjx-rp-stat"><span class="k">재성 · 돈 그릇</span><span class="v">' + sjCnt(mon) + "<small>세력</small></span></div>" +
+      '<div class="sjx-rp-stat"><span class="k">관성 · 자리</span><span class="v">' + sjCnt(off) + "<small>세력</small></span></div>" +
+    "</div>";
+    var pat;
+    if (mon >= 2.5 && !sj.strongBody){
+      pat = "재성이 많은데 나를 받쳐 주는 힘이 얇은 <b>재다신약</b> 구조예요. 돈 될 일이 눈에 많이 보이지만 그만큼 체력과 마음이 먼저 달려요. 벌이를 넓히기보다 <b>하나를 깊게 파서 단가를 올리는</b> 쪽이 남습니다.";
+    } else if (out >= 1.8 && mon >= 1.0){
+      pat = "식상이 재성으로 이어지는 <b>만들어서 파는 구조</b>예요. 내가 만든 결과물·기술·콘텐츠가 곧 돈이 되는 사주라, 손으로 만들고 말로 파는 일에서 성과가 나요.";
+    } else if (off >= 2 && mon >= 1.2){
+      pat = "관성이 재성을 받쳐 주는 <b>조직·자격으로 버는 구조</b>예요. 회사·공공·자격증처럼 <b>자리를 잡고 신뢰를 쌓는</b> 방식이 잘 맞아요.";
+    } else if (mon < 1.5){
+      pat = "재성이 얇아 <b>돈 그릇을 먼저 키워야</b> 하는 사주예요. 버는 재주보다 <b>남기는 구조</b>(자동이체·고정 저축)를 먼저 만들면 훨씬 편해져요.";
+    } else {
+      pat = "정재 쪽이 실한 <b>꾸준히 쌓는 구조</b>예요. 한 번에 크게 벌기보다 매달 들어오는 돈을 차곡차곡 모을 때 자산이 됩니다.";
+    }
+    if (off >= 2.5 && mon < 1.2) pat += " 관성이 " + sjCnt(off) + "로 두꺼운데 재성이 얇아, <b>자리는 있는데 돈으로 바뀌는 통로가 좁은</b> 구조예요. 맡은 일을 돈이 되는 형태(자격·계약·단가)로 한 번씩 바꿔 두세요.";
+    var p1 = "<p>" + pat + "</p>";
+    var monthTen = sjTenGod(dg, sj.p.monthIdx % 10);
+    var p2 = "<p>잘 맞는 일은 <b>" + SJ_EL[sj.dayEl] + "</b>의 결을 쓰는 분야예요 — " + SJ_JOB[sj.dayEl].join(" · ") +
+      ". 월주가 <b>" + monthTen + "</b>이라 " + SJ_WORK_STYLE[monthTen] + ". 같은 일이라도 <b>혼자 끝내는 일</b>보다 " +
+      (off >= 1.5 ? "<b>책임과 기준이 분명한 자리</b>" : "<b>내가 만든 걸 보여 줄 수 있는 자리</b>") + "에서 더 인정받아요.</p>";
+    var spend = "<li>" + (jeong >= pyeon
+      ? "<b>정재</b>가 <b>편재</b>보다 많아 월급·적금처럼 정해진 돈을 다루는 감각이 좋아요."
+      : (jeong + pyeon > 0 ? "<b>편재</b>가 <b>정재</b>보다 많아 크게 벌고 크게 쓰는 쪽이에요. 들어온 돈을 먼저 떼어 두는 습관이 약이에요." : "재성이 거의 보이지 않아 돈이 새는 지점부터 막아야 해요.")) + "</li>";
+    if (self >= 2) spend += "<li>비겁이 " + sjCnt(self) + "로 두꺼워 사람·모임에서 나가는 돈이 많아요. 경조사·회식 예산을 미리 정해 두세요.</li>";
+    if (out >= 2) spend += "<li>식상이 세서 기분 전환 지출이 생기기 쉬워요. 하루 한도만 정해도 새는 돈이 눈에 보여요.</li>";
+    if (res >= 1.8) spend += "<li>인성이 실해 안전한 것(적금·보험)에 돈을 두는 편이에요. 다만 굴리지 않으면 물가에 잠식돼요.</li>";
+    if (off >= 2) spend += "<li>관성이 세서 체면·자리 때문에 쓰는 돈이 있어요. 남에게 보이는 소비를 한 번만 줄여 보세요.</li>";
+    var p3 = "<p>돈이 새는 지점은 이래요.</p><ul class=\"sjx-rp-ul\">" + spend + "</ul>";
+    var p4 = "<p>이 사주에 맞는 재테크는 <b>한 번 정한 규칙을 오래 지키는 것</b>이에요. 월급이 들어오면 <b>쓰기 전에</b> 떼어 두고, 남는 돈으로만 시도하세요. " +
+      (sj.strongBody ? "기운이 강해 밀어붙이는 힘은 있으니, 그 힘을 <b>오래 가는 자산</b>에 쓰면 좋아요." : "기운이 얇으니 큰 승부보다 <b>작게 여러 번</b>이 이 사주에 맞아요.") + "</p>";
+    return sjSecHTML(3, "재물운과 직업 · 적성", stats + p1 + p2 + p3 + p4);
+  }
+
+  /* 4. 대인관계·연애·가족 */
+  function sjSecRelation(sj){
+    var d = sjTenDist(sj), dg = sj.p.dayIdx % 10, dz = sj.p.dayIdx % 12;
+    var p1 = "<p><b>일지 " + SJ_ZHI.charAt(dz) + "(" + SJ_ZHI_KO.charAt(dz) + ")</b>" + sjJ(SJ_ZHI_KO.charAt(dz), "은는") + " 배우자 자리이자 내가 사람을 대하는 기본 태도예요. " + SJ_SPOUSE[dz] + "</p>";
+    var p2 = "<p>" + (d.w[0] >= 2
+      ? "비겁이 " + sjCnt(d.w[0]) + "로 두꺼워 친구·동료가 인생의 큰 자산이에요. 다만 오래된 사이일수록 서운함을 말하지 않아 쌓이기 쉬워요. "
+      : "비겁이 얇아 사람을 넓게 사귀기보다 몇 명과 깊게 가는 편이에요. ") +
+      (d.w[4] >= 1.8 ? "인성도 넉넉해 윗사람·가족의 도움을 받는 복이 있어요."
+        : "인성이 얇아 힘들 때 혼자 해결하려는 습관이 있어요 — 도움을 요청하는 것도 능력이에요.") + "</p>";
+    var p3 = "<p>연애에서는 " + SJ_LOVE[sj.dayEl] + " 이 사주에 필요한 <b>" + SJ_EL[sj.yong] + "</b> 기운을 가진 사람이면 " +
+      "말이 통하고 편안함을 느끼기 쉬워요.</p>";
+    var yT = sjTenGod(dg, sj.p.yearIdx % 10), mT = sjTenGod(dg, sj.p.monthIdx % 10);
+    var fam = "<p>년주 <b>" + yT + "</b>" + sjJ(yT, "은는") + " 집안·어린 시절의 색이라 " + SJ_TEN_EASY[yT] + ". 월주 <b>" + mT +
+      "</b>" + sjJ(mT, "은는") + " 부모·형제와 사회 초년의 자리예요. ";
+    if (sj.p.hourIdx !== null && sj.p.hourIdx !== undefined){
+      var hT = sjTenGod(dg, sj.p.hourIdx % 10);
+      fam += "시주 <b>" + hT + "</b>" + sjJ(hT, "은는") + " 자식·후배 자리로, " + SJ_TEN_EASY[hT] + " 나이가 들수록 이쪽으로 마음이 쏠려요.";
+    } else {
+      fam += "태어난 시를 모르니 자식 자리(시주)는 비워 두었어요. 시를 넣으면 그 자리까지 읽어 드려요.";
+    }
+    fam += "</p>";
+    return sjSecHTML(4, "대인관계 · 연애 · 가족운", p1 + p2 + p3 + fam);
+  }
+
+  /* 5. 건강운 */
+  function sjSecHealth(sj){
+    var bS = SJ_EL_BODY[sj.strong], bY = SJ_EL_BODY[sj.yong];
+    var p1 = "<p>가장 센 <b>" + SJ_EL[sj.strong] + "</b> 기운은 <b>" + bS.part + "</b> 쪽에 먼저 부담이 와요. " + bS.sign + " 같은 신호로 나타나기 쉬워요.</p>";
+    var p2 = "<p>가장 얇은 <b>" + SJ_EL[sj.yong] + "</b>" + sjJ(SJ_EL[sj.yong], "은는") + " <b>" + bY.part + "</b> — " + bY.sign + ". 이쪽은 원래 예민하니 미리 챙기는 게 좋아요.</p>";
+    var dz = sj.p.dayIdx % 12, idxs = [sj.p.yearIdx, sj.p.monthIdx, sj.p.hourIdx], names = ["년지", "월지", "시지"], hits = [];
+    for (var i = 0; i < idxs.length; i++){
+      if (idxs[i] === null || idxs[i] === undefined) continue;
+      var z = idxs[i] % 12;
+      if (Math.abs(z - dz) === 6) hits.push(names[i] + " " + SJ_ZHI.charAt(z) + sjJ(SJ_ZHI.charAt(z), "과와") + " 일지 " + SJ_ZHI.charAt(dz) + "의 충");
+    }
+    var p3 = "";
+    if (hits.length){
+      p3 = "<p><b>" + hits.join(", ") + "</b>이 걸려 있어요. 이런 자리는 컨디션이 한 번에 흔들리는 때가 있으니, " +
+        "<b>무리한 일정을 몰아 넣지 않는 것</b>이 가장 좋은 관리예요.</p>";
+    }
+    var care = "<li>센 기운 빼기 — " + bS.care + ".</li><li>얇은 기운 채우기 — " + bY.care + ".</li>" +
+      "<li>잠 — 이 사주는 <b>잠이 곧 충전</b>이에요. 주말 몰아 자기보다 평일 30분 일찍 자는 쪽이 효과가 커요.</li>";
+    var p4 = "<p>생활 습관은 이 세 가지만 지켜도 컨디션이 달라져요.</p><ul class=\"sjx-rp-ul\">" + care + "</ul>" +
+      "<p class=\"sjx-note\">건강운은 사주의 오행 균형을 읽은 참고용이에요. 몸이 이상하면 병원 진료가 먼저입니다.</p>";
+    return sjSecHTML(5, "건강운 · 몸이 보내는 신호", p1 + p2 + p3 + p4);
+  }
+
+  /* 6. 올해·내년 & 황금 대운 */
+  function sjYearLine(sj, y, label){
+    var gz = sjYearGz(y), dg = sj.p.dayIdx % 10, dz = sj.p.dayIdx % 12;
+    var t = sjTenGod(dg, gz.gan), cat = SJ_CAT_OF[t];
+    var ge = sjGanEl(gz.gan), ze = SJ_ZHI_EL[gz.zhi], hap = sjHapEl(dg, gz.gan);
+    var tz = sjTenGod(dg, SJ_HID[gz.zhi][0][0]);
+    var s = "<p><b>" + y + "년(" + label + ")은 " + SJ_GAN.charAt(gz.gan) + SJ_ZHI.charAt(gz.zhi) + "년</b> — 천간 " +
+      SJ_GAN.charAt(gz.gan) + "(" + SJ_EL[ge] + ")" + sjJ(SJ_EL[ge], "은는") + " 내게 <b>" + t + "</b>" +
+      (tz !== t ? ", 지지 " + SJ_ZHI.charAt(gz.zhi) + "(" + SJ_EL[ze] + ")" + sjJ(SJ_EL[ze], "은는") + " <b>" + tz + "</b>" : "") +
+      ". " + (SJ_YEAR_TEN[t] || SJ_YEAR_CAT[cat]) + " ";
+    if (ge === sj.yong || ze === sj.yong){
+      s += "게다가 내게 필요한 <b>" + SJ_EL[sj.yong] + "</b> 기운이 함께 오는 해라, 미뤄 둔 일을 꺼내기에 좋아요. ";
+    } else if (ge === sj.strong){
+      s += "이미 센 <b>" + SJ_EL[sj.strong] + "</b>" + sjJ(SJ_EL[sj.strong], "이가") + " 더 세지니 쓰는 만큼 쉬는 날을 꼭 넣어 두세요. ";
+    }
+    if (hap >= 0) s += "일간과 <b>" + SJ_GAN.charAt(dg) + SJ_GAN.charAt(gz.gan) + "합</b>을 이뤄 사람과 재물이 묶여 들어오는 자리이기도 해요. ";
+    if (Math.abs(gz.zhi - dz) === 6) s += "다만 일지와 <b>충</b>이 걸려 몸과 일정이 흔들릴 수 있으니 큰 결정은 한 번 더 확인하세요.";
+    return s + "</p>";
+  }
+  function sjSecLuck(sj){
+    var y = parseInt(kstToday().key.slice(0, 4), 10), age = sjAgeNow(sj.bio);
+    var list = sjDaeunList(sj), dg = sj.p.dayIdx % 10, dz = sj.p.dayIdx % 12;
+    var cur = -1, i, d;
+    for (i = 0; i < list.length; i++) if (age >= list[i].a1 && age <= list[i].a2){ cur = i; break; }
+    var p1 = sjYearLine(sj, y, "올해") + sjYearLine(sj, y + 1, "내년");
+    var p2 = "";
+    if (cur >= 0){
+      d = list[cur];
+      var leftTxt = age === d.a2 ? "<b>마지막 해</b>" : "<b>" + (d.a2 - age + 1) + "년째</b>";
+      p2 = "<p>지금은 <b>" + d.a1 + "~" + d.a2 + "세 " + SJ_GAN.charAt(d.gan) + SJ_ZHI.charAt(d.zhi) + " 대운</b>의 " + leftTxt + "예요. " +
+        "천간이 <b>" + sjTenGod(dg, d.gan) + "</b> — " + SJ_DW_LINE[sjTenGod(dg, d.gan)] + ". ";
+      if (cur + 1 < list.length){
+        var nd = list[cur + 1];
+        p2 += "다음 대운은 <b>" + nd.a1 + "세(" + (sj.bio.y + nd.a1 - 1) + "년)에 " + SJ_GAN.charAt(nd.gan) + SJ_ZHI.charAt(nd.zhi) + "</b>로 바뀌어요.";
+      }
+      p2 += "</p>";
+    }
+    var g = sjGoldenPick(sj, list, age), block = "";
+    if (g){
+      var gd = g.d, gGan = SJ_GAN.charAt(gd.gan), gZhi = SJ_ZHI.charAt(gd.zhi);
+      var ge = sjGanEl(gd.gan), ze = SJ_ZHI_EL[gd.zhi];
+      var tg = sjTenGod(dg, gd.gan), tz = sjTenGod(dg, SJ_HID[gd.zhi][0][0]);
+      var startY = sj.bio.y + gd.a1 - 1;
+      var reasons = [];
+      if (g.tags.indexOf("용신합") >= 0){
+        reasons.push("천간 " + gGan + "(" + SJ_EL[ge] + ")" + sjJ(SJ_EL[ge], "은는") + " 내게 가장 얇은 <b>용신 " + SJ_EL[ge] + "</b>이면서 일간 " + SJ_GAN.charAt(dg) +
+          "과 <b>" + SJ_GAN.charAt(dg) + gGan + "합</b>을 이뤄요");
+      } else if (g.tags.indexOf("용신천간") >= 0){
+        reasons.push("천간 " + gGan + "(" + SJ_EL[ge] + ")이 내게 필요한 <b>용신 " + SJ_EL[ge] + "</b>" + sjJ(SJ_EL[ge], "이에요"));
+      }
+      if (g.tags.indexOf("용신지지") >= 0) reasons.push("지지 " + gZhi + "(" + SJ_EL[ze] + ")도 같은 기운이라 발밑까지 받쳐 줘요");
+      reasons.push("천간은 <b>" + tg + "</b>(" + SJ_TEN_SHORT[tg] + "), 지지 본기는 <b>" + tz + "</b>(" + SJ_TEN_SHORT[tz] + ") — " + sjDaeunTone(tg, tz) + " 10년이에요");
+      var head = g.score >= 6 ? "✨ 황금 대운" : (g.score >= 4 ? "✨ 힘이 실리는 대운" : "가장 편한 대운");
+      var when = (age >= gd.a1 && age <= gd.a2) ? "지금 이 10년 안에 있어요"
+        : (gd.a1 > age ? "앞으로 " + (gd.a1 - age) + "년 뒤인 <b>" + startY + "년</b>에 문이 열려요" : "<b>" + startY + "년</b>에 시작된 10년이에요");
+      block = '<div class="sjx-rp-gold"><div class="sjx-rp-gold-h">' + head + '<span class="gz">' + gGan + gZhi + "</span></div>" +
+        "<p><b>" + gd.a1 + "~" + gd.a2 + "세(" + startY + "~" + (startY + 9) + "년)</b> — " + when + ". " + reasons.join(". ") + ".</p>" +
+        "<p>" + (g.score >= 6
+          ? "용신과 천간합이 같은 10년에 겹치는 건 흔치 않은 조합이에요. 그동안 애써 온 것이 <b>돈과 자리로 바뀌는 구간</b>이라, 이때는 새 일을 벌이기보다 <b>이미 가진 걸 굳히는</b> 쪽이 남습니다."
+          : "이 10년이 앞으로 오는 대운 중에서는 가장 편한 구간이에요. 큰 변화를 노리기보다 <b>지금 하는 일의 완성도를 올리는</b> 데 쓰면 좋아요.") + "</p></div>";
+    }
+    var todo = "<li><b>기운 채우기</b> — " + SJ_EL_TIP[sj.yong] + ".</li>" +
+      "<li><b>올해</b> — 큰 결정은 서두르지 말고, 미뤄 둔 정리(서류·돈·건강검진)를 하나씩 끝내세요.</li>" +
+      (g ? "<li><b>대운 준비</b> — " + SJ_GAN.charAt(g.d.gan) + SJ_ZHI.charAt(g.d.zhi) + " 대운이 시작되기 전에 <b>저축·자격·인맥</b> 중 하나를 미리 세워 두면 그 10년이 훨씬 커져요.</li>" : "") +
+      "<li><b>피하기</b> — " + SJ_EL[sj.strong] + " 기운이 센 해에는 그 기운을 키우는 소비(무리한 확장·과음·밤샘)를 줄이세요.</li>";
+    var p3 = "<p>이 사주에서 지금 할 수 있는 일은 이래요.</p><ul class=\"sjx-rp-ul\">" + todo + "</ul>";
+    return sjSecHTML(6, "올해·내년 운세 &amp; 황금 대운", p1 + p2 + block + p3);
+  }
+
+  function renderSajuReport(sj){
+    var body = document.getElementById("sjRpBody");
+    if (!body) return;
+    var nameEl = document.getElementById("sjRpName"), metaEl = document.getElementById("sjRpMeta");
+    var heroEl = document.getElementById("sjRpHero");
+    var mine = (birthCurrent() === MY_BIRTH);
+    var hasHour = sj.p.hourIdx !== null && sj.p.hourIdx !== undefined;
+    if (nameEl) nameEl.textContent = mine ? OWNER_NAME + "님 종합 감정서" : "종합 감정서";
+    if (metaEl){
+      metaEl.textContent = SJ_GAN.charAt(sj.p.yearIdx % 10) + SJ_ZHI.charAt(sj.p.yearIdx % 12) + " · " +
+        SJ_GAN.charAt(sj.p.monthIdx % 10) + SJ_ZHI.charAt(sj.p.monthIdx % 12) + " · " +
+        SJ_GAN.charAt(sj.p.dayIdx % 10) + SJ_ZHI.charAt(sj.p.dayIdx % 12) +
+        (hasHour ? " · " + SJ_GAN.charAt(sj.p.hourIdx % 10) + SJ_ZHI.charAt(sj.p.hourIdx % 12) : "") +
+        " · " + sjAgeNow(sj.bio) + "세" + (hasHour ? "" : " · 시 모름");
+    }
+    if (heroEl){
+      var gold = sjGoldenPick(sj, sjDaeunList(sj), sjAgeNow(sj.bio));
+      var chips = '<span class="sjx-rp-chip">일간 <b>' + SJ_GAN.charAt(sj.p.dayIdx % 10) + " " + SJ_EL[sj.dayEl] + "</b></span>" +
+        '<span class="sjx-rp-chip">' + (sj.strongBody ? "신강" : "신약") + " <b>" + sjSupportPct(sj) + "%</b></span>" +
+        '<span class="sjx-rp-chip">필요한 기운 <b>' + SJ_EL[sj.yong] + " " + SJ_EL_HZ[sj.yong] + "</b></span>";
+      if (gold) chips += '<span class="sjx-rp-chip gold">' + (gold.score >= 6 ? "황금 대운" : (gold.score >= 4 ? "힘이 실리는 대운" : "가장 편한 대운")) + " <b>" +
+        gold.d.a1 + "~" + gold.d.a2 + "세 " + SJ_GAN.charAt(gold.d.gan) + SJ_ZHI.charAt(gold.d.zhi) + "</b></span>";
+      heroEl.innerHTML = '<p class="sjx-rp-one">' + sjHeroOne(sj) + '</p><div class="sjx-rp-chips">' + chips + "</div>";
+    }
+    body.innerHTML = sjSecBig(sj) + sjSecPerson(sj) + sjSecMoney(sj) + sjSecRelation(sj) + sjSecHealth(sj) + sjSecLuck(sj);
+    var all = document.getElementById("sjRpAll");
+    if (all && all.getAttribute("data-open") === "1"){
+      $$("#sjRpBody .sjx-rp-sec").forEach(function(s){ s.open = true; });
+    }
+  }
+
   function renderSajuGames(){
     var host = document.getElementById("sjGames");
     if (!host) return;
@@ -5039,6 +5584,14 @@
       if (yg0) yg0.innerHTML = "";
       var ln0 = document.getElementById("sajuLine");
       if (ln0) ln0.textContent = "친구 링크로 열었어요 — 내 생일을 넣으면 내 사주가 나와요.";
+      var rpN0 = document.getElementById("sjRpName");
+      if (rpN0) rpN0.textContent = "—";
+      var rpM0 = document.getElementById("sjRpMeta");
+      if (rpM0) rpM0.textContent = "생일을 넣으면 종합 감정서가 나와요";
+      var rpH0 = document.getElementById("sjRpHero");
+      if (rpH0) rpH0.innerHTML = "";
+      var rpB0 = document.getElementById("sjRpBody");
+      if (rpB0) rpB0.innerHTML = '<p class="sjx-note">생일을 넣으면 성격·재물·관계·건강·대운까지 6개 항목으로 풀어 드려요.</p>';
       renderSajuGames();
       return;
     }
@@ -5122,6 +5675,7 @@
     }
 
     renderSjDaeun(sj);
+    renderSajuReport(sj);
     renderSajuGames();
   }
 
@@ -5137,6 +5691,14 @@
       renderSaju();
       var ex = document.getElementById("sjExplain");
       if (ex && ex.scrollIntoView){ try { ex.scrollIntoView({ behavior: "smooth", block: "nearest" }); } catch(e){} }
+    });
+    var rpAll = document.getElementById("sjRpAll");
+    if (rpAll) rpAll.addEventListener("click", function(){
+      var open = rpAll.getAttribute("data-open") !== "1";
+      rpAll.setAttribute("data-open", open ? "1" : "0");
+      rpAll.textContent = open ? "모두 접기" : "모두 펼치기";
+      rpAll.setAttribute("aria-label", open ? "감정서 6개 항목 모두 접기" : "감정서 6개 항목 모두 펼치기");
+      $$("#sjRpBody .sjx-rp-sec").forEach(function(sec){ sec.open = open; });
     });
     var strip = document.getElementById("sjDaeun");
     if (strip) strip.addEventListener("click", function(ev){
