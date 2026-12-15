@@ -2483,7 +2483,8 @@ function archiveStats() {
   const rows = [];
   rounds.forEach(r => roundRows(r).forEach(x => { if (x.result) rows.push(x); }));
   const mine = rows.filter(x => x.picked);
-  const model = rows.filter(x => x.rec && x.rec.length);
+  /* 내 픽과 AI 모델은 같은 경기로 비교한다(분모 일치) */
+  const model = mine.filter(x => x.rec && x.rec.length);
   const sum = (arr, k) => arr.reduce((a, x) => a + (x[k] === true ? 1 : 0), 0);
 
   const stat = { rounds: rounds.length, matches: rows.length, mine: { n: mine.length, hits: sum(mine, "hit") }, model: { n: model.length, hits: sum(model, "mhit") } };
@@ -2681,7 +2682,16 @@ function renderReview() {
   const view = document.getElementById("reviewView");
   if (!view) return;
   const rounds = roundList();
-  if (reviewRound === null || rounds.indexOf(reviewRound) < 0) reviewRound = rounds[0];
+  if (reviewRound === null || rounds.indexOf(reviewRound) < 0) {
+    let pick = rounds[0], partial = null;
+    for (let i = 0; i < rounds.length; i++) {
+      const rw = roundRows(rounds[i]);
+      const done = rw.filter(x => isResult(x.result)).length;
+      if (done && done === rw.length) { pick = rounds[i]; partial = null; break; }
+      if (done && partial === null) partial = rounds[i];
+    }
+    reviewRound = partial || pick;
+  }
   const round = reviewRound;
   const rr = resolvedRound(round);
   const rows = roundRows(round);
