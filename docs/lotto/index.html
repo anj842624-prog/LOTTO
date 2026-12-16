@@ -1258,7 +1258,7 @@
   /* ================= 상단 탭 (2026-12-15 하단 고정 → 회차 카드 아래로 이동) ================= */
   .tabbar{
     position:sticky;top:0;z-index:50;
-    display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;
+    display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;
     margin:0 0 12px;padding:5px;background:var(--nav-bg);border:1px solid var(--line);border-radius:16px;
     -webkit-backdrop-filter:saturate(1.6) blur(18px);backdrop-filter:saturate(1.6) blur(18px);
     box-shadow:var(--shadow);
@@ -1709,6 +1709,17 @@
   .score-rank span{background:var(--surface);border:1px solid var(--line);border-radius:6px;color:var(--muted);font-size:9px}
   .score-rank span.hit{color:var(--brand-ink);background:var(--brand-soft);border-color:transparent}
   .sv-hit b{color:var(--brand-ink)}
+  /* ── 내 조합 카드 : 회차+순번 · 저장일시 · 실구매 배지 ── */
+  .sv-head{align-items:flex-start}
+  .sv-head .rank{flex:0 0 auto;margin-top:1px}
+  .sv-idx{display:block;min-width:0}
+  .sv-no{display:block;font-family:var(--mono);font-size:11.5px;font-weight:800;color:var(--ink);letter-spacing:-.01em}
+  .sv-no i{font-style:normal;color:var(--brand-ink)}
+  .sv-meta{display:block;margin-top:3px;font-family:var(--sans);font-size:9.5px;font-weight:600;color:var(--faint);letter-spacing:-.01em;line-height:1.45}
+  .saved.bought{border-color:var(--ok);background:linear-gradient(180deg,var(--ok-soft),var(--surface) 46%)}
+  .buy-ok{display:inline-flex;align-items:center;gap:4px;font-family:var(--mono);font-size:10px;font-weight:800;
+    color:var(--ok);background:var(--ok-soft);border:1px solid color-mix(in srgb,var(--ok) 30%,transparent);
+    padding:5px 8px;border-radius:8px;white-space:nowrap;letter-spacing:-.01em}
   .del{color:var(--faint);border-color:var(--line)}
 
   /* ── 📒 장부 (receipt) ── */
@@ -1942,7 +1953,7 @@
   /* ── 상단 탭: 최근 회차 카드 아래 고정 스트립 ── */
   .tabbar{
     left:auto;right:auto;bottom:auto;transform:none;
-    grid-template-columns:repeat(4,minmax(0,1fr));gap:1px;
+    grid-template-columns:repeat(3,minmax(0,1fr));gap:1px;
     margin:0 0 13px;padding:4px;
     background:var(--nav-bg);border:1px solid var(--line);border-radius:14px;
     box-shadow:var(--shadow);backdrop-filter:saturate(1.8) blur(20px);
@@ -1979,7 +1990,7 @@
   /* ── 와이드 ── */
   @media (min-width:820px){
     html[data-wide] .app{max-width:900px;padding:22px 26px calc(32px + env(safe-area-inset-bottom))}
-    html[data-wide] .tabbar{grid-template-columns:repeat(4,minmax(0,1fr))}
+    html[data-wide] .tabbar{grid-template-columns:repeat(3,minmax(0,1fr))}
     html[data-wide] .tabbar .tab{padding:6px 10px}
     html[data-wide] .toast{bottom:80px}
     html[data-wide] .round-banner .ball{--bs:30px!important}
@@ -2245,9 +2256,9 @@
   }
 
   /* 로또 서브탭 */
-  .seg.rec-sub{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:3px;
+  .seg.rec-sub{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:2px;
     margin:0 0 12px;padding:3px;background:var(--surface2);border:1px solid var(--line);border-radius:12px}
-  .seg.rec-sub .seg-btn{font-size:11.5px;padding:8px 2px;border-radius:9px;white-space:nowrap}
+  .seg.rec-sub .seg-btn{font-size:11px;padding:8px 1px;border-radius:9px;white-space:nowrap;letter-spacing:-.04em;overflow:visible;text-overflow:clip}
   .sub[hidden]{display:none!important}
 
   /* 적용 상태 요약 */
@@ -2361,16 +2372,16 @@
   <nav class="tabbar" role="tablist" aria-label="화면 선택">
     <button class="tab is-active" data-tab="rec" type="button" role="tab" aria-selected="true"><span class="ico">🎱</span><span class="txt">로또</span></button>
     <button class="tab" data-tab="saju" type="button" role="tab" aria-selected="false"><span class="ico">🔮</span><span class="txt">사주</span></button>
-    <button class="tab" data-tab="mine" type="button" role="tab" aria-selected="false"><span class="ico">🎟️</span><span class="txt">내 조합</span></button>
     <button class="tab" data-tab="spt" type="button" role="tab" aria-selected="false"><span class="ico">🎫</span><span class="txt">스피또</span></button>
   </nav>
 
   <main>
-    <!-- ============ TAB : 🎱 로또 (추천 · 고정/제외 · 결과) ============ -->
+    <!-- ============ TAB : 🎱 로또 (추천 · 고정/제외 · 내 조합 · 결과) ============ -->
     <section class="panel" data-panel="rec">
       <div class="seg rec-sub" id="recSubTabs" role="tablist" aria-label="로또 화면">
         <button class="seg-btn on" data-sub="pick" type="button" role="tab" aria-selected="true">🎲 추천</button>
         <button class="seg-btn" data-sub="filter" type="button" role="tab" aria-selected="false">🔒 고정·제외</button>
+        <button class="seg-btn" data-sub="mine" type="button" role="tab" aria-selected="false">🎟️ 내 조합</button>
         <button class="seg-btn" data-sub="result" type="button" role="tab" aria-selected="false">🎊 결과</button>
       </div>
 
@@ -2456,7 +2467,35 @@
         </div>
       </div>
 
-      <!-- (c) 결과 -->
+      <!-- (c) 내 조합 -->
+      <div class="sub" id="sub-mine" hidden>
+        <div class="sec-h">
+          <h2>내 조합 · 당첨 확인</h2>
+          <span class="hint" id="mineCount">0 SAVED</span>
+        </div>
+
+        <div class="round-row">
+          <button class="round-step" id="roundPrev" type="button" aria-label="한 회차 전(과거)으로">◀</button>
+          <div class="select-wrap">
+            <select id="roundSel" aria-label="당첨 확인 기준 회차"></select>
+          </div>
+          <button class="round-step" id="roundNext" type="button" aria-label="한 회차 뒤(최신 쪽)으로">▶</button>
+        </div>
+
+        <div id="mineScore"></div>
+        <div id="mineBase"></div>
+
+        <div class="pend" id="minePending"></div>
+
+        <div class="tool-row" id="mineTools">
+          <button class="btn btn-sm" id="minePrize" type="button">🎊 이 회차 추첨결과</button>
+          <button class="btn btn-sm" id="mineBudget" type="button">💸 예산 보드에 기록</button>
+        </div>
+        <div id="mineList" style="margin-top:12px"></div>
+        <p class="foot-note">저장한 조합은 이 기기의 이 앱에 남습니다. 삭제하면 되돌릴 수 없습니다.</p>
+      </div>
+
+      <!-- (d) 결과 -->
       <div class="sub" id="sub-result" hidden>
 <div class="sec-h">
         <h2>추첨결과</h2>
@@ -2626,34 +2665,6 @@
       </div>
 
       <p class="foot-note">사주는 태어난 때의 기운을 읽는 동양의 오랜 방식이에요. 번호 추천은 재미와 참고용이고, 당첨을 보장하지 않아요.</p>
-    </section>
-
-    <!-- ============ TAB 4 : 내 조합 · 당첨확인 ============ -->
-    <section class="panel" data-panel="mine" hidden>
-      <div class="sec-h">
-        <h2>내 조합 · 당첨 확인</h2>
-        <span class="hint" id="mineCount">0 SAVED</span>
-      </div>
-
-      <div class="round-row">
-        <button class="round-step" id="roundPrev" type="button" aria-label="한 회차 전(과거)으로">◀</button>
-        <div class="select-wrap">
-          <select id="roundSel" aria-label="당첨 확인 기준 회차"></select>
-        </div>
-        <button class="round-step" id="roundNext" type="button" aria-label="한 회차 뒤(최신 쪽)으로">▶</button>
-      </div>
-
-      <div id="mineScore"></div>
-      <div id="mineBase"></div>
-
-      <div class="pend" id="minePending"></div>
-
-      <div class="tool-row" id="mineTools">
-        <button class="btn btn-sm" id="minePrize" type="button">🎊 이 회차 추첨결과</button>
-        <button class="btn btn-sm" id="mineBudget" type="button">💸 예산 보드에 기록</button>
-      </div>
-      <div id="mineList" style="margin-top:12px"></div>
-      <p class="foot-note">저장한 조합은 이 기기의 이 앱에 남습니다. 삭제하면 되돌릴 수 없습니다.</p>
     </section>
 
     <!-- ============ TAB : 🎫 스피또 ============ -->
@@ -3235,22 +3246,27 @@
     if (view === "bt" && BTP.length === 6) runBtp();
   }
 
-  /* 🎱 로또 서브탭 (추천 · 고정/제외 · 결과) */
+  /* 🎱 로또 서브탭 (추천 · 고정/제외 · 내 조합 · 결과) */
   var REC_SUB = "pick";
   function selectRecSub(sub){
-    if (sub !== "pick" && sub !== "filter" && sub !== "result") sub = "pick";
+    if (sub !== "pick" && sub !== "filter" && sub !== "mine" && sub !== "result") sub = "pick";
     REC_SUB = sub;
     $$("#recSubTabs .seg-btn").forEach(function(b){
       var on = b.getAttribute("data-sub") === sub;
       b.classList.toggle("on", on);
       b.setAttribute("aria-selected", on ? "true" : "false");
     });
-    var map = { pick: "#sub-pick", filter: "#sub-filter", result: "#sub-result" };
+    var map = { pick: "#sub-pick", filter: "#sub-filter", mine: "#sub-mine", result: "#sub-result" };
     Object.keys(map).forEach(function(k){
       var el = $(map[k]);
       if (el) el.hidden = (k !== sub);
     });
     if (sub === "filter"){ syncFilter(); renderExcluded(); }
+    if (sub === "mine"){
+      buildRoundSelect();
+      renderMine();
+      updateMineHint();
+    }
     if (sub === "result"){
       buildPzRoundSelect();
       renderPrizePanel();
@@ -3262,6 +3278,7 @@
   function selectTab(id){
     if (id === "birth"){ id = "saju"; }
     if (id === "prize"){ selectTab("rec"); selectRecSub("result"); return; }
+    if (id === "mine"){ selectTab("rec"); selectRecSub("mine"); return; }
     if (id === "ledger" || id === "analyze" || id === "check" || id === "health") id = "rec";
     $$(".tab").forEach(function(t){
       var on = t.getAttribute("data-tab") === id;
@@ -3282,6 +3299,10 @@
     if (id === "rec" && REC_SUB === "result"){
       buildPzRoundSelect();
       renderPrizePanel();
+    }
+    if (id === "rec" && REC_SUB === "mine"){
+      buildRoundSelect();
+      renderMine();
     }
     try { window.scrollTo(0, 0); } catch(e){}
   }
@@ -4003,7 +4024,7 @@
       byYear[y].push(d);
     });
     years.sort(function(a, b){ return String(b).localeCompare(String(a)); });
-    var pendN = readSaved().filter(function(c){ return c.targetRound && c.targetRound > latestRound(); }).length;
+    var pendN = readSaved().filter(isPendingCombo).length;
     var pendOpt = '<option value="0"' + (cur === 0 ? " selected" : "") + '>' + nextRound() + '회 (추첨 대기)' +
       (pendN ? ' · ' + pendN + '게임' : '') + '</option>';
     sel.innerHTML = pendOpt + years.map(function(y){
@@ -4019,22 +4040,34 @@
       renderMine();
       buildRoundSelect();
     };
+    /* ◀ = 한 회차 전(과거), ▶ = 한 회차 뒤(최신) — 1254회(최신)의 오른편은 1255회(추첨 대기) */
+    var hasPend = nextRound() > first;
     var prev = $("#roundPrev"), next = $("#roundNext");
-    if (prev) prev.disabled = (cur === 0) || cur <= last;
-    if (next) next.disabled = (cur !== 0) && cur >= first;
+    if (prev) prev.disabled = (cur !== 0) && cur <= last;
+    if (next) next.disabled = (cur === 0) || (cur >= first && !hasPend);
   }
 
   function stepRound(delta){   /* delta +1 = 한 회차 뒤(최신 쪽) */
     var list = roundList();
     if (!list.length) return;
     var cur = (mineRound != null) ? mineRound : list[0].round;
-    if (cur === 0){   /* 추첨 대기 → 최신 회차로 */
+    if (cur === 0){   /* 추첨 대기(맨 오른쪽) → ◀ 면 최신 회차로 */
+      if (delta > 0) return;
       mineRound = list[0].round;
       buildRoundSelect();
       renderMine();
       return;
     }
     var target = cur + delta;
+    if (delta > 0 && target > list[0].round){
+      /* 최신 회차에서 오른쪽 → 대기 회차(다음 회차) */
+      if (nextRound() > list[0].round){
+        mineRound = 0;
+        buildRoundSelect();
+        renderMine();
+      }
+      return;
+    }
     if (target < list[list.length - 1].round || target > list[0].round) return;
     mineRound = target;
     buildRoundSelect();
@@ -4171,7 +4204,7 @@
   /* 이번 주(다음 회차)에 담아 둔 '추첨 대기' 조합 */
   function pendingCombos(){
     var next = latestRound();
-    return readSaved().filter(function(c){ return c.targetRound && c.targetRound > next; });
+    return readSaved().filter(isPendingCombo);
   }
 
   function pendingRowHTML(c, idx){
@@ -4194,12 +4227,102 @@
     host.hidden = false;
   }
 
+  /* ---- 카드 머리글 : 회차 + 순번 + 저장 일시 / 실구매 완료 ---- */
+  function fmtStamp(iso){
+    var t = Date.parse(String(iso || ""));
+    if (isNaN(t)) return "";
+    try {
+      var p = new Date(t).toLocaleString("sv-SE", { timeZone: "Asia/Seoul", year: "numeric", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hour12: false });
+      return p.slice(5, 7) + "." + p.slice(8, 10) + " " + p.slice(11, 16);
+    } catch(e){
+      var d = new Date(t);
+      return pad2(d.getMonth() + 1) + "." + pad2(d.getDate()) + " " + pad2(d.getHours()) + ":" + pad2(d.getMinutes());
+    }
+  }
+  function fmtDay(iso){
+    var s = fmtStamp(iso);
+    return s ? s.slice(0, 5) : "";
+  }
+  /* targetRound 가 없는 예전 저장분은 저장 시각으로 회차를 추정한다 (추첨은 토요일 20:45) */
+  function comboRoundOf(c){
+    if (c.targetRound) return c.targetRound;
+    var t = Date.parse(String(c.savedAt || c.createdAt || ""));
+    var d = DATA.latestDraw;
+    if (isNaN(t) || !d || !d.date) return null;
+    var base = Date.parse(String(d.date) + "T20:45:00+09:00");
+    if (isNaN(base)) return null;
+    var k = Math.ceil((base - t) / (7 * 86400000));
+    return (d.round || 0) + 1 - k;
+  }
+  /* 아직 추첨 전인 회차에 담아 둔 조합인가 (targetRound 없이 저장된 예전 항목도 같은 규칙으로) */
+  function isPendingCombo(c){
+    var r = comboRoundOf(c);
+    return !!r && r > latestRound();
+  }
+  /* 저장한 순서대로 회차별 1번부터 — 화면 정리 순서와 상관없이 고정된 순번 */
+  function comboIndexMap(list){
+    var out = {}, n = {};
+    var order = (list || []).slice().sort(function(a, b){
+      var ta = Date.parse(String(a.savedAt || a.createdAt || "")), tb = Date.parse(String(b.savedAt || b.createdAt || ""));
+      if (isNaN(ta) && isNaN(tb)) return 0;
+      if (isNaN(ta)) return 1;
+      if (isNaN(tb)) return -1;
+      return ta - tb;
+    });
+    order.forEach(function(c){
+      var r = comboRoundOf(c);
+      var key = (r == null) ? "-" : String(r);
+      n[key] = (n[key] || 0) + 1;
+      out[c.id] = { round: r, seq: n[key] };
+    });
+    return out;
+  }
+  /* 실구매 흔적 — 장부에 같은 회차·같은 번호가 있거나 카드에서 바로 등록했으면(boughtAt) 구매 완료 */
+  function purchaseMap(){
+    var map = {};
+    readLedger().forEach(function(e){
+      if (e.kind !== "lotto" || !e.games || !e.games.length) return;
+      e.games.forEach(function(g){
+        var key = e.round + "|" + g.join(",");
+        if (!map[key]) map[key] = e.at || "";
+      });
+    });
+    return map;
+  }
+  function boughtOf(c, pmap){
+    if (c.boughtAt) return c.boughtAt;
+    var r = comboRoundOf(c);
+    if (r == null) return "";
+    return pmap[r + "|" + c.numbers.join(",")] || "";
+  }
+  function svHeadHTML(c, idx, right){
+    var m = idx[c.id] || {};
+    var bits = [];
+    if (c.quality != null) bits.push("품질 " + c.quality);
+    if (c.source === "birth") bits.push("🎂 생일");
+    else if (c.source === "saju") bits.push("🔮 사주");
+    var st = fmtStamp(c.savedAt || c.createdAt);
+    if (st) bits.push(st + " 저장");
+    return '<div class="sv-head">' +
+      '<span class="sv-idx">' +
+        '<b class="sv-no">' + (m.round ? m.round + "회" : "회차 —") + ' <i>#' + pad2(m.seq || 1) + '</i></b>' +
+        '<span class="sv-meta">' + bits.join(" · ") + '</span>' +
+      '</span>' + (right || '') + '</div>';
+  }
+  function svBuyHTML(c, pmap){
+    var bought = boughtOf(c, pmap);
+    if (bought) return '<span class="buy-ok" title="실구매 장부에 등록됨">🧾 실구매 완료 (' + fmtDay(bought) + ')</span>';
+    return '<button class="sv-bt" type="button" data-ldreg="' + esc(c.id) + '">🧾 실구매</button>';
+  }
+
   function renderMine(){
     var allSaved = readSaved();
     if (!hasAllDraws() && DATA.allDraws && DATA.allDraws.length){
       setAllDraws(DATA.allDraws, DATA.allDrawsFrom);
     }
-    var pend = allSaved.filter(function(c){ return c.targetRound && c.targetRound > latestRound(); });
+    var idxMap = comboIndexMap(allSaved);
+    var pmap = purchaseMap();
+    var pend = allSaved.filter(isPendingCombo);
     var arr = allSaved.filter(function(c){ return pend.indexOf(c) < 0; });
     var pendingView = (mineRound === 0);
     var draw = pendingView ? DATA.latestDraw : drawByRound(mineRound);
@@ -4223,16 +4346,14 @@
     var host = $("#mineList");
     if (pendingView){
       host.innerHTML = pend.length
-        ? pend.map(function(c, idx){
-            return '<div class="saved wait">' +
-              '<div class="sv-head">' +
-                '<span class="sv-idx">#' + pad2(idx + 1) + ' · ' + (c.quality != null ? "품질 " + c.quality : "조합") +
-                  (c.source === "birth" ? " · 🎂 생일" : (c.source === "saju" ? " · 🔮 사주" : "")) + '</span>' +
-                '<span class="rank wait">⏳ 추첨 대기</span>' +
-              '</div>' +
+        ? pend.map(function(c){
+            var bought = boughtOf(c, pmap);
+            return '<div class="saved wait' + (bought ? " bought" : "") + '">' +
+              svHeadHTML(c, idxMap, '<span class="rank wait">⏳ 추첨 대기</span>') +
               '<div class="ballrow">' + c.numbers.map(function(n){ return ball(n, 30, ""); }).join("") + '</div>' +
-              '<div class="sv-foot"><span class="sv-hit">' + (c.targetRound || nextRound()) + '회 추첨 대기</span>' +
-                '<div class="sv-acts"><button class="del" type="button" data-id="' + esc(c.id) + '">삭제</button></div></div>' +
+              '<div class="sv-foot"><span class="sv-hit">' + (comboRoundOf(c) || nextRound()) + '회 추첨 대기</span>' +
+                '<div class="sv-acts">' + svBuyHTML(c, pmap) +
+                  '<button class="del" type="button" data-id="' + esc(c.id) + '">삭제</button></div></div>' +
             '</div>';
           }).join("")
         : '<div class="empty"><span class="em">🎟️</span><p>이번 회차에 담은 조합이 없어요.<br>추천이나 사주에서 <b>저장</b>을 누르면 여기에 모여요.</p></div>';
@@ -4240,13 +4361,14 @@
       host.innerHTML = '<div class="empty"><span class="em">🎫</span><p>아직 저장한 조합이 없어요.<br>추천 탭에서 <b>저장</b>을 눌러 보세요.</p></div>';
     } else {
       var hist = mineHistory(arr);
-      var scored = arr.map(function(c, idx){
-        return { combo: c, idx: idx, ev: evaluateRank(c.numbers, draw) };
+      var scored = arr.map(function(c){
+        return { combo: c, ev: evaluateRank(c.numbers, draw) };
       }).sort(function(a, b){
         var ra = a.ev.rank === 0 ? 99 : a.ev.rank;
         var rb = b.ev.rank === 0 ? 99 : b.ev.rank;
         if (ra !== rb) return ra - rb;
-        return b.ev.hits.length - a.ev.hits.length;
+        var sa = (idxMap[a.combo.id] || {}).seq || 0, sb = (idxMap[b.combo.id] || {}).seq || 0;
+        return sa - sb;
       });
 
       host.innerHTML = scored.length ? scored.map(function(row){
@@ -4258,12 +4380,9 @@
           return ball(n, 30, cls);
         }).join("");
         var bt = hist ? hist.map[c.id] : null;
-        return '<div class="saved' + (ev.rank >= 1 ? " win" : "") + '">' +
-          '<div class="sv-head">' +
-            '<span class="sv-idx">#' + pad2(row.idx + 1) + ' · ' + (c.quality != null ? "품질 " + c.quality : "조합") +
-              (c.source === "birth" ? " · 🎂 생일" : (c.source === "saju" ? " · 🔮 사주" : "")) + '</span>' +
-            '<span class="rank ' + badge.cls + '">' + badge.text + '</span>' +
-          '</div>' +
+        var bought = boughtOf(c, pmap);
+        return '<div class="saved' + (ev.rank >= 1 ? " win" : "") + (bought ? " bought" : "") + '">' +
+          svHeadHTML(c, idxMap, '<span class="rank ' + badge.cls + '">' + badge.text + '</span>') +
           '<div class="ballrow">' + ballHtml + '</div>' +
           (bt ? '<div class="sv-hist">역대 최고 <b>' + (bt.best ? bt.best + "등" : "낙첨") + '</b>' +
             (bt.wins[0] ? ' · ' + bt.wins[0].round + '회' : '') + '</div>' : '') +
@@ -4272,7 +4391,7 @@
               ? '일치 <b>' + ev.hits.length + '</b>' + (ev.rank === 2 ? ' + 보너스' : '')
               : '5등까지 <b>' + Math.max(0, 3 - ev.hits.length) + '개</b>') + '</span>' +
             '<div class="sv-acts">' +
-              '<button class="sv-bt" type="button" data-ldreg="' + esc(c.id) + '">🧾 실구매</button>' +
+              svBuyHTML(c, pmap) +
               '<button class="del" type="button" data-id="' + esc(c.id) + '">삭제</button>' +
             '</div>' +
           '</div>' +
@@ -4286,7 +4405,14 @@
         var id = btn.getAttribute("data-ldreg");
         var combo = readSaved().filter(function(c){ return c.id === id; })[0];
         if (!combo){ toast("조합을 찾지 못했어요"); return; }
-        quickRegister([combo.numbers], "combo", "저장 조합");
+        var ok = quickRegister([combo.numbers], "combo", "저장 조합");
+        if (ok){
+          /* 이 카드에서 산 것 — 장부 중복으로 걸러도 카드에는 남긴다 */
+          var list = readSaved();
+          list.forEach(function(x){ if (x.id === id && !x.boughtAt) x.boughtAt = new Date().toISOString(); });
+          writeSaved(list);
+        }
+        renderMine();
       });
     });
 
@@ -7960,14 +8086,15 @@
 
   function quickRegister(games, source, label){
     var list = (games || []).filter(function(g){ return Array.isArray(g) && g.length === 6; });
-    if (!list.length){ toast("등록할 조합이 없어요"); return; }
+    if (!list.length){ toast("등록할 조합이 없어요"); return false; }
     var res = addPurchase({ round: nextRound(), amount: list.length * PICK_PRICE, games: list, source: source || "combo", note: label || "" });
     if (!res.ok){
       toast(res.why === "dup" ? "이미 이번 주에 등록한 조합이에요" : "등록하지 못했어요");
-      return;
+      return false;
     }
     renderLedger();
     toast(nextRound() + "회 " + list.length + "게임 · " + wonText(list.length * PICK_PRICE) + " 실구매 등록!");
+    return true;
   }
 
   /* ---- QR · 사진 ---- */
@@ -8801,7 +8928,7 @@
     sj5Build: sj5Build,
     renderSj5: renderSj5,
     get sj5(){ return { page: SJ5.page, size: SJ5.pool.length, top: SJ5.pool.slice(0, 5) }; },
-    get pending(){ return readSaved().filter(function(c){ return c.targetRound && c.targetRound > latestRound(); }); },
+    get pending(){ return readSaved().filter(isPendingCombo); },
     get latestRound(){ return latestRound(); }
   };
 })();
