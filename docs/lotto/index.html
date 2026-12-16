@@ -3270,6 +3270,7 @@
     });
     $$(".panel").forEach(function(p){ p.hidden = p.getAttribute("data-panel") !== id; });
     if (id === "saju"){
+      SJ5.page = 0;   /* 탭에 다시 들어오면 항상 1번(1~5위)부터 */
       renderFortune();
       renderSaju();
       renderSjArchive();
@@ -4917,25 +4918,61 @@
 
   function dayScoreOf(rel){ return Math.max(32, Math.min(98, 62 + rel.score)); }
 
-  /* 그날의 행운 번호 — 용신 오행 끝수에서 날짜 시드로 3개 (오늘 일진 카드와 같은 번호) */
+  /* 그날의 행운 번호 — 일진 천간 오행과 용신 오행에 맞물리는 대표 2개 (오늘 일진 카드와 같은 번호)
+     · 두 오행이 다르면 일진 오행 끝수에서 1개 + 용신 오행 끝수에서 1개
+     · 두 오행이 같으면 그 오행의 두 끝수(예: 목 3·8)에서 하나씩 */
   function dayLuckyNums(key, sj){
-    var luck = SJ_LUCK[sj.yong];
-    var rnd = rngFrom(hashStr("daylucky|" + key + "|" + sj.yong));
-    var pool = [], out = [], i;
-    for (i = 1; i <= 45; i++) if (luck.digits.indexOf(i % 10) >= 0) pool.push(i);
-    for (i = 0; i < 3 && pool.length; i++) out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    var rel = sjRelationAt(sj, key);
+    var dayEl = rel.ganEl, yong = sj.yong;
+    var rnd = rngFrom(hashStr("daylucky|" + key + "|" + yong + "|" + dayEl));
+    var out = [], i, n, pool;
+    if (dayEl === yong){
+      var ds = SJ_LUCK[yong].digits;
+      for (i = 0; i < 2; i++){
+        pool = [];
+        for (n = (ds[i] === 0 ? 10 : ds[i]); n <= 45; n += 10) pool.push(n);
+        out.push(pool[Math.floor(rnd() * pool.length)]);
+      }
+    } else {
+      var els = [dayEl, yong];
+      for (i = 0; i < 2; i++){
+        var dg = SJ_LUCK[els[i]].digits;
+        pool = [];
+        for (n = 1; n <= 45; n++) if (dg.indexOf(n % 10) >= 0) pool.push(n);
+        out.push(pool[Math.floor(rnd() * pool.length)]);
+      }
+    }
     out.sort(function(a, b){ return a - b; });
     return out;
   }
 
-  /* 오늘 내 사주와 부딪히는 기피 오행(일간을 극하는 기운)의 끝수 번호 5개 */
+  function dayLuckyWhy(rel, sj){
+    if (rel.ganEl === sj.yong)
+      return "일진·용신 모두 " + SJ_EL[sj.yong] + "(" + SJ_EL_HZ[sj.yong] + ") 끝수";
+    return "일진 " + SJ_EL[rel.ganEl] + "(" + SJ_EL_HZ[rel.ganEl] + ") + 용신 " +
+      SJ_EL[sj.yong] + "(" + SJ_EL_HZ[sj.yong] + ") 끝수";
+  }
+
+  /* 오늘 내 사주와 부딪히는 기피 오행(일간을 극하는 기운)의 두 끝수에서
+     최근 10·30회 출현이 가장 뜨거운(과열된) 대표 번호를 하나씩 — 총 2개 */
   function sjAvoidNums(sj){
     if (!sj) sj = sajuReading(birthCurrent(), readBTime(), readGender());
     var el = (sj.dayEl + 3) % 5;
+    var digits = SJ_LUCK[el].digits;
+    var pat = {};
+    (DATA.pattern45 || []).forEach(function(p){ pat[p.n] = p; });
     var rnd = rngFrom(hashStr("avoid|" + kstToday().key + "|" + el));
-    var pool = [], out = [], i;
-    for (i = 1; i <= 45; i++) if (SJ_LUCK[el].digits.indexOf(i % 10) >= 0) pool.push(i);
-    for (i = 0; i < 5 && pool.length; i++) out.push(pool.splice(Math.floor(rnd() * pool.length), 1)[0]);
+    var out = [], i, n;
+    for (i = 0; i < digits.length; i++){
+      var d = digits[i], best = 0, bestScore = -1;
+      for (n = (d === 0 ? 10 : d); n <= 45; n += 10){
+        var p = pat[n];
+        var heat = p ? (p.c10 * 3 + p.c30) : 0;
+        var score = heat + rnd() * 0.001;   /* 동점은 날짜 시드로 갈라 매일 같은 결과 */
+        if (score > bestScore){ bestScore = score; best = n; }
+      }
+      if (best > 0) out.push(best);
+    }
     out.sort(function(a, b){ return a - b; });
     return out;
   }
@@ -4951,7 +4988,8 @@
       if (sc < 70) continue;
       var wd = "일월화수목금토".charAt(new Date(key + "T12:00:00+09:00").getUTCDay());
       out.push({ key: key, md: key.slice(5, 7) + "." + key.slice(8, 10), wd: wd,
-                 score: sc, line: rel.line, nums: dayLuckyNums(key, sj), gz: rel.gz });
+                 score: sc, line: rel.line, nums: dayLuckyNums(key, sj), gz: rel.gz,
+                 luckyWhy: dayLuckyWhy(rel, sj) });
     }
     return out;
   }
@@ -4970,7 +5008,7 @@
           return '<div class="arch-row">' +
             '<div class="arch-top"><span class="arch-date">' + d.md + ' ' + d.wd + '</span>' +
               '<span class="arch-score">' + d.score + '<small>점</small></span></div>' +
-            '<p class="arch-line">' + esc(d.line) + '</p>' +
+            '<p class="arch-line">' + esc(d.line) + '<br>🍀 ' + esc(d.luckyWhy) + '에서 고른 2개</p>' +
             '<div class="arch-balls">' + ballsHTML(d.nums, 24, "") +
               '<button class="btn btn-sm" type="button" data-fix="' + d.nums.join(",") +
                 '" data-md="' + d.md + '">🎱 고정수로 보내기</button>' +
@@ -4981,7 +5019,8 @@
       '<div class="arch-top"><span class="arch-date">🚫 ' + t.md + ' 기피 번호</span>' +
         '<span class="arch-score" style="color:var(--risk)">' + av.length + '<small>개</small></span></div>' +
       '<p class="arch-line">내 일간을 누르는 <b>' + SJ_EL[(sj.dayEl + 3) % 5] + '(' + SJ_EL_HZ[(sj.dayEl + 3) % 5] +
-        ')</b> 기운의 끝수예요. 일진이 눌리는 날(45점↓)은 이 번호를 빼는 편이 좋아요.</p>' +
+        ')</b> 기운의 끝수(' + SJ_LUCK[(sj.dayEl + 3) % 5].digits.join("·") +
+        ') 가운데 최근 10·30회 출현이 가장 뜨거운(과열된) 대표 2개예요. 일진이 눌리는 날(45점↓)은 이 번호를 빼는 편이 좋아요.</p>' +
       '<div class="arch-balls">' + ballsHTML(av, 24, "dim") +
         '<button class="btn btn-sm" type="button" data-excl="' + av.join(",") + '">🚫 제외수로 보내기</button>' +
       '</div></div></div>';
@@ -5085,6 +5124,8 @@
       var p = idx / n;
       g.grade = p < 0.03 ? "S+" : (p < 0.10 ? "S" : (p < 0.25 ? "A" : (p < 0.55 ? "B" : "C")));
     });
+    /* 상위 10위(10게임)까지만 보여 준다 */
+    if (out.length > 10) out = out.slice(0, 10);
     SJ5 = { pool: out, page: 0, key: ctx.key };
     return out;
   }
@@ -5125,7 +5166,7 @@
     }).join("");
     var more = document.getElementById("sj5MoreBtn");
     if (more){
-      more.textContent = SJ5.page >= maxPage ? "↺ 처음 5게임으로" : "다음 5게임 보기 →";
+      more.textContent = SJ5.page >= maxPage ? "↺ 1~5위 보기" : "6~10위 보기 →";
       more.disabled = pool.length <= size;
     }
   }
@@ -6020,7 +6061,7 @@
       renderSj5();
       var card = document.getElementById("sj5Card");
       if (card && card.scrollIntoView){ try { card.scrollIntoView({ behavior: "smooth", block: "start" }); } catch(e){} }
-      toast(SJ5.page === 0 ? "처음 5게임으로 왔어요" : (SJ5.page * 5 + 1) + "~" + (SJ5.page * 5 + 5) + "위 게임이에요");
+      toast(SJ5.page === 0 ? "1~5위 게임으로 왔어요" : (SJ5.page * 5 + 1) + "~" + (SJ5.page * 5 + 5) + "위 게임이에요");
     });
     var all5 = document.getElementById("sj5All");
     if (all5) all5.addEventListener("click", sj5AddAll);
