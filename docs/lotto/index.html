@@ -4364,9 +4364,7 @@
       var scored = arr.map(function(c){
         return { combo: c, ev: evaluateRank(c.numbers, draw) };
       }).sort(function(a, b){
-        var ra = a.ev.rank === 0 ? 99 : a.ev.rank;
-        var rb = b.ev.rank === 0 ? 99 : b.ev.rank;
-        if (ra !== rb) return ra - rb;
+        /* 화면 순서도 저장 순번 그대로 — 카드의 #번호가 위에서부터 01, 02, … 로 이어진다 */
         var sa = (idxMap[a.combo.id] || {}).seq || 0, sb = (idxMap[b.combo.id] || {}).seq || 0;
         return sa - sb;
       });
