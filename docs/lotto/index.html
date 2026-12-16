@@ -3432,7 +3432,8 @@
     });
 
     $("#simFoot").textContent = (result.poolMode
-        ? "행운 풀 " + result.poolSize + "개 번호 안에서 조합"
+        ? "행운 풀 " + result.poolSize + "개 번호 안에서 조합" +
+          (result.poolSize < 12 ? " · 풀이 작아 나올 수 있는 게임이 적어요" : "")
         : "총 " + result.generated.toLocaleString("ko-KR") + "개 조합 생성 · 후보 풀 " + result.poolSize + "개 번호") +
       " · " + (result.mode === "solo" ? "독식형" : "균형형") +
       (wgtChipsHTML(result.weights) ? " · 가중치 커스텀 적용" : "") +
