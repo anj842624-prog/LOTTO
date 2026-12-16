@@ -2919,7 +2919,13 @@ function c5Tenk(pool, spec, used) {
     const v = spec.metric === 'edge' ? l.edge : l.p;
     return (!a || v > a.v) ? { v: v, l: l } : a;
   }, null);
-  const rank = gk.map(x => ({ m: x, b: bestOf(groups[x]) })).sort((a, b) => b.b.v - a.b.v);
+  /* 앞 조합이 쓴 경기는 뒤로 밀어서 1~5번이 같은 경기만 반복하지 않게 한다 */
+  const norm = spec.metric === 'edge' ? 0.02 : 0.5;
+  const rank = gk.map(x => {
+    const b = bestOf(groups[x]);
+    const pen = used ? groups[x].filter(l => used.has(c5LegKey(l))).length / groups[x].length : 0;
+    return { m: x, b: b, sc: b.v / norm - 1.6 * pen };
+  }).sort((a, b) => b.sc - a.sc);
   const picked = rank.slice(0, k).map(x => x.m);
   /* 시작 다리: 경기별 최고 확률 픽 (겹치면 다음 후보) */
   let legs = picked.map(m => {
