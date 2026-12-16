@@ -3048,13 +3048,13 @@ const C5_SPECS = {
     { lab: '기본 최적', note: '3~4폴더 · 8~35배 · 승무패·핸디·오버 3마켓 + 리그 분산', ks: [3, 4], band: [8, 35], metric: 'p', needMarkets: 3,
       relax: [{ opt: { needMarkets: 2 }, warn: '마켓 2종까지만 섞음' }, { opt: { needMarkets: 0, band: [6, 50] }, warn: '6~50배 · 마켓 분산 없이' }] },
     { lab: '3폴더', note: '3폴더 · 6~20배 · 마켓 2종 이상', ks: [3], band: [6, 20], metric: 'p', needMarkets: 2,
-      relax: [{ opt: { needMarkets: 0 }, warn: '마켓 분산 없이' }] },
+      relax: [{ opt: { needMarkets: 0 }, warn: '마켓 분산 없이' }, { opt: { needMarkets: 0, band: [4, 25] }, warn: '4~25배로 완화' }] },
     { lab: '4폴더', note: '4폴더 · 15~60배 · 마켓 2종 이상', ks: [4], band: [15, 60], metric: 'p', needMarkets: 2,
-      relax: [{ opt: { needMarkets: 0, band: [10, 80] }, warn: '10~80배 · 마켓 분산 없이' }] },
+      relax: [{ opt: { needMarkets: 0, band: [10, 80] }, warn: '10~80배 · 마켓 분산 없이' }, { opt: { needMarkets: 0, band: [6, 90] }, warn: '6~90배로 완화' }] },
     { lab: '리그 4개', note: '3~4폴더 · 8~50배 · 리그를 4개로 쪼갬', ks: [3, 4], band: [8, 50], metric: 'p', needMarkets: 2, needLeagues: 4,
-      relax: [{ opt: { needLeagues: 3 }, warn: '리그 3개로 완화' }, { opt: { needLeagues: 0 }, warn: '리그 분산 없이' }] },
+      relax: [{ opt: { needLeagues: 3 }, warn: '리그 3개로 완화' }, { opt: { needLeagues: 0 }, warn: '리그 분산 없이' }, { opt: { needLeagues: 0, needMarkets: 0, band: [5, 60] }, warn: '5~60배로 완화' }] },
     { lab: '차선 조합', note: '3~4폴더 · 6~40배 · 앞 조합과 다른 다리', ks: [3, 4], band: [6, 40], metric: 'p', needMarkets: 2, freshOnly: true,
-      relax: [{ opt: { freshOnly: false }, warn: '앞 조합과 다리 일부 겹침' }] }
+      relax: [{ opt: { freshOnly: false }, warn: '앞 조합과 다리 일부 겹침' }, { opt: { freshOnly: false, needMarkets: 0, band: [4, 50] }, warn: '4~50배로 완화' }] }
   ],
   5: [
     { lab: '기본 최적', note: '5~6폴더 · 100~600배 · 확률 최대 (경기별 최선 다리 DP)', ks: [5, 6], band: [100, 600], dp: true,
