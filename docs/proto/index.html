@@ -2703,18 +2703,19 @@ function c5Sec4(pool) {
       .forEach(l => { const k = l.m + '|' + l.mk; if (!seen[k]) { seen[k] = 1; cands.push(l); } });
   });
   if (cands.length < 3) return null;
-  const needMix = c5OverOnly ? 0 : 3;   // 승무패·핸디·오버를 모두 섞는다(오버만 보기면 마켓이 하나뿐)
+  const mix0 = c5OverOnly ? 0 : 3;   // 승무패·핸디·오버를 모두 섞는다(오버만 보기면 마켓이 하나뿐)
   const tries = [
-    { band: [8, 35], warn: [] },
-    { band: [6, 50], warn: ['배당 6~50배로 완화'] },
-    { band: [3, 60], warn: ['배당 3~60배로 완화'] }
+    { band: [8, 35], mix: mix0, warn: [] },
+    { band: [8, 35], mix: 2, warn: ['마켓 2종까지만 섞음'] },
+    { band: [6, 50], mix: 2, warn: ['배당 6~50배·마켓 2종으로 완화'] },
+    { band: [3, 60], mix: 0, warn: ['배당 3~60배·마켓 분산 없이 완화'] }
   ];
   for (let t = 0; t < tries.length; t++) {
     const tr = tries[t];
     let best = null;
     const test = legs => {
       if (!c5Distinct(legs)) return;
-      if (new Set(legs.map(l => l.mk)).size < needMix) return;
+      if (new Set(legs.map(l => l.mk)).size < tr.mix) return;
       const o = c5Odds(legs);
       if (o < tr.band[0] || o > tr.band[1]) return;
       const c = c5Make(legs);
