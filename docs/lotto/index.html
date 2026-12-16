@@ -2312,7 +2312,7 @@
             <button class="btn btn-sm" id="resetFixed" type="button">🔒 고정수 비우기</button>
             <button class="btn btn-sm" id="resetAll" type="button">↺ 전체 초기화</button>
           </div>
-          <p class="filter-count" id="filterCount">고정 0/4 · 제외 0 · 후보 45개</p>
+          <p class="filter-count" id="filterCount">고정 0/5 · 제외 0 · 후보 45개</p>
           <p class="filter-tip">번호를 한 번 누르면 🔒 고정수, 두 번 누르면 🚫 제외수, 세 번이면 해제돼요.</p>
         </div>
 
@@ -3072,7 +3072,7 @@
     var mode = (opts.mode === "solo" || opts.mode === "balance") ? opts.mode : MODE;
     var W = normalizeWeights(opts.weights || WGT);
     var wctx = weightContext(data);
-    var fixed = normNums(opts.fixed != null ? opts.fixed : FIXED, 4);
+    var fixed = normNums(opts.fixed != null ? opts.fixed : FIXED, MAX_FIXED);
     var exList = normNums(opts.excluded != null ? opts.excluded : EXCL);
 
     var fixedSet = {};
@@ -4347,6 +4347,7 @@
   var FIXED = [];
   var EXCL = [];
   var FEDIT = "fixed";
+  var MAX_FIXED = 5;   /* 고정수 최대 개수 — 6/45라 나머지 1개 이상은 후보 풀에서 뽑는다 */
   var K_MODE = "lotto_mode", K_FIXED = "lotto_fixed", K_EXCL = "lotto_excl", K_BUDGET = "lotto_budget_request";
 
   function readJSON(key, fallback){
@@ -4374,7 +4375,7 @@
   function loadSelection(){
     var m = readJSON(K_MODE, "balance");
     MODE = (m === "solo") ? "solo" : "balance";
-    FIXED = normNums(readJSON(K_FIXED, []), 4);
+    FIXED = normNums(readJSON(K_FIXED, []), MAX_FIXED);
     var savedEx = readJSON(K_EXCL, null);
     EXCL = normNums(savedEx === null ? (DATA.excludedTop5 || []) : savedEx);
     FIXED = FIXED.filter(function(n){ return EXCL.indexOf(n) < 0; });
@@ -4436,13 +4437,13 @@
   function tapNumpad(n){
     var fi = FIXED.indexOf(n), ei = EXCL.indexOf(n);
     if (fi < 0 && ei < 0){
-      if (FIXED.length >= 4){
+      if (FIXED.length >= MAX_FIXED){
         /* 고정수가 차 있으면 같은 탭이 다음 단계인 제외수로 넘어간다 */
         if (EXCL.length >= 38){ toast("제외수가 너무 많아요 — 남는 번호가 6개 미만이 돼요"); return; }
         EXCL.push(n);
         EXCL.sort(function(a,b){ return a - b; });
         saveExcl();
-        toast("고정수가 4개라 🚫 제외수로 넣었어요");
+        toast("고정수가 " + MAX_FIXED + "개라 🚫 제외수로 넣었어요");
       } else {
         FIXED.push(n);
         FIXED.sort(function(a,b){ return a - b; });
@@ -4479,7 +4480,7 @@
     return true;
   }
 
-  /* 🔥 핫수 / ❄️ 장기 미출현 / 🍀 행운수 → 고정수 채우기(최대 4) */
+  /* 🔥 핫수 / ❄️ 장기 미출현 / 🍀 행운수 → 고정수 채우기(최대 5) */
   function applyPreset(kind){
     var want = [], i;
     if (kind === "hot"){
@@ -4493,8 +4494,8 @@
     if (!want.length){
       toast(kind === "lucky" ? "넣을 행운수가 없어요 — 사주 카드를 먼저 열어 보세요" : "넣을 번호가 없어요"); return;
     }
-    var room = 4 - FIXED.length;
-    if (room <= 0){ toggleFilter(true); toast("고정수가 이미 4개예요 — 하나를 빼고 다시 눌러 주세요"); return; }
+    var room = MAX_FIXED - FIXED.length;
+    if (room <= 0){ toggleFilter(true); toast("고정수가 이미 " + MAX_FIXED + "개예요 — 하나를 빼고 다시 눌러 주세요"); return; }
     var put = want.slice(0, room);
     for (i = 0; i < put.length; i++){
       var k = EXCL.indexOf(put[i]);
@@ -4506,8 +4507,8 @@
     toggleFilter(true);
     syncFilter(); renderExcluded();
     var label = kind === "hot" ? "🔥 핫수" : (kind === "cold" ? "❄️ 장기 미출현" : "🍀 행운수");
-    toast(label + " " + put.map(pad2).join("·") + " 고정 (고정 " + FIXED.length + "/4)" +
-      (want.length > put.length ? " · 나머지 " + (want.length - put.length) + "개는 고정 4개 제한" : ""));
+    toast(label + " " + put.map(pad2).join("·") + " 고정 (고정 " + FIXED.length + "/" + MAX_FIXED + ")" +
+      (want.length > put.length ? " · 나머지 " + (want.length - put.length) + "개는 고정 " + MAX_FIXED + "개 제한" : ""));
   }
 
   /* 10·20·30·40번대 → 제외수 통째로 넣기/빼기 */
@@ -4562,7 +4563,7 @@
     }
     var cnt = $("#filterCount");
     if (cnt){
-      cnt.textContent = "고정 " + FIXED.length + "/4 · 제외 " + EXCL.length + " · 후보 " + poolNumbers().length + "개";
+      cnt.textContent = "고정 " + FIXED.length + "/" + MAX_FIXED + " · 제외 " + EXCL.length + " · 후보 " + poolNumbers().length + "개";
     }
     var tg = $("#toggleFilter");
     if (tg){
@@ -5926,10 +5927,10 @@
     var want = FORTUNE.nums.slice();
     var todo = want.filter(function(n){ return FIXED.indexOf(n) < 0; });
     if (!todo.length){ toast("행운수 " + want.map(pad2).join("·") + ", 이미 고정수에 있어요"); return; }
-    var room = 4 - FIXED.length;
+    var room = MAX_FIXED - FIXED.length;
     if (room <= 0){
       toggleFilter(true);
-      toast("고정수가 이미 4개예요 — 하나를 빼고 다시 눌러 주세요");
+      toast("고정수가 이미 " + MAX_FIXED + "개예요 — 하나를 빼고 다시 눌러 주세요");
       return;
     }
     var put = todo.slice(0, room), left = todo.slice(room), i, k;
@@ -5944,9 +5945,9 @@
     syncFilter();
     renderExcluded();
     if (left.length){
-      toast("행운수 " + put.map(pad2).join("·") + "만 넣었어요 — 고정수는 최대 4개예요");
+      toast("행운수 " + put.map(pad2).join("·") + "만 넣었어요 — 고정수는 최대 " + MAX_FIXED + "개예요");
     } else {
-      toast("행운수 " + put.map(pad2).join("·") + ", 고정수에 넣었어요 (고정 " + FIXED.length + "/4)");
+      toast("행운수 " + put.map(pad2).join("·") + ", 고정수에 넣었어요 (고정 " + FIXED.length + "/" + MAX_FIXED + ")");
     }
   }
 
@@ -7134,9 +7135,9 @@
     });
     $("#resetAll").addEventListener("click", function(){
       FIXED = [];
-      EXCL = normNums(DATA.excludedTop5 || []);
+      EXCL = [];
       saveFixed(); saveExcl(); syncFilter(); renderExcluded();
-      toast("고정수·제외수를 기본값으로 되돌렸어요");
+      toast("고정수·제외수를 모두 초기화했어요 — 고정 0 · 제외 0 · 후보 45개");
     });
 
     /* OMR · 예산 시트 */
