@@ -678,8 +678,66 @@
   .c5tick .od { font-family: var(--mono); font-size: 10.5px; font-weight: 700; flex: none; }
   .c5tick .pay { font-family: var(--mono); font-size: 9.5px; color: var(--faint); flex: none; }
   .c5big { font-family: var(--mono); font-size: 12.5px; font-weight: 700; letter-spacing: -.03em; }
+
+  /* ───── v8 (2026-12-16) · 상단 6방식 가로 스트립 + 1~5번 주르륵 펼침 ───── */
+  .c5strip {
+    display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 5px;
+    padding: 1px 2px 8px; margin: 0 -2px;
+  }
+  .c5mode {
+    min-width: 0; display: inline-flex; align-items: center; justify-content: center; gap: 4px; cursor: pointer;
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    font-size: 10.5px; font-weight: 800; letter-spacing: -.03em; padding: 8px 6px;
+    border-radius: 999px; box-shadow: var(--shadow-sm); white-space: nowrap;
+  }
+  .c5mode > span:first-child { overflow: hidden; text-overflow: ellipsis; }
+  .c5mode .ct {
+    flex: none; font-family: var(--mono); font-size: 9px; font-weight: 700; padding: 1px 4px;
+    border-radius: 999px; background: var(--card-2); color: var(--faint);
+  }
+  .c5mode.on { background: var(--orange); border-color: var(--orange); color: var(--on-brand); }
+  .c5mode.on .ct { background: rgba(0, 0, 0, .18); color: var(--on-brand); }
+  .c5jump {
+    display: flex; gap: 5px; overflow-x: auto; padding: 0 2px 9px; margin: 0 -2px;
+    scrollbar-width: none; min-width: 0;
+  }
+  .c5jump::-webkit-scrollbar { display: none; }
+  .c5jump[hidden] { display: none; }
+  .c5jumpchip {
+    flex: none; cursor: pointer; border: 1px solid var(--line); background: var(--card-2);
+    color: var(--muted); font-size: 10px; font-weight: 800; padding: 4px 8px; border-radius: 8px; white-space: nowrap;
+  }
+  .c5jumpchip i { font-style: normal; font-weight: 600; color: var(--faint); margin-left: 3px; font-size: 9.5px; }
+  .c5card {
+    background: var(--card); border: 1px solid var(--line); border-radius: var(--r);
+    margin-bottom: 9px; padding: 11px 12px 12px; box-shadow: var(--shadow-sm); scroll-margin-top: 62px;
+  }
+  #combos { scroll-margin-top: 56px; }
+  #c5strip { scroll-margin-top: 52px; }
+  .c5cardhead { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; margin: 0 0 9px; }
+  .c5cardno {
+    flex: none; font-family: var(--mono); font-size: 10px; font-weight: 800; color: var(--orange);
+    background: var(--orange-soft); border-radius: 6px; padding: 1.5px 6px;
+  }
+  .c5cardlab { font-size: 12.5px; font-weight: 800; letter-spacing: -.04em; }
+  .c5cardsum { margin-left: auto; font-family: var(--mono); font-size: 10px; color: var(--muted); white-space: nowrap; }
+  .c5cardsum b { color: var(--ink); font-size: 11.5px; letter-spacing: -.03em; }
+  .c5cardnote { flex: 1 1 100%; font-size: 9.5px; color: var(--faint); line-height: 1.5; }
+  .c5saverow { margin: 0 0 6px; }
+  .c5save {
+    display: block; width: 100%; padding: 9px 8px; font-size: 11.5px; border-radius: 10px;
+    background: var(--orange-soft); color: var(--orange); border: 1px solid transparent;
+  }
+  .c5save i { font-style: normal; font-family: var(--mono); font-size: 9.5px; font-weight: 700; opacity: .85; margin-left: 5px; }
+  .c5save.ins { background: var(--gold-soft); color: var(--gold); }
+  .insbadge {
+    display: inline-flex; align-items: center; gap: 3px; flex: none;
+    font-size: 9px; font-weight: 800; color: var(--gold); background: var(--gold-soft);
+    border-radius: 6px; padding: 2px 6px; letter-spacing: -.01em;
+  }
   @media (min-width: 700px) {
-    .c5k, .c5seg, .c5acts, .c5more, .c5pay { max-width: 620px; }
+    .c5strip { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+    .c5k, .c5seg, .c5acts, .c5more, .c5pay, .c5save { max-width: 620px; }
     .c5head { padding-right: 16px; }
   }
 
@@ -690,6 +748,8 @@
   }
   .slip.graded { border-color: var(--line); }
   .slip .sh { display: flex; align-items: center; gap: 8px; }
+  .insrow { display: flex; align-items: center; gap: 5px; margin: 6px 0 0; }
+  .insrow .s { font-size: 9px; color: var(--faint); }
   .slip .sh .idx { font-family: var(--mono); font-size: 9.5px; color: var(--faint); letter-spacing: .04em; }
   .slip .sh .when { font-size: 9px; color: var(--faint); font-family: var(--mono); }
   .slip .sh .del { margin-left: auto; border: 0; background: none; color: var(--faint); cursor: pointer; font-size: 11px; }
@@ -1220,12 +1280,14 @@
       <h2>🔀 조합 추천 · 6가지 방식</h2>
       <span class="cnt" id="c5meta"></span>
     </div>
+    <div class="c5strip" id="c5strip"></div>
     <div class="c5bar">
       <button class="c5chip" id="c5Over" aria-pressed="false">🔥 오버만 보기</button>
       <span class="c5hint" id="c5hint">다리 1.50↑ · 언더 제외 · 경기당 1다리</span>
     </div>
+    <div class="c5jump" id="c5jump" hidden></div>
     <div id="combos"></div>
-    <div class="foot">6가지 방식은 <b>'적중률을 올려주는 6가지 전략'이 아니라, 오늘 어떤 위험을 살지 고르는 기준</b>입니다. 방식마다 <b>1~5번 칩</b>으로 서로 다른 알고리즘 조합(확률 최상·배당 확대·리그 분산·차선 등)을 넘겨 볼 수 있고, 다리가 겹치면 카드에 <b>①·② 표시</b>가 붙습니다(같은 경기가 틀리면 두 조합이 같이 낙첨). 모든 다리는 <b>배당 1.50 이상 · 언더 제외 · 경기당 1다리</b>이고, 모든 다리 아래에 <b>시장 내재확률 vs 모델 확률·λ·정배 대비 기대환수</b>를 적었습니다.<br><b>💥 1만배</b> · 8~10폴더(승부식 1장 한도 10폴더)로 총배당 5,000~20,000배를 노리는 조합입니다. 1,000원이 1,000만 원이 되는 대신 확률은 <b>10,000번 중 1번</b> 수준이라 재미·이벤트용이고, 적중 시 <b>세후 실수령액(22% 원천징수)</b>을 빨간 배지로 적었습니다.<br><b>읽는 법</b> · 손익분기 적중확률은 <b>1÷총배당</b>(2폴더 5.52배면 18.1%)이라, 그보다 낮은 확률은 모델이 맞아도 기대환수가 원금 아래입니다. <b>모델 기대</b>는 적중 확률 × 배당 × 1,000원입니다. <b>딱 1경기 틀림</b>은 다폴더의 정상 모습이라(6폴더는 1경기 차가 전부 적중보다 10배 흔합니다) 지표로만 보세요.<br><b>세금</b> · 적중 배당 100배 초과 또는 환급 10만원 초과 구간은 (환급금−투표권금액)×22%가 원천징수되어 <b>세후 실수령액</b>을 빨간 배지로 함께 적었습니다(권면 10만원 이하·100배 이하·200만원 이하는 비과세).<br><b>⚠ 여기는 '오늘 조건에서 가장 나은 조합'입니다.</b> 조건을 만족하는 조합이 없으면 비워 두고, 다리 확률 하한·배당 구간을 완화했을 때는 <b>노란 배지</b>로 그 사실을 적었습니다. 5방식의 실제 값은 방식별 적중률을 <b>5~10회차 쌓아 판정</b>하는 데 있습니다.</div>
+    <div class="foot">6가지 방식은 <b>'적중률을 올려주는 6가지 전략'이 아니라, 오늘 어떤 위험을 살지 고르는 기준</b>입니다. 상단 <b>6방식 칩</b>으로 방식을 바꾸면 그 방식의 <b>1~5번 조합이 아래로 주르륵 펼쳐져</b> 한눈에 비교되고, <b>1~5번 빠른 점프</b> 칩으로 바로 내려갈 수 있습니다. 방식마다 <b>서로 다른 알고리즘 조합</b>(확률 최상·배당 확대·리그 분산·차선 등)이고, 다리가 겹치면 카드에 <b>①·② 표시</b>가 붙습니다(같은 경기가 틀리면 두 조합이 같이 낙첨). 모든 다리는 <b>배당 1.50 이상 · 언더 제외 · 경기당 1다리</b>이고, 모든 다리 아래에 <b>시장 내재확률 vs 모델 확률·λ·정배 대비 기대환수</b>를 적었습니다.<br><b>💾 저장</b> · 카드 아래 <b>💾 조합에 저장</b>을 누르면 체크리스트를 거치지 않고 바로 <b>🧾 내 조합</b>에 1,000원으로 담깁니다. <b>🛡️ 1경기 보험</b>은 <b>💾 조합에 4장 저장</b>으로 ABC·ABD·ACD·BCD 네 장(장당 500원 또는 1,000원)이 한 번에 들어가고, <b>🧾 내 조합</b>에서 <b>🛡️ 1경기 보험</b> 배지로 구분됩니다.<br><b>💥 1만배</b> · 8~10폴더(승부식 1장 한도 10폴더)로 총배당 5,000~20,000배를 노리는 조합입니다. 1,000원이 1,000만 원이 되는 대신 확률은 <b>10,000번 중 1번</b> 수준이라 재미·이벤트용이고, 적중 시 <b>세후 실수령액(22% 원천징수)</b>을 빨간 배지로 적었습니다.<br><b>읽는 법</b> · 손익분기 적중확률은 <b>1÷총배당</b>(2폴더 5.52배면 18.1%)이라, 그보다 낮은 확률은 모델이 맞아도 기대환수가 원금 아래입니다. <b>모델 기대</b>는 적중 확률 × 배당 × 1,000원입니다. <b>딱 1경기 틀림</b>은 다폴더의 정상 모습이라(6폴더는 1경기 차가 전부 적중보다 10배 흔합니다) 지표로만 보세요.<br><b>세금</b> · 적중 배당 100배 초과 또는 환급 10만원 초과 구간은 (환급금−투표권금액)×22%가 원천징수되어 <b>세후 실수령액</b>을 빨간 배지로 함께 적었습니다(권면 10만원 이하·100배 이하·200만원 이하는 비과세).<br><b>⚠ 여기는 '오늘 조건에서 가장 나은 조합'입니다.</b> 조건을 만족하는 조합이 없으면 비워 두고, 다리 확률 하한·배당 구간을 완화했을 때는 <b>노란 배지</b>로 그 사실을 적었습니다. 5방식의 실제 값은 방식별 적중률을 <b>5~10회차 쌓아 판정</b>하는 데 있습니다.</div>
   </section>
 
   <section class="panel" id="p3">
@@ -1638,6 +1700,7 @@ async function loadData() {
 }
 function afterLoad() {
   saved = loadSaved();
+  try { const m = Number(sessionStorage.getItem('proto_c5mode')); if (m >= 1 && m <= 6) c5Mode = m; } catch (e) {}
   pruneClosedSel(true);          // 마감·발매중단 픽은 체크리스트에서 제거
   closedSeen = closedCount();
   ledger = loadLedger();
@@ -2215,7 +2278,7 @@ document.addEventListener('click', e => {
     label = '지금 체크한 조합 ' + t.legs.length + '폴더 ' + t.odds.toFixed(2) + '배';
   } else if (a.dataset.ci != null) {
     const c = (C5.list || [])[Number(a.dataset.ci)];
-    if (c && c.ins) { e.preventDefault(); c5InsCart(a.dataset.cart); return; }
+    if (c && c.ins) { e.preventDefault(); c5InsCart(a.dataset.cart, a.dataset.ci); return; }
     if (c) { legs = c.legs; label = c.label || c.name; source = 'combo'; }
   } else if (a.dataset.slip) {
     const s = saved.find(x => x.id === a.dataset.slip);
@@ -2648,20 +2711,23 @@ function formBox(m) {
 
 /* ══════════════════════════════════════════════════════════════════
    v8 (2026-12-16) · 🔀 조합 추천 6방식 × 방식별 최대 5조합 + 💥 1만배
+   v9 (2026-12-16) · 상단 6방식 가로 칩 스트립 + 고른 방식 1~5번 카드 주르륵 펼침
+                     · 💾 조합에 저장(일반 1장) · 💾 조합에 4장 저장(보험 ABC·ABD·ACD·BCD) · insGroup 배지
    ① 🎯 적중 우선  ② 💎 밸류 집중  ③ 🛡️ 1경기 보험(3/4 커버)
    ④ ⚖️ 균형 분산  ⑤ 🎰 한 방 롱샷  ⑥ 💥 1만배 미친 고배당
    · 모든 다리 배당 1.50↑ · 언더 제외 · 경기당 1다리 (사용자 고정 규칙)
-   · 방식마다 서로 다른 알고리즘 5개(1~5번 칩) — 앞 조합과 다리가 겹치면 피해서 다시 뽑는다
+   · 방식마다 서로 다른 알고리즘 5개(1~5번 카드) — 앞 조합과 다리가 겹치면 피해서 다시 뽑는다
    · 모든 다리에 '시장 내재확률 vs 모델 확률 · λ · 정배 대비 기대환수' 근거를 붙인다
    · ⑥은 8~10폴더(승부식 1장 최대 10폴더) 5,000~20,000배 · 세후 22% 배지 필수
    ══════════════════════════════════════════════════════════════════ */
 const C5_MIN_ODDS = 1.50;
 const C5_LABEL = { 1: '🎯 적중 우선', 2: '💎 밸류 집중', 3: '🛡️ 1경기 보험', 4: '⚖️ 균형 분산', 5: '🎰 한 방 롱샷', 6: '💥 1만배 미친 고배당' };
 const C5_SHORT = { 1: '적중 우선', 2: '밸류 집중', 3: '1경기 보험', 4: '균형 분산', 5: '한 방 롱샷', 6: '1만배 고배당' };
+const C5_STRIP = { 1: '① 적중 우선', 2: '② 밸류 집중', 3: '③ 1경기 보험', 4: '④ 균형 분산', 5: '⑤ 한 방 롱샷', 6: '⑥ 1만배' };
 const C5_BASE_STAKE = 1000;   // 카드의 '적중 시' 기준 금액
 const C5_MAX_FOLD = 10;       // 프로토 승부식 1장 최대 폴더 수
 let c5OverOnly = false;       // 🔥 오버만 보기
-let c5Open = 1;               // 지금 펼친 섹션 (아코디언 · 0 = 모두 접힘)
+let c5Mode = 1;               // 상단에서 고른 방식 (1~6) — 이 방식의 1~5번 조합이 아래로 주르륵 펼쳐진다
 let c5InsStake = 500;         // 보험 세트 1장당 금액
 let C5 = { secs: {}, list: [], pool: [], built: '' };
 
@@ -3158,16 +3224,19 @@ function c5LegRow(l, sec, dupMap) {
     '<span class="pp">' + Math.round(l.p * 100) + '%</span></div>' +
     '<div class="c5legwhy">' + c5LegWhy(l) + '</div>';
 }
-/* 카드 액션: 담기·구매 + ⋯(채우기·장부·모의) */
+/* 카드 액션: 💾 저장 + 담기·구매 + ⋯(채우기·장부·모의) */
 function c5Acts(idx, sec, ins) {
+  const save = ins
+    ? '<div class="c5saverow"><button class="btn c5save ins" data-c5save="' + idx + '">💾 조합에 4장 저장<i>장당 ' + FMT(c5InsStake) + '원 · 세트 ' + FMT(c5InsStake * 4) + '원</i></button></div>'
+    : '<div class="c5saverow"><button class="btn c5save" data-c5save="' + idx + '">💾 조합에 저장<i>' + FMT(C5_BASE_STAKE) + '원</i></button></div>';
   const cart = ins
-    ? '<a class="btn ghost" data-ins="cart" href="prompt:프로토 보드에서 1경기 보험 4장을 베트맨 장바구니에 담아줘">🛒 4장 담기</a>' +
-      '<a class="btn orange" data-ins="buy" href="prompt:프로토 보드에서 1경기 보험 4장을 베트맨에서 바로 구매해줘">💳 구매</a>'
+    ? '<a class="btn ghost" data-ins="cart" data-ci="' + idx + '" href="prompt:프로토 보드에서 1경기 보험 4장을 베트맨 장바구니에 담아줘">🛒 4장 담기</a>' +
+      '<a class="btn orange" data-ins="buy" data-ci="' + idx + '" href="prompt:프로토 보드에서 1경기 보험 4장을 베트맨에서 바로 구매해줘">💳 구매</a>'
     : '<a class="btn ghost" data-cart="cart" data-ci="' + idx + '" href="prompt:프로토 보드에서 고른 조합을 베트맨 장바구니에 담아줘">🛒 담기</a>' +
       '<a class="btn orange" data-cart="buy" data-ci="' + idx + '" href="prompt:프로토 보드에서 고른 조합을 베트맨에서 바로 구매해줘">💳 구매</a>';
-  return '<div class="c5acts">' + cart +
-    '<button class="btn ghost more" data-c5more="' + sec + '" title="더 보기">⋯</button></div>' +
-    '<div class="c5more" data-c5box="' + sec + '" hidden>' +
+  return save + '<div class="c5acts">' + cart +
+    '<button class="btn ghost more" data-c5more="' + idx + '" title="더 보기">⋯</button></div>' +
+    '<div class="c5more" data-c5box="' + idx + '" hidden>' +
     '<button class="btn ghost" data-fill="' + idx + '">체크리스트에 채우기</button>' +
     '<button class="btn ghost" data-led="' + idx + '">📒 장부</button>' +
     '<button class="btn mokghost" data-mokci="' + idx + '">🧪 모의</button>' +
@@ -3270,65 +3339,75 @@ function c5BodyIns(d, dupMap, idx) {
     '<div class="c5fine">한 경기만 틀리면 남은 세 픽으로 만든 티켓 1장이 적중합니다. 두 경기 이상 틀리면 0원이에요. 세트 구매액이 4배라 1,000원 한 장씩 4장보다 총투입이 커집니다.</div>' +
     c5Acts(idx, 3, true);
 }
-function c5SecNode(n, sec, dupMap) {
-  const open = c5Open === n;
-  const wrap = el('div', 'c5' + (open ? ' open' : '') + (n === 6 ? ' tenk' : ''));
-  wrap.dataset.sec = n;
-  const list = (sec && sec.v) || [];
-  const i = (sec && sec.i) || 0;
-  const act = list[i] || null;
-  let sum = '<span class="c5none">조건 만족 조합 없음</span>';
-  if (act) {
-    if (n === 3) sum = '<b>' + FMT(c5InsStake * 4) + '원</b> · 1장↑ ' + c5Pct(act.atLeast1);
-    else {
-      const tx = taxOf(C5_BASE_STAKE, act.odds);
-      sum = n === 6
-        ? '<b>' + FMT(Math.round(act.odds)) + '배</b> · ' + c5Pct(act.p) + ' · <span class="c5sumtax">세후 ' + FMT(tx.pbt ? tx.ret : tx.net) + '원</span>'
-        : '<b>' + (act.odds >= 1000 ? FMT(Math.round(act.odds)) : act.odds.toFixed(2)) + '배</b> · ' + c5Pct(act.p) + ' · 기대 ' + FMT(Math.round(act.exp)) + '원';
-    }
-  }
-  const chips = list.map((c, k) =>
-    '<button class="c5v' + (k === i ? ' on' : '') + '" data-c5v="' + n + '|' + k + '" title="' + esc(c.vnote || '') + '">' +
-    '<b>' + (k + 1) + '번</b>' + esc(c.vlab || '') + '</button>').join('');
-  const emptyMsg = '<div class="c5empty">지금 조건(배당 1.50↑ · 언더 제외' + (c5OverOnly ? ' · 오버만' : '') + ')으로는 이 방식으로 만들 조합이 없어요.' +
-    (n === 6 ? ' 1만배(5,000~20,000배)는 8~10폴더가 필요해서, 오버만 보기에서는 배당이 모자랍니다. 오버만 보기를 끄면 다시 계산됩니다.' : ' 경기가 더 열리거나 배당이 바뀌면 자동으로 다시 계산됩니다.') + '</div>';
-  wrap.innerHTML = '<button class="c5head" aria-expanded="' + (open ? 'true' : 'false') + '">' +
-    '<span class="c5no">' + (n === 6 ? '💥' : '①②③④⑤'.charAt(n - 1)) + '</span>' +
-    '<span class="c5name">' + C5_LABEL[n] + '</span>' +
-    '<span class="c5sum">' + sum + '</span>' +
-    '<span class="c5chev">▾</span>' +
-    '</button>' +
-    '<div class="c5body">' +
-    (list.length ? '<div class="c5vc">' + chips + '</div>' +
-      (act && act.vnote ? '<div class="c5vnote">알고리즘 — ' + esc(act.vnote) + '</div>' : '') : '') +
-    (act ? (n === 3 ? c5BodyIns(act, dupMap, act.idx) : c5Body(n, act, dupMap, act.idx)) : emptyMsg) +
-    '</div>';
+/* ── v8 레이아웃 · 상단 6방식 가로 스트립 + 고른 방식의 1~5번 카드가 아래로 주르륵 ── */
+function c5StripHtml(secs) {
+  return [1, 2, 3, 4, 5, 6].map(n => {
+    const cnt = (((secs[n] || {}).v) || []).length;
+    return '<button class="c5mode' + (c5Mode === n ? ' on' : '') + '" data-c5mode="' + n + '" aria-pressed="' + (c5Mode === n ? 'true' : 'false') + '">' +
+      '<span>' + C5_STRIP[n] + '</span><span class="ct">' + cnt + '</span></button>';
+  }).join('');
+}
+function c5CardSum(n, c) {
+  if (n === 3) return '<b>' + FMT(c5InsStake * 4) + '원</b> · 1장↑ ' + c5Pct(c.atLeast1);
+  const od = c.odds >= 1000 ? FMT(Math.round(c.odds)) : c.odds.toFixed(2);
+  return '<b>' + od + '배</b> · ' + c5Pct(c.p) + ' · 기대 ' + FMT(Math.round(c.exp)) + '원';
+}
+function c5CardNode(n, c, k, dupMap, idx) {
+  const wrap = el('div', 'c5card');
+  wrap.dataset.ci = idx;
+  wrap.id = 'c5c-' + n + '-' + k;
+  wrap.innerHTML = '<div class="c5cardhead">' +
+    '<span class="c5cardno">' + (k + 1) + '번</span>' +
+    '<span class="c5cardlab">' + esc(c.vlab || '기본') + '</span>' +
+    '<span class="c5cardsum">' + c5CardSum(n, c) + '</span>' +
+    (c.vnote ? '<span class="c5cardnote">' + esc(c.vnote) + '</span>' : '') +
+    '</div>' +
+    (n === 3 ? c5BodyIns(c, dupMap, idx) : c5Body(n, c, dupMap, idx));
   return wrap;
 }
-function renderCombos() {
+function c5EmptyMsg(n) {
+  return '<div class="c5empty">지금 조건(배당 1.50↑ · 언더 제외' + (c5OverOnly ? ' · 오버만' : '') + ')으로는 이 방식으로 만들 조합이 없어요.' +
+    (n === 6 ? ' 1만배(5,000~20,000배)는 8~10폴더가 필요해서, 오버만 보기에서는 배당이 모자랍니다. 오버만 보기를 끄면 다시 계산됩니다.'
+      : ' 경기가 더 열리거나 배당이 바뀌면 자동으로 다시 계산됩니다.') + '</div>';
+}
+/* 모든 방식의 조합에 걸친 다리 중복 지도 — 같은 다리가 다른 방식에도 있으면 ①·② 처럼 적는다 */
+function c5DupMapAll(secs) {
+  const map = {};
+  [1, 2, 3, 4, 5, 6].forEach(n => ((((secs[n] || {}).v) || [])).forEach(c => (c.legs || []).forEach(l => {
+    const key = c5LegKey(l);
+    const a = map[key] = map[key] || [];
+    if (a.indexOf(n) < 0) a.push(n);
+  })));
+  return map;
+}
+function renderCombos(keepScroll) {
   const w = $('#combos'); if (!w) return;
   if (!DATA || !DATA.matches) { w.innerHTML = ''; return; }
+  const y = keepScroll ? window.scrollY : null;
   const pool = c5Pool();
   const sig = pool.length + '|' + pool.reduce((a, l) => a + l.odds, 0).toFixed(2) + '|' + (c5OverOnly ? 'o' : 'a');
   if (!C5.secs || C5.built !== sig) { C5.built = sig; C5.secs = c5BuildAll(pool); }
   C5.pool = pool;
   const secs = C5.secs;
-  /* 지금 펼쳐 보이는 1조합씩을 카트·장부·모의 동작의 대상(C5.list)으로 삼는다 */
-  C5.list = [];
-  [1, 2, 3, 4, 5, 6].forEach(n => {
-    const s = secs[n]; if (!s) return;
-    if (!s.v.length) { s.i = 0; return; }
-    if (s.i >= s.v.length) s.i = 0;
-    const c = s.v[s.i];
-    const idx = C5.list.length;
-    c.idx = idx;
-    C5.list.push(n === 3
-      ? { ins: true, n: n, legs: c.legs, tickets: c.trips, name: '1경기 보험', label: '보험 3/4 커버 4장' }
-      : { n: n, legs: c.legs, name: C5_LABEL[n], label: C5_SHORT[n] + ' ' + (s.i + 1) + '번 · ' + c.k + '폴더 ' + (c.odds >= 1000 ? FMT(Math.round(c.odds)) : c.odds.toFixed(2)) + '배' });
-  });
-  const dupMap = c5DupMap(C5.list);
+  const strip = $('#c5strip');
+  if (strip) strip.innerHTML = c5StripHtml(secs);
+  const cards = ((secs[c5Mode] || {}).v) || [];
+  /* 지금 화면에 펼쳐진 카드 전체가 💾저장·카트·장부·모의 동작의 대상(C5.list) */
+  C5.list = cards.map((c, k) => (c5Mode === 3)
+    ? { ins: true, n: c5Mode, vi: k, legs: c.legs, tickets: c.trips, name: '1경기 보험', label: '보험 ' + (k + 1) + '번 · 3/4 커버 4장' }
+    : { n: c5Mode, vi: k, legs: c.legs, name: C5_LABEL[c5Mode], label: C5_SHORT[c5Mode] + ' ' + (k + 1) + '번 · ' + c.k + '폴더 ' + (c.odds >= 1000 ? FMT(Math.round(c.odds)) : c.odds.toFixed(2)) + '배' });
+  const dupMap = c5DupMapAll(secs);
   w.innerHTML = '';
-  [1, 2, 3, 4, 5, 6].forEach(n => w.appendChild(c5SecNode(n, secs[n], dupMap)));
+  if (!cards.length) w.innerHTML = c5EmptyMsg(c5Mode);
+  else cards.forEach((c, k) => w.appendChild(c5CardNode(c5Mode, c, k, dupMap, k)));
+  const jump = $('#c5jump');
+  if (jump) {
+    if (cards.length > 1) {
+      jump.hidden = false;
+      jump.innerHTML = cards.map((c, k) =>
+        '<button class="c5jumpchip" data-c5jump="' + k + '">' + (k + 1) + '번<i>' + esc(c.vlab || '') + '</i></button>').join('');
+    } else { jump.hidden = true; jump.innerHTML = ''; }
+  }
   const chip = $('#c5Over');
   if (chip) { chip.classList.toggle('on', c5OverOnly); chip.setAttribute('aria-pressed', c5OverOnly ? 'true' : 'false'); }
   const hint = $('#c5hint');
@@ -3340,32 +3419,30 @@ function renderCombos() {
     const cnt = [1, 2, 3, 4, 5, 6].map(n => (secs[n] && secs[n].v.length) || 0).reduce((a, b) => a + b, 0);
     meta.textContent = (DATA.round ? DATA.round + '회차 · ' : '') + openMatches().length + '경기 · ' + pool.length + '다리 후보 · ' + cnt + '조합';
   }
+  if (y != null) window.scrollTo(0, y);
 }
-/* 아코디언: 하나만 펼친다 */
-function c5ToggleSec(n) {
-  c5Open = (c5Open === n) ? 0 : n;
-  document.querySelectorAll('#combos .c5').forEach(c => {
-    const on = Number(c.dataset.sec) === c5Open;
-    c.classList.toggle('open', on);
-    const h = c.querySelector('.c5head');
-    if (h) h.setAttribute('aria-expanded', on ? 'true' : 'false');
-  });
-}
+/* 상단 6방식 칩 · 1~5번 빠른 점프 · 💾 저장 · 🔥 오버만 보기 · ⋯더 보기 */
 document.addEventListener('click', e => {
-  const h = e.target.closest('#combos .c5head');
-  if (h) { c5ToggleSec(Number(h.closest('.c5').dataset.sec)); return; }
-  const v = e.target.closest('[data-c5v]');
-  if (v) {
-    const pr = String(v.dataset.c5v).split('|');
-    const n = Number(pr[0]), i = Number(pr[1]);
-    const s = C5.secs[n];
-    if (!s || !s.v[i]) return;
-    s.i = i; c5Open = n;
-    renderCombos();
-    const node = document.querySelector('#combos .c5[data-sec="' + n + '"]');
-    if (node && node.scrollIntoView) node.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+  const md = e.target.closest('[data-c5mode]');
+  if (md) {
+    const n = Number(md.dataset.c5mode);
+    if (n >= 1 && n <= 6 && n !== c5Mode) {
+      c5Mode = n;
+      try { sessionStorage.setItem('proto_c5mode', String(n)); } catch (err) {}
+      renderCombos();
+      const stuck = $('#c5strip');
+      if (stuck && stuck.scrollIntoView) stuck.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    }
     return;
   }
+  const jp = e.target.closest('[data-c5jump]');
+  if (jp) {
+    const node = document.getElementById('c5c-' + c5Mode + '-' + jp.dataset.c5jump);
+    if (node && node.scrollIntoView) node.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    return;
+  }
+  const sv = e.target.closest('[data-c5save]');
+  if (sv) { c5SaveCombo(sv.dataset.c5save); return; }
   const moreBtn = e.target.closest('[data-c5more]');
   if (moreBtn) {
     const box = document.querySelector('#combos [data-c5box="' + moreBtn.dataset.c5more + '"]');
@@ -3375,7 +3452,7 @@ document.addEventListener('click', e => {
   const stBtn = e.target.closest('[data-insstake]');
   if (stBtn) {
     c5InsStake = Number(stBtn.dataset.insstake) === 1000 ? 1000 : 500;
-    renderCombos();
+    renderCombos(true);
     return;
   }
   const chip = e.target.closest('#c5Over');
@@ -3425,14 +3502,77 @@ function c5ToLedger(idx) {
   switchTab(5);
   toast(added ? added + '건을 장부에 넣었어요 · 결과는 자동 채점' : '이미 장부에 있는 조합이에요');
 }
+/* ── 💾 추천 조합 → 저장 슬립 (보험은 4장 · 일반은 1장) ── */
+function c5SlipLegs(legs) {
+  return legs.map(l => ({ m: l.m, mk: l.mk, line: l.line, pick: l.pick, odds: l.odds, p: Number((l.p || 0).toFixed(4)) }));
+}
+function c5SlipSig(legs) {
+  return (legs || []).map(l => l.m + '|' + l.mk + '|' + (l.line == null ? '' : l.line) + '|' + l.pick).sort().join(',');
+}
+/* 같은 회차 · 같은 금액 · 같은 다리(그리고 보험은 같은 insGroup)면 이미 저장된 것 */
+function c5AlreadySaved(sig, stake, insGroup) {
+  return saved.some(s => Number(s.round) === Number(DATA.round) &&
+    Number(s.stake) === Number(stake) &&
+    (insGroup ? String(s.insGroup || '') === String(insGroup) : !s.insGroup) &&
+    c5SlipSig(s.legs) === sig);
+}
+function c5SaveCombo(idx) {
+  const c = (C5.list || [])[Number(idx)];
+  if (!c) { toast('추천 조합이 비었어요 · 2번 탭에서 다시 골라 주세요'); return; }
+  if (!DATA) { toast('데이터를 불러오는 중이에요 · 잠시 후 다시'); return; }
+  if (c.ins) { c5SaveInsCombo(c); return; }
+  const live = c.legs.filter(l => { const m = matchByNo(l.m); return m && !pickBlockReason(m, l.mk, l.pick); });
+  if (live.length < 2) { toast('마감·발매중단 다리가 있어 저장할 수 없어요'); return; }
+  const legs = c5SlipLegs(live);
+  const sig = c5SlipSig(legs);
+  if (c5AlreadySaved(sig, C5_BASE_STAKE, '')) { toast('이미 저장된 조합이에요 · 🧾 내 조합에서 확인하세요'); return; }
+  const odds = legs.reduce((a, l) => a * l.odds, 1);
+  const label = c.label || c.name;
+  saved.unshift({
+    id: 's' + Date.now(), ts: new Date().toISOString(), round: DATA.round,
+    stake: C5_BASE_STAKE, legs: legs, label: label
+  });
+  persistSaved(); renderSlips(); renderSimOptions();
+  toast('💾 ' + label + ' 저장했어요 · ' + legs.length + '폴더 ' + odds.toFixed(2) + '배 · ' + FMT(C5_BASE_STAKE) + '원');
+}
+/* 🛡️ 1경기 보험 → ABC · ABD · ACD · BCD 3폴더 4장을 각각 저장 (insGroup 메타) */
+function c5SaveInsCombo(c) {
+  const stake = c5InsStake;
+  const tickets = c.tickets || [];
+  const ready = tickets.map(t => ({
+    t: t, live: t.legs.filter(l => { const m = matchByNo(l.m); return m && !pickBlockReason(m, l.mk, l.pick); })
+  }));
+  if (ready.length < 4 || ready.some(x => x.live.length < 3)) {
+    toast('마감·발매중단 다리가 있어 4장을 다 저장할 수 없어요'); return;
+  }
+  let add = 0, dup = 0;
+  /* 역순으로 넣어 ABC가 🧾 내 조합 맨 위에 오게 한다 */
+  ready.slice().reverse().forEach((x, i) => {
+    const legs = c5SlipLegs(x.live);
+    const sig = c5SlipSig(legs);
+    if (c5AlreadySaved(sig, stake, x.t.label)) { dup++; return; }
+    saved.unshift({
+      id: 's' + (Date.now() + i), ts: new Date().toISOString(), round: DATA.round,
+      stake: stake, legs: legs, insGroup: x.t.label, label: '🛡️ 보험 ' + x.t.label + ' · 3폴더'
+    });
+    add++;
+  });
+  if (!add) {
+    toast(dup ? '이미 저장된 보험 4장이에요 · 🧾 내 조합에서 확인하세요' : '저장할 수 있는 티켓이 없어요');
+    return;
+  }
+  persistSaved(); renderSlips(); renderSimOptions();
+  toast('🛡️ 보험 ' + add + '장 저장 · 장당 ' + FMT(stake) + '원 · 세트 ' + FMT(stake * 4) + '원'
+    + (dup ? ' (이미 있던 ' + dup + '장 제외)' : ''));
+}
 /* 보험 4장을 다건 카트 요청으로 */
-function c5InsCart(action) {
-  const s3 = C5.secs[3];
-  const d = s3 && s3.v[s3.i || 0];
-  if (!d) { toast('보험 조합이 없어요 · 조건이 바뀌면 다시 계산됩니다'); return false; }
+function c5InsCart(action, ci) {
+  const d = (C5.list || [])[Number(ci)];
+  if (!d || !d.ins) { toast('보험 조합이 없어요 · 조건이 바뀌면 다시 계산됩니다'); return false; }
   if (!DATA) { toast('데이터를 불러오는 중이에요 · 잠시 후 다시'); return false; }
   const stake = c5InsStake;
-  const slips = d.trips.map(t => {
+  const trips = d.tickets || d.trips || [];
+  const slips = trips.map(t => {
     const live = t.legs.filter(l => { const m = matchByNo(l.m); return m && !pickBlockReason(m, l.mk, l.pick); });
     return { t: t, live: live };
   }).filter(x => x.live.length === 3).map(x => ({
@@ -3465,7 +3605,7 @@ document.addEventListener('click', e => {
   const ld = e.target.closest('[data-led]');
   if (ld) { c5ToLedger(ld.dataset.led); return; }
   const ins = e.target.closest('a[data-ins]');
-  if (ins) { if (!c5InsCart(ins.dataset.ins)) e.preventDefault(); }
+  if (ins) { if (!c5InsCart(ins.dataset.ins, ins.dataset.ci)) e.preventDefault(); }
 });
 
 /* ── slips & grading ── */
@@ -3544,6 +3684,8 @@ function renderSlips() {
         '<button class="edit" data-edit="' + esc(s.id) + '">✏️ 수정</button>' +
         '<button class="del" data-del="' + esc(s.id) + '">삭제</button>' +
       '</div>' +
+      (s.insGroup ? '<div class="insrow"><span class="insbadge">🛡️ 1경기 보험 ' + esc(s.insGroup) + '</span>' +
+        '<span class="s">세트 4장 중 1장 · 장당 ' + FMT(s.stake) + '원</span></div>' : '') +
       '<div class="sumrow"><span class="o">' + s.legs.reduce((a, l) => a * l.odds, 1).toFixed(2) + '배</span>' +
       '<span class="pay">' + FMT(s.stake) + '원 → ' + FMT(Math.round(s.stake * s.legs.reduce((a, l) => a * l.odds, 1))) + '원</span>' + dlChip + '</div>' +
       '<div class="legs"></div>' +
