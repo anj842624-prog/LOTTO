@@ -5,6 +5,7 @@
 <!-- v5 2026-12-13 12:xx KST · 🧪 휴식용 모의 픽(가상 1만원) · 📒 손익 복기 리포트 -->
 <!-- v6 2026-12-14 KST · 디자인 전면 리디자인: 매치데이 슬립 시스템(네이비·민트·화이트, 모노 숫자, 절취선·바코드) -->
 <!-- v11 2026-12-17 KST · 🙋 내 픽 vs 🤖 추천: 장부 소스 배지·필터 칩·성향/맞대결 비교 카드 -->
+<!-- v12 2026-12-17 KST · 상단 탭 스크롤 고정(body overflow-x: clip · sticky) · 🎲 시뮬·🧪 모의 제거 -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -96,7 +97,9 @@
   body {
     font-family: var(--sans);
     line-height: 1.44;
-    overflow-x: hidden;
+    /* overflow-x: hidden 은 body 를 스크롤 컨테이너로 만들어 상단 탭 바의 position: sticky 를
+       깨뜨린다(특히 안드로이드 웹뷰) → clip 은 가로 넘침만 잘라내고 스크롤 컨테이너를 만들지 않는다 */
+    overflow-x: clip;
     -webkit-font-smoothing: antialiased;
     background-image:
       radial-gradient(120% 46% at 50% 0%, rgba(20, 184, 166, .10), transparent 62%),
@@ -152,12 +155,21 @@
   .refreshbtn.spin .ic { display: inline-block; animation: rspin .9s linear infinite; }
   @keyframes rspin { to { transform: rotate(360deg); } }
 
-  /* ───── tabs ───── */
+  /* ───── tabs (스크롤해도 상단 고정) ─────
+     스크롤 중에도 아래 내용이 비쳐 보이지 않도록 불투명에 가까운 배경 + blur,
+     얇은 하단 경계선과 옅은 그림자로 본문과 경계를 만든다. */
   .tabs {
-    position: sticky; top: 0; z-index: 30; display: flex; gap: 4px;
-    background: var(--bar); backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    position: sticky; top: 0; top: env(safe-area-inset-top, 0px); z-index: 30;
+    display: flex; gap: 4px;
+    background: var(--bar);
+    -webkit-backdrop-filter: saturate(1.6) blur(16px); backdrop-filter: saturate(1.6) blur(16px);
     border-bottom: 1px solid var(--line); margin: 4px -14px 12px; padding: 8px 10px;
     overflow-x: auto; scrollbar-width: none;
+    box-shadow: 0 8px 16px -14px rgba(13, 21, 38, .55);
+  }
+  /* blur 를 못 쓰는 웹뷰에서는 반투명 대신 카드색으로 또렷하게 */
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .tabs { background: var(--card); }
   }
   .tabs::-webkit-scrollbar { display: none; }
   .tab {
@@ -338,11 +350,6 @@
   .mfoot { display: flex; align-items: center; gap: 6px; margin-top: 8px; padding-top: 7px; border-top: 1px dashed var(--line); font-size: 9.5px; color: var(--faint); }
   .mfoot .st { font-family: var(--mono); font-size: 8.5px; letter-spacing: .04em; color: var(--orange); flex: none; }
   .mfoot .sum { color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .mokq {
-    margin-left: auto; flex: none; border: 1px dashed var(--mock-line); background: var(--mock-soft); color: var(--mock);
-    font-size: 8.5px; font-weight: 800; border-radius: 6px; padding: 3px 6px; cursor: pointer; white-space: nowrap;
-  }
-
   /* ───── analysis blocks ───── */
   .ana { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-sm); margin-bottom: 8px; overflow: hidden; }
   .ana summary { list-style: none; cursor: pointer; padding: 10px 11px; display: flex; align-items: center; gap: 8px; min-width: 0; }
@@ -509,35 +516,6 @@
     .arat { font-size: 9.5px; }
   }
 
-  /* ───── single-run virtual match ───── */
-  .onerun .btn.big { width: 100%; padding: 13px; font-size: 13px; margin-top: 10px; border-radius: 12px; }
-  .vsum { display: flex; align-items: baseline; gap: 10px; flex-wrap: wrap; margin: 12px 0 6px; }
-  .vsum .n { font-family: var(--mono); font-size: 26px; font-weight: 700; color: var(--orange); line-height: 1; letter-spacing: -.05em; }
-  .vsum .l { font-size: 10.5px; color: var(--muted); }
-  .vrow { display: flex; align-items: center; gap: 7px; padding: 6px 0; border-bottom: 1px dashed var(--line-soft); font-size: 11px; }
-  .vrow:last-child { border-bottom: 0; }
-  .vrow .sc { font-family: var(--mono); font-size: 13px; font-weight: 700; min-width: 40px; text-align: center; letter-spacing: -.03em; font-feature-settings: "tnum"; }
-  .vrow.hot .sc { color: var(--orange); }
-  .vrow .nm { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-  .vrow .tag { font-size: 8.5px; font-weight: 800; padding: 1px 5px; border-radius: 4px; background: var(--card-2); color: var(--muted); white-space: nowrap; }
-  .vrow .tag.win { background: var(--green-soft); color: var(--green); }
-  .vrow .tag.lose { background: var(--red-soft); color: var(--red); }
-  .vrow .tag.hot { background: var(--orange-soft); color: var(--orange); }
-  .vrow .legs { font-size: 9.5px; color: var(--faint); font-family: var(--mono); }
-  .vempty { font-size: 10.5px; color: var(--faint); padding: 8px 0; line-height: 1.55; }
-
-  /* ───── weakest leg / multi-try ───── */
-  .weak { border: 1px solid var(--red); background: var(--red-soft); border-radius: var(--r-sm); padding: 9px 11px; margin-top: 10px; }
-  .weak .wt { font-size: 9px; font-weight: 800; letter-spacing: .06em; color: var(--red); }
-  .weak .wm { font-size: 12px; font-weight: 700; margin-top: 3px; }
-  .weak .wd { font-size: 10.5px; color: var(--muted); margin-top: 3px; line-height: 1.5; }
-  .mtab { width: 100%; border-collapse: collapse; font-size: 11px; margin-top: 6px; }
-  .mtab th { font-size: 8.5px; color: var(--faint); font-weight: 700; text-align: right; padding: 3px 4px; }
-  .mtab td { padding: 4px; text-align: right; font-family: var(--mono); border-top: 1px solid var(--line-soft); font-feature-settings: "tnum"; }
-  .mtab td:first-child, .mtab th:first-child { text-align: left; font-family: var(--sans); }
-  .mtab tr.best td { background: var(--orange-soft); }
-  .simcard .bt2 { font-size: 11px; font-weight: 800; letter-spacing: .01em; margin: 14px 0 3px; }
-  .simcard .bt2 span { font-weight: 600; color: var(--faint); font-size: 9.5px; letter-spacing: 0; }
 
   /* ───── slip bar (영수증 슬립) ───── */
   .slipbar {
@@ -792,14 +770,6 @@
   .chkbar .sel { font-family: var(--mono); font-size: 10px; color: var(--faint); }
   .chkbar .btn { padding: 8px 11px; font-size: 11px; border-radius: 10px; margin-left: auto; }
   .chkbar.bottom { margin: 10px 2px 0; }
-  .simtarget { background: var(--card-2); border-radius: var(--r-xs); padding: 9px 10px; margin: 8px 0 6px; }
-  .simtarget .tt { font-size: 8.5px; letter-spacing: .06em; font-weight: 800; color: var(--faint); margin-bottom: 4px; }
-  .simtarget .trow { display: flex; gap: 6px; align-items: center; font-size: 10.5px; padding: 3px 0; border-bottom: 1px dashed var(--line-soft); }
-  .simtarget .trow:last-child { border-bottom: 0; }
-  .simtarget .trow .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
-  .simtarget .trow .pkk { font-weight: 800; font-size: 9.5px; }
-  .simtarget .trow .od { font-family: var(--mono); font-size: 10px; color: var(--faint); }
-  .simtarget .trow .sc { font-family: var(--mono); font-weight: 700; font-size: 11px; }
   .stamp {
     position: absolute; right: 12px; top: -10px; font-size: 9px; font-weight: 800; letter-spacing: .08em;
     border: 1.5px solid currentColor; border-radius: 7px; padding: 3px 7px; transform: rotate(-6deg);
@@ -824,30 +794,6 @@
     letter-spacing: -.01em; transition: background .13s, color .13s;
   }
   .seg button.on { background: var(--card); color: var(--ink); box-shadow: var(--shadow-sm); }
-  .bigstat { display: flex; gap: 14px; align-items: baseline; margin: 13px 0 4px; flex-wrap: wrap; }
-  .bigstat .n { font-family: var(--mono); font-size: 30px; font-weight: 700; color: var(--orange); line-height: 1; letter-spacing: -.05em; }
-  .bigstat .l { font-size: 10.5px; color: var(--muted); }
-  .statline { display: flex; justify-content: space-between; font-size: 11.5px; padding: 4px 0; border-bottom: 1px dashed var(--line-soft); }
-  .statline:last-child { border-bottom: 0; }
-  .statline .v { font-family: var(--mono); font-weight: 600; }
-  .hists { display: grid; grid-template-columns: repeat(auto-fit, minmax(90px, 1fr)); gap: 6px; margin-top: 9px; }
-  .hist { background: var(--card-2); border-radius: var(--r-xs); padding: 7px 8px; }
-  .hist .h1 { font-size: 9px; color: var(--faint); }
-  .hist .h2 { font-family: var(--mono); font-size: 13px; font-weight: 700; margin-top: 1px; letter-spacing: -.03em; }
-  .prog { height: 5px; border-radius: 999px; background: var(--line-soft); overflow: hidden; margin-top: 4px; }
-  .prog i { display: block; height: 100%; background: var(--orange); border-radius: 999px; }
-  .mselect { width: 100%; padding: 9px 10px; border-radius: 10px; border: 1px solid var(--line); background: var(--card-2); color: var(--ink); font-size: 11.5px; font-family: inherit; font-weight: 600; }
-  /* ── 1회 가상 경기: 고른 조합 실행 전 미리보기 ── */
-  .oneprev { margin-top: 9px; }
-  .oneprev .pvhead { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; font-size: 10px; font-weight: 800; color: var(--orange); margin-bottom: 6px; letter-spacing: -.01em; }
-  .oneprev .pvhead .pvlbl { margin-left: auto; font-size: 9px; font-weight: 700; color: var(--faint); }
-  .oneprev .pvleg { display: flex; align-items: center; gap: 6px; font-size: 10.5px; background: var(--card-2); border-left: 2px solid var(--orange); border-radius: 8px; padding: 5px 8px; margin-bottom: 4px; }
-  .oneprev .pvleg .no { font-family: var(--mono); font-size: 9px; color: var(--faint); flex: 0 0 auto; }
-  .oneprev .pvleg .nm { flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: var(--muted); }
-  .oneprev .pvleg .pk { font-weight: 800; font-size: 10px; flex: 0 0 auto; }
-  .oneprev .pvleg .od { font-family: var(--mono); font-size: 9.5px; color: var(--faint); flex: 0 0 auto; }
-  .oneprev .pvfoot { display: flex; gap: 8px; flex-wrap: wrap; justify-content: space-between; font-size: 9.5px; font-family: var(--mono); color: var(--muted); margin-top: 6px; }
-  .oneprev .pvnote { font-size: 10px; color: var(--muted); line-height: 1.55; }
 
   /* ═══════ 내 스타일 필터 바 ═══════ */
   .stylebar {
@@ -1033,40 +979,7 @@
     .lrow .lbtns button { padding: 3px 5px; font-size: 8.5px; }
   }
 
-  /* ═══════ 🧪 모의 픽 (연습장 · 실제 돈 0원) ═══════ */
-  .schip.mok { border-style: dashed; }
-  .schip.mok.on { border-style: solid; border-color: transparent; color: var(--mock); background: var(--mock-soft); }
-  .schip.mok.on .n { color: var(--mock); }
-  .receipt.mok { border-color: var(--mock-line); }
-  .receipt.mok::before { border-top-color: var(--mock-line); }
-  .receipt.mok .rt b { color: var(--mock); }
-  .lhint.mok { border-color: var(--mock); background: var(--mock-soft); }
-  .lhint.mok b { color: var(--mock); }
-  .btn.mok { background: var(--mock); color: #fff; }
-  .btn.mokghost { background: none; border: 1px dashed var(--mock); color: var(--mock); }
-  .mokgrid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-top: 11px; }
-  .mokcell { background: var(--mock-soft); border-radius: var(--r-xs); padding: 8px 9px; min-width: 0; }
-  .mokcell .k { font-size: 8.5px; font-weight: 800; color: var(--mock); opacity: .8; letter-spacing: .02em; }
-  .mokcell .v { font-family: var(--mono); font-size: 15px; font-weight: 700; letter-spacing: -.045em; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; font-feature-settings: "tnum"; }
-  .mokcell .v.p { color: var(--green); } .mokcell .v.n { color: var(--red); }
-  .mokcell .v small { font-size: 9px; color: var(--faint); font-weight: 700; letter-spacing: 0; }
-  .mokadd { display: flex; gap: 6px; margin: 0 0 10px; flex-wrap: wrap; }
-  .mokadd .btn { flex: 1 1 auto; }
-  .mokrow .lt .mokb { font-size: 8.5px; font-weight: 800; padding: 1px 5px; border-radius: 5px; background: var(--mock-soft); color: var(--mock); white-space: nowrap; margin-left: 4px; }
-  .moklegs { display: flex; gap: 3px; flex-wrap: wrap; margin-top: 5px; }
-  .mokleg { font-family: var(--mono); font-size: 8.5px; font-weight: 700; border: 1px solid var(--line); border-radius: 5px; padding: 1px 5px; color: var(--muted); white-space: nowrap; }
-  .mokleg.y { border-color: var(--green); color: var(--green); background: var(--green-soft); }
-  .mokleg.n { border-color: var(--red); color: var(--red); background: var(--red-soft); }
-  .mokleg.p { border-style: dashed; color: var(--faint); }
-  .mokempty { font-size: 10.5px; color: var(--muted); line-height: 1.6; }
-  .slipbar.mok { border-top-color: var(--mock-line); }
-  .slipbar .moknote { display: none; flex: 1 1 100%; align-items: center; gap: 5px; font-size: 9.5px; font-weight: 800; color: var(--mock); letter-spacing: -.01em; }
-  .slipbar.mok .moknote { display: flex; }
-  .slipbar.mok #saveSlip { background: var(--mock); color: #fff; }
-  .slipbar.mok .betrow { display: none; }
-  .slipbar.mok .stakerow, .slipbar.mok .tax { display: none; }
   .combo .cf .betbtns button { flex: 1 1 0; padding: 8px; font-size: 11px; border-radius: 10px; }
-  .simcard .mokfull { width: 100%; margin-top: 8px; padding: 10px; font-size: 11.5px; }
 
   /* ═══════ 📒 손익 복기 리포트 ═══════ */
   .rvwrap { margin-bottom: 10px; }
@@ -1332,9 +1245,7 @@
     <button class="tab on" data-tab="1"><span class="n">1</span><span id="t1">🎯 회차</span></button>
     <button class="tab" data-tab="2"><span class="n">2</span>🔀 추천</button>
     <button class="tab" data-tab="3"><span class="n">3</span>🧾 조합</button>
-    <button class="tab" data-tab="4"><span class="n">4</span>🎲 시뮬</button>
-    <button class="tab" data-tab="5"><span class="n">5</span>📒 장부</button>
-    <button class="tab" data-tab="6"><span class="n">6</span>🧪 모의</button>
+    <button class="tab" data-tab="4"><span class="n">4</span>📒 장부</button>
   </nav>
 
   <section class="panel on" id="p1">
@@ -1354,7 +1265,6 @@
         <button class="schip" id="fSoon">⚡ 미시작만</button>
         <button class="schip" id="fMah">🔥 마핸 2골차+</button>
         <button class="schip" id="fOver">⚽ 오버 유망순</button>
-        <button class="schip mok" id="fMock" title="휴식 모드 · 실제 돈 없이 가상 1만원으로만 기록">🧪 모의 모드<span class="n" id="fMockN">0</span></button>
       </div>
     </div>
     <div class="snote" id="snote">🎯 <b>내 스타일</b>을 켜면 1.50 미만·언더 픽이 흐려지고, 추천 픽·추천 조합은 원래대로 1.50+ 만 씁니다. 픽은 직접 고를 수 있어요.</div>
@@ -1419,46 +1329,6 @@
   </section>
 
   <section class="panel" id="p4">
-    <div class="sechead"><h2>🎲 포아송 시뮬레이터</h2></div>
-
-    <div class="simcard onerun" id="oneCard">
-      <h3>🎲 1회 가상 경기 <span style="font-weight:400;color:var(--faint);font-size:10px">실제 포아송 난수 1회 추첨 · 골 상한 없음</span></h3>
-      <div class="seg" id="oneScope">
-        <button data-scope="slip" class="on">내 조합 경기</button>
-        <button data-scope="all">전체 경기</button>
-      </div>
-      <div id="oneSlipWrap" style="margin-top:8px">
-        <select class="mselect" id="oneSlip"></select>
-      </div>
-      <div id="onePreview" class="oneprev"></div>
-      <button class="btn orange big" id="runOne">🎲 1회 가상 경기 돌리기</button>
-      <button class="btn mokghost mokfull" id="mokFromSim">🧪 이 조합을 모의 픽으로 담기 (가상 10,000원)</button>
-      <div id="oneOut"><div class="vempty">버튼을 누를 때마다 22경기(또는 내 조합 경기)의 스코어를 실제 포아송 난수로 한 번씩 뽑습니다. 3-1에 갇히지 않고 4-1, 5-2, 6-1, 0-0 같은 결과도 그대로 나옵니다.</div></div>
-    </div>
-
-    <div class="simcard">
-      <h3>장기 확률 — 몬테카를로</h3>
-      <div class="seg" id="simMode">
-        <button data-mode="slip" class="on">내 조합</button>
-        <button data-mode="match">특정 경기</button>
-      </div>
-      <div id="simSlipWrap" style="margin-top:8px">
-        <select class="mselect" id="simSlip"></select>
-      </div>
-      <div id="simMatchWrap" style="display:none;margin-top:8px">
-        <select class="mselect" id="simMatch"></select>
-      </div>
-      <div class="seg" style="margin-top:10px">
-        <button data-runs="100000">10만 회</button>
-        <button data-runs="500000">50만 회</button>
-        <button data-runs="1000000" class="on">100만 회</button>
-      </div>
-      <button class="btn orange" id="runSim" style="width:100%;margin-top:10px">시뮬레이션 실행</button>
-    </div>
-    <div id="simOut"></div>
-  </section>
-
-  <section class="panel" id="p5">
     <div class="sechead">
       <h2>📒 내 베팅 장부</h2>
       <span class="cnt" id="ledCnt"></span>
@@ -1519,40 +1389,6 @@
     <div class="lnote">장부는 이 미니앱에 저장돼 폰·PC에서 같은 내용을 봅니다. <b>카드를 누르면</b> 그 베팅의 선택 경기·픽·배당·실제 스코어와 주문번호가 <b>상세 시트</b>로 열려요. 손익·수익률은 <b>결과가 나온 기록(확정)</b>만으로 계산하고, 적중 여부를 직접 바꾸면 통계와 복기 리포트도 바로 다시 계산돼요. 회수금은 비과세·원천징수 22%를 반영한 세후 금액입니다.</div>
   </section>
 
-  <section class="panel" id="p6">
-    <div class="sechead">
-      <h2>🧪 모의 픽 · 가상 1만원</h2>
-      <span class="cnt" id="mokCnt"></span>
-      <div class="right">
-        <button class="mini" id="mokPick">경기에서 고르기</button>
-        <button class="mini" id="mokClear">전체 지우기</button>
-      </div>
-    </div>
-
-    <div class="receipt mok" id="mokTop">
-      <div class="rt"><b>MOCK LEDGER</b><span>· 실제 돈 0원</span><span class="round" id="mokRound">—</span></div>
-      <div class="mokgrid">
-        <div class="mokcell"><div class="k">가상 투자</div><div class="v" id="mokIn">0원</div></div>
-        <div class="mokcell"><div class="k">가상 회수 (세후)</div><div class="v p" id="mokOut">0원</div></div>
-        <div class="mokcell"><div class="k">확정 손익</div><div class="v" id="mokNet">0원</div></div>
-        <div class="mokcell"><div class="k">슬립 적중률</div><div class="v" id="mokRate">—</div></div>
-      </div>
-      <div class="lflows" id="mokFlows"></div>
-      <div class="rfoot"><span class="bc"></span><span class="rcode">PROTO · MOCK SLIP</span></div>
-    </div>
-
-    <div class="mokadd">
-      <button class="btn mok" id="mokAddSel">🧪 지금 고른 조합 모의 픽 담기</button>
-      <button class="btn mokghost" id="mokAddBoard">경기 목록에서 고르기</button>
-    </div>
-
-    <div class="lhint mok" id="mokHint">
-      <b>휴식 모드 — 실제 돈은 0원이에요.</b> 경기 목록에서 픽을 고른 뒤 <b>🧪 모의 모드</b>를 켜고 담으면 가상 10,000원짜리 픽이 여기에 쌓여요. 결과는 공식 스코어로 자동 채점되고, 실제 <b>📒 장부</b>와는 섞이지 않습니다.
-    </div>
-
-    <div id="mokList"></div>
-    <div class="lnote">모의 픽은 실제 구매·결제와 무관한 연습 기록이에요. 회수는 실제 지급 기준(비과세·22% 원천징수)으로 계산해 감각을 실제와 같게 맞춥니다. 회차가 바뀌면 그때 확정된 결과는 그대로 보관돼요.</div>
-  </section>
 </div>
 
 <div class="slipbar" id="slipbar">
@@ -1574,7 +1410,6 @@
     </div>
     <div class="tax" id="stax"></div>
     <div class="warn" id="swarn"></div>
-    <div class="moknote" id="mokNote">🧪 모의 모드 · 실제 결제 없이 가상 10,000원으로만 기록해요</div>
     <button class="btn ghost mini2" id="editDrop" style="display:none">✏️ 수정 취소</button>
     <button class="btn ghost mini2" id="clearSel">비우기</button>
     <button class="btn orange" id="saveSlip" disabled>슬립 저장</button>
@@ -1603,9 +1438,6 @@ const LS_STAKE = 'proto_stake';
 const LS_CART = 'proto_cart_request';
 const LS_STYLE = 'proto_mystyle';
 const LS_LEDGER = 'proto_ledger';
-const LS_MOCK = 'proto_mock';            // 🧪 모의 픽 — 실제 장부와 완전 별도
-const LS_MOCK_MODE = 'proto_mock_mode';
-const MOCK_STAKE = 10000;                // 가상 1만원 고정
 const FMT = n => n.toLocaleString('ko-KR');
 let DATA = null;
 let SEL = {};          // m|mk -> leg
@@ -1618,14 +1450,10 @@ let slipChecks = new Set(); // 내 조합 탭에서 체크한 슬립 id
 let MYSTYLE = false;        // 🎯 내 스타일 (1.50↑ · 언더 제외)
 let soonOnly = false;       // ⚡ 미시작 경기만
 let ledger = [];            // 📒 내 베팅 장부 (localStorage)
-let mocks = [];             // 🧪 모의 픽 (localStorage · 실제 장부와 분리)
-let mockMode = false;       // 🧪 모의 모드 — 슬립바가 가상 담기로 바뀐다
 const VALUE_MIN_ODDS = 3.0;   // 다크호스: 배당 3.0배 이상
 const DARK_MIN_P = 0.15;      // 다크호스: 모델 확률 15% 이상
 const DARK_MIN_EV = 0.95;     // 다크호스: 기대수익 p×배당 0.95 이상
 let OU_HI = 3.50, OU_LO = 2.60;  // 오버/언더 필터 컷(λ합) — computeFilters()가 다시 잡음
-let simMode = 'slip';
-let simRuns = 1000000;
 
 /* ── utilities ── */
 const $ = s => document.querySelector(s);
@@ -1877,19 +1705,6 @@ function valueRatio(m, mk, pick) {
   if (!(imp > 0)) return 0;
   return p / Math.max(imp, 1e-6);
 }
-/* ── 조합 리스크 계산 (UI·테스트 공용) ── */
-function weakestLeg(legs) {
-  let w = null;
-  legs.forEach(l => {
-    const p = legProb(matchByNo(l.m), l.mk, l.pick);
-    if (!w || p < w.p) w = { l, m: matchByNo(l.m), p };
-  });
-  return w;
-}
-function multiTry(p, n) {
-  const atLeast = 1 - Math.pow(1 - p, n);
-  return { atLeast, none: 1 - atLeast, expectedHits: n * p };
-}
 
 function selLegs() {
   /* 마감·발매중단 경기는 슬립·장바구니·조합 계산에서 모두 제외 */
@@ -1921,9 +1736,6 @@ function afterLoad() {
   pruneClosedSel(true);          // 마감·발매중단 픽은 체크리스트에서 제거
   closedSeen = closedCount();
   ledger = loadLedger();
-  mocks = loadMocks();
-  restoreMockMode();
-  settleMocks();
   restoreStyle();
   $('#rnd').textContent = DATA.round + '회차';
   $('#fstamp').textContent = '최근 갱신 ' + fmtStamp(DATA.updatedAt || DATA.updated);
@@ -1943,9 +1755,7 @@ function afterLoad() {
   renderBoard();
   renderCombos();
   renderSlips();
-  renderSimOptions();
   renderLedger();
-  renderMocks();
   startClock();
   restoreStake();
 }
@@ -1982,7 +1792,7 @@ function isMatchClosed(m) {
   const d = parseMatchTime(m.deadlineTime || m.time);
   return !!(d && d.getTime() <= Date.now());
 }
-/* 화면(목록·시뮬·카운트)에 올리는 경기 = 지금 픽할 수 있는 발매중 경기만 */
+/* 화면(목록·카운트)에 올리는 경기 = 지금 픽할 수 있는 발매중 경기만 */
 function openMatches() {
   return ((DATA && DATA.matches) || []).filter(m => !isMatchClosed(m));
 }
@@ -2224,13 +2034,6 @@ function syncFilterBtns() {
   const ms = $('#fMyStyle');
   if (ms) { ms.classList.toggle('on', MYSTYLE); ms.setAttribute('aria-pressed', MYSTYLE ? 'true' : 'false'); }
   const fs = $('#fSoon'); if (fs) fs.classList.toggle('on', soonOnly);
-  const fmk = $('#fMock');
-  if (fmk) {
-    fmk.classList.toggle('on', mockMode);
-    fmk.setAttribute('aria-pressed', mockMode ? 'true' : 'false');
-    const n = $('#fMockN');
-    if (n) n.textContent = DATA && mocks.length ? mocks.filter(e => Number(e.round) === Number(DATA.round)).length : 0;
-  }
   if (DATA) {
     const mh = $('#fMah'), ov = $('#fOver');
     if (mh) mh.innerHTML = '🔥 마핸 2골차+<span class="n">' + mahCount() + '</span>';
@@ -2385,8 +2188,8 @@ function matchCard(m) {
   const mine = Object.values(SEL).filter(l => l.m === m.no);
   if (mine.length) {
     card.appendChild(el('div', 'mfoot', '<span class="st">내 픽</span><span class="sum">' +
-      mine.map(l => (l.mk === 'uo' ? l.pick : (l.mk === 'hc' ? '핸디 ' : '') + l.pick) + ' ' + odd(l.odds)).join(' · ') + '</span>' +
-      '<button class="mokq" data-mokq="' + m.no + '" title="지금 고른 픽을 가상 10,000원 모의 픽으로 담기">🧪 가상 1만</button>'));
+      mine.map(l => (l.mk === 'uo' ? l.pick : (l.mk === 'hc' ? '핸디 ' : '') + l.pick) + ' ' + odd(l.odds)).join(' · ') +
+      '</span>'));
   }
 
   /* 바로 밑에 붙는 상세 분석 (기본 접힘) */
@@ -2568,13 +2371,10 @@ function updateSlipBar() {
     sp.innerHTML = full ? '모델 적중 <b>' + (pr * 100).toFixed(pr < 0.01 ? 2 : 1) + '%</b>' : '';
   }
 
-  /* 적중금액 — 비과세/과세 반영 (모의 모드는 가상 1만원 고정) */
+  /* 적중금액 — 비과세/과세 반영 */
   const tx = taxOf(stake, t.odds);
-  const mtx = taxOf(MOCK_STAKE, t.odds);
-  $('#spay').innerHTML = mockMode
-    ? (t.count ? '가상 1만원 · 적중 시 <b>' + FMT(mtx.net) + '원</b>' : '가상 1만원 모의 픽')
-    : (full ? '적중 시 <b>' + FMT(tx.ret) + '원</b>'
-      : (t.count ? '1폴더 더 고르면 계산' : '적중 시 —'));
+  $('#spay').innerHTML = full ? '적중 시 <b>' + FMT(tx.ret) + '원</b>'
+    : (t.count ? '1폴더 더 고르면 계산' : '적중 시 —');
   const stax = $('#stax');
   if (stax) {
     stax.title = '권면 10만원 이하 + (환급 10만원 이하 또는 100배·200만원 이하) = 비과세 · 넘으면 소득세 20%+지방세 2%';
@@ -2598,49 +2398,15 @@ function updateSlipBar() {
   if (barEl) document.documentElement.style.setProperty('--toast-b', (barEl.offsetHeight + 10) + 'px');
 
   const saveBtn = $('#saveSlip');
-  const sb = $('#slipbar'); if (sb) sb.classList.toggle('mok', mockMode);
   if (saveBtn) {
-    if (mockMode) {
-      saveBtn.disabled = t.count < 1;
-      saveBtn.textContent = t.count ? '🧪 모의 ' + t.count + '폴더 담기' : '🧪 모의 픽 담기';
-    } else {
-      saveBtn.disabled = t.count < 2;
-      saveBtn.textContent = editSlipId ? '수정 저장' : '슬립 저장';
-    }
+    saveBtn.disabled = t.count < 2;
+    saveBtn.textContent = editSlipId ? '수정 저장' : '슬립 저장';
   }
   const se = $('#sempty');
-  if (se) se.textContent = mockMode ? '🧪 배당을 누르면 가상 1만원 픽으로 담겨요' : '배당을 누르면 조합이 담겨요';
-  const mn = $('#mokNote');
-  if (mn) mn.textContent = '🧪 모의 모드 · 실제 결제 없이 가상 ' + FMT(MOCK_STAKE) + '원'
-    + (t.count ? ' · 적중 시 ' + FMT(mtx.net) + '원(세후)' : '으로만 기록해요');
+  if (se) se.textContent = '배당을 누르면 조합이 담겨요';
   const ed = $('#editDrop'); if (ed) ed.style.display = editSlipId ? '' : 'none';
   syncFilterBtns();
   startClock();   // 고른 경기가 바뀌면 상단 마감·카운트다운도 가장 빠른 경기 기준으로
-  refreshOneCur();
-}
-/* 픽을 고르거나 지울 때마다 '지금 체크한 조합' 옵션과 1회 시뮬 미리보기를 맞춘다 */
-let oneSlipTouched = false;   // 드롭다운에서 저장 조합을 직접 골랐는지 (고르기 전엔 체크한 조합을 따라감)
-function refreshOneCur() {
-  const one = $('#oneSlip');
-  if (!one) return;
-  const t = selTotal();
-  const cur = Array.from(one.options).find(o => o.value === 'cur');
-  if (t.count >= 2) {
-    const lbl = '지금 체크한 조합 · ' + t.count + '폴더 ' + t.odds.toFixed(2) + '배';
-    if (cur) cur.textContent = lbl;
-    else {
-      const ph = Array.from(one.options).find(o => o.value === '');
-      if (ph) ph.remove();
-      one.insertBefore(new Option(lbl, 'cur'), one.firstChild);
-      if (!one.value || !oneSlipTouched) one.value = 'cur';
-    }
-  } else if (cur) {
-    const wasCur = one.value === 'cur';
-    cur.remove();
-    if (!one.options.length) one.appendChild(new Option('조합 없음 · 1번 탭에서 2폴더 이상 골라 주세요', ''));
-    if (wasCur) { one.value = one.options[0].value; oneSlipTouched = false; }
-  }
-  renderOnePreview();
 }
 function readStake() {
   const v = parseInt(($('#stake').value || '0').replace(/[^\d]/g, ''), 10);
@@ -2650,7 +2416,6 @@ $('#stake').addEventListener('input', () => { updateSlipBar(); try { localStorag
 function restoreStake() { try { const s = localStorage.getItem(LS_STAKE); if (s) $('#stake').value = s; } catch (e) {} }
 $('#clearSel').addEventListener('click', () => { SEL = {}; editSlipId = null; renderBoard(); toast('체크리스트를 비웠어요'); });
 $('#saveSlip').addEventListener('click', () => {
-  if (mockMode) { mockFromSel(); return; }
   const t = selTotal();
   if (t.count < 2) { toast('2폴더 이상 골라 주세요'); return; }
   if (t.count > 10) { toast('폴더는 최대 10개예요'); return; }
@@ -2670,7 +2435,7 @@ $('#saveSlip').addEventListener('click', () => {
   else saved.unshift(slip);
   persistSaved();
   editSlipId = null;
-  SEL = {}; renderBoard(); renderSlips(); renderSimOptions();
+  SEL = {}; renderBoard(); renderSlips();
   toast((editing ? '슬립을 고쳤어요' : '슬립에 저장했어요') + ' · ' + slip.legs.length + '폴더 ' + t.odds.toFixed(2) + '배');
   switchTab(3);
 });
@@ -3539,7 +3304,7 @@ function c5LegRow(l, sec, dupMap) {
     '<span class="pp">' + Math.round(l.p * 100) + '%</span></div></div>' +
     '<div class="c5legwhy">' + c5LegWhy(l) + '</div>';
 }
-/* 카드 액션: 💾 저장 + 담기·구매 + ⋯(채우기·장부·모의) */
+/* 카드 액션: 💾 저장 + 담기·구매 + ⋯(채우기·장부) */
 function c5Acts(idx, sec, ins) {
   const save = ins
     ? '<div class="c5saverow"><button class="btn c5save ins" data-c5save="' + idx + '">💾 조합에 4장 저장<i>장당 ' + FMT(c5InsStake) + '원 · 세트 ' + FMT(c5InsStake * 4) + '원</i></button></div>'
@@ -3554,7 +3319,6 @@ function c5Acts(idx, sec, ins) {
     '<div class="c5more" data-c5box="' + idx + '" hidden>' +
     '<button class="btn ghost" data-fill="' + idx + '">체크리스트에 채우기</button>' +
     '<button class="btn ghost" data-led="' + idx + '">📒 장부</button>' +
-    '<button class="btn mokghost" data-mokci="' + idx + '">🧪 모의</button>' +
     '</div>';
 }
 /* ⑥ 1만배 전용: 세후 실수령액 빨간 배지 */
@@ -3707,7 +3471,7 @@ function renderCombos(keepScroll) {
   const strip = $('#c5strip');
   if (strip) strip.innerHTML = c5StripHtml(secs);
   const cards = ((secs[c5Mode] || {}).v) || [];
-  /* 지금 화면에 펼쳐진 카드 전체가 💾저장·카트·장부·모의 동작의 대상(C5.list) */
+  /* 지금 화면에 펼쳐진 카드 전체가 💾저장·카트·장부 동작의 대상(C5.list) */
   C5.list = cards.map((c, k) => (c5Mode === 3)
     ? { ins: true, n: c5Mode, vi: k, legs: c.legs, tickets: c.trips, name: '1경기 보험', label: '보험 ' + (k + 1) + '번 · 3/4 커버 4장' }
     : { n: c5Mode, vi: k, legs: c.legs, name: C5_LABEL[c5Mode], label: C5_SHORT[c5Mode] + ' ' + (k + 1) + '번 · ' + c.k + '폴더 ' + (c.odds >= 1000 ? FMT(Math.round(c.odds)) : c.odds.toFixed(2)) + '배' });
@@ -3815,7 +3579,7 @@ function c5ToLedger(idx) {
     });
     added++;
   });
-  switchTab(5);
+  switchTab(4);
   toast(added ? added + '건을 장부에 넣었어요 · 결과는 자동 채점' : '이미 장부에 있는 조합이에요');
 }
 /* ── 💾 추천 조합 → 저장 슬립 (보험은 4장 · 일반은 1장) ── */
@@ -3848,7 +3612,7 @@ function c5SaveCombo(idx) {
     id: 's' + Date.now(), ts: new Date().toISOString(), round: DATA.round,
     stake: C5_BASE_STAKE, legs: legs, label: label, source: 'ai'
   });
-  persistSaved(); renderSlips(); renderSimOptions();
+  persistSaved(); renderSlips();
   toast('💾 ' + label + ' 저장했어요 · ' + legs.length + '폴더 ' + odds.toFixed(2) + '배 · ' + FMT(C5_BASE_STAKE) + '원');
 }
 /* 🛡️ 1경기 보험 → ABC · ABD · ACD · BCD 3폴더 4장을 각각 저장 (insGroup 메타) */
@@ -3877,7 +3641,7 @@ function c5SaveInsCombo(c) {
     toast(dup ? '이미 저장된 보험 4장이에요 · 🧾 내 조합에서 확인하세요' : '저장할 수 있는 티켓이 없어요');
     return;
   }
-  persistSaved(); renderSlips(); renderSimOptions();
+  persistSaved(); renderSlips();
   toast('🛡️ 보험 ' + add + '장 저장 · 장당 ' + FMT(stake) + '원 · 세트 ' + FMT(stake * 4) + '원'
     + (dup ? ' (이미 있던 ' + dup + '장 제외)' : ''));
 }
@@ -4032,7 +3796,7 @@ function renderSlips() {
     w.appendChild(card);
   });
   document.querySelectorAll('[data-del]').forEach(b => b.addEventListener('click', () => {
-    saved = saved.filter(x => x.id !== b.dataset.del); persistSaved(); renderSlips(); renderSimOptions();
+    saved = saved.filter(x => x.id !== b.dataset.del); persistSaved(); renderSlips();
   }));
   document.querySelectorAll('[data-edit]').forEach(b => b.addEventListener('click', () => loadSlipForEdit(b.dataset.edit)));
   document.querySelectorAll('[data-chk]').forEach(c => c.addEventListener('change', () => {
@@ -4120,340 +3884,6 @@ document.addEventListener('click', e => {
   if (!saveMultiCartRequest('cart')) e.preventDefault();
 });
 
-/* ── simulator ── */
-/* 저장 조합 이름: 저장 #N(최근이 큰 번호) · M폴더 X배 (금액) */
-function slipOptLabel(s, i) {
-  return '저장 #' + (saved.length - i) + ' · ' + s.legs.length + '폴더 ' +
-    s.legs.reduce((a, l) => a * l.odds, 1).toFixed(2) + '배 (' + FMT(s.stake) + '원)';
-}
-function slipShortLabel(s) {
-  const i = saved.indexOf(s);
-  return i < 0 ? '저장 조합' : '저장 #' + (saved.length - i);
-}
-function renderSimOptions() {
-  const ss = $('#simSlip'); ss.innerHTML = '';
-  const t = selTotal();
-  if (t.count >= 2) ss.appendChild(new Option('지금 체크한 조합 · ' + t.count + '폴더 ' + t.odds.toFixed(2) + '배', 'cur'));
-  saved.forEach((s, i) => ss.appendChild(new Option(slipOptLabel(s, i), s.id)));
-  if (!ss.options.length) ss.appendChild(new Option('조합을 먼저 골라 주세요', ''));
-  const sm = $('#simMatch'); sm.innerHTML = '';
-  openMatches().forEach(m => sm.appendChild(new Option(m.no + ' · ' + m.home + ' vs ' + m.away, String(m.no))));
-  renderOneOptions(t);
-}
-
-/* ── 1회 가상 경기: 저장 조합 선택 드롭다운 + 실행 전 미리보기 ── */
-function renderOneOptions(t) {
-  t = t || selTotal();
-  const one = $('#oneSlip');
-  if (one) {
-    const keep = one.value;
-    one.innerHTML = '';
-    if (t.count >= 2) one.appendChild(new Option('지금 체크한 조합 · ' + t.count + '폴더 ' + t.odds.toFixed(2) + '배', 'cur'));
-    saved.forEach((s, i) => one.appendChild(new Option(slipOptLabel(s, i), s.id)));
-    if (!one.options.length) one.appendChild(new Option('조합 없음 · 1번 탭에서 2폴더 이상 골라 주세요', ''));
-    if (keep && Array.from(one.options).some(o => o.value === keep)) one.value = keep;
-    else oneSlipTouched = false;   // 고른 조합이 사라졌으면 다시 체크한 조합을 따라간다
-  }
-  const n = openMatches().length;
-  const allBtn = document.querySelector('#oneScope button[data-scope="all"]');
-  if (allBtn && n) allBtn.textContent = '발매중 ' + n + '경기';
-  const w = $('#oneSlipWrap');
-  if (w) w.style.display = oneScopeMode === 'slip' ? '' : 'none';
-  const hint = $('#oneOut .vempty');
-  if (hint && n) hint.textContent = '버튼을 누를 때마다 ' + n + '경기(또는 선택한 조합 경기)의 스코어를 실제 포아송 난수로 한 번씩 뽑습니다. 3-1에 갇히지 않고 4-1, 5-2, 6-1, 0-0 같은 결과도 그대로 나옵니다.';
-  renderOnePreview();
-}
-/* 고른 조합이 실행 전에 어떻게 생겼는지 — 경기 · 픽 · 배당 · 배팅금 · 모델 적중 확률 */
-function renderOnePreview() {
-  const p = $('#onePreview');
-  if (!p) return;
-  if (oneScopeMode !== 'slip') {
-    const n = openMatches().length;
-    p.innerHTML = '<div class="pvnote">🌐 <b>발매중 ' + n + '경기</b>의 스코어를 한 번씩 추첨합니다 · 조합 픽 채점 없이 스코어·다득점·이변만 표시</div>';
-    return;
-  }
-  const cur = currentLegs();
-  if (!cur.legs.length) {
-    p.innerHTML = '<div class="pvnote">먼저 <b>1번 탭 체크리스트</b>에서 2폴더 이상 골라 저장하거나, <b>🧾 내 조합</b>에 저장한 조합을 고르면 여기에 실행 전 내용이 보입니다.</div>';
-    return;
-  }
-  const odds = cur.legs.reduce((a, l) => a * l.odds, 1);
-  const prob = cur.legs.reduce((a, l) => a * (Number(l.p) || 0), 1);
-  let h = '<div class="pvhead"><span>🎯 실행할 조합 · ' + cur.legs.length + '폴더 ' + odds.toFixed(2) + '배</span>' +
-    (cur.label ? '<span class="pvlbl">' + esc(cur.label) + '</span>' : '') + '</div>';
-  cur.legs.forEach(l => {
-    const m = matchByNo(l.m); if (!m) return;
-    h += '<div class="pvleg"><span class="no">' + String(m.no).padStart(2, '0') + '</span>' +
-      '<span class="nm">' + esc(m.home) + ' vs ' + esc(m.away) + '</span>' +
-      '<span class="pk">' + esc(legLabel(l)) + '</span><span class="od">' + odd(l.odds) + '</span></div>';
-  });
-  h += '<div class="pvfoot"><span>배팅 ' + FMT(cur.stake) + '원</span>' +
-    (prob > 0 ? '<span>모델 적중 ' + (prob * 100).toFixed(2) + '%</span>' : '') +
-    '<span>적중 시 ' + FMT(Math.round(cur.stake * odds)) + '원</span></div>';
-  p.innerHTML = h;
-}
-/* ── 1회 가상 경기 (진짜 포아송 난수 1회 추첨 · 골 상한 없음) ── */
-let oneScopeMode = 'slip';
-function legLabel(l) {
-  if (!l) return '';
-  if (l.mk === 'uo') return l.pick + ' ' + Number(l.line).toFixed(1);
-  if (l.mk === 'hc') return '핸디' + (l.line > 0 ? '+' : '') + Number(l.line).toFixed(1) + ' ' + l.pick;
-  return l.pick;
-}
-/* Knuth 샘플링: λ 작은 축구 득점에 정확하고, 상한이 없어 4·5·6골도 자연히 나온다 */
-function samplePoisson(l) {
-  if (!(l > 0)) return 0;
-  const L = Math.exp(-l);
-  let k = 0, p = 1;
-  do { k++; p *= Math.random(); } while (p > L);
-  return k - 1;
-}
-function currentLegs() {
-  const t = selTotal();
-  const one = $('#oneSlip');
-  const id = one ? one.value : '';
-  if (id && id !== 'cur') {
-    const s = saved.find(x => x.id === id);
-    if (s) return { legs: s.legs.slice(), stake: s.stake, from: 'saved', label: slipShortLabel(s), slip: s };
-  }
-  if (id === 'cur' || !id) {
-    if (t.count) return { legs: t.legs, stake: readStake(), from: 'cur', label: '지금 체크한 조합' };
-    if (!id && saved.length) { const s = saved[0]; return { legs: s.legs.slice(), stake: s.stake, from: 'saved', label: slipShortLabel(s), slip: s }; }
-    return { legs: [], stake: readStake(), from: 'none', label: '' };
-  }
-  return { legs: [], stake: readStake(), from: 'none', label: '' };
-}
-function legResAt(hg, ag, l) {
-  const total = hg + ag;
-  if (l.mk === 'mo') return hg > ag ? '승' : hg === ag ? '무' : '패';
-  if (l.mk === 'hc') { const d = hg - ag + Number(l.line); return d > 0.05 ? '승' : d < -0.05 ? '패' : '무'; }
-  return total > Number(l.line) ? '오버' : '언더';
-}
-function runOne() {
-  const scope = oneScopeMode;
-  const cur = currentLegs();
-  const legs = cur.legs, stake = cur.stake;
-  let list;
-  if (scope === 'slip') {
-    if (!legs.length) { toast('먼저 체크리스트에서 폴더를 골라 저장하거나, 드롭다운에서 조합을 선택해 주세요'); return; }
-    const seen = {}; list = [];
-    legs.forEach(l => { if (!seen[l.m]) { seen[l.m] = 1; const m = matchByNo(l.m); if (m) list.push(m); } });
-    list.sort((a, b) => a.no - b.no);
-  } else {
-    list = openMatches().slice();     // 마감된 경기는 가상 경기에서도 제외
-  }
-  const rows = list.map(m => {
-    const hg = samplePoisson(m.model.lh), ag = samplePoisson(m.model.la);
-    const graded = legs.filter(l => l.m === m.no).map(l => {
-      const r = legResAt(hg, ag, l);
-      return { l, r, ok: r === l.pick };
-    });
-    const actual1 = hg > ag ? '승' : (hg === ag ? '무' : '패');
-    const fav = m.model.pH >= m.model.pA ? '승' : '패';
-    const favP = Math.max(m.model.pH, m.model.pA);
-    /* 이변 = 모델 우세(45% 이상) 팀이 진 경우. 무승부는 이변으로 치지 않는다 */
-    const upset = actual1 !== '무' && actual1 !== fav && favP >= 0.45;
-    return { m, hg, ag, graded, total: hg + ag, upset };
-  });
-  const totalGoals = rows.reduce((a, r) => a + r.total, 0);
-  const hitLegs = rows.reduce((a, r) => a + r.graded.filter(g => g.ok).length, 0);
-  const missLegs = rows.reduce((a, r) => a + r.graded.filter(g => !g.ok).length, 0);
-  const slipOdds = legs.reduce((a, l) => a * l.odds, 1);
-  const allHit = legs.length > 0 && missLegs === 0;
-  const payout = allHit ? Math.round(stake * slipOdds) : 0;
-
-  const out = $('#oneOut'); out.innerHTML = '';
-  const c = el('div', '');
-  let sum = '<div class="vsum"><span class="n">' + rows.length + '</span><span class="l">경기 추첨 · 합계 ' + totalGoals + '골</span>' +
-    (legs.length ? '<span class="l" style="margin-left:auto;font-weight:800;color:' + (allHit ? 'var(--green)' : 'var(--red)') + '">' +
-      (allHit ? '✅ 전부 적중' : '❌ ' + hitLegs + '/' + legs.length + ' 폴더 적중') + '</span>' : '') + '</div>';
-  if (legs.length) {
-    sum += '<div class="statline"><span>' + (cur.from === 'cur' ? '지금 체크한' : esc(cur.label || '저장한')) + ' 조합 ' + legs.length + '폴더 ' + slipOdds.toFixed(2) + '배</span>' +
-      '<span class="v" style="color:' + (allHit ? 'var(--green)' : 'var(--muted)') + '">' + FMT(stake) + '원 → ' + (allHit ? FMT(payout) + '원' : '0원 (낙첨)') + '</span></div>';
-  }
-  c.appendChild(el('div', '', sum));
-  /* 이 시뮬레이션이 어떤 조합을 돌렸는지 — 경기 · 마켓 · 배당 · 가상 스코어/적중 */
-  if (legs.length) {
-    const tg = el('div', 'simtarget');
-    tg.appendChild(el('div', 'tt', '🎯 시뮬 대상 조합 · ' + (cur.label ? esc(cur.label) + ' · ' : '') + legs.length + '폴더 ' + slipOdds.toFixed(2) + '배 · ' + FMT(stake) + '원'));
-    legs.forEach(l => {
-      const m = matchByNo(l.m); if (!m) return;
-      const r = rows.find(x => x.m.no === l.m);
-      const g = r ? r.graded.find(x => x.l === l) : null;
-      const ok = !!(g && g.ok);
-      tg.appendChild(el('div', 'trow',
-        '<span class="sc" style="color:' + (ok ? 'var(--green)' : 'var(--red)') + '">' + (ok ? '✅' : '❌') + '</span>' +
-        '<span class="nm">' + esc(m.home) + ' vs ' + esc(m.away) + '</span>' +
-        '<span class="pkk">' + esc(legLabel(l)) + '</span>' +
-        '<span class="od">' + odd(l.odds) + '</span>' +
-        '<span class="sc">' + (r ? r.hg + '-' + r.ag : '·') + '</span>'));
-    });
-    c.appendChild(tg);
-  }
-  const listEl = el('div', '');
-  rows.forEach(r => {
-    const hot = r.total >= 4;
-    let tag = '';
-    if (r.upset) tag += '<span class="tag hot">이변</span>';
-    if (hot) tag += '<span class="tag hot">다득점</span>';
-    const legHtml = r.graded.map(g => '<span class="tag ' + (g.ok ? 'win' : 'lose') + '">' + (g.ok ? '✅' : '❌') + ' ' + esc(legLabel(g.l)) + '</span>').join(' ');
-    listEl.appendChild(el('div', 'vrow' + (hot ? ' hot' : ''),
-      '<span class="sc">' + r.hg + ' - ' + r.ag + '</span>' +
-      '<span class="nm">' + esc(r.m.home) + ' vs ' + esc(r.m.away) + '</span>' + tag + legHtml));
-  });
-  c.appendChild(listEl);
-  c.appendChild(el('div', '', '<div style="font-size:9.5px;color:var(--faint);margin-top:8px;line-height:1.5">' +
-    '포아송 λ로 실제 난수 1회 추첨 — 3-1에 고정되지 않고 4-1·5-2·6-1·0-0도 그대로 나옵니다. 누를 때마다 결과가 바뀝니다. ' +
-    (legs.length ? '' : '체크리스트에 조합이 없어 스코어만 표시합니다.') + '</div>'));
-  out.appendChild(c);
-}
-
-function cdf(l) {
-  const N = 12, arr = [], pmf = [];
-  let s = 0;
-  for (let k = 0; k < N; k++) { const p = pois(l, k); pmf.push(p); s += p; arr.push(s); }
-  return { cdf: arr, pmf, total: s };
-}
-function drawPoisson(tab) {
-  const r = Math.random() * tab.total;
-  for (let k = 0; k < tab.cdf.length; k++) if (r <= tab.cdf[k]) return k;
-  return tab.cdf.length - 1;
-}
-function runSimSlip() {
-  const id = $('#simSlip').value;
-  let legs, stake;
-  if (id === 'cur') { const t = selTotal(); legs = t.legs; stake = readStake(); }
-  else { const s = saved.find(x => x.id === id); if (!s) return; legs = s.legs; stake = s.stake; }
-  const T = legs.map(l => {
-    const m = matchByNo(l.m);
-    return { m, leg: l, h: cdf(m.model.lh), a: cdf(m.model.la) };
-  });
-  const totalOdds = legs.reduce((x, l) => x * l.odds, 1);
-  let win = 0;
-  const legHits = legs.map(() => 0);
-  for (let i = 0; i < simRuns; i++) {
-    let all = true;
-    for (let j = 0; j < T.length; j++) {
-      const t = T[j], hg = drawPoisson(t.h), ag = drawPoisson(t.a);
-      let ok;
-      if (t.leg.mk === 'mo') ok = (hg > ag ? '승' : hg === ag ? '무' : '패') === t.leg.pick;
-      else if (t.leg.mk === 'hc') { const d = hg - ag + Number(t.leg.line); const r = d > 0.05 ? '승' : d < -0.05 ? '패' : '무'; ok = r === t.leg.pick; }
-      else ok = ((hg + ag) > Number(t.leg.line) ? '오버' : '언더') === t.leg.pick;
-      if (ok) legHits[j]++; else all = false;
-    }
-    if (all) win++;
-  }
-  const pw = win / simRuns;
-  const expReturn = pw * totalOdds * stake;
-  const analytic = legs.reduce((x, l) => x * legProb(matchByNo(l.m), l.mk, l.pick), 1);
-  const out = $('#simOut'); out.innerHTML = '';
-  const c = el('div', 'simcard');
-  c.appendChild(el('div', 'bigstat', '<span class="n">' + (pw * 100).toFixed(3) + '%</span><span class="l">전체 적중 확률<br>(' + FMT(simRuns) + '회 중 ' + FMT(win) + '회)</span>'));
-  c.appendChild(el('div', 'statline', '<span>이론 적중 확률 (모델)</span><span class="v">' + (analytic * 100).toFixed(3) + '%</span>'));
-  c.appendChild(el('div', 'statline', '<span>총 배당</span><span class="v">' + totalOdds.toFixed(2) + '배</span>'));
-  c.appendChild(el('div', 'statline', '<span>배팅금</span><span class="v">' + FMT(stake) + '원</span>'));
-  c.appendChild(el('div', 'statline', '<span>기대 환수</span><span class="v">' + Math.round(expReturn).toLocaleString('ko-KR') + '원</span>'));
-  c.appendChild(el('div', 'statline', '<span>기대 수익률</span><span class="v" style="color:' + (pw * totalOdds >= 1 ? 'var(--green)' : 'var(--red)') + '">' + ((pw * totalOdds - 1) * 100).toFixed(1) + '%</span>'));
-  const hb = el('div', 'hists');
-  T.forEach((t, j) => {
-    hb.appendChild(el('div', 'hist', '<div class="h1">' + esc(shortName(t.m.home)) + ' ' + esc(t.leg.pick) + '</div>' +
-      '<div class="h2">' + (legHits[j] / simRuns * 100).toFixed(1) + '%</div>' +
-      '<div class="prog"><i style="width:' + (legHits[j] / simRuns * 100).toFixed(1) + '%"></i></div>'));
-  });
-  c.appendChild(hb);
-
-  /* ── 가장 위험한 병목 폴더 ── */
-  const pj = pw;                     // 아래 리스크 계산은 시뮬레이션 적중률 기준
-  const weak = weakestLeg(legs);
-  if (weak) {
-    const restP = pj / Math.max(weak.p, 1e-9);
-    const restO = totalOdds / weak.l.odds;
-    const wk = el('div', 'weak',
-      '<div class="wt">⚠ 가장 위험한 병목 (Weakest Leg)</div>' +
-      '<div class="wm">' + esc(weak.m.home) + ' vs ' + esc(weak.m.away) + ' · ' + esc(legLabel(weak.l)) + '</div>' +
-      '<div class="wd">모델 확률 <b>' + (weak.p * 100).toFixed(1) + '%</b> · 배당 <b>' + odd(weak.l.odds) + '</b> — 이 폴더 하나가 깨질 확률 <b>' + ((1 - weak.p) * 100).toFixed(1) + '%</b>로, 조합 전체에서 가장 큰 구멍입니다. ' +
-      (legs.length > 1 ? '이 폴더를 빼면 ' + (legs.length - 1) + '폴더 <b>' + restO.toFixed(2) + '배</b> · 적중 확률 <b>' + (restP * 100).toFixed(2) + '%</b>(' + ((restP / pj - 1) * 100).toFixed(0) + '% 상승).' : '단일 폴더입니다.') + '</div>');
-    c.appendChild(wk);
-  }
-
-  /* ── 다회 도전 적중 확률 + 분산 ── */
-  const payout = totalOdds * stake;
-  const sd = Math.sqrt(Math.max(pj * (1 - pj), 0)) * payout;
-  const ev1 = pj * payout - stake;
-  let mh = '<div class="bt2">다회 도전 적중 확률 <span>(회차마다 같은 조건으로 계속 넣을 때 · 1회 ' + FMT(stake) + '원)</span></div>';
-  mh += '<table class="mtab"><tr><th>도전</th><th>1번 이상 적중</th><th>전부 낙첨</th><th>총 배팅</th><th>기대 환수</th><th>기대 손익</th></tr>';
-  [5, 10, 20].forEach(n => {
-    const mt = multiTry(pj, n);
-    const ev = n * pj * payout;
-    mh += '<tr' + (n === 10 ? ' class="best"' : '') + '><td>' + n + '회</td><td><b>' + (mt.atLeast * 100).toFixed(2) + '%</b></td>' +
-      '<td>' + (mt.none * 100).toFixed(2) + '%</td><td>' + FMT(n * stake) + '원</td>' +
-      '<td>' + FMT(Math.round(ev)) + '원</td>' +
-      '<td style="color:' + (ev >= n * stake ? 'var(--green)' : 'var(--red)') + '">' + (ev - n * stake >= 0 ? '+' : '-') + FMT(Math.abs(Math.round(ev - n * stake))) + '원</td></tr>';
-  });
-  mh += '</table>';
-  mh += '<div class="statline" style="margin-top:8px"><span>적중 시 환수 / 순수익</span><span class="v">' + FMT(Math.round(payout)) + '원 / +' + FMT(Math.round(payout - stake)) + '원</span></div>';
-  mh += '<div class="statline"><span>1회 결과 표준편차</span><span class="v">±' + FMT(Math.round(sd)) + '원</span></div>';
-  mh += '<div class="statline"><span>1회 기대 손익</span><span class="v" style="color:' + (ev1 >= 0 ? 'var(--green)' : 'var(--red)') + '">' + (ev1 >= 0 ? '+' : '-') + FMT(Math.abs(Math.round(ev1))) + '원 (수익률 ' + ((pj * totalOdds - 1) * 100).toFixed(1) + '%)</span></div>';
-  mh += '<div class="statline"><span>낙첨 시 잃는 금액</span><span class="v" style="color:var(--red)">-' + FMT(stake) + '원 (확률 ' + ((1 - pj) * 100).toFixed(2) + '%)</span></div>';
-  c.appendChild(el('div', '', mh));
-
-  out.appendChild(c);
-}
-function runSimMatch() {
-  const no = Number($('#simMatch').value);
-  const m = matchByNo(no); if (!m) return;
-  const h = cdf(m.model.lh), a = cdf(m.model.la);
-  let W = 0, D = 0, L = 0, o25 = 0, o35 = 0;
-  const scores = {};
-  for (let i = 0; i < simRuns; i++) {
-    const hg = drawPoisson(h), ag = drawPoisson(a);
-    if (hg > ag) W++; else if (hg === ag) D++; else L++;
-    if (hg + ag >= 3) o25++;
-    if (hg + ag >= 4) o35++;
-    const k = hg + '-' + ag; scores[k] = (scores[k] || 0) + 1;
-  }
-  const top = Object.entries(scores).sort((x, y) => y[1] - x[1]).slice(0, 4);
-  const out = $('#simOut'); out.innerHTML = '';
-  const c = el('div', 'simcard');
-  c.appendChild(el('div', 'bigstat', '<span class="n">' + (W / simRuns * 100).toFixed(1) + '%</span><span class="l">' + esc(m.home) + ' 승<br>' + FMT(simRuns) + '회 시뮬레이션</span>'));
-  c.appendChild(el('div', 'statline', '<span>무승부</span><span class="v">' + (D / simRuns * 100).toFixed(1) + '%</span>'));
-  c.appendChild(el('div', 'statline', '<span>' + esc(m.away) + ' 승</span><span class="v">' + (L / simRuns * 100).toFixed(1) + '%</span>'));
-  c.appendChild(el('div', 'statline', '<span>오버 2.5</span><span class="v">' + (o25 / simRuns * 100).toFixed(1) + '%</span>'));
-  c.appendChild(el('div', 'statline', '<span>오버 3.5</span><span class="v">' + (o35 / simRuns * 100).toFixed(1) + '%</span>'));
-  const hb = el('div', 'hists');
-  top.forEach(([s, n]) => hb.appendChild(el('div', 'hist', '<div class="h1">스코어</div><div class="h2">' + s + '</div><div class="h1">' + (n / simRuns * 100).toFixed(1) + '%</div>')));
-  c.appendChild(hb);
-  c.appendChild(el('div', '', '<div style="font-size:9.5px;color:var(--faint);margin-top:8px">베트맨 U/O 기준점 ' + m.odds.uo.line.toFixed(1) + ' · 모델 오버 ' + pct(m.model.pOverLine) + ' · 배당 ' + odd(m.odds.uo.o) + '</div>'));
-  out.appendChild(c);
-}
-$('#runSim').addEventListener('click', () => {
-  const btn = $('#runSim');
-  btn.disabled = true; btn.textContent = '계산 중…';
-  setTimeout(() => {
-    try { simMode === 'slip' ? runSimSlip() : runSimMatch(); }
-    catch (e) { toast('시뮬레이션 오류: ' + e.message); }
-    btn.disabled = false; btn.textContent = '시뮬레이션 실행';
-  }, 30);
-});
-document.querySelectorAll('#simMode button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('#simMode button').forEach(x => x.classList.remove('on'));
-  b.classList.add('on'); simMode = b.dataset.mode;
-  $('#simSlipWrap').style.display = simMode === 'slip' ? '' : 'none';
-  $('#simMatchWrap').style.display = simMode === 'match' ? '' : 'none';
-}));
-document.querySelectorAll('[data-runs]').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('[data-runs]').forEach(x => x.classList.remove('on'));
-  b.classList.add('on'); simRuns = Number(b.dataset.runs);
-}));
-document.querySelectorAll('#oneScope button').forEach(b => b.addEventListener('click', () => {
-  document.querySelectorAll('#oneScope button').forEach(x => x.classList.remove('on'));
-  b.classList.add('on'); oneScopeMode = b.dataset.scope;
-  renderOneOptions();
-}));
-$('#oneSlip').addEventListener('change', () => { oneSlipTouched = !!$('#oneSlip').value; renderOnePreview(); });
-$('#runOne').addEventListener('click', () => {
-  try { runOne(); } catch (e) { toast('시뮬레이션 오류: ' + e.message); }
-});
 
 /* ═══════ 📒 내 베팅 장부 ═══════ */
 function loadLedger() {
@@ -5020,273 +4450,10 @@ function ledgerFromSlip(id) {
     legs: s.legs.map(l => ({ m: l.m, mk: l.mk, line: l.line, pick: l.pick, odds: l.odds, lg: (matchByNo(l.m) || {}).lg || '' })),
     source: s.source === 'ai' ? 'ai' : 'mine',
   });
-  switchTab(5);
+  switchTab(4);
   toast('장부에 기록했어요 · ' + (status === 'hit' ? '적중 ' + won(taxOf(s.stake, odds).net) : status === 'miss' ? '낙첨' : '결과 대기'));
 }
 
-/* ══════════════════════════════════════════════════════════════════
-   v5 · 🧪 휴식용 모의 픽 — 가상 10,000원, 실제 장부(proto_ledger)와 분리
-   저장: localStorage['proto_mock'] (장부·슬립과 다른 키)
-   ══════════════════════════════════════════════════════════════════ */
-function loadMocks() {
-  try { const a = JSON.parse(localStorage.getItem(LS_MOCK) || '[]'); return Array.isArray(a) ? a : []; }
-  catch (e) { return []; }
-}
-function persistMocks() {
-  try { localStorage.setItem(LS_MOCK, JSON.stringify(mocks)); }
-  catch (e) { toast('모의 픽을 저장하지 못했어요'); }
-}
-function legShort(l) {
-  if (!l) return '';
-  if (l.mk === 'uo') return l.pick + ' ' + Number(l.line).toFixed(1);
-  if (l.mk === 'hc') return '핸디' + (Number(l.line) > 0 ? '+' : '') + Number(l.line).toFixed(1) + ' ' + l.pick;
-  return l.pick;
-}
-function shortLab(s) { const t = String(s || ''); return t.length > 7 ? t.slice(0, 7) : t; }
-function mokSnapLeg(l) {
-  const m = matchByNo(l.m);
-  return {
-    m: l.m, mk: l.mk, line: l.line == null ? null : Number(l.line), pick: l.pick,
-    odds: Number(l.odds) || (m ? Number(legOdds(m, l.mk, l.pick)) : 0),
-    p: Number(l.p) || (m ? legProb(m, l.mk, l.pick) : 0),
-    lg: (m && (m.lg || m.league)) || l.lg || '',
-    home: (m && m.home) || l.home || '', away: (m && m.away) || l.away || '',
-    time: (m && (m.kickoff || m.time)) || l.time || '',
-  };
-}
-function mokTotalOdds(legs) {
-  return Math.round((legs || []).reduce((a, l) => a * (Number(l.odds) || 0), 1) * 100) / 100;
-}
-function mockLabel(legs) {
-  if (!legs || !legs.length) return '모의 픽';
-  const one = (legs[0].home ? shortName(legs[0].home) + ' ' : '') + legShort(legs[0]);
-  return legs.length === 1 ? one : one + ' 외 ' + (legs.length - 1);
-}
-/* 지금 회차 폴더별 결과 — 이전 회차는 채점 불가(null) */
-function mokLive(e) {
-  const same = !!(DATA && Number(e.round) === Number(DATA.round));
-  let hit = 0, miss = 0, pend = 0;
-  const rows = (e.legs || []).map(l => {
-    const m = same ? matchByNo(l.m) : null;
-    const res = m ? legResult(m, l) : null;
-    const ok = res == null ? null : (res === l.pick);
-    if (ok === true) hit++; else if (ok === false) miss++; else pend++;
-    return { l, m, res, ok };
-  });
-  return { rows, hit, miss, pending: pend, same };
-}
-function mokResult(e) {
-  if (e.settled) return e.settled;
-  const g = mokLive(e);
-  if (!g.pending) return { hit: g.hit, miss: g.miss, pending: 0, settled: true,
-    status: g.miss === 0 ? 'hit' : 'miss', ret: g.miss === 0 ? taxOf(e.stake, e.odds).net : 0 };
-  return { hit: g.hit, miss: g.miss, pending: g.pending, settled: false, status: 'wait', ret: 0 };
-}
-/* 회차가 끝난 모의 픽은 결과를 확정해 보관 — 다음 회차에서도 기록이 남는다 */
-function settleMocks() {
-  if (!DATA) return 0;
-  let n = 0;
-  mocks.forEach(e => {
-    if (e.settled || Number(e.round) !== Number(DATA.round)) return;
-    const g = mokLive(e);
-    if (g.pending || !g.rows.length) return;
-    e.settled = { hit: g.hit, miss: g.miss, pending: 0, settled: true,
-      status: g.miss === 0 ? 'hit' : 'miss',
-      ret: g.miss === 0 ? taxOf(e.stake, e.odds).net : 0, at: new Date().toISOString(),
-      marks: g.rows.map(r => r.ok) };
-    n++;
-  });
-  if (n) persistMocks();
-  return n;
-}
-function addMock(legs, opt) {
-  if (!DATA) { toast('데이터를 불러오는 중이에요 · 잠시 후 다시'); return null; }
-  const asked = (legs || []).length;
-  const use = (legs || []).filter(l => { const m = matchByNo(l.m); return m && !pickBlockReason(m, l.mk, l.pick); });
-  if (asked && use.length < asked) toast('마감·발매중단 ' + (asked - use.length) + '폴더는 빼고 담았어요');
-  if (!use.length) { toast('담을 수 있는 픽이 없어요 · 마감된 경기는 제외됩니다'); return null; }
-  const snap = use.map(mokSnapLeg);
-  const e = {
-    id: 'K' + Date.now() + Math.floor(Math.random() * 1000),
-    ts: new Date().toISOString(), round: DATA.round,
-    stake: (opt && opt.stake) || MOCK_STAKE,
-    odds: mokTotalOdds(snap),
-    kind: snap.length === 1 ? 'single' : 'slip',
-    src: (opt && opt.src) || 'board',
-    legs: snap, settled: null,
-  };
-  mocks.unshift(e);
-  settleMocks(); persistMocks(); renderMocks();
-  return e;
-}
-function mokTotals() {
-  const t = { stake: 0, stakeSettled: 0, ret: 0, net: 0, hit: 0, miss: 0, wait: 0, n: mocks.length,
-    legs: 0, lhit: 0, lmiss: 0, lpend: 0 };
-  mocks.forEach(e => {
-    const st = Number(e.stake) || 0;
-    const r = mokResult(e);
-    t.stake += st; t.legs += (e.legs || []).length;
-    t.lhit += r.hit; t.lmiss += r.miss; t.lpend += r.pending;
-    if (r.status === 'hit') { t.hit++; t.stakeSettled += st; t.ret += r.ret; }
-    else if (r.status === 'miss') { t.miss++; t.stakeSettled += st; }
-    else t.wait++;
-  });
-  t.decided = t.hit + t.miss;
-  t.net = t.ret - t.stakeSettled;
-  t.roi = t.stakeSettled ? t.net / t.stakeSettled * 100 : 0;
-  t.slipRate = t.decided ? t.hit / t.decided : null;
-  t.legRate = (t.lhit + t.lmiss) ? t.lhit / (t.lhit + t.lmiss) : null;
-  return t;
-}
-function renderMocks() {
-  const t = mokTotals();
-  const rg = $('#mokRound'); if (rg) rg.textContent = DATA ? DATA.round + '회차' : '—';
-  if ($('#mokCnt')) $('#mokCnt').textContent = t.n ? t.n + '건 · 폴더 ' + t.legs + '개' : '';
-  if ($('#mokIn')) $('#mokIn').innerHTML = won(t.stake) + (t.wait ? ' <small>대기 ' + t.wait + '</small>' : '');
-  if ($('#mokOut')) $('#mokOut').textContent = won(t.ret);
-  if ($('#mokNet')) {
-    $('#mokNet').textContent = t.decided ? sgnWon(t.net) : '—';
-    $('#mokNet').className = 'v ' + (t.net > 0 ? 'p' : t.net < 0 ? 'n' : '');
-  }
-  if ($('#mokRate')) $('#mokRate').innerHTML = t.slipRate == null ? '—'
-    : Math.round(t.slipRate * 100) + '% <small>' + t.hit + '/' + t.decided + '</small>';
-  const fl = $('#mokFlows');
-  if (fl) {
-    const recent = mocks.slice().sort((a, b) => new Date(a.ts) - new Date(b.ts)).slice(-12);
-    let h = '<span class="lk">최근 모의 흐름</span>';
-    if (!recent.length) h += '<span class="lflow p">·</span><span class="lhit">아직 모의 픽이 없어요</span>';
-    else {
-      recent.forEach(e => {
-        const s = mokResult(e).status;
-        h += '<span class="lflow ' + (s === 'hit' ? 'h' : s === 'miss' ? 'm' : 'p') + '" title="' + esc(mockLabel(e.legs) + ' · ' + Number(e.odds).toFixed(2) + '배') + '">' + (s === 'hit' ? '적' : s === 'miss' ? '낙' : '·') + '</span>';
-      });
-      const ld = t.lhit + t.lmiss;
-      h += '<span class="lhit">폴더 ' + t.lhit + '/' + ld + ' 적중' + (t.lpend ? ' · ' + t.lpend + ' 진행' : '') + '</span>';
-    }
-    fl.innerHTML = h;
-  }
-  const hint = $('#mokHint'); if (hint) hint.style.display = mocks.length ? 'none' : '';
-  const cnt2 = $('#mokAddSel');
-  if (cnt2) cnt2.textContent = '🧪 지금 고른 조합 모의 픽 담기';
-  const list = $('#mokList');
-  if (!list) return;
-  if (!mocks.length) { list.innerHTML = ''; return; }
-  const rows = mocks.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts)).map((e, i) => {
-    const r = mokResult(e), live = mokLive(e), st = Number(e.stake) || 0, when = new Date(e.ts);
-    const wh = (when.getMonth() + 1) + '.' + String(when.getDate()).padStart(2, '0');
-    const chip = r.status === 'hit' ? '<span class="lstat hit">적중</span>'
-      : r.status === 'miss' ? '<span class="lstat miss">낙첨</span>'
-        : '<span class="lstat wait">결과 전</span>';
-    const right = r.status === 'hit' ? '<div class="lo" style="color:var(--green)">+' + FMT(r.ret) + '</div><div class="lp">가상 세후 회수</div>'
-      : r.status === 'miss' ? '<div class="lo" style="color:var(--red)">-' + FMT(st) + '</div><div class="lp">가상 낙첨</div>'
-        : '<div class="lo">' + (r.hit ? '진행 ' + r.hit + '/' + (e.legs || []).length : '—') + '</div><div class="lp">결과 전</div>';
-    const marks = (e.settled && e.settled.marks) ? e.settled.marks : null;
-    const legs = live.rows.map((x, idx) => {
-      const okv = marks ? marks[idx] : x.ok;
-      const lab = legShort(x.l);
-      const nm = x.l.home ? shortName(x.l.home) + '–' + shortName(x.l.away) : '';
-      return '<span class="mokleg ' + (okv === true ? 'y' : okv === false ? 'n' : 'p') + '" title="' + esc(leagueName(x.l.lg, x.m && x.m.league) + ' · ' + nm + ' ' + lab + ' @' + odd(x.l.odds)) + '">' +
-        leagueMarkOnly(x.l.lg, x.m && x.m.league) + esc(' ' + lab + ' ' + odd(x.l.odds)) + (okv === true ? ' ✓' : okv === false ? ' ✕' : '') + '</span>';
-    }).join('');
-    return '<div class="lrow mokrow">' +
-      '<span class="lno">' + String(mocks.length - i).padStart(2, '0') + '</span>' +
-      '<div class="lmain"><div class="lt">' + esc(mockLabel(e.legs || [])) +
-      '<span class="mokb">' + ((e.legs || []).length === 1 ? '1폴더' : (e.legs || []).length + '폴더 · ' + Number(e.odds).toFixed(2) + '배') + '</span>' + chip + '</div>' +
-      '<div class="lm">' + e.round + '회차 · ' + wh + ' · 가상 ' + FMT(st) + '원</div>' +
-      '<div class="moklegs">' + legs + '</div></div>' +
-      '<div class="lright">' + right + '</div>' +
-      '<div class="lbtns"><button class="del" data-mokdel="' + esc(e.id) + '">✕ 지우기</button></div>' +
-      '</div>';
-  });
-  list.innerHTML = '<div class="receipt" style="padding-top:6px"><div class="rt"><b>모의 기록 ' + mocks.length + '건</b><span>· 최신순</span></div>' + rows.join('') + '</div>';
-}
-
-/* ── 모의 모드 · 담기 동작 ── */
-function setMockMode(on, quiet) {
-  mockMode = typeof on === 'boolean' ? on : !mockMode;
-  try { localStorage.setItem(LS_MOCK_MODE, mockMode ? '1' : '0'); } catch (e) {}
-  updateSlipBar();
-  if (!quiet) toast(mockMode
-    ? '🧪 모의 모드 켜짐 · 담으면 가상 10,000원으로만 기록돼요 (실제 결제 없음)'
-    : '모의 모드 꺼짐 · 다시 실제 조합으로 담아요');
-}
-function restoreMockMode() { try { mockMode = localStorage.getItem(LS_MOCK_MODE) === '1'; } catch (e) { mockMode = false; } }
-function mockFromSel() {
-  const t = selTotal();
-  if (!t.count) { toast('1번 탭에서 픽을 먼저 골라 주세요'); return; }
-  const e = addMock(t.legs, { src: 'sel' });
-  if (!e) return;
-  SEL = {};
-  renderBoard(); updateSlipBar();
-  toast('🧪 모의 픽 담았어요 · ' + (e.legs.length > 1 ? e.legs.length + '폴더 ' + e.odds.toFixed(2) + '배' : '1폴더 ' + e.odds.toFixed(2) + '배') + ' (가상 1만원)');
-}
-/* 🧪 모의 픽으로 담기 (추천 5방식 카드) — 보험은 4장을 각각 담는다 */
-function mockFromCombo(idx) {
-  const c = (C5.list || [])[Number(idx)];
-  if (!c) { toast('추천 조합이 비었어요 · 2번 탭에서 다시 골라 주세요'); return; }
-  if (c.ins) {
-    let n = 0;
-    (c.tickets || []).forEach(t => { if (addMock(t.legs, { src: 'combo' })) n++; });
-    if (n) toast('🧪 보험 ' + n + '장을 모의 픽으로 담았어요 (장당 가상 1만원)');
-    return;
-  }
-  const e = addMock(c.legs, { src: 'combo' });
-  if (!e) return;
-  toast('🧪 ' + c.name + ' → 모의 픽 ' + e.legs.length + '폴더 ' + e.odds.toFixed(2) + '배 담았어요');
-}
-function mockFromSim() {
-  const cur = currentLegs();
-  if (cur.slip && DATA && cur.slip.round && Number(cur.slip.round) !== Number(DATA.round)) {
-    toast(cur.slip.round + '회차 조합이에요 · 지금 ' + DATA.round + '회차 픽으로 담아 주세요');
-    return;
-  }
-  if (!cur.legs || !cur.legs.length) { toast('시뮬레이터에서 조합을 먼저 골라 주세요'); return; }
-  const e = addMock(cur.legs, { src: 'sim' });
-  if (!e) return;
-  toast('🧪 ' + (e.legs.length > 1 ? e.legs.length + '폴더 ' + e.odds.toFixed(2) + '배' : '1폴더 ' + e.odds.toFixed(2) + '배') + ' 모의 픽 담았어요 (가상 1만원)');
-}
-/* 모의 탭 · 보드에서 바로 담기 — 버튼 배선 */
-if ($('#fMock')) $('#fMock').addEventListener('click', () => setMockMode());
-if ($('#mokPick')) $('#mokPick').addEventListener('click', () => {
-  setMockMode(true, true);
-  switchTab(1);
-  toast('🧪 모의 모드 켜짐 · 경기에서 픽을 고르고 아래 🧪 버튼을 누르면 가상 1만원으로 담겨요');
-});
-if ($('#mokAddBoard')) $('#mokAddBoard').addEventListener('click', () => { setMockMode(true, true); switchTab(1); });
-if ($('#mokAddSel')) $('#mokAddSel').addEventListener('click', mockFromSel);
-if ($('#mokFromSim')) $('#mokFromSim').addEventListener('click', mockFromSim);
-let mokArm = 0;
-if ($('#mokClear')) $('#mokClear').addEventListener('click', () => {
-  const b = $('#mokClear');
-  if (!mocks.length) { toast('모의 픽이 비어 있어요'); return; }
-  if (mokArm) {
-    mokArm = 0; mocks = []; persistMocks(); renderMocks();
-    b.textContent = '전체 지우기';
-    toast('모의 픽을 모두 지웠어요 · 실제 장부는 그대로예요');
-    return;
-  }
-  mokArm = 1; b.textContent = '한 번 더 누르면 지움';
-  setTimeout(() => { if (mokArm) { mokArm = 0; b.textContent = '전체 지우기'; } }, 4000);
-});
-document.addEventListener('click', ev => {
-  const del = ev.target.closest('[data-mokdel]');
-  if (del) {
-    mocks = mocks.filter(x => x.id !== del.dataset.mokdel);
-    persistMocks(); renderMocks(); updateSlipBar();
-    toast('모의 픽을 지웠어요 · 실제 장부는 그대로예요');
-    return;
-  }
-  const ci = ev.target.closest('[data-mokci]');
-  if (ci) { mockFromCombo(ci.dataset.mokci); return; }
-  const q = ev.target.closest('[data-mokq]');
-  if (q) {
-    const no = Number(q.dataset.mokq);
-    const legs = Object.values(SEL).filter(l => l.m === no);
-    if (!legs.length) { toast('먼저 이 경기의 픽을 골라 주세요'); return; }
-    const made = addMock([legs[0]], { src: 'card' });
-    if (made) toast('🧪 ' + legShort(made.legs[0]) + ' ' + made.odds.toFixed(2) + '배 가상 픽 담았어요 (1만원)');
-  }
-});
 
 /* ── 📒 내 실제 손익 복기 리포트 ── */
 const RV_BANDS = ['1.5~2.0', '2.0~3.0', '3.0+', '1.5 미만'];
@@ -5470,7 +4637,7 @@ function renderReviewReport() {
     '<div class="rvhead"><span class="t">🧭 손익 복기 리포트</span><span class="n">확정 ' + t.settled + ' · 대기 ' + t.pend + '</span></div>' +
     '<div class="rvins"><span class="big">' + ins.main + '</span><span class="sub">' + ins.sub + '</span></div>' +
     (R.travel.length >= 2 ? '<div class="rvsec">누적 손익 곡선<span class="hint2">확정 기록 ' + R.travel.length + '건</span></div>' + rvCurveSvg(R.travel) : '') +
-    rvSection('배당대별 · 폴더 적중률', '폴더 배당 기준', bandRows, '아직 폴더 정보가 없어요 · 조합 카드의 📒 장부나 모의 픽으로 넣으면 채워져요') +
+    rvSection('배당대별 · 폴더 적중률', '폴더 배당 기준', bandRows, '아직 폴더 정보가 없어요 · 조합 카드의 📒 장부로 넣으면 채워져요') +
     rvSection('폴더수별 · 슬립 성적', '조합 단위', foldRows, '아직 기록이 없어요') +
     rvSection('베팅 종류별 성적', '폴더 단위', (btRows ? '<div class="btstat">' + btRows + '</div>' : ''), '폴더(경기별 픽)가 저장된 기록이 쌓이면 채워져요') +
     '<div class="rvfoot">막대는 적중률, 가운데 0 기준 얇은 막대는 배분 손익(초록=이익·빨강=손실)이에요. 여러 종류·배당대에 걸친 조합은 폴더 수로 투자·회수를 나눠 배분해 10원 단위로 맞췄습니다. ' + noLegNote + '</div>' +
@@ -5484,9 +4651,7 @@ function switchTab(n) {
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', Number(t.dataset.tab) === n));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p' + n));
   if (n === 3 && DATA) renderSlips();   // 마감 시각·지난 경기 표시를 열 때마다 새로
-  if (n === 4) renderSimOptions();
-  if (n === 5) renderLedger();
-  if (n === 6) renderMocks();
+  if (n === 4) renderLedger();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(Number(t.dataset.tab))));
