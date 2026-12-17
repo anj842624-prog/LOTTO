@@ -4664,7 +4664,7 @@ function openLedSheet(id) {
       let tail = '';
       if (!m) tail = '<span>이 회차 데이터에 경기가 없어요</span>';
       else if (!r.same) tail = '<span>다른 회차 경기(# ' + l.m + ') · 스코어 미수집</span>';
-      else if (r.ok == null && !r.sc) tail = settled ? '<span>결과 기록 없음</span>' : '<span>킥오프 전 · 결과 대기</span>';
+      else if (r.ok == null && !r.sc) tail = settled ? '' : '<span>킥오프 전 · 결과 대기</span>';
       return '<div class="lsleg">' +
         '<div class="h"><span class="no">' + l.m + '</span>' +
         '<span class="t">' + esc(m ? m.home : '경기 #' + l.m) + ' <i>vs</i> ' + esc(m ? m.away : '') + '</span>' +
