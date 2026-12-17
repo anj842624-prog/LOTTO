@@ -70,7 +70,8 @@
     background: var(--bg); color: var(--text);
     font-family: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
     line-height: 1.45;
-    overflow-x: hidden;
+    /* overflow-x: hidden 은 body를 스크롤 컨테이너로 만들어 메인 탭 바의 position: sticky를 깨뜨린다 → clip */
+    overflow-x: clip;
   }
   .wrap {
     max-width: 1020px;
@@ -1165,14 +1166,17 @@
 
   /* ───── 탭바 (한 줄 · 390px 가로 스크롤 0) ───── */
   .mode-switch {
-    position: sticky; top: 0; z-index: 30;
+    position: sticky; top: 0; top: env(safe-area-inset-top, 0px); z-index: 30;
     display: flex; flex-direction: row; gap: 3px; align-items: stretch;
     background: var(--bar-bg);
-    backdrop-filter: blur(16px); -webkit-backdrop-filter: blur(16px);
+    backdrop-filter: saturate(1.5) blur(16px); -webkit-backdrop-filter: saturate(1.5) blur(16px);
     border: 0; border-bottom: 1px solid var(--border);
     border-radius: 0; padding: 7px 10px; margin: 8px -14px 12px;
     overflow-x: auto; scrollbar-width: none;
+    box-shadow: 0 8px 16px -14px rgba(13, 21, 38, .55);
   }
+  /* 메인 탭 바가 상단에 붙어 있으므로 scrollIntoView로 이동한 목표가 바 밑으로 숨지 않게 한다 */
+  html { scroll-padding-top: calc(56px + env(safe-area-inset-top, 0px)); }
   .mode-switch::-webkit-scrollbar { display: none; }
   .ms-row { display: contents; }
   .mode-btn {
