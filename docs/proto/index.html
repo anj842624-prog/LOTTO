@@ -1105,6 +1105,18 @@
   .rvnet i.pl { right: 50%; background: var(--green); }
   .rvnet i.mi { left: 50%; background: var(--red); }
   .rvempty { font-size: 10px; color: var(--faint); line-height: 1.55; padding: 4px 0 2px; }
+  /* 복기 · 베팅 종류별 성적 */
+  .btstat { margin-top: 1px; }
+  .btrow { padding: 8px 10px 9px; border: 1px solid var(--line); border-radius: 12px; background: var(--card); margin-bottom: 6px; }
+  .btrow:last-child { margin-bottom: 0; }
+  .btrow .h { display: flex; align-items: baseline; gap: 6px; min-width: 0; }
+  .btrow .k { font-size: 11.5px; font-weight: 900; letter-spacing: -.03em; flex: none; }
+  .btrow .c { margin-left: auto; font-family: var(--mono); font-size: 8.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .btrow .r { flex: none; min-width: 36px; text-align: right; font-family: var(--mono); font-size: 12.5px; font-weight: 800; font-feature-settings: "tnum"; }
+  .btrow .r.idle { color: var(--faint); font-size: 10px; }
+  .btrow .b { display: flex; gap: 8px; margin-top: 4px; font-family: var(--mono); font-size: 9px; color: var(--muted); font-feature-settings: "tnum"; flex-wrap: wrap; }
+  .btrow .b b { font-weight: 800; color: var(--ink-2); }
+  .btrow .b .p b { color: var(--green); } .btrow .b .m b { color: var(--red); }
   .rvcur { margin-top: 8px; }
   .rvcur svg { display: block; width: 100%; max-width: 560px; height: auto; margin: 0 auto; }
   .rvcur .clab { display: flex; justify-content: space-between; max-width: 560px; margin: 2px auto 0; font-family: var(--mono); font-size: 8.5px; color: var(--faint); }
@@ -1237,9 +1249,18 @@
   .lsleg .h .st.hit { background: var(--green-soft); color: var(--green); }
   .lsleg .h .st.miss { background: var(--red-soft); color: var(--red); }
   .lsleg .h .st.wait { background: var(--card-2); color: var(--faint); }
+  .lsleg .h .st.done { background: var(--card-3); color: var(--muted); }
   .lsleg .m { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 4px; font-size: 9.5px; color: var(--muted); }
   .lsleg .m .pk { font-weight: 800; color: var(--ink); background: var(--card-2); border-radius: 5px; padding: 1px 5px; }
+  /* 선택 픽 배지 — 시트에서 한눈에 읽히게 키운 배지 */
+  .lsleg .m .pk.pk3 { flex: none; font-size: 10.5px; font-weight: 900; letter-spacing: -.03em; padding: 3px 8px; border-radius: 999px; border: 1px solid transparent; font-variant-numeric: tabular-nums; }
+  .lsleg .m .pk.pk3.mo { background: var(--blue-soft); color: var(--blue); }
+  .lsleg .m .pk.pk3.hc { background: var(--mock-soft); color: var(--mock); border-color: var(--mock-line); }
+  .lsleg .m .pk.pk3.ov { background: var(--gold-soft); color: var(--gold); }
+  .lsleg .m .pk.pk3.un { background: var(--blue-soft); color: var(--blue); }
+  .lsleg .m .pk.pk3.scm { background: var(--green-soft); color: var(--green); }
   .lsleg .m .sc { font-family: var(--mono); font-weight: 700; }
+  .lsleg .m .scb { font-family: var(--mono); font-size: 11px; font-weight: 900; color: var(--ink); background: var(--card-2); border-radius: 7px; padding: 2px 7px; letter-spacing: -.02em; }
   .lsleg .m .od { font-family: var(--mono); color: var(--faint); }
   .lsnote { background: var(--card); border: 1px dashed var(--line); border-radius: 11px; padding: 9px 11px; font-size: 10.5px; line-height: 1.65; color: var(--muted); }
   .lsnote b { color: var(--ink); }
@@ -4586,6 +4607,18 @@ function ledDayLabel(ts) {
   return pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + ' (' + dow + ')';
 }
 /* ═══════ v8 · 📒 장부 상세 시트 — 카드를 누르면 경기·픽·결과가 펼쳐진다 ═══════ */
+/* 선택 픽 배지 — 일반·핸디·오버·언더·기록식을 색과 크기로 구분해 한눈에 읽힌다 */
+function lsPickBadge(l) {
+  const mk = l && l.mk, pick = String((l && l.pick) || '');
+  const line = Number((l && l.line != null) ? l.line : 0);
+  if (mk === 'uo') {
+    const un = pick === '언더';
+    return '<span class="pk pk3 ' + (un ? 'un' : 'ov') + '">' + (un ? '언더 ' : '오버 ') + line.toFixed(1) + '</span>';
+  }
+  if (mk === 'hc') return '<span class="pk pk3 hc">핸디 ' + (line > 0 ? '+' : '') + line.toFixed(1) + ' ' + esc(pick) + '</span>';
+  if (mk === 'score') return '<span class="pk pk3 scm">점수 ' + esc(pick) + '</span>';
+  return '<span class="pk pk3 mo">일반 ' + esc(pick) + '</span>';
+}
 function ledSheetDate(ts) {
   const d = new Date(ts);
   if (isNaN(d.getTime())) return '—';
@@ -4623,22 +4656,23 @@ function openLedSheet(id) {
 
   let legBlock = '';
   if (legs.length) {
+    const settled = (s === 'hit' || s === 'miss');
     const rows = pr.rows.map(r => {
       const l = r.l, m = r.m;
-      const stCls = r.ok == null ? 'wait' : r.ok ? 'hit' : 'miss';
-      const stTxt = r.ok == null ? '⏳ 대기' : r.ok ? '✓ 적중' : '✕ 미적중';
+      const stCls = r.ok == null ? (settled ? 'done' : 'wait') : r.ok ? 'hit' : 'miss';
+      const stTxt = r.ok == null ? (settled ? '종료' : '⏳ 대기') : r.ok ? '✓ 적중' : '✕ 미적중';
       let tail = '';
       if (!m) tail = '<span>이 회차 데이터에 경기가 없어요</span>';
       else if (!r.same) tail = '<span>다른 회차 경기(# ' + l.m + ') · 스코어 미수집</span>';
-      else if (r.ok == null && !r.sc) tail = '<span>킥오프 전 · 결과 대기</span>';
+      else if (r.ok == null && !r.sc) tail = settled ? '<span>결과 기록 없음</span>' : '<span>킥오프 전 · 결과 대기</span>';
       return '<div class="lsleg">' +
         '<div class="h"><span class="no">' + l.m + '</span>' +
         '<span class="t">' + esc(m ? m.home : '경기 #' + l.m) + ' <i>vs</i> ' + esc(m ? m.away : '') + '</span>' +
         '<span class="st ' + stCls + '">' + stTxt + '</span></div>' +
         '<div class="m">' + leagueBadge(l.lg || (m && m.lg), m && m.league, true) +
-        '<span class="pk">' + esc(c5PickLabel(l.mk, l.line, l.pick)) + '</span>' +
+        lsPickBadge(l) +
         (Number(l.odds) > 0 ? '<span class="od">' + Number(l.odds).toFixed(2) + '배</span>' : '') +
-        (r.sc ? '<span class="sc">' + esc(r.sc) + (r.res ? ' · ' + esc(r.res) : '') + '</span>' : '') +
+        (r.sc ? '<span class="scb">' + esc(r.sc) + '</span>' + (r.res ? '<span class="sc">' + esc(r.res) + '</span>' : '') : '') +
         tail + '</div></div>';
     }).join('');
     const early = s === 'miss' && pr.miss > 0 && pr.pend > 0;
@@ -5022,6 +5056,15 @@ document.addEventListener('click', ev => {
 /* ── 📒 내 실제 손익 복기 리포트 ── */
 const RV_BANDS = ['1.5~2.0', '2.0~3.0', '3.0+', '1.5 미만'];
 const RV_FOLDS = ['1폴더', '2~3폴더', '4~5폴더', '6폴더+', '폴더 미상'];
+const RV_TYPES = ['일반 승무패', '핸디캡', '오버', '언더', '기록식'];
+/* 폴더(경기별 픽)를 베팅 종류로 — 승무패 · 핸디캡 · 오버 · 언더 · 기록식 */
+function rvTypeOf(l) {
+  if (!l) return '일반 승무패';
+  if (l.mk === 'score') return '기록식';
+  if (l.mk === 'uo') return String(l.pick) === '언더' ? '언더' : '오버';
+  if (l.mk === 'hc') return '핸디캡';
+  return '일반 승무패';
+}
 function rvBandOf(o) {
   const x = Number(o) || 0;
   return x < 1.5 ? '1.5 미만' : x < 2 ? '1.5~2.0' : x < 3 ? '2.0~3.0' : '3.0+';
@@ -5035,10 +5078,10 @@ function rvFoldOf(e) {
 function reviewData() {
   const tot = { settled: 0, hit: 0, miss: 0, pend: 0, stake: 0, ret: 0, net: 0, pendStake: 0,
     legs: 0, lhit: 0, lmiss: 0, lpend: 0 };
-  const B = {}, L = {}, F = {};
+  const B = {}, L = {}, F = {}, T = {};
   const travel = [];
   let noLegSettled = 0;
-  const add = (o, k) => (o[k] = o[k] || { n: 0, decided: 0, hits: 0, net: 0, pend: 0, stake: 0 });
+  const add = (o, k) => (o[k] = o[k] || { n: 0, decided: 0, hits: 0, net: 0, pend: 0, stake: 0, ret: 0 });
   ledger.slice().sort((a, b) => new Date(a.ts) - new Date(b.ts)).forEach(e => {
     const st = ledStatus(e), stake = Number(e.stake) || 0;
     const isS = st === 'hit' || st === 'miss';
@@ -5059,19 +5102,20 @@ function reviewData() {
     legs.forEach(l => {
       const m = same ? matchByNo(l.m) : null;
       const res = m ? legResult(m, l) : null;
-      const ok = res == null ? null : (res === l.pick);
+      let ok = res == null ? null : (res === l.pick);
+      if (ok == null && (l.res === 'hit' || l.res === 'miss')) ok = (l.res === 'hit');   // 장부에 저장된 채점 결과
       if (ok === true) tot.lhit++; else if (ok === false) tot.lmiss++; else tot.lpend++;
       const lg = leagueName(l.lg || (m && (m.lg || m.league)) || (same ? '기타 리그' : '이전 회차'), m && m.league);
-      [add(B, rvBandOf(l.odds)), add(L, lg)].forEach(x => {
+      [add(B, rvBandOf(l.odds)), add(L, lg), add(T, rvTypeOf(l))].forEach(x => {
         x.n++;
         if (ok === true) { x.hits++; x.decided++; } else if (ok === false) x.decided++; else x.pend++;
-        if (isS) x.net += net / legs.length;
+        if (isS) { x.net += net / legs.length; x.stake += stake / legs.length; x.ret += ret / legs.length; }
       });
     });
   });
   let cum = 0;
   travel.forEach(t => { cum += t.net; t.cum = cum; });
-  return { tot, B, L, F, travel, noLegSettled };
+  return { tot, B, L, F, T, travel, noLegSettled };
 }
 function rvTag(f, b) {
   if (!f) return '—';
@@ -5083,7 +5127,7 @@ function rvInsight(R) {
   const pendTxt = t.pend ? t.pend + '건 ' + won(t.pendStake) + '이 결과 전' : '';  if (!t.settled) {
     return {
       main: '아직 확정된 기록이 없어요',
-      sub: pendTxt ? '장부 ' + pendTxt + '이에요. 회차가 끝나면 리그·배당대 복기가 여기에 채워집니다.'
+      sub: pendTxt ? '장부 ' + pendTxt + '이에요. 회차가 끝나면 배당대·베팅 종류 복기가 여기에 채워집니다.'
         : '장부에 기록을 넣으면 여기에 복기가 쌓여요.'
     };
   }
@@ -5091,11 +5135,13 @@ function rvInsight(R) {
   const bands = rows(R.B, RV_BANDS);
   const folds = rows(R.F, RV_FOLDS.filter(k => k !== '폴더 미상'));
   const lgs = rows(R.L, Object.keys(R.L));
+  const types = rows(R.T || {}, RV_TYPES);
   const byNet = a => a.filter(x => x.decided > 0).sort((x, y) => y.net - x.net);
   const foldPool = folds.filter(x => x.k !== '폴더 미상');
   const bestF = byNet(foldPool)[0], worstF = byNet(foldPool).slice(-1)[0];
   const bestB = byNet(bands)[0], worstB = byNet(bands).slice(-1)[0];
   const lgOk = lgs.filter(x => x.decided >= 2).sort((x, y) => (y.hits / y.decided) - (x.hits / x.decided));
+  const typeOk = types.filter(x => x.decided >= 2).sort((x, y) => (y.hits / y.decided) - (x.hits / x.decided));
   let main;
   if (bestF && bestF.net > 0 && worstF && worstF.net < 0 && bestF.k !== worstF.k) {
     main = '적중은 <b>' + esc(rvTag(bestF, bestB)) + '</b>에서, 손실은 <b>' + esc(rvTag(worstF, worstB)) + '</b>에서 났어요.';
@@ -5105,13 +5151,13 @@ function rvInsight(R) {
     main = '수익은 <b>' + esc(rvTag(bestF, bestB)) + '</b>에서 가장 컸어요.';
   } else {
     main = '확정 ' + t.settled + '건 · 순손익 <b>' + sgnWon(t.net) + '</b>' +
-      (t.legs ? '' : ' — 폴더 정보가 있는 기록이 쌓이면 리그·배당대 복기가 채워져요.');
+      (t.legs ? '' : ' — 폴더 정보가 있는 기록이 쌓이면 배당대·베팅 종류 복기가 채워져요.');
   }
   const rate = t.settled ? Math.round(t.hit / t.settled * 100) : 0;
   const sub = [
     '확정 ' + t.settled + '건 · 적중률 ' + rate + '% · 순손익 <b>' + sgnWon(t.net) + '</b>',
     t.legs ? '폴더 ' + t.lhit + '/' + (t.lhit + t.lmiss) + ' 적중' + (t.lpend ? ' (진행 ' + t.lpend + ')' : '') : '',
-    lgOk.length ? '리그 1위 ' + esc(leagueName(lgOk[0].k)) + ' ' + Math.round(lgOk[0].hits / lgOk[0].decided * 100) + '%' : '',
+    typeOk.length ? '베팅 종류 1위 ' + esc(typeOk[0].k) + ' ' + Math.round(typeOk[0].hits / typeOk[0].decided * 100) + '%' : '',
     pendTxt,
   ].filter(Boolean).join(' · ');
   return { main, sub };
@@ -5146,14 +5192,7 @@ function renderReviewReport() {
   const R = reviewData(), t = R.tot, ins = rvInsight(R);
   const bands = RV_BANDS.filter(k => R.B[k]);
   const folds = RV_FOLDS.filter(k => R.F[k]);
-  const lgs = Object.keys(R.L).sort((a, b) => (R.L[b].n - R.L[a].n) || (R.L[b].decided - R.L[a].decided));
-  const lgsShow = lgs.slice(0, 6);
-  const rest = lgs.slice(6);
-  if (rest.length) {
-    const o = { n: 0, decided: 0, hits: 0, net: 0, pend: 0, stake: 0 };
-    rest.forEach(k => { const s = R.L[k]; o.n += s.n; o.decided += s.decided; o.hits += s.hits; o.net += s.net; o.pend += s.pend; });
-    R.L['기타 리그'] = o; lgsShow.push('기타 리그');
-  }
+  const types = RV_TYPES.filter(k => R.T && R.T[k]);
   const maxNet = Math.max(1, Math.max.apply(null, [].concat(
     bands.map(k => Math.abs(R.B[k].net)), folds.map(k => Math.abs(R.F[k].net)), [1])));
   const mkRow = (o, label, subTxt, rate, pre) => {
@@ -5175,13 +5214,22 @@ function renderReviewReport() {
     const o = R.F[k], rate = o.decided ? o.hits / o.decided : null;
     return mkRow(o, k, (o.decided ? o.decided + '건 · ' + o.hits + '적중' : '결과 전') + (o.pend ? ' · 대기 ' + o.pend : ''), rate);
   }).join('');
-  const lgRows = lgsShow.map(k => {
-    const o = R.L[k], rate = o.decided ? o.hits / o.decided : null;
-    const meta = k === '기타 리그' ? null : leagueMeta(k);
-    return mkRow(o, meta ? meta.n : k, '폴더 ' + o.n + (o.decided ? ' · ' + o.hits + '적중' : ''), rate,
-      meta ? lgMark(meta.m) : '');
+  /* 베팅 종류별 성적 — 폴더(경기별 픽) 단위로 승무패·핸디캡·오버·언더·기록식의 적중률과 투자·회수·손익 */
+  const btRows = types.map(k => {
+    const o = R.T[k], rate = o.decided ? o.hits / o.decided : null;
+    const miss = o.decided - o.hits;
+    const st = Math.round((o.stake || 0) / 10) * 10, rt = Math.round((o.ret || 0) / 10) * 10, net = rt - st;
+    const cnt = '폴더 ' + o.n + ' · 적중 ' + o.hits + ' · 낙첨 ' + miss + (o.pend ? ' · 대기 ' + o.pend : '');
+    return '<div class="btrow"><div class="h"><span class="k">' + esc(k) + '</span>' +
+      '<span class="c">' + esc(cnt) + '</span>' +
+      '<span class="r' + (rate == null ? ' idle' : '') + '">' + (rate == null ? '—' : Math.round(rate * 100) + '%') + '</span></div>' +
+      '<div class="b"><span>투자 <b>' + won(st) + '</b></span><span>회수 <b>' + won(rt) + '</b></span>' +
+      '<span class="' + (net > 0 ? 'p' : net < 0 ? 'm' : '') + '">손익 <b>' + (net ? sgnWon(net) : '0원') + '</b></span></div>' +
+      (rate == null ? '<div class="rvbar idle"></div>'
+        : '<div class="rvbar"><i class="' + (rate < 0.5 ? 'low' : '') + '" style="width:' + (rate * 100).toFixed(1) + '%"></i></div>') +
+      '</div>';
   }).join('');
-  const noLegNote = R.noLegSettled ? R.noLegSettled + '건은 폴더 정보가 없어 배당대·리그 표에서 빠졌어요(손익 합계에는 포함).' : '';
+  const noLegNote = R.noLegSettled ? R.noLegSettled + '건은 폴더 정보가 없어 배당대·베팅 종류 표에서 빠졌어요(손익 합계에는 포함).' : '';
   const noLegAll = ledger.filter(e => !(e.legs && e.legs.length)).length;
   w.innerHTML = '<div class="receipt" style="padding-top:8px">' +
     '<div class="rvhead"><span class="t">🧭 손익 복기 리포트</span><span class="n">확정 ' + t.settled + ' · 대기 ' + t.pend + '</span></div>' +
@@ -5189,8 +5237,8 @@ function renderReviewReport() {
     (R.travel.length >= 2 ? '<div class="rvsec">누적 손익 곡선<span class="hint2">확정 기록 ' + R.travel.length + '건</span></div>' + rvCurveSvg(R.travel) : '') +
     rvSection('배당대별 · 폴더 적중률', '폴더 배당 기준', bandRows, '아직 폴더 정보가 없어요 · 조합 카드의 📒 장부나 모의 픽으로 넣으면 채워져요') +
     rvSection('폴더수별 · 슬립 성적', '조합 단위', foldRows, '아직 기록이 없어요') +
-    rvSection('리그별 · 폴더 적중률', '상위 6개', lgRows, '아직 리그 정보가 있는 기록이 없어요') +
-    '<div class="rvfoot">막대는 적중률, 가운데 0 기준 얇은 막대는 배분 손익(초록=이익·빨강=손실)이에요. 여러 리그·배당대에 걸친 조합은 폴더 수로 손익을 나눠 배분했습니다. ' + noLegNote + '</div>' +
+    rvSection('베팅 종류별 성적', '폴더 단위', (btRows ? '<div class="btstat">' + btRows + '</div>' : ''), '폴더(경기별 픽)가 저장된 기록이 쌓이면 채워져요') +
+    '<div class="rvfoot">막대는 적중률, 가운데 0 기준 얇은 막대는 배분 손익(초록=이익·빨강=손실)이에요. 여러 종류·배당대에 걸친 조합은 폴더 수로 투자·회수를 나눠 배분해 10원 단위로 맞췄습니다. ' + noLegNote + '</div>' +
     (noLegAll ? '<a class="rvfix" href="prompt:프로토 보드 장부에 폴더 정보가 없는 ' + noLegAll + '건의 조합 내역을 베트맨 구매내역에서 찾아 채워줘">🧩 폴더 없는 기록 ' + noLegAll + '건 — 베트맨 구매내역으로 채우기</a>' : '') +
     '</div>';
 }
