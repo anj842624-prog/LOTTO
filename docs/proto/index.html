@@ -1299,6 +1299,8 @@
   .sc.on { background: var(--ink); border-color: var(--ink); }
   .sc.on .s, .sc.on .o { color: var(--paper); }
   .sc .star { font-size: 8px; color: var(--gold); }
+  .sc.res { border-color: var(--green); background: var(--green-soft); }
+  .sc.res .s, .sc.res .o { color: var(--green); }
   .rmore { width: 100%; border: 0; border-top: 1px dashed var(--line); background: var(--card-2); color: var(--muted); font-size: 9.5px; font-weight: 800; padding: 8px; cursor: pointer; font-family: var(--sans); }
   .rleg { display: flex; gap: 5px; flex-wrap: wrap; padding: 8px 12px; border-top: 1px dashed var(--line); font-size: 9px; color: var(--faint); }
   .rleg b { color: var(--muted); font-weight: 800; }
@@ -5034,8 +5036,13 @@ function renderRecord() {
     '<div class="c"><div class="k">회차</div><div class="v">' + REC.round + '회차</div></div>' +
     '<div class="c"><div class="k">발매중 경기</div><div class="v g">' + open.length + '경기</div></div>' +
     '<div class="c"><div class="k">마감</div><div class="v">' + esc(String(REC.deadlineLabel || '').replace('게임별 마감 · ', '')) + '</div></div>';
-  box.innerHTML = open.length ? open.map(recCard).join('')
-    : '<div class="empty"><b>지금 발매중인 기록식 경기가 없어요</b>다음 회차가 열리면 알려 드릴게요.</div>';
+  const shut = (REC.games || []).filter(g => recIsClosed(g));
+  box.innerHTML = (open.length ? open.map(recCard).join('')
+      : '<div class="empty"><b>지금 발매중인 기록식 경기가 없어요</b>' +
+        (shut.length ? '이번 ' + REC.round + '회차는 마감됐어요 · 아래는 마감된 경기 배당이에요.' : '다음 회차가 열리면 알려 드릴게요.') + '</div>') +
+    (!open.length && shut.length
+      ? '<div class="sechead" style="margin-top:4px"><h2>📕 이번 회차 마감된 경기</h2><span class="cnt">배당 참고용</span></div>' + shut.map(recCard).join('')
+      : '');
   if ($('#recCnt')) $('#recCnt').textContent = REC.updatedAt ? '배당 ' + fmtStamp(REC.updatedAt) + ' 기준' : '';
   renderRecAi(open);
   if (note) {
@@ -5062,6 +5069,7 @@ function recCard(g) {
       '<span class="m">' + esc(g.kickoff) + ' 개최</span>' +
       '<span class="dl' + (closed ? ' past' : '') + '">' + dlTxt + '</span>' +
     '</div>' +
+    (g.score && g.score.length === 2 ? '<div class="rmkt"><span class="m" style="color:var(--green)">결과 <b>' + g.score[0] + '-' + g.score[1] + '</b></span></div>' : '') +
     '<div class="rteams">' + esc(g.home) + '<span class="ha">홈</span><span class="vs">vs</span>' + esc(g.away) + '<span class="ha">원정</span></div>' +
     '<div class="rmkt">' + (g.venue ? '<span class="m">📍 ' + esc(g.venue) + '</span>' : '') + mkt + '</div>' +
     '<div class="rmodel">포아송 λ <b>' + Number(md.lhMkt).toFixed(2) + '–' + Number(md.laMkt).toFixed(2) + '</b> <span class="x">(시장 역산 xG)</span> → 폼·결장 반영 <b>' + Number(md.lh).toFixed(2) + '–' + Number(md.la).toFixed(2) + '</b><br>' +
@@ -5086,7 +5094,8 @@ function recGrid(g, closed) {
     }
     const chips = list.map(i => {
       const on = SEL[g.no + '|score'] && SEL[g.no + '|score'].pick === i.pick;
-      const cls = 'sc' + (i.blocked ? ' blk' : '') + (low && low.pick === i.pick ? ' low' : '') + (ai.indexOf(i.pick) >= 0 ? ' ai' : '') + (on ? ' on' : '');
+      const isRes = !!(g.score && g.score.length === 2 && i.pick === (g.score[0] + '-' + g.score[1]));
+      const cls = 'sc' + (i.blocked ? ' blk' : '') + (low && low.pick === i.pick ? ' low' : '') + (ai.indexOf(i.pick) >= 0 ? ' ai' : '') + (isRes ? ' res' : '') + (on ? ' on' : '');
       return '<button type="button" class="' + cls + '" data-sc="' + g.no + '|' + esc(i.pick) + '"' + (i.blocked || closed ? ' disabled' : '') +
         ' title="' + esc(recShort(i.pick) + ' ' + odd(i.odds) + '배 · 모델 ' + pc(i.p) + ' · 시장 ' + pc(i.mktP) + (i.blocked ? ' · 발매차단' : '')) + '">' +
         '<span class="s">' + (ai.indexOf(i.pick) >= 0 ? '<span class="star">★</span>' : '') + esc(recShort(i.pick)) + '</span>' +
@@ -5125,7 +5134,7 @@ function recAnalysis(g) {
 function renderRecAi(games) {
   const box = $('#recAi');
   if (!box) return;
-  if (!REC || !games.length) { box.innerHTML = '<div class="empty"><b>추천할 경기가 없어요</b>발매중인 기록식 경기가 열리면 여기에 카드가 나와요.</div>'; if ($('#recAiMeta')) $('#recAiMeta').textContent = ''; return; }
+  if (!REC || !games.length) { box.innerHTML = '<div class="empty"><b>지금은 추천할 발매중 경기가 없어요</b>' + (REC ? '이번 ' + REC.round + '회차는 마감됐어요 · 다음 회차가 열리면 스코어 추천 3종을 만들어 드릴게요.' : '발매중인 기록식 경기가 열리면 여기에 카드가 나와요.') + '</div>'; if ($('#recAiMeta')) $('#recAiMeta').textContent = ''; return; }
   const roles = [['main', '① 주력 정배', 'mk-main'], ['value', '② 밸류 고배당', 'mk-val'], ['long', '③ 다득점 · 이변 한 방', 'mk-long']];
   box.innerHTML = games.map(g =>
     '<div class="rhead" style="padding:6px 2px 4px"><span class="gno">' + g.no + '</span>' + leagueBadge(g.lg, g.league, true) +
