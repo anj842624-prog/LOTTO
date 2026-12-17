@@ -1035,7 +1035,8 @@
   .ledsrc { display: inline-flex; align-items: center; flex: none; font-family: var(--sans); font-size: 8px; font-weight: 800; letter-spacing: -.01em; padding: 1px 5px; border-radius: 5px; vertical-align: 1px; }
   .ledsrc.mine { background: var(--blue-soft); color: var(--blue); }
   .ledsrc.ai { background: var(--mock-soft); color: var(--mock); }
-  .lfilter { display: flex; gap: 6px; margin: 0 0 9px; }
+  .lfilter { display: flex; gap: 5px; margin: 0 0 9px; flex-wrap: wrap; }
+  .lfilter .lfchip { font-size: 10px; padding: 8px 2px; }
   .lfchip { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 8px 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--card); font-size: 10.5px; font-weight: 800; letter-spacing: -.02em; color: var(--muted); white-space: nowrap; }
   .lfchip b { font-family: var(--mono); font-size: 9px; font-weight: 700; color: var(--faint); }
   .lfchip.on { background: var(--orange); border-color: var(--orange); color: var(--on-brand); box-shadow: var(--shadow-sm); }
@@ -1219,6 +1220,145 @@
   .lsnote.early b { color: var(--red); }
   .lsfoot { font-size: 9px; color: var(--faint); line-height: 1.6; margin-top: 12px; }
   body.lsopen { overflow: hidden; }
+
+  /* ═══════════════════════════════════════════════════════════════
+     v13 · 📝 기록식 (스코어 맞히기)
+     — 상단 전환 칩(🎯 승부식 / 📝 기록식)과 4탭을 한 덩어리로 sticky.
+     — 기록식 포인트 컬러는 앰버(골드): 승부식의 민트와 한눈에 구분된다.
+     ═══════════════════════════════════════════════════════════════ */
+  .stickyhead {
+    position: sticky; top: 0; top: env(safe-area-inset-top, 0px); z-index: 30;
+    margin: 4px -14px 12px;
+    background: var(--bar);
+    -webkit-backdrop-filter: saturate(1.6) blur(16px); backdrop-filter: saturate(1.6) blur(16px);
+    border-bottom: 1px solid var(--line);
+    box-shadow: 0 8px 16px -14px rgba(13, 21, 38, .55);
+  }
+  @supports not ((backdrop-filter: blur(1px)) or (-webkit-backdrop-filter: blur(1px))) {
+    .stickyhead { background: var(--card); }
+  }
+  .modesw { display: grid; grid-template-columns: 1fr 1fr; gap: 5px; padding: 8px 10px 0; }
+  .msw {
+    display: flex; align-items: center; gap: 6px; min-width: 0;
+    border: 1px solid var(--line); background: var(--card); color: var(--muted);
+    border-radius: 12px; padding: 7px 9px; cursor: pointer; text-align: left;
+    transition: background .14s, border-color .14s, color .14s;
+  }
+  .msw .mico { font-size: 13px; line-height: 1; flex: none; }
+  .msw .mtx { min-width: 0; }
+  .msw b { display: block; font-size: 11.5px; font-weight: 800; letter-spacing: -.03em; color: var(--ink-2); }
+  .msw i { display: block; font-style: normal; font-size: 8.5px; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .msw.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .msw.on b { color: var(--paper); }
+  .msw.on i { color: rgba(255, 255, 255, .6); }
+  .msw.on[data-mode="rec"] { background: #a2630a; border-color: #a2630a; }
+  .msw.on[data-mode="rec"] i { color: rgba(255, 255, 255, .72); }
+  .stickyhead .tabs {
+    position: static; top: auto; margin: 6px -0px 0; padding: 0 10px 8px;
+    background: none; -webkit-backdrop-filter: none; backdrop-filter: none;
+    border-bottom: 0; box-shadow: none;
+  }
+
+  /* 요약 스트립 */
+  .rsum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin: 0 0 10px; }
+  .rsum .c { min-width: 0; background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 8px 9px; box-shadow: var(--shadow-sm); }
+  .rsum .k { font-size: 8.5px; font-weight: 800; color: var(--faint); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rsum .v { font-family: var(--mono); font-size: 12px; font-weight: 800; margin-top: 2px; letter-spacing: -.04em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rsum .v.g { color: var(--gold); }
+
+  /* 경기 카드 */
+  .rcard { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow); margin-bottom: 11px; overflow: hidden; }
+  .rhead { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 10px 12px 0; }
+  .rhead .gno { font-family: var(--mono); font-size: 10.5px; font-weight: 800; color: var(--ink); background: var(--card-2); border-radius: 7px; padding: 2px 7px; }
+  .rhead .dl { margin-left: auto; font-family: var(--mono); font-size: 9.5px; font-weight: 800; color: var(--gold); background: var(--gold-soft); border-radius: 999px; padding: 3px 8px; white-space: nowrap; }
+  .rhead .dl.past { background: var(--red-soft); color: var(--red); }
+  .rteams { display: flex; align-items: center; gap: 6px; padding: 6px 12px 0; font-size: 14px; font-weight: 800; letter-spacing: -.03em; line-height: 1.3; flex-wrap: wrap; }
+  .rteams .vs { font-size: 9px; color: var(--faint); font-weight: 700; }
+  .rteams .ha { font-size: 8.5px; font-weight: 800; color: var(--faint); background: var(--card-2); border-radius: 5px; padding: 1px 5px; }
+  .rmkt { display: flex; gap: 5px; flex-wrap: wrap; padding: 7px 12px 0; }
+  .rmkt .m { font-family: var(--mono); font-size: 9.5px; color: var(--faint); background: var(--card-2); border-radius: 6px; padding: 2px 6px; white-space: nowrap; }
+  .rmkt .m b { color: var(--ink-2); font-weight: 800; }
+  .rmodel { margin: 9px 12px 0; padding: 8px 10px; border-radius: 11px; background: var(--gold-soft); border: 1px solid rgba(180, 83, 9, .22); font-size: 10px; line-height: 1.65; color: var(--ink-2); }
+  .rmodel b { color: var(--gold); font-family: var(--mono); }
+  .rmodel .x { color: var(--muted); }
+
+  /* 스코어 그리드 */
+  .rgrid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1px; background: var(--line-soft); border-top: 1px solid var(--line); margin-top: 10px; }
+  .rcol { background: var(--card); padding: 8px 7px 6px; min-width: 0; }
+  .rcol .ch { display: flex; align-items: center; gap: 4px; font-size: 8.5px; font-weight: 800; color: var(--faint); letter-spacing: .05em; margin-bottom: 6px; }
+  .rcol .ch b { font-family: var(--mono); font-size: 9px; color: var(--ink-2); }
+  .sc { display: flex; align-items: center; justify-content: space-between; gap: 3px; width: 100%; border: 1px solid var(--line); background: var(--card-2); border-radius: 9px; padding: 5px 6px; margin-bottom: 4px; cursor: pointer; font-family: var(--mono); transition: background .12s, border-color .12s; }
+  .sc .s { font-size: 10.5px; font-weight: 800; color: var(--ink); letter-spacing: -.03em; }
+  .sc .o { font-size: 9px; font-weight: 700; color: var(--muted); }
+  .sc.low { border-color: var(--orange); background: var(--orange-soft); }
+  .sc.low .o { color: var(--orange); }
+  .sc.ai { border-color: var(--gold); background: var(--gold-soft); }
+  .sc.ai .o { color: var(--gold); }
+  .sc.blk { opacity: .42; background: transparent; cursor: not-allowed; }
+  .sc.blk .s { text-decoration: line-through; }
+  .sc.on { background: var(--ink); border-color: var(--ink); }
+  .sc.on .s, .sc.on .o { color: var(--paper); }
+  .sc .star { font-size: 8px; color: var(--gold); }
+  .rmore { width: 100%; border: 0; border-top: 1px dashed var(--line); background: var(--card-2); color: var(--muted); font-size: 9.5px; font-weight: 800; padding: 8px; cursor: pointer; font-family: var(--sans); }
+  .rleg { display: flex; gap: 5px; flex-wrap: wrap; padding: 8px 12px; border-top: 1px dashed var(--line); font-size: 9px; color: var(--faint); }
+  .rleg b { color: var(--muted); font-weight: 800; }
+
+  /* 공수 상세 분석 */
+  .anl { border-top: 1px solid var(--line); }
+  .anl > summary { list-style: none; cursor: pointer; display: flex; align-items: center; gap: 6px; padding: 9px 12px; font-size: 10px; font-weight: 800; color: var(--ink-2); }
+  .anl > summary::-webkit-details-marker { display: none; }
+  .anl > summary .chev { margin-left: auto; font-size: 9px; color: var(--faint); transition: transform .16s; }
+  .anl[open] > summary .chev { transform: rotate(180deg); }
+  .anl .ab { padding: 0 12px 12px; }
+  .anl .ahead { font-size: 10.5px; line-height: 1.65; color: var(--muted); background: var(--card-2); border-radius: 10px; padding: 8px 10px; margin-bottom: 8px; }
+  .anl .ab h4 { font-size: 10px; font-weight: 800; color: var(--ink-2); margin: 9px 0 4px; display: flex; align-items: center; gap: 5px; }
+  .anl .ab h4 .ic { font-size: 11px; }
+  .anl .ab ul { margin: 0; padding-left: 14px; }
+  .anl .ab li { font-size: 10px; line-height: 1.7; color: var(--muted); margin-bottom: 2px; }
+  .anl .ab li b { color: var(--ink); }
+  .anl .abs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
+  .anl .abs .b { background: var(--card-2); border-radius: 9px; padding: 7px 8px; min-width: 0; }
+  .anl .abs .b .k { font-size: 8.5px; font-weight: 800; color: var(--faint); }
+  .anl .abs .b .v { font-size: 9.5px; line-height: 1.55; color: var(--muted); margin-top: 2px; }
+  .anl .imp { background: var(--gold-soft); border-radius: 10px; padding: 8px 10px; margin-top: 8px; }
+  .anl .imp li { color: var(--ink-2); }
+  .anl .src { margin-top: 9px; font-size: 8.5px; color: var(--faint); line-height: 1.7; }
+  .anl .src a { color: var(--muted); text-decoration: underline; }
+
+  /* AI 추천 카드 */
+  .rrec { background: var(--card); border: 1px solid var(--line); border-radius: 14px; padding: 10px 12px; margin-bottom: 9px; box-shadow: var(--shadow-sm); }
+  .rrec .rh { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rrec .rb { border-radius: 999px; padding: 2px 8px; font-size: 9.5px; font-weight: 800; }
+  .rrec .rb.main { background: var(--orange-soft); color: var(--orange); }
+  .rrec .rb.val { background: var(--gold-soft); color: var(--gold); }
+  .rrec .rb.long { background: var(--mock-soft); color: var(--mock); }
+  .rrec .rh .gm { margin-left: auto; font-family: var(--mono); font-size: 9px; color: var(--faint); }
+  .rrec .big { display: flex; align-items: baseline; gap: 8px; margin-top: 5px; flex-wrap: wrap; }
+  .rrec .big .score { font-family: var(--mono); font-size: 25px; font-weight: 900; letter-spacing: -.06em; line-height: 1; }
+  .rrec .big .od { font-family: var(--mono); font-size: 12.5px; font-weight: 800; color: var(--orange); }
+  .rrec .big .pp { font-size: 9.5px; color: var(--faint); font-family: var(--mono); }
+  .rrec .big .vs { font-size: 10px; color: var(--muted); font-weight: 700; }
+  .rrec .why { margin-top: 6px; font-size: 10px; line-height: 1.65; color: var(--muted); }
+  .rrec .why b { color: var(--ink); }
+  .rrec .act { display: flex; gap: 6px; margin-top: 8px; }
+  .rrec .act .btn { flex: 1 1 0; padding: 7px 8px; font-size: 10.5px; }
+  .rrec.mk-main { border-left: 3px solid var(--orange); }
+  .rrec.mk-val { border-left: 3px solid var(--gold); }
+  .rrec.mk-long { border-left: 3px solid var(--mock); }
+  .recnote { font-size: 9px; line-height: 1.75; color: var(--faint); background: var(--card); border: 1px dashed var(--line); border-radius: 11px; padding: 9px 11px; margin: 10px 0 4px; }
+  .recnote b { color: var(--muted); }
+  .recclosed { font-size: 9.5px; color: var(--faint); line-height: 1.7; }
+  .recclosed b { color: var(--muted); font-family: var(--mono); }
+  /* 장부 · 조합의 📝 기록식 배지 */
+  .ledsrc.rec { background: var(--gold-soft); color: var(--gold); }
+  .sbadge { display: inline-flex; align-items: center; flex: none; font-size: 8.5px; font-weight: 800; padding: 1px 6px; border-radius: 5px; letter-spacing: -.01em; }
+  .sbadge.rec { background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(180, 83, 9, .25); }
+  @media (prefers-color-scheme: dark) {
+    .rmodel { border-color: rgba(245, 158, 11, .28); }
+    .rrec .big .od { color: #fbbf24; }
+    .msw.on[data-mode="rec"] { background: #92610a; border-color: #b57b12; }
+    .sc.low { border-color: #2dd4bf; }
+  }
 </style>
 </head>
 <body>
@@ -1241,14 +1381,26 @@
     </div>
   </div>
 
+  <!-- v13 · 상단 전환 칩 + 4탭을 한 덩어리로 sticky (스크롤해도 위에 붙어 있음) -->
+  <div class="stickyhead" id="stickyHead">
+  <div class="modesw" id="modeSw" role="tablist" aria-label="프로토 게임 방식">
+    <button type="button" class="msw on" data-mode="win" role="tab" aria-selected="true" title="프로토 승부식 — 승무패·핸디캡·언더오버">
+      <span class="mico">🎯</span><span class="mtx"><b>승부식</b><i>승무패 · 핸디 · U/O</i></span>
+    </button>
+    <button type="button" class="msw" data-mode="rec" role="tab" aria-selected="false" title="프로토 기록식 — 스코어 맞히기">
+      <span class="mico">📝</span><span class="mtx"><b>기록식</b><i>스코어 맞히기 · 1경기 단폴</i></span>
+    </button>
+  </div>
   <nav class="tabs" id="tabs">
     <button class="tab on" data-tab="1"><span class="n">1</span><span id="t1">🎯 회차</span></button>
-    <button class="tab" data-tab="2"><span class="n">2</span>🔀 추천</button>
+    <button class="tab" data-tab="2"><span class="n">2</span><span id="t2">🔀 추천</span></button>
     <button class="tab" data-tab="3"><span class="n">3</span>🧾 조합</button>
     <button class="tab" data-tab="4"><span class="n">4</span>📒 장부</button>
   </nav>
+  </div>
 
   <section class="panel on" id="p1">
+  <div id="winBody1">
     <div class="banner" id="banner">
       <div class="bchip hot"><div class="k">최대 밸류</div><div class="v" id="bVal">—</div></div>
       <div class="bchip cool"><div class="k">가장 위험한 경기</div><div class="v" id="bRisk">—</div></div>
@@ -1294,9 +1446,24 @@
     <div class="foot">
       <b>계산 기준</b> · λ는 경기별로 베트맨 1X2 배당(마진 제거)에 팀 폼을 20% 반영해 맞추고, <b>ρ(딕슨-콜스)와 1골차 팽창 γ</b>는 누적 경기 전체에서 공동 적합한 값을 씁니다(핸디 무 편향 보정). 픽은 모델확률×배당 <b>기대수익(EV)</b> 기준이며, 음수 엣지는 <b>관망</b>입니다. <b>배당 1.50 미만은 추천 픽·추천 조합에서 제외</b>합니다(직접 보시려면 경기 카드의 배당 버튼 그대로). 폼·득실·홈원정은 <b>자국 리그 경기만</b>, 컵·대륙대회는 휴식·일정 맥락으로만 씁니다. 배당은 <b id="srcStamp">2026-12-11 13:20 KST</b> 수집값이며 이후 변동될 수 있습니다.
     </div>
+  </div><!-- /winBody1 -->
+
+  <!-- 📝 기록식 ① 경기 & 스코어 배당 -->
+  <div id="recBody1" hidden>
+    <div class="rsum" id="recSum"></div>
+    <div class="sechead" style="margin-top:2px">
+      <h2>📝 기록식 스코어 배당</h2>
+      <span class="cnt" id="recCnt"></span>
+      <div class="right"><button class="mini" id="recAll" aria-pressed="false">36개 전체 보기</button></div>
+    </div>
+    <div class="snote" id="recHint">스코어를 누르면 <b>🧾 조합</b>에 담겨요 · 기록식은 <b>1경기 단폴</b>도 저장·구매할 수 있어요 · <b>취소선</b>은 베트맨 발매차단 항목이에요.</div>
+    <div id="recCards"></div>
+    <div class="recnote" id="recNote"></div>
+  </div>
   </section>
 
   <section class="panel" id="p2">
+  <div id="winBody2">
     <div class="sechead">
       <h2>🔀 조합 추천 · 6가지 방식</h2>
       <span class="cnt" id="c5meta"></span>
@@ -1309,6 +1476,18 @@
     <div class="c5jump" id="c5jump" hidden></div>
     <div id="combos"></div>
     <div class="foot">6가지 방식은 <b>'적중률을 올려주는 6가지 전략'이 아니라, 오늘 어떤 위험을 살지 고르는 기준</b>입니다. 상단 <b>6방식 칩</b>으로 방식을 바꾸면 그 방식의 <b>1~5번 조합이 아래로 주르륵 펼쳐져</b> 한눈에 비교되고, <b>1~5번 빠른 점프</b> 칩으로 바로 내려갈 수 있습니다. 방식마다 <b>서로 다른 알고리즘 조합</b>(확률 최상·배당 확대·리그 분산·차선 등)이고, 폴더가 겹치면 카드에 <b>①·② 표시</b>가 붙습니다(같은 경기가 틀리면 두 조합이 같이 낙첨). 모든 폴더는 <b>배당 1.50 이상 · 언더 제외 · 경기당 1폴더</b>이고, 모든 폴더 아래에 <b>시장 내재확률 vs 모델 확률·λ·정배 대비 기대환수</b>를 적었습니다.<br><b>💾 저장</b> · 카드 아래 <b>💾 조합에 저장</b>을 누르면 체크리스트를 거치지 않고 바로 <b>🧾 내 조합</b>에 1,000원으로 담깁니다. <b>🛡️ 1경기 보험</b>은 <b>💾 조합에 4장 저장</b>으로 ABC·ABD·ACD·BCD 네 장(장당 500원 또는 1,000원)이 한 번에 들어가고, <b>🧾 내 조합</b>에서 <b>🛡️ 1경기 보험</b> 배지로 구분됩니다.<br><b>💥 1만배</b> · 8~10폴더(승부식 1장 한도 10폴더)로 총배당 5,000~20,000배를 노리는 조합입니다. 1,000원이 1,000만 원이 되는 대신 확률은 <b>10,000번 중 1번</b> 수준이라 재미·이벤트용이고, 적중 시 <b>세후 실수령액(22% 원천징수)</b>을 빨간 배지로 적었습니다.<br><b>읽는 법</b> · 손익분기 적중확률은 <b>1÷총배당</b>(2폴더 5.52배면 18.1%)이라, 그보다 낮은 확률은 모델이 맞아도 기대환수가 원금 아래입니다. <b>모델 기대</b>는 적중 확률 × 배당 × 1,000원입니다. <b>딱 1경기 틀림</b>은 다폴더의 정상 모습이라(6폴더는 1경기 차가 전부 적중보다 10배 흔합니다) 지표로만 보세요.<br><b>세금</b> · 적중 배당 100배 초과 또는 환급 10만원 초과 구간은 (환급금−투표권금액)×22%가 원천징수되어 <b>세후 실수령액</b>을 빨간 배지로 함께 적었습니다(권면 10만원 이하·100배 이하·200만원 이하는 비과세).<br><b>⚠ 여기는 '오늘 조건에서 가장 나은 조합'입니다.</b> 조건을 만족하는 조합이 없으면 비워 두고, 폴더 확률 하한·배당 구간을 완화했을 때는 <b>노란 배지</b>로 그 사실을 적었습니다. 5방식의 실제 값은 방식별 적중률을 <b>5~10회차 쌓아 판정</b>하는 데 있습니다.</div>
+    </div><!-- /winBody2 -->
+
+  <!-- 📝 기록식 ② AI 스코어 추천 -->
+  <div id="recBody2" hidden>
+    <div class="sechead" style="margin-top:2px">
+      <h2>🤖 기록식 AI 스코어 추천</h2>
+      <span class="cnt" id="recAiMeta"></span>
+    </div>
+    <div class="snote">해외·시장 배당에서 역산한 <b>기대득점(xG·포아송)</b>에 최근 폼·결장을 보정해 ① 주력 정배 ② 밸류 고배당 ③ 다득점·이변 한 방을 골랐어요. 각 카드의 <b>담기</b>를 누르면 1경기 단폴로 바로 조합에 들어가요.</div>
+    <div id="recAi"></div>
+    <div class="recnote" id="recAiNote"></div>
+  </div>
   </section>
 
   <section class="panel" id="p3">
@@ -1343,6 +1522,7 @@
       <button type="button" class="lfchip on" data-lf="all" aria-pressed="true">전체 <b>0</b></button>
       <button type="button" class="lfchip" data-lf="mine" aria-pressed="false">🙋 내 픽 <b>0</b></button>
       <button type="button" class="lfchip" data-lf="ai" aria-pressed="false">🤖 추천 <b>0</b></button>
+      <button type="button" class="lfchip" data-lf="rec" aria-pressed="false">📝 기록식 <b>0</b></button>
     </div>
 
     <div class="receipt" id="ledTop">
@@ -1440,6 +1620,9 @@ const LS_STYLE = 'proto_mystyle';
 const LS_LEDGER = 'proto_ledger';
 const FMT = n => n.toLocaleString('ko-KR');
 let DATA = null;
+let REC = null;        // 📝 기록식 데이터(record_data.json · api/record_latest)
+let MODE = 'win';      // 'win' 승부식 | 'rec' 기록식
+let RECALL = false;    // 기록식 36개 전체 보기
 let SEL = {};          // m|mk -> leg
 let OPEN = new Set();  // 상세 분석 펼친 경기 번호
 let saved = [];
@@ -1466,7 +1649,23 @@ const fchips = (s, small) => String(s || '').split('').map(c => '<span class="fc
 const fmtStamp = s => s ? String(s).replace(/\s*KST\s*$/, '').replace(/-/g, '.').replace(/^\d{4}\./, '') : '—';
 const stampOf = d => d ? (d.updatedAt || d.updated || '') : '';
 const odd = v => Number(v).toFixed(2);
-const matchByNo = n => DATA.matches.find(m => m.no === Number(n));
+const matchByNo = n => ((DATA && DATA.matches) ? DATA.matches.find(m => m.no === Number(n)) : null) || recGame(n);
+/* 📝 기록식 경기 조회 — 승부식 번호(1~121)와 겹치지 않는 6300번대 */
+function recGame(no) {
+  if (!REC || !REC.games) return null;
+  return REC.games.find(g => Number(g.no) === Number(no)) || null;
+}
+function recItem(m, pick) {
+  if (!m || !m.items) return null;
+  return m.items.find(i => i.pick === pick) || null;
+}
+function recIsClosed(m) {
+  if (!m) return true;
+  if (m.closed) return true;
+  const d = parseMatchTime(m.deadlineTime || m.time);
+  return !!(d && d.getTime() <= Date.now());
+}
+function recOnlySel(t) { return !!(t && t.count && t.legs.every(l => l.mk === 'score')); }
 
 /* ═══════ 리그 마크 · 정식 리그명 ═══════
    미니앱은 외부 이미지를 불러올 수 없어 리그 엠블럼을 인라인 SVG(방패·원형)로 그린다.
@@ -1679,6 +1878,7 @@ function marketImplications(m) {
   };
 }
 function legProb(m, mk, pick) {
+  if (mk === 'score') { const it = recItem(m, pick); return it ? Number(it.p) : 0; }
   if (!m || !m.model) return 0;
   const md = m.model;
   if (mk === 'mo') return pick === '승' ? md.pH : pick === '무' ? md.pD : md.pA;
@@ -1688,6 +1888,7 @@ function legProb(m, mk, pick) {
 }
 /* 개별 마켓·픽 배당이 비어 있어도 죽지 않게 0을 돌려준다 (없거나 0 이하 = 발매 없음) */
 function legOdds(m, mk, pick) {
+  if (mk === 'score') { const it = recItem(m, pick); return it ? Number(it.odds) : 0; }
   const od = (m && m.odds) || {};
   const num = v => { const n = Number(v); return isFinite(n) ? n : 0; };
   if (mk === 'mo') { const x = od.mo || {}; return num(pick === '승' ? x.h : pick === '무' ? x.d : x.a); }
@@ -1726,9 +1927,24 @@ async function loadData() {
     DATA = await r.json();
   } catch (e) {
     if (window.initialData) DATA = window.initialData;
-    else { $('#board').innerHTML = '<div class="empty"><b>데이터를 불러오지 못했어요</b>' + esc(e.message) + '</div>'; return; }
+    else { $('#board').innerHTML = '<div class="empty"><b>데이터를 불러오지 못했어요</b>' + esc(e.message) + '</div>'; }
   }
+  await loadRecord();
+  if (!DATA) return;
   afterLoad();
+}
+/* 📝 기록식 데이터 — 미니앱은 api/record_latest, GitHub Pages PC 웹은 정적 record_data.json */
+async function loadRecord() {
+  const isPages = location.hostname.endsWith('github.io');
+  const url = isPages ? './record_data.json?t=' + Date.now() : 'api/record_latest';
+  try {
+    const r = await fetch(url, { cache: 'no-store' });
+    if (!r.ok) throw new Error('HTTP ' + r.status);
+    REC = await r.json();
+  } catch (e) {
+    REC = window.initialRecord || null;
+  }
+  if (MODE === 'rec') renderRecord();
 }
 function afterLoad() {
   saved = loadSaved();
@@ -1753,6 +1969,8 @@ function afterLoad() {
   computeFilters();
   renderBanner();
   renderBoard();
+  try { const mv = sessionStorage.getItem('proto_mode'); if (mv === 'rec' || mv === 'win') MODE = mv; } catch (e) {}
+  applyMode(MODE, true);
   renderCombos();
   renderSlips();
   renderLedger();
@@ -1809,6 +2027,14 @@ function marketBlocked(m, mk) {
 /* 픽 버튼을 막는 사유 — 비어 있으면 선택 가능 */
 function pickBlockReason(m, mk, pick) {
   if (!m) return '지금 목록에 없는 경기예요';
+  if (mk === 'score') {                       // 📝 기록식 스코어
+    if (recIsClosed(m)) return '발매가 마감된 경기예요';
+    const it = recItem(m, pick);
+    if (!it) return '지금 목록에 없는 스코어예요';
+    if (it.blocked) return '이 스코어는 베트맨 발매차단 항목이에요';
+    if (!(Number(it.odds) > 0)) return '배당이 없어 선택할 수 없어요';
+    return '';
+  }
   if (isMatchClosed(m)) return '발매가 마감된 경기예요';
   if (marketBlocked(m, mk)) return '이 마켓은 발매가 중단됐어요';
   const o = legOdds(m, mk, pick);
@@ -1875,6 +2101,25 @@ function deadlineNote(m) {
 let clockT = null;
 function startClock() {
   if (clockT) { clearInterval(clockT); clockT = null; }
+  if (MODE === 'rec') {
+    const c = $('#clock'), dlEl = $('#dl'), sdl = $('#sdl');
+    const dd = REC && REC.deadline ? new Date(String(REC.deadline).replace(' ', 'T') + ':00+09:00') : null;
+    const end = dd ? dd.getTime() : NaN;
+    if (dlEl) {
+      dlEl.classList.remove('sel');
+      dlEl.innerHTML = REC ? '게임별 마감 <b>' + esc(String(REC.deadlineLabel || '').replace('게임별 마감 · ', '')) + '</b>' : '기록식 마감 —';
+    }
+    if (sdl) sdl.style.display = 'none';
+    const rTick = () => {
+      const left = end - Date.now();
+      if (c) {
+        c.textContent = isNaN(left) ? '' : (left <= 0 ? '마감' : '마감까지 ' + leftLabel(Math.max(1, left)));
+        c.classList.toggle('soon', left > 0 && left <= 3600000);
+      }
+    };
+    rTick(); clockT = setInterval(rTick, 30000);
+    return;
+  }
   if (!DATA) return;
   const c = $('#clock'), dlEl = $('#dl'), sdl = $('#sdl');
   const sel = selEarliest();
@@ -2246,7 +2491,7 @@ function legsToPayload(legs) {
       gameNo: od && od.no != null ? od.no : null,
       match: m ? (m.home + ' vs ' + m.away) : '',
       market: l.mk,
-      marketLabel: l.mk === 'mo' ? '일반' : (l.mk === 'hc' ? '핸디캡' : '언더/오버'),
+      marketLabel: l.mk === 'mo' ? '일반' : l.mk === 'hc' ? '핸디캡' : l.mk === 'score' ? '기록식 스코어' : '언더/오버',
       line: reqLine,
       pick: l.pick,
       odds: Number(l.odds != null ? l.odds : cur),
@@ -2264,12 +2509,15 @@ function saveCartRequest(action, legs, source, label, stake) {
   legs = (legs || []).filter(l => { const mm = matchByNo(l.m); return mm && !pickBlockReason(mm, l.mk, l.pick); });
   if (asked && legs.length < asked) toast('마감·발매중단 ' + (asked - legs.length) + '폴더는 빼고 담았어요');
   if (!legs.length) { toast('담을 수 있는 폴더가 없어요 · 마감된 경기는 제외됩니다'); return false; }
-  if (legs.length < 2) { toast('2폴더 이상 골라 주세요'); return false; }
+  const allRec = legs.every(l => l.mk === 'score');
+  if (legs.length < (allRec ? 1 : 2)) { toast(allRec ? '기록식은 1경기 단폴부터 담을 수 있어요' : '2폴더 이상 골라 주세요'); return false; }
   const totalOdds = Math.round(legs.reduce((a, l) => a * Number(l.odds || 0), 1) * 100) / 100;
   const st = stake || readStake();
+  const recMix = legs.some(l => l.mk === 'score');
   const payload = {
     action: action === 'buy' ? 'buy' : 'cart',
-    round: DATA.round,
+    game: recMix ? '프로토 기록식' : '프로토 승부식',
+    round: recMix && REC ? REC.round : DATA.round,
     stake: st,
     totalOdds,
     estReturn: Math.round(st * totalOdds),
@@ -2308,21 +2556,34 @@ document.addEventListener('click', e => {
         e.preventDefault();
         return;
       }
-      if (DATA && s.round !== DATA.round) {
+      const recSlip = s.tag === 'record' || (s.legs || []).every(l => l.mk === 'score');
+      if (recSlip && REC && Number(s.round) !== Number(REC.round)) {
+        toast(s.round + '회차 기록식 슬립이에요 · 지금은 ' + REC.round + '회차예요');
+        e.preventDefault();
+        return;
+      }
+      if (!recSlip && DATA && s.round !== DATA.round) {
         toast(s.round + '회차 슬립이에요 · ' + DATA.round + '회차 픽으로 다시 저장해 주세요');
         e.preventDefault();
         return;
       }
       stake = s.stake;
-      label = '저장 슬립 ' + s.legs.length + '폴더 ' + s.legs.reduce((x, l) => x * l.odds, 1).toFixed(2) + '배';
+      const recS = s.tag === 'record' || (s.legs || []).every(l => l.mk === 'score');
+      label = recS
+        ? '기록식 ' + s.legs.length + '경기 · ' + s.legs.map(l => l.pick).join('·') + ' · ' + s.legs.reduce((x, l) => x * l.odds, 1).toFixed(2) + '배'
+        : '저장 슬립 ' + s.legs.length + '폴더 ' + s.legs.reduce((x, l) => x * l.odds, 1).toFixed(2) + '배';
       legs = s.legs;
-      source = 'saved_slip';
+      source = recS ? 'record_slip' : 'saved_slip';
     }
   }
   if (!saveCartRequest(a.dataset.cart, legs, source, label, stake)) e.preventDefault();
 });
 function togglePick(no, mk, pick) {
   const m = matchByNo(no); if (!m) return;
+  if (mk !== 'score') {                       // 기록식 스코어와 승부식 픽은 한 장에 담기지 않는다
+    const recKeys = Object.keys(SEL).filter(k => SEL[k].mk === 'score');
+    if (recKeys.length) { SEL = {}; toast('기록식 스코어 ' + recKeys.length + '개를 비우고 승부식으로 바꿨어요'); }
+  }
   const block = pickBlockReason(m, mk, pick);
   if (block) {
     toast(block);
@@ -2359,7 +2620,9 @@ function updateSlipBar() {
   $('#stot').textContent = t.count ? '총 ' + t.odds.toFixed(2) + '배' : '총 —';
   if (t.dropped) $('#stot').textContent += ' · 마감 ' + t.dropped + '제외';
   const stake = readStake();
-  const full = t.count >= 2;
+  const recOnly = recOnlySel(t);            // 📝 기록식은 1경기 단폴부터
+  const minLegs = recOnly ? 1 : 2;
+  const full = t.count >= minLegs;
   const bar = $('#slipbar'); if (bar) bar.classList.toggle('full', full);
 
   /* 모델 동시 적중 확률 — 경기끼리 독립이라고 보고 폴더 확률을 곱함 */
@@ -2374,7 +2637,7 @@ function updateSlipBar() {
   /* 적중금액 — 비과세/과세 반영 */
   const tx = taxOf(stake, t.odds);
   $('#spay').innerHTML = full ? '적중 시 <b>' + FMT(tx.ret) + '원</b>'
-    : (t.count ? '1폴더 더 고르면 계산' : '적중 시 —');
+    : (t.count ? (recOnly ? '1경기부터 계산' : '1폴더 더 고르면 계산') : '적중 시 —');
   const stax = $('#stax');
   if (stax) {
     stax.title = '권면 10만원 이하 + (환급 10만원 이하 또는 100배·200만원 이하) = 비과세 · 넘으면 소득세 20%+지방세 2%';
@@ -2399,11 +2662,11 @@ function updateSlipBar() {
 
   const saveBtn = $('#saveSlip');
   if (saveBtn) {
-    saveBtn.disabled = t.count < 2;
-    saveBtn.textContent = editSlipId ? '수정 저장' : '슬립 저장';
+    saveBtn.disabled = t.count < minLegs;
+    saveBtn.textContent = editSlipId ? '수정 저장' : (recOnly ? '기록식 슬립 저장' : '슬립 저장');
   }
   const se = $('#sempty');
-  if (se) se.textContent = '배당을 누르면 조합이 담겨요';
+  if (se) se.textContent = MODE === 'rec' ? '스코어를 누르면 담겨요' : '배당을 누르면 조합이 담겨요';
   const ed = $('#editDrop'); if (ed) ed.style.display = editSlipId ? '' : 'none';
   syncFilterBtns();
   startClock();   // 고른 경기가 바뀌면 상단 마감·카운트다운도 가장 빠른 경기 기준으로
@@ -2417,20 +2680,27 @@ function restoreStake() { try { const s = localStorage.getItem(LS_STAKE); if (s)
 $('#clearSel').addEventListener('click', () => { SEL = {}; editSlipId = null; renderBoard(); toast('체크리스트를 비웠어요'); });
 $('#saveSlip').addEventListener('click', () => {
   const t = selTotal();
-  if (t.count < 2) { toast('2폴더 이상 골라 주세요'); return; }
+  const recOnly = recOnlySel(t);
+  if (t.count < (recOnly ? 1 : 2)) { toast(recOnly ? '스코어를 1개 이상 담아 주세요' : '2폴더 이상 골라 주세요'); return; }
   if (t.count > 10) { toast('폴더는 최대 10개예요'); return; }
   const stake = readStake();
   const editing = editSlipId ? saved.find(x => x.id === editSlipId) : null;
   const slip = {
     id: editing ? editing.id : 's' + Date.now(),
     ts: new Date().toISOString(),
-    round: DATA.round,
+    round: (t.legs.every(l => l.mk === 'score') && REC) ? REC.round : DATA.round,
     stake,
     legs: t.legs.map(l => ({ m: l.m, mk: l.mk, line: l.line, pick: l.pick, odds: l.odds, p: Number(legProb(matchByNo(l.m), l.mk, l.pick).toFixed(4)) })),
     source: (editing && editing.legs && editing.source && editing.legs.length === t.legs.length &&
       editing.legs.map(l => l.m + '|' + l.mk + '|' + (l.line == null ? '' : l.line) + '|' + l.pick).sort().join(',') === ckSigNow())
       ? editing.source : ckSrcNow(),
   };
+  if (recOnly) {
+    slip.tag = 'record';
+    slip.source = 'ai';
+    slip.legs.forEach(l => { const gg = recGame(l.m); if (gg) l.lg = gg.lg || gg.league; });
+    slip.label = '기록식 ' + slip.legs.map(l => { const gg = recGame(l.m); return (gg ? shortName(gg.home) : l.m) + ' ' + l.pick; }).join(' · ');
+  }
   if (editing) saved = saved.map(x => x.id === editing.id ? slip : x);
   else saved.unshift(slip);
   persistSaved();
@@ -2448,6 +2718,20 @@ function loadSlipForEdit(id) {
   if (!DATA) { toast('데이터를 불러오는 중이에요 · 잠시 후 다시'); return; }
   const s = saved.find(x => x.id === id); if (!s) return;
   const idx = saved.length - saved.indexOf(s);
+  const recSlip = s.tag === 'record' || (s.legs || []).every(l => l.mk === 'score');
+  if (recSlip) {
+    if (REC && Number(s.round) !== Number(REC.round)) { toast('#' + idx + '은 ' + s.round + '회차 기록식 슬립이에요'); return; }
+    const nx = {};
+    s.legs.forEach(l => {
+      const g = recGame(l.m);
+      if (!g || recIsClosed(g) || (recItem(g, l.pick) || {}).blocked) return;
+      nx[l.m + '|score'] = { m: Number(l.m), mk: 'score', pick: l.pick, line: null, odds: legOdds(g, 'score', l.pick), p: legProb(g, 'score', l.pick) };
+    });
+    SEL = nx; editSlipId = s.id; $('#stake').value = String(s.stake);
+    switchTab(1); renderRecord(); updateSlipBar();
+    toast('#' + idx + ' 기록식 슬립 불러왔어요 · ' + Object.keys(SEL).length + '경기');
+    return;
+  }
   if (s.round && s.round !== DATA.round) {
     toast('#' + idx + '은 ' + s.round + '회차 슬립이에요 · 지금 ' + DATA.round + '회차 팀으로는 불러올 수 없어요');
     return;
@@ -3697,6 +3981,14 @@ function persistSaved() { try { localStorage.setItem(LS_KEY, JSON.stringify(save
 
 function legResult(m, leg) {
   if (!m) return null;
+  if (leg && leg.mk === 'score') {            // 📝 기록식: 실제 스코어(또는 기타 버킷)와 비교
+    if (!m.score) return null;
+    const h = Number(m.score[0]), a = Number(m.score[1]);
+    const key = h + '-' + a;
+    const listed = (m.items || []).some(i => i.pick === key);
+    if (listed) return key;
+    return h > a ? '기타홈승' : h === a ? '기타무' : '기타홈패';
+  }
   if (m.results && m.results[leg.mk]) return m.results[leg.mk];
   if (!m.score) return null;
   const [h, a] = m.score;
@@ -3737,7 +4029,8 @@ function renderSlips() {
     const when = new Date(s.ts);
     const wh = (when.getMonth() + 1) + '/' + when.getDate() + ' ' + String(when.getHours()).padStart(2, '0') + ':' + String(when.getMinutes()).padStart(2, '0');
     /* 이 슬립에서 가장 빠른 경기 마감 (지금 회차 슬립만 시간을 믿을 수 있음) */
-    const sameRound = !!DATA && s.round === DATA.round;
+    const isRec = s.tag === 'record' || (s.legs || []).every(l => l.mk === 'score');
+    const sameRound = isRec ? !!(REC && Number(s.round) === Number(REC.round)) : (!!DATA && s.round === DATA.round);
     let fast = null;
     if (sameRound) {
       s.legs.forEach(l => {
@@ -3760,6 +4053,7 @@ function renderSlips() {
       '<div class="sh">' +
         '<input type="checkbox" class="pickchk" data-chk="' + esc(s.id) + '"' + (checked ? ' checked' : '') + ' aria-label="조합 선택">' +
         '<span class="idx">#' + (saved.length - i) + '</span>' +
+        (isRec ? '<span class="sbadge rec" title="프로토 기록식(스코어 맞히기) 슬립">📝 기록식</span>' : '') +
         '<span class="when">' + wh + (s.round ? ' · ' + s.round + '회차' : ' · 회차 미확인') + '</span>' +
         '<button class="edit" data-edit="' + esc(s.id) + '">✏️ 수정</button>' +
         '<button class="del" data-del="' + esc(s.id) + '">삭제</button>' +
@@ -3769,7 +4063,7 @@ function renderSlips() {
       '<div class="sumrow"><span class="o">' + s.legs.reduce((a, l) => a * l.odds, 1).toFixed(2) + '배</span>' +
       '<span class="pay">' + FMT(s.stake) + '원 → ' + FMT(Math.round(s.stake * s.legs.reduce((a, l) => a * l.odds, 1))) + '원</span>' + dlChip + '</div>' +
       '<div class="legs"></div>' +
-      (s.legs.length >= 2 ?
+      ((s.legs.length >= 2 || isRec) ?
         '<div class="sbet">' +
           '<a class="btn ghost" data-cart="cart" data-slip="' + esc(s.id) + '" href="prompt:프로토 보드에서 고른 조합을 베트맨 장바구니에 담아줘">🛒 카트담기</a>' +
           '<a class="btn orange" data-cart="buy" data-slip="' + esc(s.id) + '" href="prompt:프로토 보드에서 고른 조합을 베트맨에서 바로 구매해줘">💳 구매</a>' +
@@ -3972,8 +4266,20 @@ function ledSrcOf(e) {
 function ledSrcName(s) { return s === 'ai' ? '🤖 추천' : '🙋 내 픽'; }
 function ledSrcBadge(e) {
   const s = ledSrcOf(e);
-  return '<span class="ledsrc ' + s + '" title="' +
+  return ledRecBadge(e) + '<span class="ledsrc ' + s + '" title="' +
     (s === 'ai' ? '추천 탭에서 저장·적용한 조합' : '직접 고르거나 직접 산 조합') + '">' + ledSrcName(s) + '</span>';
+}
+/* 📝 기록식(스코어 맞히기) 기록인지 — 조합 태그·폴더 마켓·라벨로 판별 */
+function ledIsRec(e) {
+  if (!e) return false;
+  if (e.tag === 'record') return true;
+  if ((e.legs || []).some(l => l && l.mk === 'score')) return true;
+  return /기록식/.test(String(e.label || '') + ' ' + String(e.note || ''));
+}
+function ledRecBadge(e) {
+  return ledIsRec(e)
+    ? '<span class="ledsrc rec" title="프로토 기록식 · 스코어 맞히기">📝 기록식</span>'
+    : '';
 }
 let ledFilter = 'all';   // 'all' | 'mine' | 'ai'
 function ledView() { return ledFilter === 'all' ? ledger : ledger.filter(e => ledSrcOf(e) === ledFilter); }
@@ -4224,17 +4530,19 @@ function renderLedger() {
   const all = ledger;
   const nMine = all.filter(e => ledSrcOf(e) === 'mine').length;
   const nAi = all.length - nMine;
+  const nRec = all.filter(ledIsRec).length;
   document.querySelectorAll('#ledFilter .lfchip').forEach(b => {
     const f = b.dataset.lf;
     const on = f === ledFilter;
     b.classList.toggle('on', on);
     b.setAttribute('aria-pressed', on ? 'true' : 'false');
     const bb = b.querySelector('b');
-    if (bb) bb.textContent = f === 'all' ? all.length : f === 'mine' ? nMine : nAi;
+    if (bb) bb.textContent = f === 'all' ? all.length : f === 'mine' ? nMine : f === 'ai' ? nAi : nRec;
   });
   renderLedVs();
   const keep = ledger;
-  if (ledFilter !== 'all') ledger = keep.filter(e => ledSrcOf(e) === ledFilter);
+  if (ledFilter === 'rec') ledger = keep.filter(ledIsRec);
+  else if (ledFilter !== 'all') ledger = keep.filter(e => ledSrcOf(e) === ledFilter);
   try {
     renderLedgerInner();
   } finally {
@@ -4242,11 +4550,13 @@ function renderLedger() {
   }
   const hint = $('#ledHint');
   if (hint) hint.style.display = keep.length ? 'none' : '';
-  if (ledFilter !== 'all' && !keep.some(e => ledSrcOf(e) === ledFilter)) {
+  if (ledFilter !== 'all' && !keep.some(e => ledFilter === 'rec' ? ledIsRec(e) : ledSrcOf(e) === ledFilter)) {
     const list = $('#ledList');
     if (list) list.innerHTML = '<div class="rvempty" style="text-align:center;padding:14px 2px">' +
       (ledFilter === 'ai'
         ? '🤖 추천으로 저장한 장부 기록이 아직 없어요 · 🔀 추천 탭에서 조합을 장부에 넣거나 저장 슬립을 장부로 옮기면 여기에 쌓여요'
+        : ledFilter === 'rec'
+        ? '📝 기록식 기록이 없어요 · 기록식 탭에서 스코어를 담아 조합·장부로 옮기면 여기에 쌓여요'
         : '🙋 내 픽으로 기록된 장부가 없어요') + '</div>';
   }
 }
@@ -4443,10 +4753,14 @@ function ledgerFromSlip(id) {
     toast('이 조합은 이미 장부에 있어요');
     return;
   }
+  const recS = s.tag === 'record' || (s.legs || []).every(l => l.mk === 'score');
   addLedgerEntry({
-    round: s.round || (DATA ? DATA.round : 0),
-    label: '저장 조합 ' + s.legs.length + '폴더 ' + odds.toFixed(2) + '배',
+    round: s.round || (recS && REC ? REC.round : (DATA ? DATA.round : 0)),
+    label: recS
+      ? '프로토 기록식 ' + s.legs.length + '경기 · ' + s.legs.map(l => l.pick).join('·') + ' · ' + (s.legs.length > 1 ? odds.toFixed(2) + '배' : odd(odds) + '배')
+      : '저장 조합 ' + s.legs.length + '폴더 ' + odds.toFixed(2) + '배',
     stake: Number(s.stake) || 1000, odds, status,
+    tag: recS ? 'record' : undefined,
     legs: s.legs.map(l => ({ m: l.m, mk: l.mk, line: l.line, pick: l.pick, odds: l.odds, lg: (matchByNo(l.m) || {}).lg || '' })),
     source: s.source === 'ai' ? 'ai' : 'mine',
   });
@@ -4645,16 +4959,275 @@ function renderReviewReport() {
     '</div>';
 }
 
+/* ═══════════════════════════════════════════════════════════════
+   v13 · 📝 기록식 — 스코어 배당 그리드 · 포아송 AI 추천 · 조합 담기
+   ═══════════════════════════════════════════════════════════════ */
+function leftLabel(left) {
+  if (!isFinite(left)) return '';
+  if (left <= 0) return '마감';
+  const d = Math.floor(left / 86400000), h = Math.floor(left % 86400000 / 3600000), mi = Math.floor(left % 3600000 / 60000);
+  if (d > 0) return d + '일 ' + h + '시간';
+  if (h > 0) return h + '시간 ' + mi + '분';
+  return Math.max(1, mi) + '분';
+}
+const recShort = l => l === '기타홈승' ? '기타승' : l === '기타홈패' ? '기타패' : l === '기타무' ? '기타무' : String(l);
+const recOddsTxt = o => Number(o) >= 900 ? '—' : odd(o);
+
+/* ── 모드 전환 (🎯 승부식 ↔ 📝 기록식) ── */
+function applyMode(m, quiet) {
+  MODE = (m === 'rec') ? 'rec' : 'win';
+  try { sessionStorage.setItem('proto_mode', MODE); } catch (e) {}
+  document.querySelectorAll('#modeSw .msw').forEach(b => {
+    const on = b.dataset.mode === MODE;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+  const w1 = $('#winBody1'), r1 = $('#recBody1'), w2 = $('#winBody2'), r2 = $('#recBody2');
+  if (w1) w1.hidden = MODE !== 'win';
+  if (w2) w2.hidden = MODE !== 'win';
+  if (r1) r1.hidden = MODE !== 'rec';
+  if (r2) r2.hidden = MODE !== 'rec';
+  const t1 = $('#t1'), t2 = $('#t2');
+  if (MODE === 'rec') {
+    if (t1) t1.textContent = '📝 스코어';
+    if (t2) t2.textContent = '🤖 AI 추천';
+    if ($('#rnd')) $('#rnd').textContent = REC ? REC.round + '회차' : '—';
+    if ($('#fstamp')) $('#fstamp').textContent = REC ? '기록식 ' + fmtStamp(REC.updatedAt) : '기록식 데이터 —';
+  } else {
+    if (DATA) {
+      if (t1) t1.textContent = '🎯 ' + DATA.round + '회차';
+      if ($('#rnd')) $('#rnd').textContent = DATA.round + '회차';
+      if ($('#fstamp')) $('#fstamp').textContent = '최근 갱신 ' + fmtStamp(DATA.updatedAt || DATA.updated);
+    }
+    if (t2) t2.textContent = '🔀 추천';
+  }
+  const sub = document.querySelector('.apphead .sub');
+  if (sub) sub.textContent = MODE === 'rec' ? '기록식 · 스코어 36항목 · 포아송' : '승부식 · 포아송 분석 · 조합 채점';
+  const rb = $('#refreshBtn');
+  if (rb) rb.setAttribute('href', MODE === 'rec'
+    ? 'prompt:베트맨 프로토 기록식 최신 회차 스코어 배당을 지금 최신으로 갱신해줘'
+    : 'prompt:프로토 축구 보드 목록·배당·경기 결과를 지금 최신으로 갱신해줘');
+  if (MODE === 'rec') {
+    if (!REC) loadRecord(); else renderRecord();
+  } else if (DATA) {
+    renderBoard();
+  }
+  updateSlipBar();
+  startClock();
+}
+
+/* ── 기록식 화면 ── */
+function renderRecord() {
+  const box = $('#recCards');
+  if (!box) return;
+  const sum = $('#recSum'), note = $('#recNote'), ai = $('#recAi');
+  if (!REC) {
+    box.innerHTML = '<div class="empty"><b>기록식 배당을 불러오지 못했어요</b>잠시 뒤 🔄 목록 갱신하기를 눌러 주세요.</div>';
+    if (sum) sum.innerHTML = '';
+    if (note) note.textContent = '';
+    if (ai) ai.innerHTML = '';
+    if ($('#recAiMeta')) $('#recAiMeta').textContent = '';
+    return;
+  }
+  const open = (REC.games || []).filter(g => !recIsClosed(g));
+  if (sum) sum.innerHTML =
+    '<div class="c"><div class="k">회차</div><div class="v">' + REC.round + '회차</div></div>' +
+    '<div class="c"><div class="k">발매중 경기</div><div class="v g">' + open.length + '경기</div></div>' +
+    '<div class="c"><div class="k">마감</div><div class="v">' + esc(String(REC.deadlineLabel || '').replace('게임별 마감 · ', '')) + '</div></div>';
+  box.innerHTML = open.length ? open.map(recCard).join('')
+    : '<div class="empty"><b>지금 발매중인 기록식 경기가 없어요</b>다음 회차가 열리면 알려 드릴게요.</div>';
+  if ($('#recCnt')) $('#recCnt').textContent = REC.updatedAt ? '배당 ' + fmtStamp(REC.updatedAt) + ' 기준' : '';
+  renderRecAi(open);
+  if (note) {
+    const cl = (REC.closedGames || []);
+    note.innerHTML = '<b>계산</b> · 스코어 36항목 배당에서 마진을 제거한 내재확률에 독립 포아송 λ를 맞춰 <b>시장 기대득점</b>을 역산하고, 최근 폼·결장 근거로 λ를 보정했어요. <b>저평가</b>는 모델확률÷시장내재확률, <b>기대환수(EV)</b>는 모델확률×배당이라 1.00보다 작으면 장기적으로 원금 아래예요. 배당은 베트맨 조회값(' + esc(REC.updatedAt || '') + ')이며 이후 변동될 수 있어요. <b>999.00·취소선</b>은 베트맨이 발매를 차단한 스코어예요.' +
+      (cl.length ? '<br><b>이미 마감된 경기 ' + cl.length + '개</b> · ' + cl.map(c => c.no + ' ' + esc(c.home) + '-' + esc(c.away)).join(' · ') : '');
+  }
+  updateRecChips();
+}
+
+function recCard(g) {
+  const closed = recIsClosed(g);
+  const md = g.model || {}, mk = g.market || {};
+  const d = parseMatchTime(g.deadlineTime || g.time);
+  const left = d ? d.getTime() - Date.now() : NaN;
+  const dlTxt = closed ? '발매 마감' : '⏱ ' + (isFinite(left) ? leftLabel(left) + ' 남음' : esc(shortTime(g.time)));
+  const mkt = g.moCheck
+    ? '<span class="m">1X2 <b>' + odd(g.moCheck[0]) + '</b>/<b>' + odd(g.moCheck[1]) + '</b>/<b>' + odd(g.moCheck[2]) + '</b></span>' +
+      '<span class="m">U/O <b>' + Number(mk.uoLine).toFixed(1) + '</b> 언더 <b>' + odd(mk.u) + '</b>·오버 <b>' + odd(mk.o) + '</b></span>'
+    : '';
+  return '<div class="rcard" data-g="' + g.no + '">' +
+    '<div class="rhead">' +
+      '<span class="gno">' + g.no + '</span>' + leagueBadge(g.lg, g.league, true) +
+      '<span class="m">' + esc(g.kickoff) + ' 개최</span>' +
+      '<span class="dl' + (closed ? ' past' : '') + '">' + dlTxt + '</span>' +
+    '</div>' +
+    '<div class="rteams">' + esc(g.home) + '<span class="ha">홈</span><span class="vs">vs</span>' + esc(g.away) + '<span class="ha">원정</span></div>' +
+    '<div class="rmkt">' + (g.venue ? '<span class="m">📍 ' + esc(g.venue) + '</span>' : '') + mkt + '</div>' +
+    '<div class="rmodel">포아송 λ <b>' + Number(md.lhMkt).toFixed(2) + '–' + Number(md.laMkt).toFixed(2) + '</b> <span class="x">(시장 역산 xG)</span> → 폼·결장 반영 <b>' + Number(md.lh).toFixed(2) + '–' + Number(md.la).toFixed(2) + '</b><br>' +
+      '예상 스코어 <b>' + esc(md.top) + '</b> · 총 <b>' + Number(md.total).toFixed(2) + '골</b> · 오버 2.5 <b>' + pc(md.pOver25) + '</b> · 오버 ' + Number(mk.uoLine).toFixed(1) + ' <b>' + pc(md.pOver35) + '</b><br>' +
+      '<span class="x">보정 근거 · ' + (md.adjWhy || []).map(esc).join(' / ') + '</span></div>' +
+    recGrid(g, closed) +
+    recAnalysis(g) +
+    '</div>';
+}
+
+function recGrid(g, closed) {
+  const ai = g.picks ? [g.picks.main && g.picks.main.pick, g.picks.value && g.picks.value.pick, g.picks.long && g.picks.long.pick].filter(Boolean) : [];
+  const cols = [['승', '홈'], ['무', '무'], ['패', '원정']].map(([res, lab]) => {
+    const all = (g.items || []).filter(i => i.res === res);
+    const buy = all.filter(i => !i.blocked && Number(i.odds) < 900);
+    const low = buy.length ? buy.reduce((a, b) => Number(b.odds) < Number(a.odds) ? b : a) : null;
+    let list = RECALL ? all : all.filter(i => !i.blocked && Number(i.odds) < 300);
+    if (!RECALL) {
+      const top = list.slice().sort((a, b) => Number(b.p) - Number(a.p)).slice(0, 5);
+      const extra = list.filter(i => ai.indexOf(i.pick) >= 0 && !top.some(t => t.pick === i.pick));
+      list = top.concat(extra).sort((a, b) => Number(b.p) - Number(a.p));
+    }
+    const chips = list.map(i => {
+      const on = SEL[g.no + '|score'] && SEL[g.no + '|score'].pick === i.pick;
+      const cls = 'sc' + (i.blocked ? ' blk' : '') + (low && low.pick === i.pick ? ' low' : '') + (ai.indexOf(i.pick) >= 0 ? ' ai' : '') + (on ? ' on' : '');
+      return '<button type="button" class="' + cls + '" data-sc="' + g.no + '|' + esc(i.pick) + '"' + (i.blocked || closed ? ' disabled' : '') +
+        ' title="' + esc(recShort(i.pick) + ' ' + odd(i.odds) + '배 · 모델 ' + pc(i.p) + ' · 시장 ' + pc(i.mktP) + (i.blocked ? ' · 발매차단' : '')) + '">' +
+        '<span class="s">' + (ai.indexOf(i.pick) >= 0 ? '<span class="star">★</span>' : '') + esc(recShort(i.pick)) + '</span>' +
+        '<span class="o">' + recOddsTxt(i.odds) + '</span></button>';
+    }).join('');
+    return '<div class="rcol"><div class="ch"><b>' + res + '</b>' + lab + '</div>' +
+      (chips || '<div class="sc blk" style="justify-content:center">—</div>') + '</div>';
+  }).join('');
+  const total = (g.items || []).length;
+  return '<div class="rgrid">' + cols + '</div>' +
+    '<button type="button" class="rmore" data-recall="' + g.no + '">' + (RECALL ? '주요 스코어만 보기' : '전체 ' + total + '개 보기 (차단·999 포함)') + '</button>' +
+    '<div class="rleg"><b>담기</b> 스코어를 누르면 바로 조합에 담겨요 · <b>정배</b> 민트 = 그 열 최저 배당 · <b>★</b> AI 추천 3종</div>';
+}
+
+function recAnalysis(g) {
+  const a = g.analysis;
+  if (!a) return '';
+  const att = (a.attack || []).map(b =>
+    '<h4><span class="ic">' + (b.side === 'home' ? '⚔️' : '🛡️') + '</span>' + esc(b.title) + '</h4>' +
+    '<ul>' + (b.points || []).map(p => '<li>' + esc(p) + '</li>').join('') + '</ul>').join('');
+  const ab = (a.absences || {});
+  const imp = (a.scoreImpact || []).map(p => '<li>' + esc(p) + '</li>').join('');
+  const src = (a.sources || []).map(x => '<a href="' + esc(x.u) + '">' + esc(x.n) + '</a>').join(' · ');
+  return '<details class="anl"><summary><span>🔍 공수 매치업 · 득실 상성 상세 분석</span><span class="chev">▾</span></summary>' +
+    '<div class="ab">' +
+      (a.head ? '<div class="ahead">' + esc(a.head) + '</div>' : '') +
+      att +
+      '<h4><span class="ic">🚑</span>결장 · 출전 의문</h4>' +
+      '<div class="abs"><div class="b"><div class="k">' + esc(g.home) + '</div><div class="v">' + esc(ab.home || '—') + '</div></div>' +
+      '<div class="b"><div class="k">' + esc(g.away) + '</div><div class="v">' + esc(ab.away || '—') + '</div></div></div>' +
+      (imp ? '<h4><span class="ic">🎯</span>상성이 스코어에 주는 영향</h4><div class="imp"><ul>' + imp + '</ul></div>' : '') +
+      '<div class="src">출처 · ' + src + ' <br>확인 ' + esc(a.checked || '') + ' · 기록 기반이며 킥오프 1시간 전 라인업에서 달라질 수 있어요.</div>' +
+    '</div></details>';
+}
+
+function renderRecAi(games) {
+  const box = $('#recAi');
+  if (!box) return;
+  if (!REC || !games.length) { box.innerHTML = '<div class="empty"><b>추천할 경기가 없어요</b>발매중인 기록식 경기가 열리면 여기에 카드가 나와요.</div>'; if ($('#recAiMeta')) $('#recAiMeta').textContent = ''; return; }
+  const roles = [['main', '① 주력 정배', 'mk-main'], ['value', '② 밸류 고배당', 'mk-val'], ['long', '③ 다득점 · 이변 한 방', 'mk-long']];
+  box.innerHTML = games.map(g =>
+    '<div class="rhead" style="padding:6px 2px 4px"><span class="gno">' + g.no + '</span>' + leagueBadge(g.lg, g.league, true) +
+    '<span class="m">' + esc(g.home) + ' vs ' + esc(g.away) + '</span></div>' +
+    roles.map(([role, label, cls]) => {
+      const p = (g.picks || {})[role];
+      if (!p) return '';
+      const resTxt = p.res === '승' ? esc(g.home) + ' 승' : p.res === '무' ? '무승부' : esc(g.away) + ' 승';
+      const val = (p.val && role !== 'main') ? ' · <b>저평가 ' + Number(p.val).toFixed(2) + '배</b>' : '';
+      return '<div class="rrec ' + cls + '">' +
+        '<div class="rh"><span class="rb ' + role + '">' + label + '</span><span class="gm">' + esc(g.home) + ' · ' + esc(g.away) + '</span></div>' +
+        '<div class="big"><span class="score">' + esc(p.pick) + '</span><span class="od">' + odd(p.odds) + '배</span>' +
+        '<span class="pp">모델 ' + pc(p.p) + ' · 시장 ' + pc(p.mktP) + val + '</span></div>' +
+        '<div class="why"><b>' + resTxt + '</b> · ' + esc(p.why || '') + '</div>' +
+        '<div class="act"><button type="button" class="btn ghost" data-recadd="' + g.no + '|' + esc(p.pick) + '">🧾 조합에 담기</button>' +
+        '<button type="button" class="btn orange" data-recsave="' + g.no + '|' + esc(p.pick) + '">💾 1경기 단폴 저장</button></div>' +
+        '</div>';
+    }).join('')
+  ).join('');
+  if ($('#recAiMeta')) $('#recAiMeta').textContent = games.length + '경기 · ' + (games.length * 3) + '추천';
+}
+
+function updateRecChips() {
+  document.querySelectorAll('#recCards .sc[data-sc]').forEach(b => {
+    const parts = b.dataset.sc.split('|');
+    const cur = SEL[parts[0] + '|score'];
+    b.classList.toggle('on', !!(cur && cur.pick === parts[1]));
+  });
+}
+
+/* 스코어 담기 / 빼기 */
+function toggleRecPick(no, pick, forceAdd) {
+  const g = recGame(no);
+  if (!g) { toast('지금 목록에 없는 경기예요'); return; }
+  const it = recItem(g, pick);
+  if (!it) { toast('지금 목록에 없는 스코어예요'); return; }
+  if (it.blocked) { toast('이 스코어는 베트맨 발매차단 항목이에요'); return; }
+  if (recIsClosed(g)) { toast('발매가 마감된 경기예요'); return; }
+  const mixed = Object.keys(SEL).filter(k => SEL[k].mk !== 'score');
+  if (mixed.length) {
+    SEL = {};
+    toast('승부식 픽 ' + mixed.length + '개를 비우고 기록식으로 바꿨어요');
+  }
+  const key = Number(no) + '|score';
+  const cur = SEL[key];
+  if (cur && cur.pick === pick) {
+    if (forceAdd) { toast('이미 담겨 있어요 · ' + recShort(pick) + ' ' + odd(it.odds) + '배'); return; }
+    delete SEL[key];
+  } else {
+    const gamesSel = new Set(Object.keys(SEL).map(k => k.split('|')[0]));
+    if (!cur && !gamesSel.has(String(no)) && gamesSel.size >= 10) { toast('경기는 최대 10개까지 담을 수 있어요'); return; }
+    SEL[key] = { m: Number(no), mk: 'score', pick, line: null, odds: Number(it.odds), p: Number(it.p), lg: g.lg || g.league };
+    toast('🧾 ' + recShort(pick) + ' ' + odd(it.odds) + '배 담았어요 · ' + g.home + ' vs ' + g.away);
+  }
+  updateRecChips();
+  updateSlipBar();
+}
+
+/* 1경기 단폴로 바로 저장 */
+function recQuickSave(no, pick) {
+  const g = recGame(no);
+  const it = recItem(g, pick);
+  if (!g || !it) return;
+  if (it.blocked) { toast('발매차단 스코어예요'); return; }
+  if (recIsClosed(g)) { toast('발매가 마감된 경기예요'); return; }
+  const stake = readStake();
+  const slip = {
+    id: 's' + Date.now(), ts: new Date().toISOString(), round: REC ? REC.round : null,
+    stake, tag: 'record', source: 'ai',
+    label: '기록식 ' + g.home + ' vs ' + g.away + ' ' + pick + ' ' + odd(it.odds) + '배',
+    legs: [{ m: Number(no), mk: 'score', line: null, pick, odds: Number(it.odds), p: Number(it.p), lg: g.lg || g.league }],
+  };
+  saved.unshift(slip);
+  persistSaved();
+  renderSlips();
+  toast('🧾 조합에 저장 · ' + pick + ' ' + odd(it.odds) + '배 · ' + FMT(stake) + '원 (📝 기록식)');
+}
+
 /* ── tabs / misc ── */
 function switchTab(n) {
   curTab = n;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', Number(t.dataset.tab) === n));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p' + n));
+  if (MODE === 'rec' && (n === 1 || n === 2)) renderRecord();   // 📝 기록식 화면 새로 그리기
   if (n === 3 && DATA) renderSlips();   // 마감 시각·지난 경기 표시를 열 때마다 새로
   if (n === 4) renderLedger();
   window.scrollTo({ top: 0, behavior: 'smooth' });
 }
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(Number(t.dataset.tab))));
+document.querySelectorAll('#modeSw .msw').forEach(b => b.addEventListener('click', () => applyMode(b.dataset.mode)));
+document.addEventListener('click', e => {
+  const msw = e.target.closest('#modeSw .msw');
+  if (msw) { applyMode(msw.dataset.mode); return; }
+  const sc = e.target.closest('#recCards .sc[data-sc]');
+  if (sc && !sc.disabled) { const q = sc.dataset.sc.split('|'); toggleRecPick(q[0], q[1]); return; }
+  const ra = e.target.closest('[data-recall]');
+  if (ra) { RECALL = !RECALL; renderRecord(); return; }
+  const ad = e.target.closest('[data-recadd]');
+  if (ad) { const q = ad.dataset.recadd.split('|'); toggleRecPick(q[0], q[1], true); return; }
+  const sv = e.target.closest('[data-recsave]');
+  if (sv) { const q = sv.dataset.recsave.split('|'); recQuickSave(q[0], q[1]); return; }
+});
 $('#goTab1').addEventListener('click', () => switchTab(1));
 
 /* ── 📒 장부 입력 · 상태 변경 ── */
