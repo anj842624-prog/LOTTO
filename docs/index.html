@@ -2836,7 +2836,7 @@ function renderReview() {
     const dot = !rn ? "" : (rn === rrows.length && rh >= Math.ceil(rrows.length * 0.6) ? '<span class="dotm"></span>' : (rn === rrows.length ? '<span class="dotx"></span>' : ""));
     return '<button class="rv-pill' + (r === round ? " active" : "") + '" data-rr="' + r + '">' + dot + r + '회차' +
       (r === roundNow() ? ' <span class="cur">진행중</span>' : "") +
-      (hasSlip ? ' <span class="m">' + rh + '/' + rrows.length + '</span>' : "") + '</button>';
+      (hasSlip ? ' <span class="m">' + (rn ? rh + '/' + rrows.length : (savedSlip(r).combos || 0) + '조합') + '</span>' : "") + '</button>';
   }).join("") + '</div>';
 
   /* 공식 당첨금·이월·1등 인원·마감/발표 배너 */
@@ -2846,7 +2846,7 @@ function renderReview() {
      지난 회차에 저장한 슬립이 없으면 KPI에 이미 나오므로 카드를 만들지 않는다 */
   if (slip || isCurrent) html += '<div class="rc-card">' +
     '<div class="rc-slip">' + (slip
-      ? (isCurrent ? "지금 고른 픽" : "내 슬립") + ' · <b>' + slip.games + '경기</b> · <span class="m">' + Number(slip.combos).toLocaleString() + '조합 · ' + Number(slip.cost).toLocaleString() + '원</span> · 저장 <span class="m">' + slipTime(slip) + '</span>'
+      ? (isCurrent ? "저장 슬립" : "내 슬립") + ' · <b>' + slip.games + '경기</b> · <span class="m">' + Number(slip.combos).toLocaleString() + '조합 · ' + Number(slip.cost).toLocaleString() + '원</span> · 저장 <span class="m">' + slipTime(slip) + '</span>'
       : (isCurrent
         ? '저장한 슬립이 없어요. 지금 고른 픽으로 채점합니다. <b>저장</b>을 누르면 이 회차 기록으로 남아요.'
         : '이 회차에 저장된 슬립이 없어요. 아래 오답 원인은 AI 모델 픽과 베트맨 투표율 기준으로 볼 수 있어요.')) + '</div>' +
@@ -2942,6 +2942,7 @@ function saveSlip() {
   if (!pickedGames) { toast("먼저 픽을 골라주세요"); return; }
   const obj = { round: roundNow(), savedAt: new Date().toISOString(), picks: picks, games: pickedGames, combos: combos, cost: cost };
   if (!lsSet(slipKey(roundNow()), JSON.stringify(obj))) { toast("저장에 실패했어요"); return; }
+  reviewRound = roundNow();   /* 저장하면 그 회차 채점으로 바로 넘어간다 */
   toast(pickedGames + "경기 슬립을 저장했어요 · " + combos.toLocaleString() + "조합");
   renderReview();
 }
