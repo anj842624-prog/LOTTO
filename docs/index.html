@@ -1394,6 +1394,25 @@
   .bar-row .val b { color: var(--text); }
   .arch-note { margin: 9px 0 0; font-size: 10.5px; color: var(--text-muted); line-height: 1.55; }
   .arch-note b { color: var(--text); }
+  /* ═══════ v4 · 🙋 내 픽 / 🤖 추천 ═══════ */
+  .slip-src { display: inline-flex; align-items: center; gap: 2px; font-size: 8.5px; font-weight: 800; padding: 1.5px 6px; border-radius: 5px; white-space: nowrap; vertical-align: 1px; letter-spacing: -.01em; }
+  .slip-src.mine { background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); }
+  .slip-src.ai { background: var(--accent-soft); color: var(--accent-text); }
+  .slip-src.mix { background: var(--surface-2); color: var(--faint); border: 1px dashed var(--border); }
+  .rv-pill .pk-src { font-size: 8px; line-height: 1; }
+  .arch-cmp.pick-kpi { margin-top: 6px; }
+  .bar-row.pick-w .fill { background: var(--accent); }
+  .bar-row.pick-d .fill { background: var(--faint); }
+  .bar-row.pick-l .fill { background: var(--danger); }
+  .arch-note .slip-src { margin-right: 1px; }
+  .rec-draw {
+    margin-top: 9px; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft);
+    font-size: 10.5px; font-weight: 700; line-height: 1.55; color: var(--text); letter-spacing: -.01em;
+    display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 6px;
+  }
+  .rec-draw .em { font-size: 11px; }
+  .rec-draw b { font-family: var(--mono); font-weight: 800; color: var(--accent-text); letter-spacing: -.03em; }
+  .rec-draw .hint { flex: 1 1 100%; font-size: 9.5px; font-weight: 600; color: var(--text-muted); }
   .insight-list { display: flex; flex-direction: column; gap: 6px; margin-top: 9px; }
   .insight {
     display: flex; gap: 7px; align-items: flex-start; font-size: 11px; line-height: 1.5;
@@ -1670,6 +1689,7 @@
     <h2>🔀 추천 조합 · 5가지 방식</h2>
     <p>같은 14경기라도 <b>어떤 위험을 사는지</b>에 따라 조합이 달라집니다. 위 칩으로 방식을 바꾸면 그 방식의 조합이 아래로 펼쳐지고, 카드마다 <b>1등 확률 · 예상 동석 · 1인당 상금 · 기대환수</b>와 왜 그 픽을 골랐는지 근거를 붙였습니다.</p>
     <div class="rec-chips" role="tablist" id="recChips"></div>
+    <div class="rec-draw" id="recDraw"></div>
     <div class="rec-lead" id="recLead"></div>
   </div>
   <div class="rec-list" id="recBody"></div>
@@ -1742,6 +1762,7 @@ const MATCHES = [];
 const ORDER = ["승", "무", "패"];
 const COST_PER_COMBO = 1000;
 const PICK_PREFIX = "betman74_pick_";
+const PICK_SRC_PREFIX = "betman74_pick_src_";
 
 /* ───────────────────────────── 저장소 ───────────────────────────── */
 function lsGet(k) { try { return localStorage.getItem(k); } catch (e) { return null; } }
@@ -1761,16 +1782,23 @@ function getPick(id) {
   const v = lsJSON(PICK_PREFIX + id, []);
   return Array.isArray(v) ? v.filter(x => ORDER.indexOf(x) >= 0) : [];
 }
-function setPick(id, arr) {
-  if (!arr.length) lsDel(PICK_PREFIX + id);
-  else lsSet(PICK_PREFIX + id, JSON.stringify(arr));
+function setPick(id, arr, src) {
+  if (!arr.length) { lsDel(PICK_PREFIX + id); lsDel(PICK_SRC_PREFIX + id); }
+  else { lsSet(PICK_PREFIX + id, JSON.stringify(arr)); if (src) lsSet(PICK_SRC_PREFIX + id, src); }
 }
+/* 픽 출처 — 🔀 추천 탭에서 적용·저장하면 'ai', 체크리스트에서 직접 누르면 'mine' */
+function getPickSrc(id) {
+  const v = lsGet(PICK_SRC_PREFIX + id);
+  return v === "ai" ? "ai" : (v === "mine" ? "mine" : "");
+}
+function setPickSrc(id, src) { if (!src) lsDel(PICK_SRC_PREFIX + id); else lsSet(PICK_SRC_PREFIX + id, src); }
 function togglePick(id, val) {
   const cur = getPick(id);
   const i = cur.indexOf(val);
   if (i >= 0) cur.splice(i, 1); else cur.push(val);
   cur.sort((a, b) => ORDER.indexOf(a) - ORDER.indexOf(b));
   setPick(id, cur);
+  setPickSrc(id, "mine");   /* 사용자가 체크리스트에서 직접 누른 픽 = 🙋 내 픽 */
   render();
   if (activeDetailId !== null) renderDetail(activeDetailId);
 }
@@ -1837,6 +1865,7 @@ function applyBoard(data, live) {
   renderWarnings();
   renderFinalCombo();
   REC_CACHE = null;
+  REC_DIST = null;
   if (activeDetailId !== null) renderDetail(activeDetailId);
   if (currentMode === "rec") renderRec();
   if (currentMode === "review") renderReview();
@@ -2545,16 +2574,24 @@ function roundRows(r) {
   const rr = resolvedRound(r);
   const slip = savedSlip(r);
   const picks = slip && slip.picks ? slip.picks : (r === roundNow() ? livePicks() : {});
+  const srcMap = slip && slip.src ? slip.src : null;
+  const slipSrc = slip ? slipSource(slip) : null;
   return rr.matches.map(m => {
     const my = normPicks(picks[m.id]);
     const rec = m.rec || [];
     const result = isResult(m.result) ? m.result : null;
+    /* 이 경기 픽의 출처 — 저장 슬립은 슬립의 경기별 기록, 지금 고른 픽은 체크리스트 기록 */
+    let src = "mine";
+    if (srcMap && srcMap[m.id]) src = srcMap[m.id];
+    else if (slip) src = slipSrc === "ai" ? "ai" : "mine";
+    else if (r === roundNow()) src = getPickSrc(m.id) || "mine";
     return Object.assign({}, m, {
       round: r,
       league: m.league || matchLeague(m.home, m.away),
       result: result,
       picks: my,
       rec: rec,
+      src: src,
       hit: result && my.length ? my.indexOf(result) >= 0 : null,
       mhit: result && rec.length ? rec.indexOf(result) >= 0 : null,
       picked: my.length > 0
@@ -2598,6 +2635,32 @@ function causeOf(row) {
 let _statsCache = null;
 function invalidateStats() { _statsCache = null; _warnCache = null; }
 
+/* ───────────── 🙋 내 픽 성향 & 승률 (v4) ───────────── */
+/* 픽한 경기만 모아 승/무/패 선택 비율 · 여론 1위 추종률 · 적중률을 낸다 */
+function pickTopLabel(pub) {
+  let b = 0;
+  for (let i = 1; i < 3; i++) if (pub[i] > pub[b]) b = i;
+  return ORDER[b];
+}
+function pickProfile(rows) {
+  const out = { n: 0, dec: 0, hits: 0, sel: 0, dbl: 0, byLabel: { "승": 0, "무": 0, "패": 0 }, pubN: 0, follow: 0, rate: null, followRate: null };
+  (rows || []).forEach(x => {
+    if (!x.picked) return;
+    out.n++;
+    out.sel += x.picks.length;
+    if (x.picks.length > 1) out.dbl++;
+    x.picks.forEach(o => { if (out.byLabel[o] != null) out.byLabel[o]++; });
+    if (Array.isArray(x.pub) && x.pub.length === 3) {
+      out.pubN++;
+      if (x.picks.indexOf(pickTopLabel(x.pub)) >= 0) out.follow++;
+    }
+    if (x.hit === true || x.hit === false) { out.dec++; if (x.hit === true) out.hits++; }
+  });
+  out.rate = out.dec ? out.hits / out.dec : null;
+  out.followRate = out.pubN ? out.follow / out.pubN : null;
+  return out;
+}
+
 function archiveStats() {
   if (_statsCache) return _statsCache;
   const rounds = roundList();
@@ -2640,6 +2703,12 @@ function archiveStats() {
   };
   stat.byBracket = groups(mine, bracketOf).sort((a, b) => parseInt(a.key) - parseInt(b.key));
   stat.wrongs = mine.filter(x => x.hit === false);
+  /* v4 · 소스별(🙋 직접 픽 / 🤖 추천) 성향·적중률 */
+  stat.pickProf = pickProfile(mine);
+  stat.bySrc = {
+    mine: pickProfile(mine.filter(x => x.src !== "ai")),
+    ai: pickProfile(mine.filter(x => x.src === "ai"))
+  };
   const causes = {};
   mine.forEach(x => { const c = causeOf(x); if (c && x.hit === false) causes[c.tag.replace(/ \d+골차/, "")] = (causes[c.tag.replace(/ \d+골차/, "")] || 0) + 1; });
   stat.causes = Object.keys(causes).map(k => ({ tag: k, n: causes[k] })).sort((a, b) => b.n - a.n);
@@ -2836,6 +2905,7 @@ function renderReview() {
     const dot = !rn ? "" : (rn === rrows.length && rh >= Math.ceil(rrows.length * 0.6) ? '<span class="dotm"></span>' : (rn === rrows.length ? '<span class="dotx"></span>' : ""));
     return '<button class="rv-pill' + (r === round ? " active" : "") + '" data-rr="' + r + '">' + dot + r + '회차' +
       (r === roundNow() ? ' <span class="cur">진행중</span>' : "") +
+      (hasSlip ? ' <span class="pk-src" title="' + (slipSource(savedSlip(r)) === 'ai' ? '🤖 추천으로 저장한 슬립' : '🙋 직접 고른 슬립') + '">' + (slipSource(savedSlip(r)) === 'ai' ? '🤖' : '🙋') + '</span>' : "") +
       (hasSlip ? ' <span class="m">' + (rn ? rh + '/' + rrows.length : (savedSlip(r).combos || 0) + '조합') + '</span>' : "") + '</button>';
   }).join("") + '</div>';
 
@@ -2845,7 +2915,7 @@ function renderReview() {
   /* 내 슬립 — 회차·날짜·출처는 위 당첨금 배너에 있으므로 중복해서 적지 않고,
      지난 회차에 저장한 슬립이 없으면 KPI에 이미 나오므로 카드를 만들지 않는다 */
   if (slip || isCurrent) html += '<div class="rc-card">' +
-    '<div class="rc-slip">' + (slip
+    '<div class="rc-slip">' + (slip ? slipSrcBadge(slip) + ' ' : '') + (slip
       ? (isCurrent ? "저장 슬립" : "내 슬립") + ' · <b>' + slip.games + '경기</b> · <span class="m">' + Number(slip.combos).toLocaleString() + '조합 · ' + Number(slip.cost).toLocaleString() + '원</span> · 저장 <span class="m">' + slipTime(slip) + '</span>'
       : (isCurrent
         ? '저장한 슬립이 없어요. 지금 고른 픽으로 채점합니다. <b>저장</b>을 누르면 이 회차 기록으로 남아요.'
@@ -2884,6 +2954,28 @@ function renderReview() {
       '<div class="box"><div class="k">무승부 적중</div><div class="v">' + (st.byResult[1].n ? pctStr(st.byResult[1].rate).replace("%", "") : "–") + '<small>%</small></div><div class="s">' + st.byResult[1].hits + "/" + st.byResult[1].n + '경기</div></div>' +
       '<div class="box"><div class="k">최다 오답 원인</div><div class="v" style="font-size:14px;letter-spacing:-.02em;">' + (topCause ? escText(topCause.tag) : "–") + '</div><div class="s">' + (topCause ? topCause.n + "건" : "") + '</div></div>' +
     '</div>' +
+    '<div class="arch-group"><h4>🙋 내 픽 성향 & 승률 <span class="hint">픽한 경기 기준 · 승/무/패 선택 비율</span></h4>' +
+      (function () {
+        const pp = st.pickProf || { sel: 0, byLabel: {} };
+        if (!pp.n) return '<p class="arch-note">저장한 슬립이나 지금 고른 픽이 있으면 여기에 성향이 채워져요.</p>';
+        const lab = ["승", "무", "패"], cls = { "승": "w", "무": "d", "패": "l" };
+        const sel = pp.sel || 1;
+        const bars = lab.map(l => {
+          const n = pp.byLabel[l] || 0, p = Math.round(n / sel * 100);
+          return '<div class="bar-row pick-' + cls[l] + '"><span class="lab">' + l + '</span>' +
+            '<span class="track"><span class="fill" style="width:' + Math.max(2, p) + '%"></span></span>' +
+            '<span class="val"><b>' + p + '%</b> ' + n + '픽</span></div>';
+        }).join("");
+        const fr = pp.followRate == null ? "–" : pctStr(pp.followRate);
+        return bars +
+          '<div class="arch-cmp pick-kpi">' +
+            '<div class="box"><div class="k">여론 추종률</div><div class="v">' + fr + '</div><div class="s">여론 1위 따라간 ' + pp.follow + '/' + pp.pubN + '경기</div></div>' +
+            '<div class="box"><div class="k">🙋 직접 픽</div><div class="v">' + (st.bySrc.mine.rate == null ? "–" : pctStr(st.bySrc.mine.rate)) + '</div><div class="s">' + st.bySrc.mine.hits + '/' + st.bySrc.mine.dec + '경기 적중</div></div>' +
+            '<div class="box"><div class="k">🤖 추천 픽</div><div class="v">' + (st.bySrc.ai.rate == null ? "–" : pctStr(st.bySrc.ai.rate)) + '</div><div class="s">' + (st.bySrc.ai.dec ? st.bySrc.ai.hits + '/' + st.bySrc.ai.dec + '경기 적중' : '추천 슬립 없음') + '</div></div>' +
+            '<div class="box"><div class="k">복식(2픽)</div><div class="v">' + pp.dbl + '<small>경기</small></div><div class="s">픽 ' + pp.sel + '개 · ' + pp.n + '경기</div></div>' +
+          '</div>' +
+          '<p class="arch-note"><span class="slip-src mine">🙋 내 픽</span> 체크리스트에서 직접 고른 픽 · <span class="slip-src ai">🤖 추천</span> 🔀 추천 탭에서 적용·저장한 픽 · 여론 추종률은 고른 경기 중 여론 1위를 따라간 비율이에요.</p>';
+      })() + '</div>' +
     '<div class="arch-group"><h4>리그별 적중률 <span class="hint">내 픽 / AI 모델</span></h4>' +
       st.byLeague.map(g => barRow(g.key, g.hits, g.n, pctStr(g.rate))).join("") +
       '<p class="arch-note">' + st.byLeague.map(g => g.key + " 모델 " + g.mhits + "/" + g.mn).join(" · ") + '</p></div>' +
@@ -2935,15 +3027,37 @@ function renderReview() {
 
 function savedSlip(round) { return lsJSON(slipKey(round), null); }
 
+/* 저장 슬립의 출처 — 새 슬립은 source('ai'|'mine'|'mixed'), 예전에 저장된 슬립은 source가 없어 직접 고른 것으로 본다 */
+function slipSource(slip) {
+  if (!slip) return "mine";
+  if (slip.source === "ai" || slip.source === "mine" || slip.source === "mixed") return slip.source;
+  return "mine";
+}
+function slipSrcBadge(slip) {
+  const s = slipSource(slip);
+  if (s === "ai") return '<span class="slip-src ai" title="🔀 추천 탭 조합으로 저장한 슬립">🤖 추천</span>';
+  if (s === "mixed") return '<span class="slip-src mix" title="추천 조합을 적용한 뒤 일부 경기를 직접 바꿔 저장했습니다">🙋 🤖 혼합</span>';
+  return '<span class="slip-src mine" title="체크리스트에서 직접 고른 슬립">🙋 내 픽</span>';
+}
+
 function saveSlip() {
-  const picks = {};
-  MATCHES.forEach(m => { const p = getPick(m.id); if (p.length) picks[m.id] = p; });
+  const picks = {}, src = {};
+  MATCHES.forEach(m => {
+    const p = getPick(m.id);
+    if (!p.length) return;
+    picks[m.id] = p;
+    const s = getPickSrc(m.id);
+    if (s) src[m.id] = s;
+  });
   const { pickedGames, combos, cost } = calcSlip();
   if (!pickedGames) { toast("먼저 픽을 골라주세요"); return; }
-  const obj = { round: roundNow(), savedAt: new Date().toISOString(), picks: picks, games: pickedGames, combos: combos, cost: cost };
+  const srcs = Object.keys(src).map(k => src[k]);
+  const aiN = srcs.filter(x => x === "ai").length, mineN = srcs.filter(x => x === "mine").length;
+  const source = (aiN && mineN) ? "mixed" : (aiN ? "ai" : "mine");
+  const obj = { round: roundNow(), savedAt: new Date().toISOString(), picks: picks, src: src, source: source, games: pickedGames, combos: combos, cost: cost };
   if (!lsSet(slipKey(roundNow()), JSON.stringify(obj))) { toast("저장에 실패했어요"); return; }
   reviewRound = roundNow();   /* 저장하면 그 회차 채점으로 바로 넘어간다 */
-  toast(pickedGames + "경기 슬립을 저장했어요 · " + combos.toLocaleString() + "조합");
+  toast(pickedGames + "경기 슬립을 저장했어요 · " + combos.toLocaleString() + "조합 · " + (source === "ai" ? "🤖 추천" : source === "mixed" ? "🙋🤖 혼합" : "🙋 내 픽"));
   renderReview();
 }
 
@@ -3186,14 +3300,14 @@ let REC_CACHE = null;
 const REC_META = {
   1: { title: "① 적중 우선", goal: ["1등 확률 최대", "동석 최대"],
     lead: "14경기 모두 모형 확률 1위만 고른 기준선입니다. 1등 확률은 가장 높지만 여론도 같은 쪽에 몰려 동석이 가장 많고, 그래서 1인당 상금은 가장 낮습니다. 다른 방식이 얼마나 나은지 재는 자로 쓰세요." },
-  2: { title: "② 밸류 집중", goal: ["기대배당 최대", "모형 30% 이상"],
-    lead: "여론이 덜 고른 쪽은 맞았을 때 더 큰 몫을 받습니다. 승무패 상금은 적중표 수로 나뉘니, 모형 확률을 여론 비율로 나눈 기대배당이 가장 큰 쪽을 고릅니다. 모형 30% 미만은 버려서 1등 확률은 크게 깎지 않는 온건한 밸류예요." },
-  3: { title: "③ 이변·독식", goal: ["동석 1명 이하", "모형 23% 이상만"],
-    lead: "여론이 안 고른 이변 축만 모아 「나 혼자 1등」을 노립니다. 0%·불가능 픽은 쓰지 않고 가장 낮은 픽도 모형 23% 이상입니다. 확률을 조금 내주고 1인당 상금을 키우는 방식이에요." },
-  4: { title: "④ 균형 분산", goal: ["복식으로 확률 구매", "같은 돈 최대 확률"],
-    lead: "모형 2순위를 더했을 때 1등 확률이 가장 많이 오르는 경기부터 복식으로 묶습니다. 접전·고위험 경기가 먼저 잡히고, 같은 돈이면 적중 확률이 가장 높아지는 배치예요." },
-  5: { title: "⑤ 한 방 로또형", goal: ["한 장으로 큰 판", "로또 대비 배수"],
-    lead: "로또처럼 한 장으로 큰 판을 노립니다. 이변 축 4곳을 2픽으로 넓힌 16조합으로 1등 확률은 조금 더 얻고, 동석은 여전히 낮게 유지하는 구성이에요." }
+  2: { title: "② 무 반영 · 기대배당", goal: ["무 2~3개", "여론 벌점 γ 0.35"],
+    lead: "확률 1순위만 모으면 무가 0개인 '헛조합'이 되고, 최근 회차처럼 무가 3~7개 나오는 날엔 시작도 못 합니다. 이 방식은 경기마다 점수 = log(모형 확률) − γ·log(여론 비율)로 여론이 몰린 쪽을 깎은 뒤, 이번 회차 현실적 무 범위 안에서 DP로 최고점 조합을 고릅니다. 여론이 한쪽으로 쏠린 접전에서 근거 있는 무가 자연스럽게 들어옵니다." },
+  3: { title: "③ 무 반영 · 이변·독식", goal: ["무 3~4개", "여론 벌점 γ 0.95"],
+    lead: "여론을 더 세게 깎아(γ 0.95) 아무도 안 고른 이변 축을 모읍니다. 무 개수 목표를 한 단계 높여 3~4무가 들어가고, 모형 14% 미만 픽은 0%·불가능 픽으로 보고 뺍니다. 확률을 조금 내주고 1인당 상금을 키우는 방식이에요." },
+  4: { title: "④ 무 반영 · 균형 복식", goal: ["무 2~4개", "복식 3곳"],
+    lead: "여론 벌점은 낮게(γ 0.5) 두고 무 범위를 가장 넓게 잡아 균형을 노린 뒤, 2픽을 더했을 때 1등 확률이 가장 크게 오르는 3경기를 복식으로 넓힙니다. 같은 돈이면 적중 확률이 가장 높아지는 배치예요." },
+  5: { title: "⑤ 무 반영 · 한 방 로또형", goal: ["무 4~5개", "복식 4곳"],
+    lead: "여론 쏠림을 가장 세게 벌점(γ 1.5) 주고 무 목표도 가장 높게 잡아, 아무도 안 가는 고배당 축에 무를 섞습니다. 이변 4곳을 2픽으로 넓혀 조합은 늘지만, 여론이 안 고른 쪽이라 동석은 낮게 유지하는 한 방 구성이에요." }
 };
 
 function recIdx(o) { return ORDER.indexOf(o); }
@@ -3448,43 +3562,160 @@ function recSoloCards() {
   }
   return recSoloDerived().map(c => ({ key: c.key, picks: c.picks, tag: c.tag, title: c.title, preset: c }));
 }
+/* ═══════════════════════════════════════════════════════════════
+   v4 · 🔀 추천 = 진숙이 방식 (2026-12-17 사용자 확정)
+   · 무 개수 분포: 경기별 모형 무확률(포아송-이항) DP → dist[k] · 기대 무 mu
+   · 조합 점수: score = log P − γ · log Q  (모형 확률 − 여론 쏠림 벌점)
+   · 이번 회차 현실적 무 범위 안에서 DP로 최고점 조합 → '무 0개 헛조합' 제거
+   · ②~⑤는 γ·무 목표를 달리하고, 앞 조합과 겹치는 경기를 11개 이하로 제한
+   ═══════════════════════════════════════════════════════════════ */
+let REC_DIST = null;
+function recDrawDist() {
+  if (REC_DIST) return REC_DIST;
+  const p = MATCHES.map(m => Math.min(0.9, Math.max(0.02, recModel(m)[1] / 100)));
+  let dist = [1];
+  p.forEach(pi => {
+    const next = new Array(dist.length + 1).fill(0);
+    dist.forEach((v, k) => { next[k] += v * (1 - pi); next[k + 1] += v * pi; });
+    dist = next;
+  });
+  const mu = p.reduce((a, b) => a + b, 0);
+  const sum = (a, b) => { let t = 0; for (let k = a; k < b; k++) t += dist[k] || 0; return t; };
+  REC_DIST = { dist: dist, mu: mu, pZero: dist[0] || 0, p3to5: sum(3, 6), atLeast3: sum(3, p.length + 1) };
+  return REC_DIST;
+}
+/* 경기 하나에서 고를 수 있는 결과별 점수 — 모형 12% 미만은 0%·불가능 픽으로 보고 뺀다 */
+function recGammaOpts(m, gamma, floor) {
+  const a = recModel(m), q = recPubP(m);
+  const arr = [0, 1, 2].map(i => ({
+    i: i, mod: a[i], pub: q[i],
+    s: Math.log(Math.max(0.4, a[i]) / 100) - gamma * Math.log(Math.max(0.4, q[i]) / 100)
+  }));
+  const ok = arr.filter(x => x.mod >= floor);
+  return ok.length ? ok : [arr.reduce((b, x) => (x.mod > b.mod ? x : b), arr[0])];
+}
+/* DP — 정확히 k개 무를 포함한 최고점 조합 (score 합 최대) */
+function recDrawCombo(gamma, kLo, kHi, floor) {
+  const N = MATCHES.length;
+  if (!N) return null;
+  const opts = MATCHES.map(m => recGammaOpts(m, gamma, floor == null ? 12 : floor));
+  let dp = new Array(N + 1).fill(-1e9);
+  dp[0] = 0;
+  const choice = [], prev = [];
+  for (let i = 0; i < N; i++) {
+    const nd = new Array(N + 1).fill(-1e9), ch = new Array(N + 1).fill(-1), pv = new Array(N + 1).fill(-1);
+    for (let k = 0; k <= i; k++) {
+      if (dp[k] < -1e8) continue;
+      opts[i].forEach(o => {
+        const kk = k + (o.i === 1 ? 1 : 0), v = dp[k] + o.s;
+        if (v > nd[kk]) { nd[kk] = v; ch[kk] = o.i; pv[kk] = k; }
+      });
+    }
+    choice.push(ch); prev.push(pv); dp = nd;
+  }
+  const lo = Math.max(0, kLo == null ? 0 : kLo), hi = Math.min(N, kHi == null ? N : kHi);
+  let bk = -1, bv = -1e9;
+  for (let k = lo; k <= hi; k++) if (dp[k] > bv) { bv = dp[k]; bk = k; }
+  if (bk < 0) return null;
+  const picks = {};
+  let k = bk;
+  for (let i = N - 1; i >= 0; i--) {
+    const oi = choice[i][k];
+    if (oi < 0) return null;
+    picks[String(MATCHES[i].id)] = [ORDER[oi]];
+    k = prev[i][k];
+  }
+  return { picks: picks, draws: bk, score: bv };
+}
+/* 두 조합이 같은 1픽을 고른 경기 수 — 5방식이 서로 '이름만 다른 같은 조합'이 되지 않게 */
+function recOverlap(a, b) {
+  let same = 0;
+  Object.keys(a).forEach(k => { if (b && b[k] && a[k][0] === b[k][0]) same++; });
+  return same;
+}
+/* 복식으로 넓힐 경기 — 2픽을 더했을 때 모형 확률이 가장 크게 늘어나는 곳(2순위도 점수 기준) */
+function recWiden(picks, gamma, n) {
+  const rows = MATCHES.map(m => {
+    const k = String(m.id), first = (picks[k] || [])[0];
+    if (!first) return null;
+    const i = recIdx(first);
+    const opts = recGammaOpts(m, gamma, 0).filter(o => o.i !== i).sort((x, y) => y.s - x.s);
+    const second = opts[0];
+    const p1 = recModel(m)[i] || 0, p2 = second ? second.mod : 0;
+    return { k: k, id: m.id, first: first, second: second ? ORDER[second.i] : null,
+      gain: (p1 + p2) / Math.max(1, p1), p1: p1, p2: p2, mod: p2, pub: second ? second.pub : 0 };
+  }).filter(x => x && x.second);
+  rows.sort((x, y) => y.gain - x.gain);
+  const take = rows.slice(0, n);
+  const out = {};
+  Object.keys(picks).forEach(k => out[k] = picks[k].slice());
+  take.forEach(r => {
+    if (out[r.k].indexOf(r.second) < 0) out[r.k].push(r.second);   /* 첫 픽(DP가 고른 결과)은 그대로 맨 앞 — 무 개수 집계가 흔들리지 않게 */
+  });
+  return { picks: out, log: take };
+}
+/* 목표(γ·무 범위)에 맞는 조합 하나 — 앞서 만든 조합과 너무 겹치면 γ·무 범위를 살짝 옮겨 다시 찾는다 */
+function recAltCard(plan, prevSets) {
+  const attempts = [];
+  [plan.gamma, plan.gamma + 0.25, plan.gamma + 0.5, Math.max(0.1, plan.gamma - 0.2), plan.gamma + 0.75].forEach(g => {
+    [[0, 0], [0, 1], [1, 1], [1, 2]].forEach(sh => {   /* 무 목표는 낮추지 않는다 — 카드의 무 개수를 지킨다 */
+      attempts.push({ g: g, lo: plan.lo + sh[0], hi: plan.hi + sh[1] });
+    });
+  });
+  let first = null, least = null;
+  attempts.forEach(a => {
+    if (a.hi < a.lo) return;
+    const c = recDrawCombo(a.g, a.lo, a.hi, plan.floor);
+    if (!c) return;
+    let picks = c.picks, dblList = [];
+    if (plan.dbl) { const w = recWiden(c.picks, a.g, plan.dbl); picks = w.picks; dblList = w.log; }
+    const ov = prevSets.length ? Math.max.apply(null, prevSets.map(p => recOverlap(picks, p))) : 0;
+    const cand = { c: c, g: a.g, ov: ov, picks: picks, dblList: dblList };
+    if (!least || ov < least.ov) least = cand;
+    if (!first && ov <= 10) first = cand;
+  });
+  const pick = first || least;
+  if (!pick) return null;
+  return Object.assign({ gamma: pick.g, overlap: pick.ov, draws: pick.c.draws, picks: pick.picks, dblList: pick.dblList }, plan);
+}
 function recBuildAll() {
   if (REC_CACHE) return REC_CACHE;
-  const base = {}, val = {};
-  MATCHES.forEach(m => {
-    base[String(m.id)] = [recTop(m)];
-    val[String(m.id)] = [recValuePick(m).o];
-  });
-  /* ② 보강: 시장 괴리가 큰 3경기만 2픽 */
-  const valRank = MATCHES.map(m => {
-    const v = recValuePick(m);
-    const risk = m.riskLevel === "high" ? 2 : (m.riskLevel === "medium" ? 1 : 0);
-    return { id: m.id, edge: v.capped ? -1 : v.ratio, risk: risk };
-  }).sort((x, y) => (y.edge - x.edge) || (y.risk - x.risk));
-  const val8 = {}, valDbl = [];
-  Object.keys(val).forEach(k => val8[k] = val[k].slice());
-  valRank.slice(0, 3).forEach(r => {
-    const m = recById(r.id); if (!m) return;
-    const k = String(r.id), second = recRunner(m, val8[k][0]);
-    if (val8[k].indexOf(second) < 0) val8[k].push(second);
-    valDbl.push({ id: r.id, second: second, first: val8[k][0] });
-  });
-  const g8 = recGreedy(base, 3), g32 = recGreedy(base, 5);
-  const solo = recSoloCards();
-  const soloA = solo.slice(0, 2), soloB = solo.slice(2);
+  const base = {};
+  MATCHES.forEach(m => { base[String(m.id)] = [recTop(m)]; });
+  const D = recDrawDist();
+  const rd = Math.round(D.mu);
+  const lo = Math.max(1, Math.min(6, rd - 1));
+  const hi = Math.max(lo + 1, Math.min(8, rd + 1));
+  const plans = [
+    { key: "value", m: 2, gamma: 0.35, lo: lo, hi: lo + 1, dbl: 0, floor: 12,
+      tag: "무 " + lo + "~" + (lo + 1) + " · 기대배당", title: "무 반영 · 기대배당 1픽" },
+    { key: "ins", m: 3, gamma: 0.95, lo: lo + 1, hi: hi, dbl: 0, floor: 14,
+      tag: "무 " + (lo + 1) + "~" + hi + " · 이변·독식", title: "무 반영 · 이변·독식" },
+    { key: "bal", m: 4, gamma: 0.5, lo: lo, hi: hi, dbl: 3, floor: 12,
+      tag: "무 " + lo + "~" + hi + " · 복식 3곳", title: "무 반영 · 균형 복식" },
+    { key: "solo", m: 5, gamma: 1.5, lo: hi, hi: hi + 1, dbl: 4, floor: 14,
+      tag: "무 " + hi + "~" + (hi + 1) + " · 복식 4곳", title: "무 반영 · 한 방 로또형" }
+  ];
+  const prev = [];
+  const cards = plans.map(pl => {
+    const c = recAltCard(pl, prev);
+    if (!c) return null;
+    prev.push(c.picks);
+    return c;
+  }).filter(Boolean);
+  const byKey = {};
+  cards.forEach(c => byKey[c.key] = c);
   const secs = {
     1: [{ key: "hit", picks: base, tag: "기준선 · 단통", title: "14경기 모형 1픽", m: 1 }],
-    2: [
-      { key: "value", picks: val, tag: "기대배당 · 단통", title: "여론이 비운 1픽", m: 2 },
-      { key: "value8", picks: val8, tag: "보강 복식 3곳", title: "밸류 픽 + 모형 2순위", m: 2, dbl: valDbl }
-    ],
-    3: soloA.map(c => Object.assign({ m: 3 }, c)),
-    4: [
-      { key: "bal8", picks: g8.picks, tag: "복식 3곳", title: "확률 이득 큰 3경기 복식", m: 4, dbl: g8.log },
-      { key: "bal32", picks: g32.picks, tag: "복식 5곳", title: "5경기 복식 · 최대 확률", m: 4, dbl: g32.log }
-    ],
-    5: soloB.map(c => Object.assign({ m: 5 }, c))
+    2: byKey.value ? [Object.assign({ dbl: null }, byKey.value)] : [],
+    3: byKey.ins ? [byKey.ins] : [],
+    4: byKey.bal ? [Object.assign({ dbl: byKey.bal.dblList }, byKey.bal)] : [],
+    5: byKey.solo ? [Object.assign({ dbl: byKey.solo.dblList }, byKey.solo)] : []
   };
+  /* ④ 카드 근거 문구가 쓰는 dbl 배열 형식({id, second, gain, p1, p2})으로 맞춘다 */
+  [2, 3, 4, 5].forEach(k => (secs[k] || []).forEach(c => {
+    if (c.dblList && c.dblList.length) c.dbl = c.dblList;
+  }));
   REC_CACHE = secs;
   return secs;
 }
@@ -3511,65 +3742,38 @@ function recWhy(card, st) {
     out.push("확률은 최대·상금은 최소인 <b>기준선</b>입니다. 여론을 피하려면 <b>③ 이변·독식</b>, 확률을 더 사려면 <b>④ 균형 분산</b>을 보세요");
     return out;
   }
-  if (card.m === 2) {
-    const vals = recValList(picks);
-    if (vals.length) {
-      out.push("여론이 비운 쪽 기대배당 상위 — " + vals.slice(0, 4).map(v =>
-        recTag(v.id) + " <b>" + v.o + "</b>(여론 <span class='m'>" + Math.round(v.pub) + "%</span> · 시장 <span class='m'>" + Math.round(v.mkt) + "%</span> · 모형 <span class='m'>" + Math.round(v.mod) + "%</span> → <span class='dn'>" + (Math.round(v.ratio * 100) / 100) + "배</span>)"
-      ).join(" · "));
-    }
-    const capped = MATCHES.filter(m => recValuePick(m).capped).map(m => recTag(m.id));
-    if (!card.dbl && capped.length) out.push("모형 30% 미만이라 버린 <span class='m'>" + capped.length + "곳</span>(" + capped.slice(0, 4).join(" · ") + (capped.length > 4 ? " 외" : "") + ") — 기대배당이 커도 1등 확률을 너무 깎아, 그런 픽은 ③ 이변·독식에서 다룹니다");
-    const diff = MATCHES.filter(m => (picks[String(m.id)] || [])[0] !== recTop(m));
-    if (!card.dbl && diff.length) {
-      out.push("①과 갈린 곳 " + diff.length + "경기 — " + diff.map(m => {
-        const o = picks[String(m.id)][0], i = recIdx(o);
-        return recTag(m.id) + " <b>" + o + "</b>(여론 " + Math.round(recPubP(m)[i]) + "% · 시장 " + Math.round(recMktP(m)[i]) + "% · 모형 " + Math.round(recModel(m)[i]) + "%)";
-      }).join(" / "));
-    }
-    const diffRows = MATCHES.filter(m => (picks[String(m.id)] || [])[0] !== recTop(m)).map(m => {
-      const o = picks[String(m.id)][0];
-      return { mod: Math.round(recModel(m)[recIdx(o)]), top: Math.round(recModel(m)[recIdx(recTop(m))]), pub: Math.round(recPubP(m)[recIdx(o)]) };
-    });
-    if (!card.dbl && diffRows.length) {
-      const pubs = diffRows.map(r => r.pub).sort((a, b) => a - b);
-      out.push("그 " + diffRows.length + "픽은 모형 <span class='m'>" + diffRows.map(r => r.mod).join("% · ") + "%</span>로 ①의 <span class='m'>" + diffRows.map(r => r.top).join("% · ") + "%</span>보다 조금 낮지만, 여론이 <span class='m'>" + pubs[0] + (pubs.length > 1 ? "~" + pubs[pubs.length - 1] : "") + "%</span>만 고른 쪽이라 동석 <span class='m'>" + recPeople(st.expCloseMax) + "</span> · 1인당 <span class='m'>" + recWonFull(perWinner) + "</span>");
-    }
-    if (card.dbl && card.dbl.length) {
-      out.push("기대배당 상위 " + card.dbl.length + "경기만 2픽으로 넓혀 <span class='m'>" + st.combos + "조합</span> — " + card.dbl.map(d => recTag(d.id) + " " + d.first + "+" + d.second).join(" · "));
-      const base = recStats(recBuildAll()[2][0].picks);
-      out.push("1등 확률 <span class='m'>" + recOdds(st.pModel) + "</span> · 단통(" + recOdds(base.pModel) + ")의 <span class='m'>" + (st.pModel / base.pModel).toFixed(1) + "배</span> — 넓힌 3경기 중 ⑦은 2순위가 여론 44%짜리라 동석도 함께 늘어납니다");
-    }
-    return out;
+  /* ②~⑤ 실전 조합 — 무 개수·γ(여론 쏠림 벌점)·중복 회피 근거 */
+  const D = recDrawDist();
+  const pc = v => (v == null ? "–" : ((v * 100).toFixed(v < 0.1 ? 1 : 0)) + "%");
+  const primDraws = MATCHES.filter(m => (picks[String(m.id)] || [])[0] === "무");
+  out.push("무 <b>" + primDraws.length + "개</b> 반영 (무 0개 회차 확률 <span class='dn'>" + pc(D.pZero) + "</span> 회피) — 이번 14경기 기대 무 <span class='m'>" + D.mu.toFixed(1) + "개</span> · 3~5무 확률 <span class='m'>" + pc(D.p3to5) + "</span>");
+  if (primDraws.length) {
+    out.push("무로 간 경기 — " + primDraws.map(m => {
+      const a = recModel(m)[1], q = recPubP(m)[1];
+      return recTag(m.id) + "(모형 <span class='m'>" + Math.round(a) + "%</span> · 여론 <span class='m'>" + Math.round(q) + "%</span>" + (a - q >= 2 ? " <span class='dn'>모형 우위</span>" : "") + ")";
+    }).join(" · "));
   }
-  if (card.m === 3 || card.m === 5) {
-    const p = card.preset || {};
-    if (p.note) out.push("<b>" + escText(p.note) + "</b> — " + escText(p.kicker || ""));
-    const sneak = recSneakList(picks, 1.3);
-    if (sneak.length) out.push("이변 축 " + sneak.slice(0, 5).map(s => recTag(s.id) + "(<span class='up'>" + (Math.round(s.r * 100) / 100) + "배</span> · 여론 " + Math.round(s.pub) + "% vs 모형 " + Math.round(s.mod) + "%)").join(" · ") + " — 여론이 덜 고른 쪽으로 동석을 낮췄습니다");
-    out.push("가장 낮은 픽도 모형 <span class='m'>" + (p.minModel || "–") + "%</span> · 여론 <span class='m'>" + (p.minPub || "–") + "%</span> — 0%·불가능 픽은 쓰지 않습니다");
-    const expTxt = (st.expCloseMax - st.expCloseMin > 0.15) ? recPeople(st.expCloseMin) + "~" + recPeople(st.expCloseMax) : recPeople(st.expCloseMax);
-    const lottoX = 8145060 * st.pModel;
-    const lottoVs = p.lottoVs || (lottoX >= 1 ? Math.round(lottoX).toLocaleString() + "배" : "1배 미만");
-    out.push("로또 1등 대비 <span class='m'>" + lottoVs + "</span> · 1등 확률 <span class='m'>" + recOdds(st.pModel) + "</span> · 예상 동석 <span class='m'>" + expTxt + "</span>");
-    return out;
-  }
-  /* ④ */
+  out.push("무 자리는 γ 벌점까지 반영한 점수 합이 목표 무 범위에서 가장 커지는 곳을 DP가 고릅니다(γ <span class='m'>" + card.gamma.toFixed(2) + "</span> · 점수 = log 모형 − γ·log 여론) — 무를 담으면 1등 확률은 조금 줄지만, 무 3~7개가 나오는 회차에서 살아남는 쪽이에요");
+  const crowd = recCrowdList(picks, 8);
+  if (crowd.length) out.push("여론이 모형보다 8%p 이상 몰린 " + recIdList(crowd, 3) + " 쪽은 점수가 깎여 조합에서 밀렸습니다 — 예상 동석 <span class='m'>" + recPeople(st.expCloseMax) + "</span>");
   if (card.dbl && card.dbl.length) {
-    out.push("복식 " + card.dbl.length + "곳 — " + card.dbl.map(d => CIRCLED[d.id - 1] + " +" + d.second + "(<span class='up'>×" + (Math.round(d.gain * 100) / 100) + "</span> 모형 " + Math.round(d.p1) + "/" + Math.round(d.p2) + "%)").join(" · "));
+    out.push("<b>복식 " + card.dbl.length + "곳</b> — " + card.dbl.map(d => CIRCLED[d.id - 1] + " +" + d.second + "(모형 <span class='m'>" + Math.round(d.p1) + "/" + Math.round(d.p2) + "%</span> · <span class='up'>×" + (Math.round(d.gain * 100) / 100) + "</span>)").join(" · ") + " 으로 넓혀 <span class='m'>" + st.combos + "조합</span>(" + recMny(st.cost) + ")");
   }
   const base1 = recStats(recBuildAll()[1][0].picks);
-  out.push("<span class='m'>" + st.combos + "조합</span>(<span class='m'>" + recMny(st.cost) + "</span>)으로 1등 확률 <span class='m'>" + recOdds(st.pModel) + "</span> — 단통(" + recOdds(base1.pModel) + ")의 <span class='m'>" + (st.pModel / base1.pModel).toFixed(1) + "배</span>");
-  const hi = card.dbl ? card.dbl.filter(d => (recById(d.id) || {}).riskLevel === "high").map(d => CIRCLED[d.id - 1]) : [];
-  const expTxt4 = (st.expCloseMax - st.expCloseMin > 0.15) ? recPeople(st.expCloseMin) + "~" + recPeople(st.expCloseMax) : recPeople(st.expCloseMax);
-  out.push(hi.length
-    ? "고위험 " + hi.join(" ") + " 쪽이 복식에 들어가 한 경기 뒤집힘을 그대로 받아냅니다 · 예상 동석 <span class='m'>" + expTxt4 + "</span>"
-    : "고위험 경기는 단픽으로 남기고, 확률 이득이 큰 경기만 넓혔습니다 · 예상 동석 <span class='m'>" + expTxt4 + "</span>");
-  const crowd = recCrowdList(picks, 8);
-  if (crowd.length) out.push("여론 과열 " + recIdList(crowd, 2) + " 쪽은 단픽으로 두고 복식에서 뺐습니다 — 여론이 몰린 쪽을 넓히면 조합만 늘고 동석도 같이 늘어요");
-  const drawNext = MATCHES.map(m => ({ id: m.id, second: recRunner(m, recTop(m)), p: recModel(m)[1] }))
-    .filter(x => x.second === "무").sort((a, b) => b.p - a.p).slice(0, 5);
-  if (drawNext.length) out.push("무승부가 모형 2순위인 곳은 " + drawNext.map(x => CIRCLED[x.id - 1]).join("·") + "(" + Math.round(drawNext[drawNext.length - 1].p) + "~" + Math.round(drawNext[0].p) + "%)이지만, 확률 이득이 더 큰 승/패 복식에 먼저 자리를 내줬습니다 — 무를 꼭 넣으려면 🎯 회차 체크리스트에서 그 경기에 '무'를 직접 마킹하세요(조합 2배)");
+  const others = [];
+  for (let k = 2; k <= 5; k++) (recBuildAll()[k] || []).forEach(c => { if (c.key !== card.key) others.push(recOverlap(picks, c.picks)); });
+  const pRatio = st.pModel / base1.pModel;
+  const ratioTxt = pRatio >= 1 ? pRatio.toFixed(1) + "배" : "1/" + Math.round(1 / Math.max(1e-9, pRatio)).toLocaleString() + " 수준";
+  out.push("1등 확률 <span class='m'>" + recOdds(st.pModel) + "</span> — 기준선 ①(" + recOdds(base1.pModel) + ")의 <span class='m'>" + ratioTxt + "</span>" +
+    (others.length ? " · 다른 방식과 겹치는 경기 <span class='m'>" + Math.min.apply(null, others) + "~" + Math.max.apply(null, others) + "/14</span>" : ""));
+  const expTxt = (st.expCloseMax - st.expCloseMin > 0.15) ? recPeople(st.expCloseMin) + "~" + recPeople(st.expCloseMax) : recPeople(st.expCloseMax);
+  if (card.m === 5) {
+    const lottoX = 8145060 * st.pModel;
+    out.push("로또 1등 대비 <span class='m'>" + (lottoX >= 1 ? Math.round(lottoX).toLocaleString() + "배" : "1배 미만") + "</span> · 예상 동석 <span class='m'>" + expTxt + "</span> — 한 장으로 큰 판을 노리는 구성이에요");
+  } else {
+    out.push("예상 동석 <span class='m'>" + expTxt + "</span> · 1인당 상금 <span class='m'>" + recWonFull(perWinner) + "</span> · 기대환수 <span class='m'>" + recMny(st.evMoney != null ? st.evMoney : (st.pModel * (perWinner || 0))) + "</span>");
+  }
+  if (card.m === 3) out.push("모형 <span class='m'>" + (card.floor || 14) + "%</span> 미만 픽은 0%·불가능 픽으로 보고 뺐습니다 — 확률을 조금 내주고 1인당 상금을 키우는 방식이에요");
   return out;
 }
 
@@ -3622,6 +3826,16 @@ function renderRec() {
     recMode = Number(b.dataset.rec);
     renderRec();
   }));
+  const dd = document.getElementById("recDraw");
+  if (dd) {
+    const D = recDrawDist();
+    const rd = Math.round(D.mu);
+    const lo = Math.max(1, Math.min(6, rd - 1)), hi = Math.max(lo + 1, Math.min(8, rd + 1));
+    dd.innerHTML = '<span class="em">🎯</span>이번 회차 무 예상 <b>' + D.mu.toFixed(1) + '개</b>' +
+      '<span>·</span>3~5무 확률 <b>' + Math.round(D.p3to5 * 100) + '%</b>' +
+      '<span>·</span>무 0개 확률 <b>' + (D.pZero * 100).toFixed(1) + '%</b>' +
+      '<span class="hint">모형 무확률 14개를 포아송-이항으로 펼친 값 — 그래서 ②~⑤는 무 ' + lo + '~' + hi + '개 범위에서 조합을 골라요.</span>';
+  }
   const md = REC_META[recMode];
   if (lead) lead.innerHTML = '<div class="rec-lead-h"><b>' + escText(md.title) + '</b><span class="rec-goal">' +
     md.goal.map(g => "<i>" + escText(g) + "</i>").join("") + '</span></div><p>' + escText(md.lead) + '</p>';
@@ -3650,7 +3864,7 @@ function renderRec() {
 function recApplyPicks(key) {
   const card = recFindCard(key);
   if (!card) { toast("조합을 찾지 못했어요"); return null; }
-  MATCHES.forEach(m => setPick(m.id, (card.picks[String(m.id)] || []).slice()));
+  MATCHES.forEach(m => setPick(m.id, (card.picks[String(m.id)] || []).slice(), "ai"));
   ckOpen = true;
   render();
   return card;
