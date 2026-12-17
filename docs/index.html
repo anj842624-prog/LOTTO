@@ -3402,17 +3402,50 @@ function recGreedy(base, times) {
 }
 
 /* 5방식 조합 만들기 */
+/* soloJackpot 데이터가 없는 회차(자동 갱신이 프리셋을 안 만든 경우)를 위한 같은 규칙의 즉석 계산 */
+function recSoloDerived() {
+  const LAB = ["승", "무", "패"];
+  const gaps = MATCHES.map(m => {
+    const a = recModel(m), p = recPubP(m);
+    let order = [0, 1, 2].slice().sort((x, y) => (a[y] - p[y]) - (a[x] - p[x]));
+    if (a[order[0]] < 20) order = [0, 1, 2].slice().sort((x, y) => a[y] - a[x]);
+    const rest = [0, 1, 2].slice().sort((x, y) => a[y] - a[x]).filter(k => k !== order[0]);
+    return { id: m.id, cand: [order[0]].concat(rest), gap: a[order[0]] - p[order[0]] };
+  });
+  const rank = gaps.slice().sort((x, y) => y.gap - x.gap).map(g => g.id);
+  const make = (key, title, tag, note, kicker, doubles) => {
+    const dset = {};
+    rank.slice(0, doubles).forEach(id => dset[id] = 1);
+    const picks = {};
+    MATCHES.forEach(m => {
+      const g = gaps.find(x => x.id === m.id);
+      picks[String(m.id)] = [g.cand[0]].concat(dset[m.id] ? [g.cand[1]] : []).map(k => LAB[k]);
+    });
+    return {
+      key: key, picks: picks, title: title, tag: tag, note: note, kicker: kicker, doubles: doubles,
+      minModel: Math.min.apply(null, MATCHES.map(m => Math.min.apply(null, picks[String(m.id)].map(o => recModel(m)[recIdx(o)])))),
+      minPub: Math.min.apply(null, MATCHES.map(m => Math.min.apply(null, picks[String(m.id)].map(o => recPubP(m)[recIdx(o)]))))
+    };
+  };
+  return [
+    make("solo1", "이변 14픽 단통", "1픽 × 14경기", "14경기 모두 (모형−여론) 격차가 가장 큰 쪽 1픽", "한 장으로 1등 · 순수 독식", 0),
+    make("solo8", "이변 복식 독식", "복식 3곳 · 격차 상위", "격차 상위 3경기만 2픽으로 넓힌 8조합", "1등 독식 확률 8배", 3),
+    make("solo16", "이변 복식 확장", "복식 4곳 · 격차 상위", "격차 상위 4경기 2픽 · 16조합", "1등 독식 확률 16배", 4)
+  ];
+}
 function recSoloCards() {
   const solo = BOARD.soloJackpot;
-  if (!solo || !Array.isArray(solo.presets) || !solo.presets.length) return [];
-  const SOLO_TITLE = { solo1: "이변 14픽 단통", solo8: "이변 복식 독식", solo16: "이변 복식 확장" };
-  const SOLO_TAG = { solo1: "1픽 × 14경기", solo8: "복식 3곳 · 격차 상위", solo16: "복식 4곳 · 격차 상위" };
-  return solo.presets.map(p => ({
-    key: p.key, picks: p.picks,
-    tag: SOLO_TAG[p.key] || String(p.tag || "").split("·")[0].trim(),
-    title: SOLO_TITLE[p.key] || String(p.label || "").replace(/^[①②③④⑤]\s*/, ""),
-    preset: p
-  }));
+  if (solo && Array.isArray(solo.presets) && solo.presets.length) {
+    const SOLO_TITLE = { solo1: "이변 14픽 단통", solo8: "이변 복식 독식", solo16: "이변 복식 확장" };
+    const SOLO_TAG = { solo1: "1픽 × 14경기", solo8: "복식 3곳 · 격차 상위", solo16: "복식 4곳 · 격차 상위" };
+    return solo.presets.map(p => ({
+      key: p.key, picks: p.picks,
+      tag: SOLO_TAG[p.key] || String(p.tag || "").split("·")[0].trim(),
+      title: SOLO_TITLE[p.key] || String(p.label || "").replace(/^[①②③④⑤]\s*/, ""),
+      preset: p
+    }));
+  }
+  return recSoloDerived().map(c => ({ key: c.key, picks: c.picks, tag: c.tag, title: c.title, preset: c }));
 }
 function recBuildAll() {
   if (REC_CACHE) return REC_CACHE;
@@ -3515,7 +3548,9 @@ function recWhy(card, st) {
     if (sneak.length) out.push("이변 축 " + sneak.slice(0, 5).map(s => recTag(s.id) + "(<span class='up'>" + (Math.round(s.r * 100) / 100) + "배</span> · 여론 " + Math.round(s.pub) + "% vs 모형 " + Math.round(s.mod) + "%)").join(" · ") + " — 여론이 덜 고른 쪽으로 동석을 낮췄습니다");
     out.push("가장 낮은 픽도 모형 <span class='m'>" + (p.minModel || "–") + "%</span> · 여론 <span class='m'>" + (p.minPub || "–") + "%</span> — 0%·불가능 픽은 쓰지 않습니다");
     const expTxt = (st.expCloseMax - st.expCloseMin > 0.15) ? recPeople(st.expCloseMin) + "~" + recPeople(st.expCloseMax) : recPeople(st.expCloseMax);
-    out.push("로또 1등 대비 <span class='m'>" + (p.lottoVs || "–") + "</span> · 1등 확률 <span class='m'>" + recOdds(st.pModel) + "</span> · 예상 동석 <span class='m'>" + expTxt + "</span>");
+    const lottoX = 8145060 * st.pModel;
+    const lottoVs = p.lottoVs || (lottoX >= 1 ? Math.round(lottoX).toLocaleString() + "배" : "1배 미만");
+    out.push("로또 1등 대비 <span class='m'>" + lottoVs + "</span> · 1등 확률 <span class='m'>" + recOdds(st.pModel) + "</span> · 예상 동석 <span class='m'>" + expTxt + "</span>");
     return out;
   }
   /* ④ */
