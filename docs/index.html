@@ -3041,7 +3041,7 @@ function renderReview() {
     const dot = !rn ? "" : (rn === rrows.length && rh >= Math.ceil(rrows.length * 0.6) ? '<span class="dotm"></span>' : (rn === rrows.length ? '<span class="dotx"></span>' : ""));
     return '<button class="rv-pill' + (r === round ? " active" : "") + '" data-rr="' + r + '">' + dot + r + '회차' +
       (r === roundNow() ? ' <span class="cur">진행중</span>' : "") +
-      (rs.length ? ' <span class="pk-src" title="' + escText(rs.map((x, i) => "#" + (i + 1) + " " + slipLabel(x)).join(" · ")) + '">' + badge + '</span>' : "") +
+      (rs.length ? ' <span class="pk-src" title="' + escText(rs.map((x, i) => "#" + (i + 1) + " " + slipLabel(x)).join(" · ")).replace(/"/g, "&quot;") + '">' + badge + '</span>' : "") +
       (rs.length ? ' <span class="m">' + (rn ? rh + '/' + rrows.length : comboSum.toLocaleString() + '조합') + '</span>' : "") + '</button>';
   }).join("") + '</div>';
 
