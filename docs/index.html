@@ -1405,6 +1405,109 @@
   .bar-row.pick-d .fill { background: var(--faint); }
   .bar-row.pick-l .fill { background: var(--danger); }
   .arch-note .slip-src { margin-right: 1px; }
+
+  /* ═══════ v6 · 🧾 다중 슬립 (요약 + 티켓 카드 + 펼침/개별 삭제) ═══════ */
+  .rv-sum { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r); padding: 12px 13px; box-shadow: 0 1px 2px rgba(13,21,38,.05); }
+  .rv-sum-top { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .rv-sum-top h3 { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.03em; }
+  .rv-sum-top .n { font-family: var(--mono); font-size: 9.5px; color: var(--faint); letter-spacing: -.02em; }
+  .rv-sum-top .r { margin-left: auto; font-size: 9px; color: var(--faint); }
+  .rv-sum .rv-kpi { margin-top: 9px; }
+  .rv-sum-stat { margin-top: 8px; display: flex; flex-wrap: wrap; gap: 3px 5px; align-items: baseline; font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+  .rv-sum-stat b { color: var(--text); font-weight: 800; }
+  .rv-sum-stat .m { font-family: var(--mono); letter-spacing: -.02em; }
+  .rv-sum-stat .loss { color: var(--danger); font-family: var(--mono); font-weight: 800; letter-spacing: -.02em; }
+  .rv-cmp { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 9px; }
+  .rv-cmp .cc { background: var(--surface-2); border-radius: var(--r-sm); padding: 7px 9px; min-width: 0; }
+  .rv-cmp .cc.ai { background: var(--accent-soft); }
+  .rv-cmp .cc .k { font-size: 9px; font-weight: 800; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rv-cmp .cc.ai .k { color: var(--accent-text); }
+  .rv-cmp .cc .v { font-family: var(--mono); font-size: 12px; font-weight: 800; letter-spacing: -.03em; margin-top: 1px; }
+  .rv-cmp .cc .s { font-family: var(--mono); font-size: 8.5px; color: var(--faint); letter-spacing: -.02em; }
+  .rv-sum-acts { display: flex; gap: 6px; margin-top: 10px; flex-wrap: wrap; }
+  .rv-sum-acts .bar-btn { font-size: 11.5px; padding: 8px 11px; }
+
+  .sl-list { display: flex; flex-direction: column; gap: 7px; }
+  .sl-card {
+    position: relative; overflow: hidden; background: var(--surface);
+    border: 1px solid var(--border); border-radius: var(--r-sm);
+    box-shadow: 0 1px 2px rgba(13,21,38,.05);
+  }
+  .sl-card::before { content: ""; position: absolute; left: 0; top: 0; bottom: 0; width: 3px; background: var(--faint); opacity: .5; }
+  .sl-card.ai::before { background: linear-gradient(180deg, var(--accent), var(--accent-text)); opacity: 1; }
+  .sl-card.mix::before { background: var(--upset); opacity: .85; }
+  .sl-head {
+    display: grid; grid-template-columns: auto auto minmax(0, 1fr) auto auto;
+    align-items: center; gap: 6px; width: 100%; padding: 10px 11px 10px 13px;
+    background: none; border: 0; text-align: left; cursor: pointer; color: inherit; font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sl-no {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 800; letter-spacing: -.04em;
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 6px;
+    padding: 2px 6px; flex: none;
+  }
+  .sl-card.ai .sl-no { border-color: transparent; background: var(--accent-soft); color: var(--accent-text); }
+  .sl-t { min-width: 0; display: flex; flex-direction: column; gap: 1px; }
+  .sl-t b { font-size: 12.5px; font-weight: 800; letter-spacing: -.03em; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .sl-meta { font-family: var(--mono); font-size: 9px; color: var(--faint); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sl-hit {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 800; letter-spacing: -.03em;
+    padding: 2px 6px; border-radius: 6px; background: var(--surface-2); color: var(--text-muted); white-space: nowrap; flex: none;
+  }
+  .sl-hit.good { background: var(--accent-soft); color: var(--accent-text); }
+  .sl-hit.bad { background: var(--danger-soft); color: var(--danger); }
+  .sl-caret { font-size: 8px; color: var(--faint); flex: none; transition: transform .15s ease; }
+  .sl-card.open .sl-caret { transform: rotate(180deg); }
+  .sl-body { display: none; padding: 0 11px 10px 13px; }
+  .sl-card.open .sl-body { display: block; }
+  .sl-card.open .sl-head { padding-bottom: 7px; }
+  .sl-rows { display: flex; flex-direction: column; border-top: 1px dashed var(--border); }
+  .sl-row {
+    display: grid; grid-template-columns: 14px minmax(0, 1fr) auto auto 12px;
+    align-items: center; gap: 5px; padding: 3.5px 0; border-bottom: 1px solid var(--border);
+  }
+  .sl-row:last-child { border-bottom: 0; }
+  .sl-row .n { font-family: var(--mono); font-size: 8px; color: var(--faint); text-align: center; }
+  .sl-row .tm { min-width: 0; font-size: 10.5px; font-weight: 700; letter-spacing: -.035em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .sl-row .tm i { font-style: normal; font-family: var(--mono); font-size: 7.5px; color: var(--faint); margin: 0 2px; }
+  .sl-row .pk { display: inline-flex; gap: 2px; flex: none; }
+  .sl-row .pk .pk-chip { min-width: 16px; height: 15px; font-size: 9px; padding: 0 4px; border-radius: 4px; }
+  .sl-row .rs { font-family: var(--mono); font-size: 9px; font-weight: 800; letter-spacing: -.03em; color: var(--text-muted); white-space: nowrap; flex: none; padding-left: 5px; margin-left: 1px; border-left: 1px solid var(--border); }
+  .sl-row.hit .rs { color: var(--accent-text); }
+  .sl-row.miss .rs { color: var(--danger); }
+  .sl-row .mk { text-align: center; font-size: 9.5px; font-weight: 800; color: var(--faint); }
+  .sl-row.hit .mk { color: var(--accent-text); }
+  .sl-row.miss .mk { color: var(--danger); }
+  .sl-facts {
+    display: flex; flex-wrap: wrap; gap: 3px 7px; margin-top: 8px; padding-top: 7px;
+    border-top: 1px dashed var(--border); font-family: var(--mono); font-size: 9px;
+    color: var(--faint); letter-spacing: -.02em;
+  }
+  .sl-facts > span + span::before { content: "·"; margin-right: 7px; color: var(--border); }
+  .sl-acts { display: flex; align-items: center; gap: 6px; margin-top: 8px; }
+  .sl-acts .note { font-size: 9px; color: var(--faint); line-height: 1.4; margin-right: auto; min-width: 0; }
+  .sl-del {
+    flex: none; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+    font-family: inherit; font-size: 10.5px; font-weight: 800; padding: 5px 9px; border-radius: 8px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .sl-del.armed { border-color: var(--danger); color: var(--danger); background: var(--danger-soft); }
+  .sl-empty { background: var(--surface); border: 1px dashed var(--border); border-radius: var(--r-sm); padding: 12px 13px; font-size: 11.5px; color: var(--text-muted); line-height: 1.55; }
+  .sl-empty b { color: var(--text); }
+  .ck-namefield { display: flex; align-items: center; gap: 6px; }
+  .ck-namefield .lb { font-size: 10px; font-weight: 800; color: var(--text-muted); white-space: nowrap; flex: none; }
+  .ck-namefield input {
+    flex: 1 1 auto; min-width: 0; font-family: inherit; font-size: 11.5px; font-weight: 700;
+    letter-spacing: -.02em; padding: 7px 9px; border-radius: 9px;
+    border: 1px solid var(--border); background: var(--surface-2); color: var(--text);
+  }
+  .ck-namefield input::placeholder { color: var(--faint); font-weight: 600; }
+  .ck-namefield input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+  @media (max-width: 420px) {
+    .sl-row { grid-template-columns: 12px minmax(0, 1fr) auto auto 11px; gap: 4px; }
+    .rv-cmp .cc .s { font-size: 8px; }
+  }
   .rec-draw {
     margin-top: 9px; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft);
     font-size: 10.5px; font-weight: 700; line-height: 1.55; color: var(--text); letter-spacing: -.01em;
@@ -1680,6 +1783,10 @@
           <button id="ckSingle">🎯 단통</button>
           <button id="ckJackpot">🎰 독식형</button>
           <button id="ckClear">초기화</button>
+        </div>
+        <div class="ck-namefield">
+          <span class="lb">슬립 이름</span>
+          <input id="ckSlipName" type="text" maxlength="24" placeholder="비우면 내 픽 · N조합" autocomplete="off">
         </div>
         <div class="ck-acts">
           <button class="ck-save" id="ckSave">🧾 슬립 채점에 저장</button>
@@ -2598,19 +2705,17 @@ function livePicks() {
 
 function roundRows(r) {
   const rr = resolvedRound(r);
-  const slip = savedSlip(r);
-  const picks = slip && slip.picks ? slip.picks : (r === roundNow() ? livePicks() : {});
-  const srcMap = slip && slip.src ? slip.src : null;
-  const slipSrc = slip ? slipSource(slip) : null;
+  const agg = slipPickAgg(r);
+  const picks = agg.n ? agg.picks : (r === roundNow() ? livePicks() : {});
+  const srcMap = agg.n ? agg.src : null;
   return rr.matches.map(m => {
     const my = normPicks(picks[m.id]);
     const rec = m.rec || [];
     const result = isResult(m.result) ? m.result : null;
-    /* 이 경기 픽의 출처 — 저장 슬립은 슬립의 경기별 기록, 지금 고른 픽은 체크리스트 기록 */
+    /* 이 경기 픽의 출처 — 이 회차 저장 슬립들의 합집합 기록, 지금 고른 픽은 체크리스트 기록 */
     let src = "mine";
     if (srcMap && srcMap[m.id]) src = srcMap[m.id];
-    else if (slip) src = slipSrc === "ai" ? "ai" : "mine";
-    else if (r === roundNow()) src = getPickSrc(m.id) || "mine";
+    else if (!agg.n && r === roundNow()) src = getPickSrc(m.id) || "mine";
     return Object.assign({}, m, {
       round: r,
       league: m.league || matchLeague(m.home, m.away),
@@ -2912,7 +3017,8 @@ function renderReview() {
   const rr = resolvedRound(round);
   const rows = roundRows(round);
   const isCurrent = round === roundNow();
-  const slip = savedSlip(round);
+  const slips = savedSlips(round);
+  const sum = slipSummary(round);
   const resolvedN = rows.filter(x => isResult(x.result)).length;
   const hits = rows.filter(x => x.hit === true).length;
   const mHits = rows.filter(x => x.mhit === true).length;
@@ -2927,29 +3033,25 @@ function renderReview() {
     const rrows = roundRows(r);
     const rh = rrows.filter(x => x.hit === true).length;
     const rn = rrows.filter(x => isResult(x.result)).length;
-    const hasSlip = !!savedSlip(r);
+    const rs = savedSlips(r);
+    const aiN = rs.filter(x => slipSource(x) === "ai").length;
+    const mineN = rs.length - aiN;
+    const badge = !rs.length ? "" : (aiN === 0 ? "🙋" + mineN : (mineN === 0 ? "🤖" + aiN : rs.length + "장"));
+    const comboSum = rs.reduce((a, x) => a + (Number(x.combos) || 0), 0);
     const dot = !rn ? "" : (rn === rrows.length && rh >= Math.ceil(rrows.length * 0.6) ? '<span class="dotm"></span>' : (rn === rrows.length ? '<span class="dotx"></span>' : ""));
     return '<button class="rv-pill' + (r === round ? " active" : "") + '" data-rr="' + r + '">' + dot + r + '회차' +
       (r === roundNow() ? ' <span class="cur">진행중</span>' : "") +
-      (hasSlip ? ' <span class="pk-src" title="' + (slipSource(savedSlip(r)) === 'ai' ? '🤖 추천으로 저장한 슬립' : '🙋 직접 고른 슬립') + '">' + (slipSource(savedSlip(r)) === 'ai' ? '🤖' : '🙋') + '</span>' : "") +
-      (hasSlip ? ' <span class="m">' + (rn ? rh + '/' + rrows.length : (savedSlip(r).combos || 0) + '조합') + '</span>' : "") + '</button>';
+      (rs.length ? ' <span class="pk-src" title="' + escText(rs.map((x, i) => "#" + (i + 1) + " " + slipLabel(x)).join(" · ")) + '">' + badge + '</span>' : "") +
+      (rs.length ? ' <span class="m">' + (rn ? rh + '/' + rrows.length : comboSum.toLocaleString() + '조합') + '</span>' : "") + '</button>';
   }).join("") + '</div>';
 
   /* 공식 당첨금·이월·1등 인원·마감/발표 배너 */
   html += rvPrizeHTML(round);
 
-  /* 내 슬립 — 회차·날짜·출처는 위 당첨금 배너에 있으므로 중복해서 적지 않고,
-     지난 회차에 저장한 슬립이 없으면 KPI에 이미 나오므로 카드를 만들지 않는다 */
-  if (slip || isCurrent) html += '<div class="rc-card">' +
-    '<div class="rc-slip">' + (slip ? slipSrcBadge(slip) + ' ' : '') + (slip
-      ? (isCurrent ? "저장 슬립" : "내 슬립") + ' · <b>' + slip.games + '경기</b> · <span class="m">' + Number(slip.combos).toLocaleString() + '조합 · ' + Number(slip.cost).toLocaleString() + '원</span> · 저장 <span class="m">' + slipTime(slip) + '</span>'
-      : (isCurrent
-        ? '저장한 슬립이 없어요. 지금 고른 픽으로 채점합니다. <b>저장</b>을 누르면 이 회차 기록으로 남아요.'
-        : '이 회차에 저장된 슬립이 없어요. 아래 오답 원인은 AI 모델 픽과 베트맨 투표율 기준으로 볼 수 있어요.')) + '</div>' +
-    (isCurrent ? '<div class="rc-acts">' +
-      '<button class="bar-btn dark" id="saveSlipBtn">' + (slip ? "현재 픽으로 다시 저장" : "현재 픽 저장") + '</button>' +
-      (slip ? '<button class="bar-btn" id="clearSlipBtn">슬립 지우기</button>' : "") + '</div>' : "") +
-  '</div>';
+  /* 🧾 이 회차 저장 슬립 — 요약 + 다중 슬립 목록(v6) */
+  html += slips.length
+    ? slipSummaryHTML(round, slips, sum, isCurrent) + '<div class="sl-list">' + slips.map((s, i) => slipCardHTML(s, i, round)).join("") + '</div>'
+    : slipEmptyHTML(isCurrent);
 
   /* 핵심 KPI */
   if (resolvedN) {
@@ -2958,15 +3060,15 @@ function renderReview() {
         '</div><div class="s">' + (pickedN ? pctStr(rows.length ? hits / rows.length : 0) + ' · 오답 ' + wrongs.length : "이 회차 저장한 슬립 없음") + '</div></div>' +
       '<div class="cell"><div class="l">AI 모델</div><div class="v">' + (mN ? mHits + '<small>/' + mN + '</small>' : "–") +
         '</div><div class="s">' + (mN ? pctStr(mHits / mN) + (pickedN ? (hits > mHits ? " · 내가 앞섬" : (hits < mHits ? " · 모델이 앞섬" : " · 동률")) : " · 모델 기준") : "모델 픽 없음") + '</div></div>' +
-      '<div class="cell"><div class="l">살아남은 조합</div><div class="v">' + (slip ? Math.round(gradeSlip(slip, round).alive).toLocaleString() : "–") +
-        '<small>' + (slip ? '/' + Number(slip.combos).toLocaleString() : "") + '</small></div><div class="s">' +
-        (slip ? (gradeSlip(slip, round).alive > 0 ? (resolvedN === rows.length ? "전 경기 반영" : "결과 반영 중") : "전멸") : "슬립 없음") + '</div></div>' +
+      '<div class="cell"><div class="l">생존 조합</div><div class="v">' + (sum.n ? Math.round(sum.alive).toLocaleString() : "–") +
+        '<small>' + (sum.n ? '/' + sum.combos.toLocaleString() : "") + '</small></div><div class="s">' +
+        (sum.n ? (resolvedN === rows.length ? (sum.alive > 0 ? "결과 확정" : "전멸") : "결과 반영 중") + " · " + (sum.n - sum.dead) + "장 생존" : "슬립 없음") + '</div></div>' +
     '</div>';
   }
 
   /* 경기별 오답 노트 */
   html += '<div class="rv-sechead"><h3>🔎 14경기 공식 스코어 · 오답 노트</h3><span class="n">' + rows.length + '경기</span>' +
-    '<span class="r">' + (slip ? "저장 슬립 기준" : (isCurrent ? "저장 전에는 지금 고른 픽" : "저장 슬립 없음 · 모델 기준")) + '</span></div>';
+    '<span class="r">' + (slips.length ? "저장 슬립 " + slips.length + "장 합산" : (isCurrent ? "저장 전에는 지금 고른 픽" : "저장 슬립 없음 · 모델 기준")) + '</span></div>';
   html += '<div class="gm-list">' + rows.map(gmCardHTML).join("") + '</div>';
 
   /* 누적 아카이브 */
@@ -3023,7 +3125,7 @@ function renderReview() {
     '<p class="arch-note">70~73회차는 결과만 보관돼 있어 투표율·모델 픽 통계에서 빠지고, 74·75회차는 투표율·모델 픽까지 비교해요. 새 회차 결과가 들어오면 이 기록에 자동으로 쌓입니다.</p>' +
   '</div>';
 
-  if (!resolvedN && !slip) {
+  if (!resolvedN && !slips.length) {
     html = '<div class="rv-empty">이 회차는 아직 결과가 없어요. 결과가 발표되면 14경기 오답 원인과 누적 통계가 바로 채워집니다.</div>' + html;
   }
 
@@ -3035,23 +3137,52 @@ function renderReview() {
     renderReview();
   }));
   const sb = document.getElementById("saveSlipBtn");
-  if (sb) sb.addEventListener("click", saveSlip);
-  const cb = document.getElementById("clearSlipBtn");
-  if (cb) cb.addEventListener("click", () => {
-    if (cb.dataset.armed === "1") {
-      lsDel(slipKey(reviewRound));
-      toast("슬립을 지웠어요");
-      renderReview();
-    } else {
-      cb.dataset.armed = "1";
-      cb.textContent = "정말 지울까요? 한 번 더 누르기";
-      cb.style.color = "var(--danger)";
-    }
-  });
+  if (sb) sb.addEventListener("click", () => saveSlip({ origin: "check" }));
+  /* 카드 펼치기/접기 — 펼침 상태는 이 기기에서만 기억한다 */
+  view.querySelectorAll(".sl-head").forEach(b => b.addEventListener("click", () => {
+    const card = b.closest(".sl-card");
+    if (!card) return;
+    const open = !card.classList.contains("open");
+    card.classList.toggle("open", open);
+    setSlipOpen(card.dataset.sid, open);
+  }));
+  /* 개별 슬립 삭제 — 한 번 더 누르면 지운다 */
+  view.querySelectorAll("[data-del]").forEach(b => b.addEventListener("click", () => {
+    if (b.dataset.armed === "1") { deleteSlip(round, b.dataset.del); return; }
+    b.dataset.armed = "1";
+    b.classList.add("armed");
+    b.textContent = "정말 이 슬립을 지울까요?";
+  }));
 }
 
-
-function savedSlip(round) { return lsJSON(slipKey(round), null); }
+/* ══════════════════════ v6 · 다중 슬립 저장소 ══════════════════════
+   betman_saved_slip_{round} 하나에 슬립 배열을 담는다.
+   예전에 저장된 단일 객체(74·75·76회차)는 읽을 때 1장 배열로 바꿔 그대로 살린다. */
+function savedSlips(round) {
+  const raw = lsJSON(slipKey(round), null);
+  if (!raw) return [];
+  let arr = Array.isArray(raw) ? raw.slice() : ((raw && typeof raw === "object" && raw.picks) ? [raw] : []);
+  arr = arr.filter(s => s && typeof s === "object" && s.picks);
+  arr.forEach((s, i) => { if (!s.id) s.id = "old_" + round + "_" + (s.savedAt || "x") + "_" + i; });
+  return arr;
+}
+function writeSlips(round, list) {
+  if (!list.length) { lsDel(slipKey(round)); return true; }
+  return lsSet(slipKey(round), JSON.stringify(list));
+}
+function newSlipId() { return "s" + Date.now().toString(36) + Math.random().toString(36).slice(2, 5); }
+function slipOpenSet() {
+  try { const v = JSON.parse(sessionStorage.getItem(SLIP_OPEN_KEY) || "[]"); return Array.isArray(v) ? v : []; } catch (e) { return []; }
+}
+function setSlipOpen(id, open) {
+  if (!id) return;
+  const set = slipOpenSet();
+  const i = set.indexOf(id);
+  if (open && i < 0) set.push(id);
+  if (!open && i >= 0) set.splice(i, 1);
+  try { sessionStorage.setItem(SLIP_OPEN_KEY, JSON.stringify(set)); } catch (e) {}
+}
+const SLIP_OPEN_KEY = "betman_slip_open";
 
 /* 저장 슬립의 출처 — 새 슬립은 source('ai'|'mine'|'mixed'), 예전에 저장된 슬립은 source가 없어 직접 고른 것으로 본다 */
 function slipSource(slip) {
@@ -3065,8 +3196,153 @@ function slipSrcBadge(slip) {
   if (s === "mixed") return '<span class="slip-src mix" title="추천 조합을 적용한 뒤 일부 경기를 직접 바꿔 저장했습니다">🙋 🤖 혼합</span>';
   return '<span class="slip-src mine" title="체크리스트에서 직접 고른 슬립">🙋 내 픽</span>';
 }
+function slipDefaultTitle(source, combos) {
+  const n = Number(combos) || 0;
+  if (source === "ai") return "추천 그대로 · " + n + "조합";
+  if (source === "mixed") return "혼합 · " + n + "조합";
+  return "내 픽 · " + n + "조합";
+}
+function slipLabel(s) {
+  const t = String(s && s.title != null ? s.title : "").trim();
+  if (t) return t;
+  return slipDefaultTitle(slipSource(s), Number(s && s.combos) || 0);
+}
 
-function saveSlip() {
+/* 이 회차 슬립 전체의 경기별 픽 합집합 — 오답 노트·누적 통계는 내가 산 픽 전부로 센다 */
+function slipPickAgg(round) {
+  const list = savedSlips(round);
+  const picks = {}, src = {};
+  list.forEach(s => {
+    const v = slipSource(s) === "ai" ? "ai" : "mine";
+    Object.keys(s.picks || {}).forEach(id => {
+      const cur = picks[id] || [];
+      normPicks(s.picks[id]).forEach(l => { if (cur.indexOf(l) < 0) cur.push(l); });
+      picks[id] = cur;
+      src[id] = src[id] ? (src[id] === v ? v : "mine") : v;
+    });
+  });
+  return { n: list.length, picks: picks, src: src };
+}
+
+/* 이 회차 슬립 요약 — 건수·조합·금액·적중·생존, 🙋 내 픽 / 🤖 추천 분리 합계 */
+function slipSummary(round) {
+  const list = savedSlips(round);
+  const out = {
+    n: list.length, combos: 0, cost: 0, hits: 0, dec: 0, alive: 0, dead: 0, done: 0, full: false,
+    mine: { n: 0, combos: 0, cost: 0, hits: 0, dec: 0 },
+    ai: { n: 0, combos: 0, cost: 0, hits: 0, dec: 0 },
+    mixed: 0
+  };
+  list.forEach(s => {
+    const g = gradeSlip(s, round);
+    const combos = Number(s.combos) || 0, cost = Number(s.cost) || 0;
+    out.combos += combos;
+    out.cost += cost;
+    out.hits += g.hits;
+    out.dec += g.resolved;
+    out.alive += g.alive;
+    if (g.total && g.resolved === g.total) out.done++;
+    if (g.complete && g.alive <= 0) out.dead++;
+    const src = slipSource(s);
+    if (src === "mixed") out.mixed++;
+    const b = src === "ai" ? out.ai : out.mine;
+    b.n++; b.combos += combos; b.cost += cost; b.hits += g.hits; b.dec += g.resolved;
+  });
+  out.full = out.n > 0 && out.done === out.n;
+  return out;
+}
+
+function slipSummaryHTML(round, slips, sum, isCurrent) {
+  const kpi = '<div class="rv-kpi">' +
+    '<div class="cell"><div class="l">저장 슬립</div><div class="v">' + sum.n + '<small>장</small></div><div class="s">' + (isCurrent ? roundNow() + "회차 진행 중" : round + "회차") + '</div></div>' +
+    '<div class="cell"><div class="l">총 조합</div><div class="v">' + sum.combos.toLocaleString() + '</div><div class="s">14경기 합산</div></div>' +
+    '<div class="cell"><div class="l">총 금액</div><div class="v">' + sum.cost.toLocaleString() + '<small>원</small></div><div class="s">1조합 1,000원 기준</div></div>' +
+  '</div>';
+  let stat = '결과가 아직 없어요. 14경기 결과가 들어오면 슬립마다 자동 채점됩니다.';
+  if (sum.dec) {
+    stat = '슬립 합산 <b>' + sum.hits + '</b><span class="m">/' + sum.dec + '</span>경기 적중' +
+      (sum.full ? ' · <b>결과 확정</b>' : ' · 결과 반영 중') +
+      (sum.dead ? ' · 전멸 <b>' + sum.dead + '</b>장' : (sum.full ? ' · 생존 <b>' + (sum.n - sum.dead) + '</b>장' : '')) +
+      (sum.full && sum.dead === sum.n ? ' · <span class="loss">확정 손실 –' + sum.cost.toLocaleString() + '원</span>' : '');
+  }
+  const cmp = '<div class="rv-cmp">' +
+    '<div class="cc"><div class="k">🙋 내 픽' + (sum.mixed ? ' (+🤖 혼합 ' + sum.mixed + '장)' : '') + '</div><div class="v">' + sum.mine.n + '장</div><div class="s">' +
+      sum.mine.combos.toLocaleString() + '조합 · ' + (sum.mine.dec ? sum.mine.hits + '/' + sum.mine.dec + ' 적중' : '결과 대기') + '</div></div>' +
+    '<div class="cc ai"><div class="k">🤖 추천</div><div class="v">' + sum.ai.n + '장</div><div class="s">' +
+      sum.ai.combos.toLocaleString() + '조합 · ' + (sum.ai.dec ? sum.ai.hits + '/' + sum.ai.dec + ' 적중' : '결과 대기') + '</div></div>' +
+  '</div>';
+  return '<div class="rv-sum">' +
+    '<div class="rv-sum-top"><h3>🧾 저장 슬립</h3><span class="n">' + round + '회차 · ' + sum.n + '장</span><span class="r">저장한 순서 #1 →</span></div>' +
+    kpi + '<div class="rv-sum-stat">' + stat + '</div>' + cmp +
+    '<div class="rv-sum-acts"><button class="bar-btn dark" id="saveSlipBtn">＋ 현재 픽을 새 슬립으로 저장</button></div>' +
+  '</div>';
+}
+
+function slipEmptyHTML(isCurrent) {
+  return '<div class="sl-empty">' + (isCurrent
+    ? '저장한 슬립이 없어요. 🎯 회차 탭에서 픽을 고르거나 🔀 추천에서 조합을 골라 저장하면 <b>#1 · #2</b>로 차곡차곡 쌓입니다.'
+    : '이 회차에 저장된 슬립이 없어요. 아래 오답 원인은 AI 모델 픽과 베트맨 투표율 기준으로 봐요.') +
+    (isCurrent ? '<div class="rv-sum-acts"><button class="bar-btn dark" id="saveSlipBtn">＋ 지금 고른 픽을 첫 슬립으로 저장</button></div>' : '') +
+  '</div>';
+}
+
+/* 슬립 한 장 = 접힌 요약 헤더 + 펼치면 14경기 픽·적중 */
+function slipCardHTML(s, i, round) {
+  const g = gradeSlip(s, round);
+  const src = slipSource(s);
+  const open = slipOpenSet().indexOf(s.id) >= 0;
+  const dec = g.rows.filter(r => r.actual).length;
+  const hitCls = !dec ? "" : (g.hits >= 11 ? "good" : (g.hits <= 7 ? "bad" : ""));
+  const hitTxt = !dec ? "결과 대기" : g.hits + "/" + g.total;
+  const combos = Number(s.combos) || 0, cost = Number(s.cost) || 0;
+  const lbl = slipLabel(s);
+  const meta = slipTime(s) + (lbl.indexOf("조합") >= 0 ? "" : " · " + combos.toLocaleString() + "조합") + " · " + cost.toLocaleString() + "원";
+  const rowsHTML = g.rows.map(r => {
+    const m = r.m || {};
+    const actual = r.actual;
+    const st = actual ? (r.hit === true ? "hit" : "miss") : "wait";
+    const mk = actual ? (r.hit === true ? "✓" : "✗") : "";
+    const pk = (r.picks || []).length
+      ? r.picks.map(l => chipHTML(l, !actual ? "dim2" : (l === actual ? "hit" : "miss"))).join("")
+      : '<span class="gm-nodata">–</span>';
+    const rs = actual ? escText((actual + " " + String(r.score || m.score || "").replace(/:/g, "-")).trim()) : "–";
+    return '<div class="sl-row ' + st + '">' +
+      '<span class="n">' + (m.id || "") + '</span>' +
+      '<span class="tm">' + escText(m.home || "") + '<i>vs</i>' + escText(m.away || "") + '</span>' +
+      '<span class="pk">' + pk + '</span>' +
+      '<span class="rs">' + rs + '</span>' +
+      '<span class="mk">' + mk + '</span>' +
+    '</div>';
+  }).join("");
+  const facts = '<div class="sl-facts">' +
+    '<span>저장 <b>' + slipTime(s) + '</b></span>' +
+    (s.note ? '<span>카드 <b>' + escText(s.note) + '</b></span>' : '') +
+    '<span>' + (Number(s.games) || 14) + '경기</span>' +
+    '<span>조합 <b>' + combos.toLocaleString() + '</b></span>' +
+    '<span>금액 <b>' + cost.toLocaleString() + '원</b></span>' +
+    (dec ? '<span>적중 <b>' + g.hits + '/' + g.total + '</b></span>' : '') +
+    (g.complete ? '<span>생존 <b>' + Math.round(g.alive).toLocaleString() + '/' + combos.toLocaleString() + '</b></span>' : '') +
+  '</div>';
+  const note = src === "ai" ? "🔀 추천 카드에서 저장" : (src === "mixed" ? "🔀 추천 + 직접 수정" : "🙋 체크리스트에서 저장");
+  return '<article class="sl-card ' + (src === "ai" ? "ai" : (src === "mixed" ? "mix" : "mine")) + (open ? " open" : "") + '" data-sid="' + escText(s.id) + '">' +
+    '<button class="sl-head" type="button">' +
+      '<span class="sl-no">#' + (i + 1) + '</span>' +
+      slipSrcBadge(s) +
+      '<span class="sl-t"><b>' + escText(lbl) + '</b><span class="sl-meta">' + meta + '</span></span>' +
+      '<span class="sl-hit ' + hitCls + '">' + hitTxt + '</span>' +
+      '<span class="sl-caret">▼</span>' +
+    '</button>' +
+    '<div class="sl-body">' +
+      '<div class="sl-rows">' + rowsHTML + '</div>' +
+      facts +
+      '<div class="sl-acts"><span class="note">' + note + '</span><button class="sl-del" type="button" data-del="' + escText(s.id) + '">이 슬립만 삭제</button></div>' +
+    '</div>' +
+  '</article>';
+}
+
+/* 슬립 저장 — 덮어쓰지 않고 이 회차 배열 끝에 쌓는다 */
+function saveSlip(opts) {
+  opts = opts || {};
   const picks = {}, src = {};
   MATCHES.forEach(m => {
     const p = getPick(m.id);
@@ -3076,14 +3352,49 @@ function saveSlip() {
     if (s) src[m.id] = s;
   });
   const { pickedGames, combos, cost } = calcSlip();
-  if (!pickedGames) { toast("먼저 픽을 골라주세요"); return; }
+  if (!pickedGames) { toast("먼저 픽을 골라주세요"); return false; }
   const srcs = Object.keys(src).map(k => src[k]);
   const aiN = srcs.filter(x => x === "ai").length, mineN = srcs.filter(x => x === "mine").length;
   const source = (aiN && mineN) ? "mixed" : (aiN ? "ai" : "mine");
-  const obj = { round: roundNow(), savedAt: new Date().toISOString(), picks: picks, src: src, source: source, games: pickedGames, combos: combos, cost: cost };
-  if (!lsSet(slipKey(roundNow()), JSON.stringify(obj))) { toast("저장에 실패했어요"); return; }
-  reviewRound = roundNow();   /* 저장하면 그 회차 채점으로 바로 넘어간다 */
-  toast(pickedGames + "경기 슬립을 저장했어요 · " + combos.toLocaleString() + "조합 · " + (source === "ai" ? "🤖 추천" : source === "mixed" ? "🙋🤖 혼합" : "🙋 내 픽"));
+  const round = roundNow();
+  const list = savedSlips(round);
+  const title = String(opts.title || "").trim() || slipDefaultTitle(source, combos);
+  const sig = JSON.stringify(picks);
+  /* 같은 이름·같은 조합(같은 출처)이 이미 있으면 실수로 두 번 눌린 것으로 보고 새로 쌓지 않는다.
+     이름을 다르게 붙여 저장하는 건 다른 슬립으로 본다(추천 카드는 섹션·번호로 이름이 갈린다). */
+  const dup = list.find(s => JSON.stringify(s.picks || {}) === sig && slipSource(s) === source && (String(s.title || "").trim() || slipDefaultTitle(slipSource(s), Number(s.combos) || 0)) === title);
+  if (dup) {
+    toast("같은 조합이 #" + (list.indexOf(dup) + 1) + "에 이미 있어요 · " + slipLabel(dup));
+    setSlipOpen(dup.id, true);
+    return false;
+  }
+  const slip = {
+    id: newSlipId(), round: round, savedAt: new Date().toISOString(),
+    picks: picks, src: src, source: source,
+    origin: opts.origin || "check", title: title, sourceLabel: String(opts.sourceLabel || "").trim(),
+    note: String(opts.note || "").trim(),
+    games: pickedGames, combos: combos, cost: cost
+  };
+  list.push(slip);
+  if (!writeSlips(round, list)) { toast("저장에 실패했어요"); return false; }
+  reviewRound = round;                 /* 저장하면 그 회차 채점으로 바로 넘어간다 */
+  setSlipOpen(slip.id, true);
+  invalidateStats();
+  toast("슬립 #" + list.length + " 저장 · " + combos.toLocaleString() + "조합 · " + cost.toLocaleString() + "원");
+  renderReview();
+  return true;
+}
+
+function deleteSlip(round, id) {
+  const list = savedSlips(round);
+  const i = list.findIndex(s => String(s.id) === String(id));
+  if (i < 0) { toast("슬립을 찾지 못했어요"); renderReview(); return; }
+  const no = i + 1;
+  list.splice(i, 1);
+  writeSlips(round, list);
+  setSlipOpen(id, false);
+  invalidateStats();
+  toast("슬립 #" + no + "을(를) 지웠어요 · " + list.length + "장 남음");
   renderReview();
 }
 
@@ -3125,17 +3436,18 @@ function matchesForRound(r) {
 
 function gradeSlip(slip, round) {
   const res = resultMap(round);
-  const list = matchesForRound(round);
+  const rr = resolvedRound(round);
+  const list = (rr.matches && rr.matches.length) ? rr.matches : matchesForRound(round);
   const rows = [];
   let hits = 0, alive = 1, resolved = 0;
   list.forEach(m => {
-    const picks = (slip.picks && slip.picks[m.id]) ? slip.picks[m.id] : [];
+    const picks = (slip.picks && slip.picks[m.id]) ? normPicks(slip.picks[m.id]) : [];
     const actual = res.map[m.id] || null;
     if (actual) resolved++;
     const hit = actual ? picks.indexOf(actual) >= 0 : null;
     if (hit === true) hits++;
     if (picks.length) alive = (hit === false) ? 0 : alive * picks.length;
-    rows.push({ m: m, picks: picks, actual: actual, hit: hit });
+    rows.push({ m: m, picks: picks, actual: actual, hit: hit, score: m.score || "" });
   });
   return {
     rows: rows, hits: hits, total: list.length, alive: alive,
@@ -3146,9 +3458,9 @@ function gradeSlip(slip, round) {
 function savedSlipRounds() {
   const top = roundNow();
   const out = [];
-  if (savedSlip(top)) out.push(top);
+  if (savedSlips(top).length) out.push(top);
   (BOARD.history || []).slice().sort((a, b) => b.round - a.round).forEach(h => {
-    if (h.round !== top && savedSlip(h.round)) out.push(h.round);
+    if (h.round !== top && savedSlips(h.round).length) out.push(h.round);
   });
   if (out.indexOf(top) < 0) out.unshift(top);
   return out;
@@ -3293,8 +3605,8 @@ function renderChecklist() {
 
 function ckPreset(kind) {
   MATCHES.forEach(m => {
-    if (kind === "rec") setPick(m.id, (m.rec || []).slice());
-    else if (kind === "single") setPick(m.id, m.rec && m.rec.length ? [m.rec[0]] : []);
+    if (kind === "rec") setPick(m.id, (m.rec || []).slice(), "mine");
+    else if (kind === "single") setPick(m.id, m.rec && m.rec.length ? [m.rec[0]] : [], "mine");
     else setPick(m.id, []);
   });
   ckOpen = true;
@@ -4281,12 +4593,18 @@ function recApply(key) {
   scrollToChecklist();
 }
 function recSaveToReview(key) {
-  const card = recApplyPicks(key);
+  const card = recFindCard(key);
   if (!card) return;
+  const secTitle = (REC_META[card.sec] && REC_META[card.sec].title) || "";
+  const secShort = secTitle.replace(/\s*\(.*\)\s*$/, "").trim();
+  const label = (secShort || (card.sec ? ["①", "②", "③", "④", "⑤"][card.sec - 1] : "")) + (card.idx ? " · " + card.idx + "번" : "");
+  const applied = recApplyPicks(key);
+  if (!applied) return;
   if (calcSlip().pickedGames !== MATCHES.length) { toast("14경기를 다 채우지 못해 저장할 수 없어요"); return; }
-  saveSlip();
+  const title = label || applied.title || "추천";
+  const ok = saveSlip({ origin: "rec", title: title, sourceLabel: label, note: applied.title || "" });
   setMode("review");
-  toast(card.title + " 조합을 " + roundNow() + "회차 슬립으로 저장했어요");
+  if (ok) toast(title + " 슬립으로 저장했어요");
 }
 function scrollToRec(methodKey) {
   if (methodKey) recMode = methodKey;
@@ -4655,10 +4973,14 @@ document.getElementById("ckSave").addEventListener("click", () => {
   if (calcSlip().pickedGames !== MATCHES.length) {
     toast(before.picked + "경기만 골랐어요 · 14경기를 채우면 1등 도전");
   }
-  saveSlip();
+  const nameEl = document.getElementById("ckSlipName");
+  const memo = nameEl ? nameEl.value.trim() : "";
+  const saved = saveSlip({ origin: "check", title: memo });
+  if (!saved) return;
+  if (nameEl) nameEl.value = "";
   const btn = document.getElementById("ckSave");
   if (btn) {
-    btn.textContent = "저장됨 ✓ · 🧾 슬립 채점에서 확인";
+    btn.textContent = "저장됨 ✓ · 🧾 채점에서 확인";
     clearTimeout(window._ckSaveTimer);
     window._ckSaveTimer = setTimeout(() => { btn.textContent = "🧾 슬립 채점에 저장"; }, 2600);
   }
