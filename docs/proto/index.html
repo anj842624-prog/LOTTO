@@ -1287,6 +1287,7 @@
   .rcol { background: var(--card); padding: 8px 7px 6px; min-width: 0; }
   .rcol .ch { display: flex; align-items: center; gap: 4px; font-size: 8.5px; font-weight: 800; color: var(--faint); letter-spacing: .05em; margin-bottom: 6px; }
   .rcol .ch b { font-family: var(--mono); font-size: 9px; color: var(--ink-2); }
+  .rcol .ch .n { margin-left: auto; font-style: normal; font-family: var(--mono); font-size: 8px; font-weight: 700; color: var(--faint); }
   .sc { display: flex; align-items: center; justify-content: space-between; gap: 3px; width: 100%; border: 1px solid var(--line); background: var(--card-2); border-radius: 9px; padding: 5px 6px; margin-bottom: 4px; cursor: pointer; font-family: var(--mono); transition: background .12s, border-color .12s; }
   .sc .s { font-size: 10.5px; font-weight: 800; color: var(--ink); letter-spacing: -.03em; }
   .sc .o { font-size: 9px; font-weight: 700; color: var(--muted); }
@@ -1456,9 +1457,9 @@
     <div class="sechead" style="margin-top:2px">
       <h2>📝 기록식 스코어 배당</h2>
       <span class="cnt" id="recCnt"></span>
-      <div class="right"><button class="mini" id="recAll" aria-pressed="false">36개 전체 보기</button></div>
+      <div class="right"><button class="mini" id="recAll" aria-pressed="true">주요 스코어만 접기</button></div>
     </div>
-    <div class="snote" id="recHint">스코어를 누르면 <b>🧾 조합</b>에 담겨요 · 기록식은 <b>1경기 단폴</b>도 저장·구매할 수 있어요 · <b>취소선</b>은 베트맨 발매차단 항목이에요.</div>
+    <div class="snote" id="recHint">베트맨에서 고를 수 있는 <b>스코어 36항목(승 15 · 무 6 · 패 15)</b>을 처음부터 그대로 다 보여드려요. 스코어를 누르면 <b>🧾 조합</b>에 담기고, 기록식은 <b>1경기 단폴</b>도 저장·구매할 수 있어요 · <b>취소선</b>은 베트맨 발매차단 항목이에요.</div>
     <div id="recCards"></div>
     <div class="recnote" id="recNote"></div>
   </div>
@@ -1624,7 +1625,7 @@ const FMT = n => n.toLocaleString('ko-KR');
 let DATA = null;
 let REC = null;        // 📝 기록식 데이터(record_data.json · api/record_latest)
 let MODE = 'win';      // 'win' 승부식 | 'rec' 기록식
-let RECALL = false;    // 기록식 36개 전체 보기
+let RECALL = true;     // 기록식 36개 전체 보기 — 기본값이 전체(승15·무6·패15=36항목 그대로) 펼침
 let SEL = {};          // m|mk -> leg
 let OPEN = new Set();  // 상세 분석 펼친 경기 번호
 let saved = [];
@@ -5051,6 +5052,8 @@ function renderRecord() {
       (cl.length ? '<br><b>이미 마감된 경기 ' + cl.length + '개</b> · ' + cl.map(c => c.no + ' ' + esc(c.home) + '-' + esc(c.away)).join(' · ') : '');
   }
   updateRecChips();
+  const ra = $('#recAll');
+  if (ra) { ra.setAttribute('aria-pressed', RECALL ? 'true' : 'false'); ra.textContent = RECALL ? '주요 스코어만 접기' : '36항목 전체 보기'; }
 }
 
 function recCard(g) {
@@ -5082,7 +5085,7 @@ function recCard(g) {
 
 function recGrid(g, closed) {
   const ai = g.picks ? [g.picks.main && g.picks.main.pick, g.picks.value && g.picks.value.pick, g.picks.long && g.picks.long.pick].filter(Boolean) : [];
-  const cols = [['승', '홈'], ['무', '무'], ['패', '원정']].map(([res, lab]) => {
+  const cols = [['승', '홈'], ['무', ''], ['패', '원정']].map(([res, lab]) => {
     const all = (g.items || []).filter(i => i.res === res);
     const buy = all.filter(i => !i.blocked && Number(i.odds) < 900);
     const low = buy.length ? buy.reduce((a, b) => Number(b.odds) < Number(a.odds) ? b : a) : null;
@@ -5101,12 +5104,12 @@ function recGrid(g, closed) {
         '<span class="s">' + (ai.indexOf(i.pick) >= 0 ? '<span class="star">★</span>' : '') + esc(recShort(i.pick)) + '</span>' +
         '<span class="o">' + recOddsTxt(i.odds) + '</span></button>';
     }).join('');
-    return '<div class="rcol"><div class="ch"><b>' + res + '</b>' + lab + '</div>' +
+    return '<div class="rcol"><div class="ch"><b>' + res + '</b>' + lab + '<i class="n">' + all.length + '</i></div>' +
       (chips || '<div class="sc blk" style="justify-content:center">—</div>') + '</div>';
   }).join('');
   const total = (g.items || []).length;
   return '<div class="rgrid">' + cols + '</div>' +
-    '<button type="button" class="rmore" data-recall="' + g.no + '">' + (RECALL ? '주요 스코어만 보기' : '전체 ' + total + '개 보기 (차단·999 포함)') + '</button>' +
+    '<button type="button" class="rmore" data-recall="' + g.no + '">' + (RECALL ? '주요 스코어만 접기' : '36항목 전체 보기 (' + total + '개 · 차단 포함)') + '</button>' +
     '<div class="rleg"><b>담기</b> 스코어를 누르면 바로 조합에 담겨요 · <b>정배</b> 민트 = 그 열 최저 배당 · <b>★</b> AI 추천 3종</div>';
 }
 
@@ -5238,6 +5241,7 @@ document.addEventListener('click', e => {
   if (sv) { const q = sv.dataset.recsave.split('|'); recQuickSave(q[0], q[1]); return; }
 });
 $('#goTab1').addEventListener('click', () => switchTab(1));
+if ($('#recAll')) $('#recAll').addEventListener('click', () => { RECALL = !RECALL; renderRecord(); });
 
 /* ── 📒 장부 입력 · 상태 변경 ── */
 $('#ledSeed').addEventListener('click', seedLedger146);
