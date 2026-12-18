@@ -4749,6 +4749,10 @@
   var SJ_TT = null;
   var K_GENDER = "lotto_gender";
   var K_BTIME = "lotto_birthtime";
+  /* 내 정보(김재혁님 · 1992-05-18) 기본 출생 시간 — 오전 5:45, 묘시(05:00~07:00) · 丁卯時 */
+  var MY_BTIME = 3;
+  var MY_BTIME_TXT = "05:45";
+  var MY_BTIME_LABEL = "05:45 (묘시 · 丁卯)";
 
   function sjJdn(y, m, d){
     var a = Math.floor((14 - m) / 12), y2 = y + 4800 - a, m2 = m + 12 * a - 3;
@@ -5022,12 +5026,18 @@
     return g === "f" ? "f" : "m";
   }
   function readBTime(){
-    var v = readJSON(K_BTIME, "");
+    var v = readJSON(K_BTIME, String(MY_BTIME));
     if (v === null || v === undefined) return null;
     v = String(v);
     if (v === "") return null;
     var n = parseInt(v, 10);
     return (n >= 0 && n <= 11) ? n : null;
+  }
+  /* 기준 카드·오늘의 운세에 쓰는 태어난 시 문구 — 내 정보(김재혁님)는 05:45 (묘시 · 丁卯)로 보여 준다 */
+  function sjTimeLabel(hb, mine){
+    if (hb === null || hb === undefined) return "태어난 시 모름";
+    if (mine && hb === MY_BTIME) return MY_BTIME_LABEL;
+    return SJ_SI_LABEL[hb] || "";
   }
   /* ===================== ✨ 사주 행운 아카이브 · 기피 번호 (2026-12-16) ===================== */
   var SJ_ARCH_DAYS = 14;
@@ -5699,9 +5709,46 @@
   }
   function sjHeroOne(sj){
     var g = sj.p.dayIdx % 10, seasonZ = SJ_MZHI[sj.p.mi];
+    var hasHour = sj.p.hourIdx !== null && sj.p.hourIdx !== undefined;
+    var hStage = hasHour ? sjStageOf(g, sj.p.hourIdx % 12) : "";
+    var rootWord = "";
+    if (hasHour && (hStage === "제왕" || hStage === "건록")){
+      rootWord = "시지 " + SJ_ZHI.charAt(sj.p.hourIdx % 12) + (hStage === "제왕" ? " 양인 뿌리" : " 건록 뿌리") + "로 힘을 받치는 가운데 ";
+    }
     return SJ_ZHI.charAt(seasonZ) + "月에 태어난 <b>" + SJ_GAN.charAt(g) + SJ_EL[sj.dayEl] + "(" + SJ_GAN_IMG[g] + ")</b> — " +
-      (sj.strongBody ? SJ_EL[sj.strong] + " 기운이 넘치는 가운데 " : "뿌리가 얇은 가운데 ") +
+      (sj.strongBody ? SJ_EL[sj.strong] + " 기운이 넘치는 가운데 " : (rootWord || "뿌리가 얇은 가운데 ")) +
       "부족한 <b>" + SJ_EL[sj.yong] + "</b>" + sjJ(SJ_EL[sj.yong], "을를") + " 채울 때 결실이 커지는 사주";
+  }
+  /* 4주 8글자일 때 시주가 보태는 것 — 시지 양인·건록 뿌리, 목화통명 구조를 한 문단으로 짚어 준다 */
+  function sjHourNote(sj){
+    if (sj.p.hourIdx === null || sj.p.hourIdx === undefined) return "";
+    var dg = sj.p.dayIdx % 10, hg = sj.p.hourIdx % 10, hz = sj.p.hourIdx % 12;
+    var stage = sjStageOf(dg, hz);
+    var dgName = SJ_GAN.charAt(dg), hgName = SJ_GAN.charAt(hg), hzName = SJ_ZHI.charAt(hz);
+    var hgEl = sjGanEl(hg), hzEl = SJ_ZHI_EL[hz];
+    var out = "";
+    if (stage === "제왕" || stage === "건록"){
+      var hadBefore = false;
+      var idxs3 = [sj.p.yearIdx, sj.p.monthIdx, sj.p.dayIdx];
+      for (var i = 0; i < idxs3.length; i++){
+        var bEl = SJ_ZHI_EL[idxs3[i] % 12];
+        if (bEl === sj.dayEl || bEl === (sj.dayEl + 4) % 5) hadBefore = true;
+      }
+      out += "시지 <b>" + hzName + "(" + SJ_ZHI_KO.charAt(hz) + "·" + SJ_EL[hzEl] + ")</b>는 일간 <b>" + dgName + SJ_EL[sj.dayEl] + "</b>의 <b>" +
+        (stage === "제왕" ? "양인(제왕)" : "건록") + "</b> 자리예요. " +
+        (hadBefore
+          ? "다른 기둥에도 뿌리가 있지만, 이 자리가 가장 센 뿌리를 더해 줘요."
+          : "시주가 없을 때는 뿌리가 없었는데, 시주가 더해지며 " + dgName + SJ_EL[sj.dayEl] + "이 땅에 든든히 내려앉아 쉽게 꺾이지 않고 끝까지 밀고 나가는 힘이 단단해졌어요.");
+    } else if (hzEl === sj.dayEl){
+      out += "시지 <b>" + hzName + "</b>가 일간과 같은 " + SJ_EL[sj.dayEl] + " 기운이라 뿌리를 보태 줘요.";
+    }
+    if ((sj.dayEl === 0 || sj.dayEl === 1) && sj.cnt[0] >= 2 && sj.cnt[1] >= 2){
+      if (out) out += " ";
+      out += "목 " + sj.cnt[0] + "글자 · 화 " + sj.cnt[1] + "글자가 나란히 이어지는 <b>목화통명(木火通明)</b> 구조예요. " +
+        "생각이 말과 결과물로 잘 드러나고 아이디어·기획력·감각이 밝아요.";
+      if (hgEl === 1 && hzEl === 0) out += " 시주 <b>" + hgName + hzName + "</b>가 불(" + hgName + ")을 나무(" + hzName + ") 위에 올려 이 기운을 마무리해 줘요.";
+    }
+    return out ? "<p>" + out + "</p>" : "";
   }
 
   /* 1. 총평 */
@@ -5723,7 +5770,7 @@
       "이 기운이 강한 해나 대운이 오면 같은 노력에도 결과가 더 잘 붙어요.</p>";
     var p4 = "<p>정리하면, 이 사주는 <b>" + SJ_GAN_IMG[g] + "</b>의 결을 가진 사람이 <b>" + SJ_EL[sj.strong] +
       "</b>" + sjJ(SJ_EL[sj.strong], "이가") + " 센 판에서 <b>" + SJ_EL[sj.yong] + "</b>" + sjJ(SJ_EL[sj.yong], "을를") + " 무기로 쓸 때 가장 좋은 모습이 나와요. 급하게 판을 바꾸기보다 <b>한 방향으로 10년을 쌓는</b> 쪽이 이 사주에 잘 맞습니다.</p>";
-    return sjSecHTML(1, "총평 · 내 사주의 큰 그림", p1 + p2 + p3 + p4);
+    return sjSecHTML(1, "총평 · 내 사주의 큰 그림", p1 + p2 + sjHourNote(sj) + p3 + p4);
   }
 
   /* 2. 성격과 기질 */
@@ -5753,6 +5800,28 @@
       ? "기운이 강한 <b>신강</b>이라 내 주관이 분명하고 남에게 휘둘리기보다 내 방식대로 가는 걸 좋아해요. 대신 고집이 되면 기회를 놓치니, 한 번씩 <b>다른 의견을 끝까지 들어 보는 것</b>이 성장의 열쇠예요."
       : "기운이 얇은 <b>신약</b>이라 상대의 기분을 빨리 읽고 맞춰 주는 편이에요. 덕분에 어디서든 미움을 덜 사지만, 내 의견을 미루다 지칠 수 있으니 <b>작은 것부터 분명히 말하는 연습</b>이 힘이 돼요.") + "</p>";
     return sjSecHTML(2, "성격과 기질 · 겉과 속", p1 + p2 + p3 + p4);
+  }
+
+  /* 겉에 재성 글자가 하나도 없을 때 — 대운에서 재성이 드러나 일간과 합(용신)을 이루는 구간을 짚어 준다 */
+  function sjMoneyDaeunNote(sj){
+    if (sj.p.hourIdx === null || sj.p.hourIdx === undefined) return "";
+    var monEl = (sj.dayEl + 2) % 5;
+    if (sj.cnt[monEl] !== 0) return "";
+    var dg = sj.p.dayIdx % 10, age = sjAgeNow(sj.bio), list = sjDaeunList(sj);
+    var hit = null;
+    for (var i = 0; i < list.length; i++){
+      if (list[i].a2 < age) continue;
+      var d = list[i], hap = sjHapEl(dg, d.gan);
+      if (hap === sj.yong && SJ_CAT_OF[sjTenGod(dg, d.gan)] === 2){ hit = d; break; }
+    }
+    var out = "겉으로 드러난 여덟 글자에는 <b>" + SJ_EL[monEl] + "(" + SJ_EL_HZ[monEl] + "·재성)</b>가 한 글자도 없고 지장간에만 조금 숨어 있어요. " +
+      "그래서 재성은 원국보다 <b>대운·세운에서 들어올 때</b> 크게 작동해요.";
+    if (hit){
+      out += " 특히 <b>" + hit.a1 + "~" + hit.a2 + "세 " + SJ_GAN.charAt(hit.gan) + SJ_ZHI.charAt(hit.zhi) + " 대운</b>은 천간 " +
+        SJ_GAN.charAt(hit.gan) + "(" + SJ_EL[sjGanEl(hit.gan)] + ")가 일간 " + SJ_GAN.charAt(dg) + "과 <b>" + SJ_GAN.charAt(dg) + SJ_GAN.charAt(hit.gan) +
+        "합</b>을 이룰 뿐 아니라 내게 필요한 <b>용신 " + SJ_EL[sj.yong] + "</b>이기도 해서, 겉에 없던 돈 그릇이 현실의 돈과 자리로 바뀌는 구간이 돼요.";
+    }
+    return "<p>" + out + "</p>";
   }
 
   /* 3. 재물운과 직업 */
@@ -5793,7 +5862,7 @@
     var p3 = "<p>돈이 새는 지점은 이래요.</p><ul class=\"sjx-rp-ul\">" + spend + "</ul>";
     var p4 = "<p>이 사주에 맞는 재테크는 <b>한 번 정한 규칙을 오래 지키는 것</b>이에요. 월급이 들어오면 <b>쓰기 전에</b> 떼어 두고, 남는 돈으로만 시도하세요. " +
       (sj.strongBody ? "기운이 강해 밀어붙이는 힘은 있으니, 그 힘을 <b>오래 가는 자산</b>에 쓰면 좋아요." : "기운이 얇으니 큰 승부보다 <b>작게 여러 번</b>이 이 사주에 맞아요.") + "</p>";
-    return sjSecHTML(3, "재물운과 직업 · 적성", stats + p1 + p2 + p3 + p4);
+    return sjSecHTML(3, "재물운과 직업 · 적성", stats + p1 + p2 + sjMoneyDaeunNote(sj) + p3 + p4);
   }
 
   /* 4. 대인관계·연애·가족 */
@@ -5812,7 +5881,7 @@
       "</b>" + sjJ(mT, "은는") + " 부모·형제와 사회 초년의 자리예요. ";
     if (sj.p.hourIdx !== null && sj.p.hourIdx !== undefined){
       var hT = sjTenGod(dg, sj.p.hourIdx % 10);
-      fam += "시주 <b>" + hT + "</b>" + sjJ(hT, "은는") + " 자식·후배 자리로, " + SJ_TEN_EASY[hT] + " 나이가 들수록 이쪽으로 마음이 쏠려요.";
+      fam += "시주 <b>" + hT + "</b>" + sjJ(hT, "은는") + " 자식·후배 자리로, " + SJ_TEN_EASY[hT] + ". 나이가 들수록 이쪽으로 마음이 쏠려요.";
     } else {
       fam += "태어난 시를 모르니 자식 자리(시주)는 비워 두었어요. 시를 넣으면 그 자리까지 읽어 드려요.";
     }
@@ -5900,7 +5969,9 @@
         : (gd.a1 > age ? "앞으로 " + (gd.a1 - age) + "년 뒤인 <b>" + startY + "년</b>에 문이 열려요" : "<b>" + startY + "년</b>에 시작된 10년이에요");
       block = '<div class="sjx-rp-gold"><div class="sjx-rp-gold-h">' + head + '<span class="gz">' + gGan + gZhi + "</span></div>" +
         "<p><b>" + gd.a1 + "~" + gd.a2 + "세(" + startY + "~" + (startY + 9) + "년)</b> — " + when + ". " + reasons.join(". ") + ".</p>" +
-        "<p>" + (g.score >= 6
+        "<p>" + ((g.tags.indexOf("용신합") >= 0 && sj.cnt[(sj.dayEl + 2) % 5] === 0)
+          ? "원래 여덟 글자 겉면에 " + SJ_EL[(sj.dayEl + 2) % 5] + "(" + SJ_EL_HZ[(sj.dayEl + 2) % 5] + "·재성) 글자가 한 개도 없어 평소엔 재성 기운이 잘 안 보이지만, 이 대운에서 " + gGan + "가 천간으로 드러나 " + SJ_GAN.charAt(dg) + gGan + "합을 이루니 더욱 빛나는 10년이에요. " : "") +
+          (g.score >= 6
           ? "용신과 천간합이 같은 10년에 겹치는 건 흔치 않은 조합이에요. 그동안 애써 온 것이 <b>돈과 자리로 바뀌는 구간</b>이라, 이때는 새 일을 벌이기보다 <b>이미 가진 걸 굳히는</b> 쪽이 남습니다."
           : "이 10년이 앞으로 오는 대운 중에서는 가장 편한 구간이에요. 큰 변화를 노리기보다 <b>지금 하는 일의 완성도를 올리는</b> 데 쓰면 좋아요.") + "</p></div>";
     }
@@ -5954,6 +6025,7 @@
   function renderSaju(){
     var grid = document.getElementById("sajuGrid");
     if (!grid) return;
+    syncSajuPrefs();
 
     var birth = birthCurrent();
     var hb = readBTime();
@@ -5968,8 +6040,7 @@
     if (nm) nm.textContent = (RECEIVE_BIRTH && !RECEIVE_DONE) ? "생일을 넣으면 사주가 나와요"
       : (mine ? OWNER_NAME + "님 사주" : "다른 사람 사주");
     var mt = document.getElementById("sjWhoMeta");
-    if (mt) mt.textContent = birth + " · " + (gender === "f" ? "여성" : "남성") + " · " +
-      (hb === null ? "태어난 시 모름" : (SJ_SI_LABEL[hb] || ""));
+    if (mt) mt.textContent = birth + " · " + (gender === "f" ? "여성" : "남성") + " · " + sjTimeLabel(hb, mine);
     var bi = document.getElementById("sjBirth");
     if (bi && document.activeElement !== bi) bi.value = birth;
     var rs = document.getElementById("sjRestore");
@@ -6611,8 +6682,7 @@
     var whoName = document.getElementById("whoName");
     if (whoName) whoName.textContent = mine ? (OWNER_NAME + "님 기준") : "다른 사람 기준";
     var whoMeta = document.getElementById("whoMeta");
-    if (whoMeta) whoMeta.textContent = birth + " · " + (gender === "f" ? "여성" : "남성") + " · " +
-      (hb === null ? "태어난 시 모름" : (SJ_SI_LABEL[hb] || ""));
+    if (whoMeta) whoMeta.textContent = birth + " · " + (gender === "f" ? "여성" : "남성") + " · " + sjTimeLabel(hb, mine);
     var av = document.getElementById("whoAv");
     if (av) av.textContent = gender === "f" ? "👩" : "👨";
     var who = document.getElementById("birthWho");
@@ -6679,11 +6749,12 @@
   }
 
   function backToMine(){
-    /* 다른 사람을 보며 바꾼 성별·태어난 시는 내 정보로 돌아올 때 내 값으로 되돌린다 */
+    /* 다른 사람을 보며 바꾼 성별·태어난 시는 내 정보로 돌아올 때 내 값으로 되돌린다 (기본: 남성 · 묘시 3) */
     var g = readJSON(K_MY_GENDER, "m");
     writeJSON(K_GENDER, g === "f" ? "f" : "m");
-    var t = readJSON(K_MY_BTIME, "");
-    writeJSON(K_BTIME, t === null || t === undefined ? "" : String(t));
+    var t = readJSON(K_MY_BTIME, String(MY_BTIME));
+    if (t === null || t === undefined || t === "") t = String(MY_BTIME);
+    writeJSON(K_BTIME, String(t));
     if (setBirth(MY_BIRTH)){
       closeSheet();
       toast(OWNER_NAME + "님 정보(" + MY_BIRTH.replace(/-/g, ".") + ")로 돌아왔어요");
