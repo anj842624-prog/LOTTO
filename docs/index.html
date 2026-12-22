@@ -1733,6 +1733,158 @@
   }
   .rv-pill.active .cur { background: rgba(255,255,255,.18); color: #fff; }
   @media (prefers-color-scheme: dark) { .rv-pill.active .cur { color: var(--bg); background: rgba(0,0,0,.14); } }
+  /* ═══════ v7 · 🧾 채점 매트릭스 (14경기 × N장 + AI) ═══════ */
+  .wx-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  .wx-sum .cell {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm);
+    padding: 10px 6px 9px; text-align: center; min-width: 0; box-shadow: 0 1px 2px rgba(13,21,38,.05);
+    font-family: inherit; color: inherit;
+  }
+  button.wx-sum-cell { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  button.wx-sum-cell:active { transform: scale(.985); }
+  .wx-sum .cell .l { font-size: 10px; font-weight: 700; color: var(--text-muted); white-space: nowrap; }
+  .wx-sum .cell .v {
+    font-family: var(--mono); font-size: 21px; font-weight: 800; letter-spacing: -.05em;
+    line-height: 1.25; margin-top: 2px; font-feature-settings: "tnum"; color: var(--text); white-space: nowrap;
+  }
+  .wx-sum .cell .v small { font-size: 11px; font-weight: 700; color: var(--faint); letter-spacing: -.02em; }
+  .wx-sum .cell .v.good { color: var(--accent-text); }
+  .wx-sum .cell .v.ai { color: #2563eb; }
+  @media (prefers-color-scheme: dark) { .wx-sum .cell .v.ai { color: #7ba7ff; } }
+  .wx-sum .cell .s { font-size: 9.5px; color: var(--faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+  .wx-chips { display: flex; gap: 5px; overflow-x: auto; padding: 1px 1px 3px; scrollbar-width: none; min-width: 0; }
+  .wx-chips::-webkit-scrollbar { display: none; }
+  .wx-chip {
+    flex: none; border: 1px solid var(--border); background: var(--surface); color: var(--text-muted);
+    font-family: var(--mono); font-size: 11px; font-weight: 800; padding: 6px 11px; border-radius: 999px;
+    cursor: pointer; letter-spacing: -.02em; min-height: 30px; -webkit-tap-highlight-color: transparent;
+  }
+  .wx-chip.on { background: var(--text); color: var(--bg); border-color: var(--text); }
+
+  .wx-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+    padding: 11px 9px 10px; box-shadow: 0 1px 2px rgba(13,21,38,.05); min-width: 0;
+  }
+  .wx-card-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; padding: 0 2px; }
+  .wx-card-head h3 { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.03em; }
+  .wx-card-head .n { font-family: var(--mono); font-size: 9.5px; color: var(--faint); }
+  .wx-card-sub { margin: 4px 2px 0; font-size: 9.5px; color: var(--text-muted); line-height: 1.45; }
+  .wx-card-sub .dot-o { color: var(--accent-text); font-weight: 800; }
+  .wx-card-sub .dot-x { color: var(--danger); font-weight: 800; }
+  .wx-meta {
+    display: flex; flex-wrap: wrap; gap: 3px 7px; margin: 6px 2px 0;
+    font-family: var(--mono); font-size: 9px; color: var(--faint); letter-spacing: -.02em;
+  }
+  .wx-meta .alive { color: var(--accent-text); font-weight: 800; }
+  .wx-meta .dead { color: var(--danger); font-weight: 800; }
+
+  .wx-mwrap { overflow-x: auto; margin-top: 7px; min-width: 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .wx-mwrap::-webkit-scrollbar { display: none; }
+  .wx-matrix { min-width: 0; }
+  .wx-mrow { display: grid; align-items: center; gap: 2px; padding: 3px 1px; border-bottom: 1px solid var(--border); min-height: 27px; }
+  .wx-mrow.head { min-height: 22px; padding: 0 1px 3px; }
+  .wx-mrow.head .h { font-family: var(--mono); font-size: 9px; font-weight: 800; color: var(--text-muted); text-align: center; white-space: nowrap; }
+  .wx-mrow.head .h.g { text-align: left; padding-left: 2px; }
+  .wx-mrow.data { cursor: pointer; -webkit-tap-highlight-color: transparent; }
+  .wx-mrow.data:active { background: var(--surface-2); }
+  .wx-mrow .g { min-width: 0; display: flex; align-items: center; gap: 3px; padding-left: 1px; }
+  .wx-mrow .no { font-family: var(--mono); font-size: 9.5px; font-weight: 800; color: var(--text-muted); flex: none; }
+  .wx-mrow .tm { font-size: 11px; font-weight: 700; letter-spacing: -.035em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .wx-mrow.ko { background: var(--danger-soft); border-radius: 6px; border-bottom-color: transparent; margin: 1px 0; padding-left: 2px; padding-right: 2px; }
+  .wx-mrow.ko .tm { color: var(--danger); }
+  .wx-ko { flex: none; font-size: 7.5px; font-weight: 800; padding: 1px 4px; border-radius: 4px; background: var(--danger); color: #fff; letter-spacing: -.01em; }
+  .wx-res {
+    display: inline-block; font-size: 9px; font-weight: 800; padding: 2px 0; width: 24px;
+    border-radius: 5px; text-align: center; line-height: 1.25;
+  }
+  .wx-res.w { background: var(--accent-soft); color: var(--accent-text); }
+  .wx-res.d { background: var(--surface-2); color: var(--text-muted); }
+  .wx-res.l { background: var(--danger-soft); color: var(--danger); }
+  .wx-o, .wx-x, .wx-none {
+    width: 18px; height: 18px; border-radius: 50%; display: inline-flex; align-items: center;
+    justify-content: center; font-size: 9.5px; font-weight: 800; line-height: 1; margin: 0 auto; flex: none;
+  }
+  .wx-o { background: var(--accent); color: #fff; }
+  .wx-x { background: var(--danger-soft); color: var(--danger); }
+  .wx-none { background: var(--surface-2); color: var(--faint); }
+  .wx-cellbtn {
+    border: 0; background: none; padding: 0; margin: 0; cursor: pointer; display: flex;
+    justify-content: center; align-items: center; min-height: 24px; min-width: 0; font-family: inherit;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wx-cellbtn:active .wx-o, .wx-cellbtn:active .wx-x { transform: scale(.88); }
+  .wx-mrow.head .wx-cellbtn { min-height: 20px; width: 100%; }
+  .wx-colfixed { text-align: center; }
+  .wx-mrow.total { border-bottom: 0; border-top: 1px solid var(--border); margin-top: 1px; padding-top: 5px; min-height: 28px; }
+  .wx-mrow.total .lab { font-size: 10.5px; font-weight: 800; color: var(--text); text-align: left; padding-left: 2px; white-space: nowrap; }
+  .wx-mrow.total .val { font-family: var(--mono); font-size: 11px; font-weight: 800; text-align: center; color: var(--text); font-feature-settings: "tnum"; }
+  .wx-mrow.total .val.best { color: var(--accent-text); }
+  .wx-mrow.total .val.ai { color: #2563eb; }
+  @media (prefers-color-scheme: dark) { .wx-mrow.total .val.ai { color: #7ba7ff; } }
+
+  .wx-trdet { background: var(--surface-2); border-radius: 8px; padding: 6px 8px; margin: 0 0 3px; font-size: 9.5px; color: var(--text-muted); line-height: 1.5; }
+  .wx-trdet b { color: var(--text); font-weight: 800; }
+  .wx-trdet .p { display: inline-flex; align-items: center; gap: 2px; white-space: nowrap; }
+
+  .wx-bestbtn {
+    display: flex; align-items: center; gap: 6px; width: 100%; border: 1px solid var(--border);
+    background: var(--surface); border-radius: var(--r-sm); padding: 11px 12px; margin-top: 1px;
+    cursor: pointer; font-family: inherit; color: var(--text); text-align: left;
+    box-shadow: 0 1px 2px rgba(13,21,38,.05); -webkit-tap-highlight-color: transparent;
+  }
+  .wx-bestbtn:active { transform: scale(.99); }
+  .wx-bestbtn b { font-size: 12px; font-weight: 800; letter-spacing: -.03em; flex: none; }
+  .wx-bestbtn .sub { font-family: var(--mono); font-size: 9.5px; color: var(--text-muted); min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .wx-bestbtn .ar { margin-left: auto; color: var(--faint); font-size: 13px; font-weight: 800; flex: none; }
+
+  .wx-dback {
+    align-self: flex-start; border: 0; background: none; color: var(--text-muted);
+    font-family: inherit; font-size: 11px; font-weight: 800; padding: 4px 2px; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .wx-dcard { padding-bottom: 6px; }
+  .wx-dhead { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; padding: 0 2px; }
+  .wx-dhead .lbl { font-size: 12.5px; font-weight: 800; letter-spacing: -.03em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; flex: 1 1 auto; }
+  .wx-dhead .hitbig { font-family: var(--mono); font-size: 17px; font-weight: 800; letter-spacing: -.04em; color: var(--accent-text); white-space: nowrap; flex: none; }
+  .wx-dhead .hitbig.bad { color: var(--danger); }
+  .wx-dhead .hitbig small { font-size: 10px; color: var(--faint); font-weight: 700; letter-spacing: -.02em; }
+  .wx-dmeta { margin: 4px 2px 0; font-family: var(--mono); font-size: 9px; color: var(--faint); letter-spacing: -.02em; line-height: 1.5; }
+  .wx-dstat { display: flex; gap: 5px; flex-wrap: wrap; margin: 6px 2px 0; }
+  .wx-badge { font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px; background: var(--surface-2); color: var(--text-muted); white-space: nowrap; }
+  .wx-badge.hit { background: var(--accent-soft); color: var(--accent-text); }
+  .wx-badge.miss { background: var(--danger-soft); color: var(--danger); }
+  .wx-badge.dbl { background: var(--upset-soft); color: var(--upset); }
+  .wx-drows { display: flex; flex-direction: column; margin-top: 8px; border-top: 1px dashed var(--border); }
+  .wx-dr { padding: 6px 1px 5px; border-bottom: 1px solid var(--border); }
+  .wx-dr:last-child { border-bottom: 0; }
+  .wx-dr-top { display: grid; grid-template-columns: 15px minmax(0, 1fr) auto auto 14px; align-items: center; gap: 5px; }
+  .wx-dr-no { font-family: var(--mono); font-size: 8.5px; font-weight: 800; color: var(--faint); text-align: center; }
+  .wx-dr-tm { font-size: 11.5px; font-weight: 800; letter-spacing: -.035em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .wx-dr-tm i { font-style: normal; font-family: var(--mono); font-size: 7.5px; color: var(--faint); margin: 0 2px; }
+  .wx-dr-sc { font-family: var(--mono); font-size: 9.5px; font-weight: 800; color: var(--text-muted); letter-spacing: -.03em; white-space: nowrap; }
+  .wx-dr-mk { text-align: center; font-size: 11px; font-weight: 800; color: var(--faint); }
+  .wx-dr.hit .wx-dr-mk { color: var(--accent-text); }
+  .wx-dr.miss .wx-dr-mk { color: var(--danger); }
+  .wx-dr-picks { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; row-gap: 3px; margin: 4px 0 0 20px; }
+  .wx-lbl { font-family: var(--mono); font-size: 8px; font-weight: 800; color: var(--faint); letter-spacing: -.01em; margin-right: 1px; white-space: nowrap; }
+  .wx-lbl.ai { margin-left: 5px; }
+  .wx-pchip {
+    display: inline-flex; align-items: center; justify-content: center; gap: 2px; min-width: 22px;
+    height: 18px; padding: 0 5px; border-radius: 5px; font-size: 10px; font-weight: 800;
+    background: var(--surface-2); color: var(--text-muted); white-space: nowrap;
+  }
+  .wx-pchip.hit { background: var(--accent); color: #fff; }
+  .wx-pchip.miss { background: var(--danger-soft); color: var(--danger); }
+  .wx-pchip.ai { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+  .wx-pchip.ai.hit { background: #eaf0fe; color: #2563eb; border-color: transparent; }
+  @media (prefers-color-scheme: dark) { .wx-pchip.ai.hit { background: #121e33; color: #7ba7ff; } }
+  .wx-dbl { font-size: 8px; font-weight: 800; padding: 1px 4px; border-radius: 4px; background: var(--upset-soft); color: var(--upset); white-space: nowrap; }
+  @media (max-width: 360px) {
+    .wx-sum .cell .v { font-size: 18px; }
+    .wx-mrow .tm { font-size: 10.5px; }
+  }
+
 </style>
 </head>
 <body>
@@ -2013,6 +2165,8 @@ let currentFilter = "all";
 let currentMode = "current";
 let activeDetailId = null;
 let reviewRound = null;
+let reviewSlipSel = null;   /* null = 전체 보드, 숫자 = #(k+1) 슬립 상세 */
+let reviewRowOpen = null;   /* 매트릭스 행 상세 펼침 경기 id */
 
 function countByType(t) {
   if (t === "all") return MATCHES.length;
@@ -3003,6 +3157,196 @@ function barRow(label, hits, n, extra) {
     '<span class="val"><b>' + hits + '</b>/' + n + ' ' + (extra || pctStr(rate)) + '</span></div>';
 }
 
+/* ───────────── 🧾 채점 매트릭스 helpers (v7) ───────────── */
+function wxResCls(r) { return r === "승" ? "w" : (r === "무" ? "d" : "l"); }
+function wxKindShort(s) {
+  const src = slipSource(s);
+  return src === "ai" ? "추천" : (src === "mixed" ? "혼합" : "내 픽");
+}
+function wxMark(hit, hasRes, hasPick) {
+  if (!hasRes) return '<span class="wx-none">·</span>';
+  if (!hasPick) return '<span class="wx-none">–</span>';
+  return hit ? '<span class="wx-o">✓</span>' : '<span class="wx-x">✕</span>';
+}
+function wxGridCols(n) {
+  if (n <= 7) return "grid-template-columns:minmax(82px,1fr) 28px repeat(" + n + ",minmax(20px,1fr)) 24px;";
+  return "grid-template-columns:minmax(82px,1fr) 28px repeat(" + n + ",24px) 24px;min-width:" + (82 + 28 + 24 * n + 24 + 2 * (n + 3)) + "px;";
+}
+function wxGradeSet(round, slips) {
+  const rr = resolvedRound(round);
+  const ms = (rr.matches && rr.matches.length ? rr.matches.slice() : matchesForRound(round)).sort((a, b) => a.id - b.id);
+  const grades = slips.map(s => gradeSlip(s, round));
+  const byId = grades.map(g => { const map = {}; g.rows.forEach(r => { map[r.m.id] = r; }); return map; });
+  let bestIdx = -1, bestHits = -1;
+  grades.forEach((g, i) => {
+    if (!g.resolved) return;
+    if (g.hits > bestHits) { bestHits = g.hits; bestIdx = i; }
+  });
+  let avgSum = 0, avgN = 0;
+  grades.forEach(g => { if (g.resolved) { avgSum += g.hits; avgN++; } });
+  let aiHits = 0, aiN = 0;
+  ms.forEach(m => {
+    if (!isResult(m.result) || !m.rec || !m.rec.length) return;
+    aiN++;
+    if (m.rec.indexOf(m.result) >= 0) aiHits++;
+  });
+  return { rr: rr, ms: ms, grades: grades, byId: byId, bestIdx: bestIdx, bestHits: bestHits, avg: avgN ? avgSum / avgN : null, avgN: avgN, aiHits: aiHits, aiN: aiN, total: ms.length };
+}
+function wxSumHTML(round, slips, gs) {
+  const best = gs.bestIdx >= 0 ? slips[gs.bestIdx] : null;
+  const total = gs.total || 14;
+  const bestVal = gs.bestIdx >= 0 ? gs.bestHits + '<small>/' + total + '</small>' : '–';
+  const avgVal = gs.avg == null ? '–' : gs.avg.toFixed(1) + '<small>/' + total + '</small>';
+  const aiVal = gs.aiN ? gs.aiHits + '<small>/' + gs.aiN + '</small>' : '–';
+  const bestSub = best ? (wxKindShort(best) + ' #' + (gs.bestIdx + 1)) : '결과 대기';
+  const avgSub = gs.avgN ? gs.avgN + '장 평균' : '결과 대기';
+  const aiSub = gs.aiN ? '단일 기준' : '모델 픽 없음';
+  const bestTitle = best ? escText('최고 슬립 #' + (gs.bestIdx + 1) + ' · ' + slipLabel(best)).replace(/"/g, '&quot;') : '';
+  return '<div class="wx-sum">' +
+    (best
+      ? '<button type="button" class="cell wx-sum-cell" data-slipsel="' + gs.bestIdx + '" title="' + bestTitle + '">'
+      : '<div class="cell">') +
+      '<div class="l">최고 슬립</div><div class="v good">' + bestVal + '</div><div class="s">' + escText(bestSub) + '</div>' +
+    (best ? '</button>' : '</div>') +
+    '<div class="cell"><div class="l">슬립 평균</div><div class="v">' + avgVal + '</div><div class="s">' + escText(avgSub) + '</div></div>' +
+    '<div class="cell"><div class="l">AI 모델</div><div class="v ai">' + aiVal + '</div><div class="s">' + escText(aiSub) + '</div></div>' +
+  '</div>';
+}
+function wxChipsHTML(slips) {
+  let h = '<div class="wx-chips" role="tablist" aria-label="슬립 선택">';
+  h += '<button type="button" class="wx-chip' + (reviewSlipSel === null ? ' on' : '') + '" data-slipsel="all" role="tab" aria-selected="' + (reviewSlipSel === null) + '">전체 보드</button>';
+  slips.forEach((s, i) => {
+    h += '<button type="button" class="wx-chip' + (reviewSlipSel === i ? ' on' : '') + '" data-slipsel="' + i + '" role="tab" aria-selected="' + (reviewSlipSel === i) + '" title="' + escText(slipLabel(s)).replace(/"/g, '&quot;') + '">#' + (i + 1) + '</button>';
+  });
+  return h + '</div>';
+}
+function wxMatrixHTML(round, slips, gs, sum) {
+  const n = slips.length, total = gs.total || 14;
+  const cols = wxGridCols(n);
+  const escQ = t => escText(t).replace(/"/g, '&quot;');
+  let h = '<div class="wx-card">' +
+    '<div class="wx-card-head"><h3>' + total + '경기 × ' + n + '장 한눈에 채점</h3><span class="n">' + round + '회차</span></div>' +
+    '<div class="wx-card-sub"><span class="dot-o">초록 ✓</span> = 적중 · <span class="dot-x">빨강 ✕</span> = 오답 · 연빨강 줄 = <b>전멸</b>(전체 슬립 오답) · 셀 탭 = 슬립 상세</div>' +
+    '<div class="wx-meta"><span>저장 슬립 ' + n + '장</span><span>' + sum.combos.toLocaleString() + '조합 · ' + sum.cost.toLocaleString() + '원</span>' +
+      '<span class="' + (sum.alive > 0 ? 'alive' : 'dead') + '">생존 조합 ' + Math.round(sum.alive).toLocaleString() + '/' + sum.combos.toLocaleString() + (sum.full ? (sum.alive > 0 ? '' : ' · 전멸') : ' · 결과 반영 중') + '</span></div>' +
+    '<div class="wx-mwrap"><div class="wx-matrix" style="' + cols + '">';
+
+  h += '<div class="wx-mrow head" style="' + cols + '"><div class="h g">경기</div><div class="h">결과</div>' +
+    slips.map((s, i) => '<button type="button" class="h wx-cellbtn" data-slipsel="' + i + '" title="' + escQ('#' + (i + 1) + ' ' + slipLabel(s)) + '">#' + (i + 1) + '</button>').join("") +
+    '<div class="h">AI</div></div>';
+
+  gs.ms.forEach(m => {
+    const res = isResult(m.result) ? m.result : null;
+    const hasRes = !!res;
+    let hitCount = 0, pickedN = 0;
+    const cells = slips.map((s, i) => {
+      const r = gs.byId[i][m.id] || {};
+      const picks = r.picks || [];
+      const hit = hasRes ? picks.indexOf(res) >= 0 : null;
+      if (picks.length) pickedN++;
+      if (hit === true) hitCount++;
+      return { picks: picks, hit: hit };
+    });
+    const ko = hasRes && pickedN === n && hitCount === 0;
+    const aiPicks = m.rec || [];
+    const aiHit = hasRes && aiPicks.length ? aiPicks.indexOf(res) >= 0 : null;
+    h += '<div class="wx-mrow data' + (ko ? ' ko' : '') + '" data-row="' + m.id + '" style="' + cols + '" role="button" tabindex="0" aria-label="' + escQ(String(m.id).padStart(2, '0') + ' ' + m.home + ' vs ' + m.away + (ko ? ' 전멸' : '')) + '">' +
+      '<div class="g"><span class="no">' + String(m.id).padStart(2, '0') + '</span><span class="tm">' + escText(m.home || '') + '</span>' + (ko ? '<span class="wx-ko">전멸</span>' : '') + '</div>' +
+      '<div class="wx-colfixed">' + (hasRes ? '<span class="wx-res ' + wxResCls(res) + '">' + res + '</span>' : '<span class="wx-none">·</span>') + '</div>' +
+      slips.map((s, i) => '<button type="button" class="wx-cellbtn" data-slipsel="' + i + '" title="' + escQ('#' + (i + 1) + ' ' + (cells[i].picks.length ? cells[i].picks.join('/') : '픽 없음')) + '">' + wxMark(cells[i].hit, hasRes, cells[i].picks.length > 0) + '</button>').join("") +
+      '<div class="wx-colfixed">' + (aiPicks.length ? wxMark(aiHit, hasRes, true) : '<span class="wx-none">–</span>') + '</div>' +
+    '</div>';
+    if (reviewRowOpen === String(m.id)) {
+      const detail = slips.map((s, i) => {
+        const picks = cells[i].picks;
+        const chip = picks.length
+          ? picks.map(p => '<span class="wx-pchip' + (hasRes ? (p === res ? ' hit' : ' miss') : '') + '">' + p + '</span>').join("")
+          : '—';
+        return '<span class="p">#' + (i + 1) + ' ' + chip + '</span>';
+      }).join("");
+      h += '<div class="wx-trdet">' +
+        '<div><b>' + escText((m.home || '') + ' vs ' + (m.away || '')) + '</b>' + (hasRes ? ' · 결과 <b>' + res + '</b>' + (m.score ? ' (' + escText(String(m.score).replace(/:/g, '-')) + ')' : '') : ' · 결과 대기') + '</div>' +
+        '<div style="margin-top:3px;display:flex;flex-wrap:wrap;gap:3px 8px;">' + detail + '</div>' +
+        '<div style="margin-top:3px;display:flex;flex-wrap:wrap;align-items:center;gap:3px;">AI 모델 ' +
+          (aiPicks.length ? aiPicks.map(p => '<span class="wx-pchip ai' + (hasRes && p === res ? ' hit' : '') + '">' + p + '</span>').join("") : '<span class="wx-lbl">픽 없음</span>') +
+          (m.pub ? '<span style="margin-left:6px;">베트맨 투표 <b>' + ['승', '무', '패'].map((l, k) => l + ' ' + Math.round(m.pub[k])).join(' · ') + '</b></span>' : '') +
+        '</div>' +
+      '</div>';
+    }
+  });
+
+  h += '<div class="wx-mrow total" style="' + cols + '">' +
+    '<div class="lab" style="grid-column:1 / span 2;">적중 수</div>' +
+    gs.grades.map((g, i) => '<div class="val' + (i === gs.bestIdx ? ' best' : '') + '">' + (g.resolved ? g.hits : '·') + '</div>').join("") +
+    '<div class="val ai' + (gs.aiN && gs.bestIdx < 0 ? '' : '') + '">' + (gs.aiN ? gs.aiHits : '·') + '</div>' +
+  '</div>';
+
+  h += '</div></div></div>';
+
+  if (gs.bestIdx >= 0) {
+    const b = slips[gs.bestIdx];
+    h += '<button type="button" class="wx-bestbtn" data-slipsel="' + gs.bestIdx + '">' +
+      '<b>선택한 슬립 상세 보기</b><span class="sub">(#' + (gs.bestIdx + 1) + ' ' + escText(wxKindShort(b)) + ' · ' + gs.bestHits + '/' + total + ')</span><span class="ar">›</span></button>';
+  }
+  return h;
+}
+function wxSlipDetailHTML(round, slips, idx, gs) {
+  const s = slips[idx];
+  const g = gs.grades[idx];
+  const total = gs.total || 14;
+  const dec = g.resolved;
+  const dblN = g.rows.filter(r => (r.picks || []).length > 1).length;
+  const missN = dec ? dec - g.hits : 0;
+  const badCls = dec && g.hits <= Math.floor(total / 2) ? ' bad' : '';
+  let h = '<button type="button" class="wx-dback" data-slipsel="all">← 전체 보드 매트릭스로</button>' +
+    '<div class="wx-card wx-dcard">' +
+    '<div class="wx-dhead">' +
+      '<span class="sl-no">#' + (idx + 1) + '</span>' + slipSrcBadge(s) +
+      '<span class="lbl">' + escText(slipLabel(s)) + '</span>' +
+      '<span class="hitbig' + badCls + '">' + (dec ? g.hits + '<small>/' + total + '</small>' : '결과 대기') + '</span>' +
+    '</div>' +
+    '<div class="wx-dmeta">' + escText([slipTime(s), (Number(s.combos) || 0).toLocaleString() + '조합', (Number(s.cost) || 0).toLocaleString() + '원', (Number(s.games) || 14) + '경기'].filter(Boolean).join(' · ')) + (s.note ? ' · ' + escText(s.note) : '') + '</div>' +
+    '<div class="wx-dstat">' +
+      (dec ? '<span class="wx-badge hit">적중 ' + g.hits + '</span><span class="wx-badge miss">오답 ' + missN + '</span>' : '<span class="wx-badge">결과 대기</span>') +
+      (dblN ? '<span class="wx-badge dbl">복식 ' + dblN + '경기</span>' : '<span class="wx-badge">전 경기 단일 픽</span>') +
+    '</div>' +
+    '<div class="wx-drows">';
+  g.rows.forEach(r => {
+    const m = r.m || {};
+    const actual = r.actual || null;
+    const hasRes = isResult(actual);
+    const hit = r.hit;
+    const picks = r.picks || [];
+    const dbl = picks.length > 1;
+    const rec = (m.rec && m.rec.length) ? m.rec : [];
+    const myChips = picks.length
+      ? picks.map(l => '<span class="wx-pchip' + (hasRes ? (l === actual ? ' hit' : ' miss') : '') + '">' + l + '</span>').join("") +
+        (dbl ? '<span class="wx-dbl">' + (hasRes && hit ? '복식 적중' : '복식') + '</span>' : '')
+      : '<span class="wx-lbl">픽 없음</span>';
+    const aiChips = rec.length
+      ? rec.map(l => '<span class="wx-pchip ai' + (hasRes && l === actual ? ' hit' : '') + '">' + l + '</span>').join("")
+      : '<span class="wx-lbl">없음</span>';
+    const cls = !hasRes ? '' : (hit ? ' hit' : ' miss');
+    const mk = !hasRes ? '·' : (hit ? '✓' : '✕');
+    const aiHit = hasRes && rec.length ? rec.indexOf(actual) >= 0 : null;
+    const sc = hasRes ? escText(String(r.score || m.score || '').replace(/:/g, '-')) : '–';
+    h += '<div class="wx-dr' + cls + '">' +
+      '<div class="wx-dr-top">' +
+        '<span class="wx-dr-no">' + String(m.id || '').padStart(2, '0') + '</span>' +
+        '<span class="wx-dr-tm">' + escText(m.home || '') + '<i>vs</i>' + escText(m.away || '') + '</span>' +
+        '<span class="wx-dr-sc">' + sc + '</span>' +
+        (hasRes ? '<span class="wx-res ' + wxResCls(actual) + '">' + actual + '</span>' : '<span class="wx-none">·</span>') +
+        '<span class="wx-dr-mk">' + mk + '</span>' +
+      '</div>' +
+      '<div class="wx-dr-picks"><span class="wx-lbl">내 픽</span>' + myChips + '<span class="wx-lbl ai">AI 모델</span>' + aiChips +
+        (aiHit !== null ? '<span class="wx-lbl" style="margin-left:auto;color:' + (aiHit ? 'var(--accent-text)' : 'var(--danger)') + '">AI ' + (aiHit ? '✓' : '✕') + '</span>' : '') +
+      '</div>' +
+    '</div>';
+  });
+  h += '</div></div>';
+  return h;
+}
+
 function renderReview() {
   const view = document.getElementById("reviewView");
   if (!view) return;
@@ -3018,17 +3362,14 @@ function renderReview() {
     reviewRound = partial || pick;
   }
   const round = reviewRound;
-  const rr = resolvedRound(round);
   const rows = roundRows(round);
   const isCurrent = round === roundNow();
   const slips = savedSlips(round);
   const sum = slipSummary(round);
   const resolvedN = rows.filter(x => isResult(x.result)).length;
-  const hits = rows.filter(x => x.hit === true).length;
-  const mHits = rows.filter(x => x.mhit === true).length;
-  const mN = rows.filter(x => x.rec && x.rec.length && isResult(x.result)).length;
-  const wrongs = rows.filter(x => x.hit === false);
-  const pickedN = rows.filter(x => x.picked).length;
+
+  if (reviewSlipSel !== null && (reviewSlipSel < 0 || reviewSlipSel >= slips.length)) reviewSlipSel = null;
+  if (!slips.length) reviewSlipSel = null;
 
   let html = "";
 
@@ -3052,28 +3393,23 @@ function renderReview() {
   /* 공식 당첨금·이월·1등 인원·마감/발표 배너 */
   html += rvPrizeHTML(round);
 
-  /* 🧾 이 회차 저장 슬립 — 요약 + 다중 슬립 목록(v6) */
-  html += slips.length
-    ? slipSummaryHTML(round, slips, sum, isCurrent) + '<div class="sl-list">' + slips.map((s, i) => slipCardHTML(s, i, round)).join("") + '</div>'
-    : slipEmptyHTML(isCurrent);
-
-  /* 핵심 KPI */
-  if (resolvedN) {
-    html += '<div class="rv-kpi">' +
-      '<div class="cell"><div class="l">내 적중</div><div class="v ' + (pickedN ? (hits >= 9 ? "good" : (hits <= 6 ? "bad" : "")) : "") + '">' + (pickedN ? hits + '<small>/' + rows.length + '</small>' : "–") +
-        '</div><div class="s">' + (pickedN ? pctStr(rows.length ? hits / rows.length : 0) + ' · 오답 ' + wrongs.length : "이 회차 저장한 슬립 없음") + '</div></div>' +
-      '<div class="cell"><div class="l">AI 모델</div><div class="v">' + (mN ? mHits + '<small>/' + mN + '</small>' : "–") +
-        '</div><div class="s">' + (mN ? pctStr(mHits / mN) + (pickedN ? (hits > mHits ? " · 내가 앞섬" : (hits < mHits ? " · 모델이 앞섬" : " · 동률")) : " · 모델 기준") : "모델 픽 없음") + '</div></div>' +
-      '<div class="cell"><div class="l">생존 조합</div><div class="v">' + (sum.n ? Math.round(sum.alive).toLocaleString() : "–") +
-        '<small>' + (sum.n ? '/' + sum.combos.toLocaleString() : "") + '</small></div><div class="s">' +
-        (sum.n ? (resolvedN === rows.length ? (sum.alive > 0 ? "결과 확정" : "전멸") : "결과 반영 중") + " · " + (sum.n - sum.dead) + "장 생존" : "슬립 없음") + '</div></div>' +
-    '</div>';
+  /* 🧾 v7 · 요약 3카드 + 슬립 칩 + 14×N 매트릭스 / 개별 슬립 상세 */
+  if (slips.length) {
+    const gs = wxGradeSet(round, slips);
+    html += wxSumHTML(round, slips, gs);
+    html += wxChipsHTML(slips);
+    if (reviewSlipSel === null) {
+      html += wxMatrixHTML(round, slips, gs, sum);
+    } else {
+      html += wxSlipDetailHTML(round, slips, reviewSlipSel, gs);
+    }
+    /* 저장 슬립 목록 (접기/펼치기 · 개별 삭제) — 하단 유지 */
+    html += '<div class="rv-sechead"><h3>🧾 저장 슬립 목록</h3><span class="n">' + slips.length + '장 · ' + sum.combos.toLocaleString() + '조합 · ' + sum.cost.toLocaleString() + '원</span><span class="r">펼쳐서 확인 · 삭제</span></div>';
+    html += '<div class="rv-sum-acts"><button class="bar-btn dark" id="saveSlipBtn">＋ 현재 픽을 새 슬립으로 저장</button></div>';
+    html += '<div class="sl-list">' + slips.map((s, i) => slipCardHTML(s, i, round)).join("") + '</div>';
+  } else {
+    html += slipEmptyHTML(isCurrent);
   }
-
-  /* 경기별 오답 노트 */
-  html += '<div class="rv-sechead"><h3>🔎 14경기 공식 스코어 · 오답 노트</h3><span class="n">' + rows.length + '경기</span>' +
-    '<span class="r">' + (slips.length ? "저장 슬립 " + slips.length + "장 합산" : (isCurrent ? "저장 전에는 지금 고른 픽" : "저장 슬립 없음 · 모델 기준")) + '</span></div>';
-  html += '<div class="gm-list">' + rows.map(gmCardHTML).join("") + '</div>';
 
   /* 누적 아카이브 */
   const st = archiveStats();
@@ -3138,10 +3474,33 @@ function renderReview() {
 
   view.querySelectorAll("[data-rr]").forEach(b => b.addEventListener("click", () => {
     reviewRound = Number(b.dataset.rr);
+    reviewSlipSel = null;
+    reviewRowOpen = null;
     renderReview();
   }));
   const sb = document.getElementById("saveSlipBtn");
   if (sb) sb.addEventListener("click", () => saveSlip({ origin: "check" }));
+  /* 슬립 칩 · 매트릭스 셀 · 최고 슬립 카드 → 해당 슬립 상세 / 전체 보드 */
+  view.querySelectorAll("[data-slipsel]").forEach(b => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const v = b.dataset.slipsel;
+    reviewSlipSel = v === "all" ? null : Number(v);
+    reviewRowOpen = null;
+    window._wxScrollTop = true;
+    renderReview();
+  }));
+  /* 매트릭스 행 탭 → 그 경기 상세(슬립별 픽 · AI 픽 · 투표율) 펼침 */
+  view.querySelectorAll(".wx-mrow.data").forEach(r => {
+    const toggle = () => {
+      const id = r.dataset.row;
+      reviewRowOpen = (reviewRowOpen === id) ? null : id;
+      renderReview();
+    };
+    r.addEventListener("click", toggle);
+    r.addEventListener("keydown", (e) => {
+      if (e.key === "Enter" || e.key === " ") { e.preventDefault(); toggle(); }
+    });
+  });
   /* 카드 펼치기/접기 — 펼침 상태는 이 기기에서만 기억한다 */
   view.querySelectorAll(".sl-head").forEach(b => b.addEventListener("click", () => {
     const card = b.closest(".sl-card");
@@ -3157,6 +3516,14 @@ function renderReview() {
     b.classList.add("armed");
     b.textContent = "정말 이 슬립을 지울까요?";
   }));
+  if (window._wxScrollTop) {
+    window._wxScrollTop = false;
+    const el = view.querySelector(".wx-chips");
+    if (el) {
+      const y = el.getBoundingClientRect().top + window.scrollY - 58;
+      window.scrollTo(0, Math.max(0, y));
+    }
+  }
 }
 
 /* ══════════════════════ v6 · 다중 슬립 저장소 ══════════════════════
