@@ -1138,7 +1138,7 @@
   .bchip .v {
     display: block; margin-top: 3px; font-size: 11.5px; font-weight: 800;
     letter-spacing: -.02em; line-height: 1.34;
-    display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden;
   }
   .bchip .v.mono { font-family: var(--mono); font-size: 12px; letter-spacing: -.03em; }
   @media (max-width: 420px) {
@@ -1556,6 +1556,62 @@
     display: inline-block; margin-top: 3px; font-size: 9.5px; font-weight: 800;
     color: var(--accent-text); background: var(--accent-soft); border-radius: 5px; padding: 2px 6px;
   }
+
+  /* 🧠 재혁님 베팅 성향 카드 (고위험·다음 회차 주의 카드 대체) */
+  .tend-card {
+    background: var(--surface); border: 1px solid var(--border); border-left: 3px solid var(--accent);
+    border-radius: var(--r); padding: 11px 12px; margin-bottom: 10px;
+    box-shadow: 0 1px 2px rgba(13,21,38,.05);
+  }
+  .tend-card .th { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .tend-card .th h3 { margin: 0; font-size: 13px; font-weight: 800; letter-spacing: -.03em; }
+  .tend-card .th .cnt {
+    font-family: var(--mono); font-size: 9.5px; font-weight: 700; color: var(--accent-text);
+    background: var(--accent-soft); padding: 2px 6px; border-radius: 5px;
+  }
+  .tend-card .th .mode { margin-left: auto; font-size: 9px; color: var(--faint); }
+  .td-kpi { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 8px; }
+  .td-kpi .box { background: var(--surface-2); border-radius: 10px; padding: 7px 8px 6px; min-width: 0; }
+  .td-kpi .box.me { background: var(--accent-soft); }
+  .td-kpi .k { font-size: 9px; font-weight: 800; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .td-kpi .v {
+    font-family: var(--mono); font-size: 19px; font-weight: 800; letter-spacing: -.04em;
+    line-height: 1.2; margin-top: 1px; font-feature-settings: "tnum"; white-space: nowrap;
+  }
+  .td-kpi .box.me .v { color: var(--accent-text); }
+  .td-kpi .v small { font-size: 10px; font-weight: 700; color: var(--faint); letter-spacing: -.02em; }
+  .td-kpi .s { font-family: var(--mono); font-size: 8.5px; color: var(--faint); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .td-dist { display: flex; height: 8px; border-radius: 999px; overflow: hidden; margin-top: 9px; background: var(--surface-2); }
+  .td-dist span { display: block; height: 100%; }
+  .td-dist .w { background: var(--accent); }
+  .td-dist .d { background: var(--faint); }
+  .td-dist .l { background: var(--danger); }
+  .td-legend { display: flex; gap: 4px 10px; flex-wrap: wrap; margin-top: 5px; font-size: 9.5px; font-weight: 700; color: var(--text-muted); font-family: var(--mono); letter-spacing: -.02em; }
+  .td-legend b { color: var(--text); font-weight: 800; }
+  .td-legend .sw { display: inline-block; width: 7px; height: 7px; border-radius: 2px; margin-right: 3px; vertical-align: 0; }
+  .td-legend .sw.w { background: var(--accent); }
+  .td-legend .sw.d { background: var(--faint); }
+  .td-legend .sw.l { background: var(--danger); }
+  .td-insight {
+    display: flex; gap: 6px; align-items: flex-start; margin-top: 8px; padding: 7px 9px;
+    background: var(--upset-soft); border-radius: 8px; font-size: 11px; line-height: 1.5; color: var(--text);
+  }
+  .td-insight .ic { flex: none; line-height: 1.4; }
+  .td-insight b { font-weight: 800; }
+  .td-more { margin-top: 7px; }
+  .td-more > summary { cursor: pointer; list-style: none; font-size: 10.5px; font-weight: 700; color: var(--text-muted); padding: 2px 0; }
+  .td-more > summary::-webkit-details-marker { display: none; }
+  .td-more > summary::after { content: " \25BE"; }
+  .td-more[open] > summary::after { content: " \25B4"; }
+  .td-rounds { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 4px; }
+  .td-rounds .rc {
+    font-family: var(--mono); font-size: 9.5px; font-weight: 800; color: var(--text-muted);
+    background: var(--surface-2); border-radius: 6px; padding: 3px 7px; white-space: nowrap; letter-spacing: -.02em;
+  }
+  .td-rounds .rc b { color: var(--text); }
+  .td-rows { margin-top: 7px; }
+  .td-note { margin: 6px 0 0; font-size: 10.5px; color: var(--text-muted); line-height: 1.5; }
+  .td-note b { color: var(--text); }
   .ck-warn {
     flex: none; display: inline-flex; align-items: center; gap: 2px;
     font-size: 8.5px; font-weight: 800; color: var(--upset);
@@ -1733,8 +1789,8 @@
   }
   .rv-pill.active .cur { background: rgba(255,255,255,.18); color: #fff; }
   @media (prefers-color-scheme: dark) { .rv-pill.active .cur { color: var(--bg); background: rgba(0,0,0,.14); } }
-  /* ═══════ v7 · 🧾 채점 매트릭스 (14경기 × N장 + AI) ═══════ */
-  .wx-sum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; }
+  /* ═══════ v7 · 🧾 채점 매트릭스 (14경기 × N장) ═══════ */
+  .wx-sum { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
   .wx-sum .cell {
     background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-sm);
     padding: 10px 6px 9px; text-align: center; min-width: 0; box-shadow: 0 1px 2px rgba(13,21,38,.05);
@@ -1749,8 +1805,6 @@
   }
   .wx-sum .cell .v small { font-size: 11px; font-weight: 700; color: var(--faint); letter-spacing: -.02em; }
   .wx-sum .cell .v.good { color: var(--accent-text); }
-  .wx-sum .cell .v.ai { color: #2563eb; }
-  @media (prefers-color-scheme: dark) { .wx-sum .cell .v.ai { color: #7ba7ff; } }
   .wx-sum .cell .s { font-size: 9.5px; color: var(--faint); margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 
   .wx-chips { display: flex; gap: 5px; overflow-x: auto; padding: 1px 1px 3px; scrollbar-width: none; min-width: 0; }
@@ -1918,8 +1972,7 @@
   </nav>
 
   <div id="currentView">
-  <div id="riskBanner"></div>
-  <div id="warnPanel"></div>
+  <div id="tendencyCard"></div>
 
   <div class="ck-card" id="checklistCard">
     <div class="ck-head" id="ckHead">
@@ -1946,7 +1999,7 @@
         </div>
         <div class="ck-acts">
           <button class="ck-save" id="ckSave">🧾 슬립 채점에 저장</button>
-          <a href="prompt:승무패 74회차 체크리스트에서 고른 픽 검토해줘">진숙이에게 검토받기</a>
+          <a id="promptReviewCheck" href="prompt:승무패 체크리스트에서 고른 픽 검토해줘">진숙이에게 검토받기</a>
           <button class="ghost" id="ckJumpRec">🔀 추천 조합 보기</button>
         </div>
         <p class="ck-hintline">버튼 숫자는 <b>여론 / 모형</b> 확률이에요. 주황 점(·)은 모형이 여론보다 1.25배 이상 높게 보는 <b>이변 축</b>. 고른 픽은 아래 🎯 경기 카드·🔀 추천·🧾 채점과 그대로 연결됩니다.</p>
@@ -1994,7 +2047,7 @@
     배당 추이 = Pinnacle 1X2 개장 → 현재 · 홈/원정 성적 = 해당 리그 홈/원정 기록.<br>
     예상 스코어·확률 = 포아송 모형(xG·홈/원정·결장·선발 평점) 60% + 시장 40% · 평점은 분석가 평가(1~10).<br>
     여론 = 베트맨 실시간 투표율 · 시장 = 해외 배당 마진 제거 확률 · 라인업·결장은 예상 XI 기준(킥오프 1시간 전 공식 선발로 확정)입니다.<br>
-    🧾 슬립 채점 = 베트맨 공식 결과 · 70~75회차 누적 아카이브는 이 기기에 쌓입니다 · 건전한 범위에서 이용하세요.
+    🧾 슬립 채점 = 베트맨 공식 결과 · <span id="archRangeLabel">누적 아카이브</span>는 이 기기에 쌓입니다 · 건전한 범위에서 이용하세요.
   </p>
 </div>
 
@@ -2006,7 +2059,7 @@
     </div>
     <div class="bar-actions">
       <button class="bar-btn" id="openSlip">슬립 요약</button>
-      <a class="bar-btn dark" href="prompt:승무패 74회차 내가 고른 픽 검토해줘">진숙이 검토</a>
+      <a class="bar-btn dark" id="promptReviewBar" href="prompt:승무패 내가 고른 픽 검토해줘">진숙이 검토</a>
     </div>
   </div>
 </div>
@@ -2149,8 +2202,8 @@ function applyBoard(data, live) {
   accrueArchive();
   renderTypeTabs();
   render();
-  renderRiskBanner();
-  renderWarnings();
+  syncRoundLinks(rq);
+  renderTendency();
   renderFinalCombo();
   REC_CACHE = null;
   REC_DIST = null;
@@ -2709,7 +2762,7 @@ function renderDetail(id) {
 const ARCHIVE = [{"round":75,"date":"12.12 마감 · 12.14 결과 확정","league":"PL 15R · 라리가 16R","prize":"1등 이월 (0명 · 4억 7,723만 원) · 총 발매 19억 893만 원","matches":[{"id":1,"home":"풀럼","away":"브렌트퍼드","score":"0-2","result":"패","pub":[21.6,37.6,40.9],"rec":["패","무"],"mkt":[31,27,42],"pred":"2-1","mp":[43.6,24.1,32.3]},{"id":2,"home":"입스위치","away":"뉴캐슬U","score":"0-3","result":"패","pub":[14.3,24.8,60.9],"rec":["패"],"mkt":[27,27,47],"pred":"0-1","mp":[32.8,26.5,40.7]},{"id":3,"home":"리버풀","away":"리즈U","score":"0-0","result":"무","pub":[55.1,27.2,17.7],"rec":["승","무"],"mkt":[53,25,22],"pred":"1-0","mp":[52.5,24.4,23.1]},{"id":4,"home":"비야레알","away":"라요바예","score":"2-0","result":"승","pub":[75.4,16.1,8.6],"rec":["승"],"mkt":[58,22,20],"pred":"2-1","mp":[59.1,21.1,19.8]},{"id":5,"home":"맨체스C","away":"첼시","score":"3-3","result":"무","pub":[57.0,26.0,17.0],"rec":["승"],"mkt":[62,20,18],"pred":"2-1","mp":[61.9,19.9,18.2]},{"id":6,"home":"베티스","away":"라싱산탄","score":"1-1","result":"무","pub":[76.4,14.5,9.1],"rec":["승"],"mkt":[69,17,14],"pred":"2-1","mp":[61.8,19.1,19.1]},{"id":7,"home":"AT마드","away":"발렌시아","score":"2-2","result":"무","pub":[80.3,12.8,6.9],"rec":["승","무"],"mkt":[71,19,10],"pred":"1-0","mp":[67.1,20.4,12.5]},{"id":8,"home":"아스널","away":"본머스","score":"4-1","result":"승","pub":[68.1,19.2,12.7],"rec":["승"],"mkt":[59,23,18],"pred":"1-0","mp":[56.5,23.2,20.3]},{"id":9,"home":"브라이턴","away":"에버턴","score":"2-1","result":"승","pub":[53.3,30.7,16.1],"rec":["승"],"mkt":[58,23,19],"pred":"2-1","mp":[58.4,21.4,20.2]},{"id":10,"home":"선덜랜드","away":"노팅엄F","score":"2-2","result":"무","pub":[20.8,36.4,42.9],"rec":["패","무"],"mkt":[31,30,39],"pred":"1-2","mp":[35.8,26.5,37.7]},{"id":11,"home":"데포아코","away":"A빌바오","score":"1-1","result":"무","pub":[14.5,35.1,50.4],"rec":["패"],"mkt":[30,28,42],"pred":"1-2","mp":[32.4,26.0,41.6]},{"id":12,"home":"코번트리","away":"A빌라","score":"0-6","result":"패","pub":[23.4,27.4,49.2],"rec":["패"],"mkt":[25,28,47],"pred":"1-2","mp":[35.0,24.9,40.1]},{"id":13,"home":"소시에다","away":"헤타페","score":"2-0","result":"승","pub":[76.1,15.5,8.4],"rec":["승"],"mkt":[60,23,17],"pred":"2-1","mp":[54.5,23.2,22.3]},{"id":14,"home":"크리스털","away":"맨체스U","score":"2-1","result":"승","pub":[19.9,29.3,50.8],"rec":["패","무"],"mkt":[29,26,45],"pred":"1-2","mp":[36.4,24.4,39.2]}]},{"round":74,"date":"26.12.08 마감 · 12.10 발표","league":"UCL 6차전","prize":"1등 1명 독식 11억 5,463만 원 · 이월 0원(소진)","matches":[{"id":1,"home":"비킹FK","away":"페예노르","score":"3:2","result":"승","pub":[56.3,22.0,21.7],"rec":["승"],"mkt":[42,25,33],"pred":"2-1","mp":[39.4,24.7,35.9]},{"id":2,"home":"바르셀로나","away":"맨시티","score":"2:1","result":"승","pub":[64.0,19.6,16.4],"rec":["승","무"],"mkt":[50,21,29],"pred":"2-1","mp":[47.0,21.2,31.8]},{"id":3,"home":"AS로마","away":"스포르팅","score":"0:0","result":"무","pub":[67.9,18.7,13.4],"rec":["승"],"mkt":[64,21,15],"pred":"2-1","mp":[49.2,21.8,29.0]},{"id":4,"home":"A빌라","away":"PSG","score":"1:1","result":"무","pub":[11.7,15.4,72.9],"rec":["승","무"],"mkt":[26,23,50],"pred":"1-2","mp":[36.7,21.5,41.8]},{"id":5,"home":"맨유","away":"라이프치히","score":"1:1","result":"무","pub":[50.9,22.7,26.3],"rec":["승"],"mkt":[49,22,29],"pred":"2-1","mp":[52.1,20.7,27.2]},{"id":6,"home":"나폴리","away":"클뤼브뤼헤","score":"2:1","result":"승","pub":[52.1,23.0,24.9],"rec":["무"],"mkt":[54,22,24],"pred":"2-1","mp":[45.2,20.3,34.5]},{"id":7,"home":"AEK아테네","away":"갈라타사라이","score":"3:3","result":"무","pub":[21.2,24.9,53.9],"rec":["승","무"],"mkt":[36,27,37],"pred":"2-1","mp":[40.2,25.4,34.4]},{"id":8,"home":"베티스","away":"코모1907","score":"0:0","result":"무","pub":[42.3,28.9,28.8],"rec":["무"],"mkt":[36,25,39],"pred":"1-2","mp":[32.7,24.0,43.3]},{"id":9,"home":"슬로반브","away":"샤흐타르","score":"0:3","result":"패","pub":[10.9,20.2,68.9],"rec":["패"],"mkt":[19,23,58],"pred":"0-2","mp":[18.3,21.8,59.9]},{"id":10,"home":"아스널","away":"레알마드리드","score":"2:4","result":"패","pub":[33.2,34.7,32.1],"rec":["승","무"],"mkt":[43,24,33],"pred":"2-1","mp":[39.3,21.6,39.1]},{"id":11,"home":"도르트문트","away":"인터밀란","score":"2:1","result":"승","pub":[35.6,31.5,32.9],"rec":["승"],"mkt":[38,26,36],"pred":"2-1","mp":[46.0,22.2,31.8]},{"id":12,"home":"PSV","away":"AT마드리드","score":"1:1","result":"무","pub":[15.4,19.1,65.5],"rec":["승","무"],"mkt":[28,24,48],"pred":"1-2","mp":[33.0,23.5,43.5]},{"id":13,"home":"슈투트가르트","away":"릴OSC","score":"0:1","result":"패","pub":[63.0,21.6,15.5],"rec":["승"],"mkt":[53,23,24],"pred":"1-0","mp":[52.6,23.2,24.2]},{"id":14,"home":"LASK","away":"페네르바흐체","score":"2:2","result":"무","pub":[23.2,29.0,47.8],"rec":["무"],"mkt":[33,25,41],"pred":"1-2","mp":[36.7,23.4,39.9]}]},{"round":73,"date":"26.12.05 마감 · 12.07 발표","league":"PL·라리가","prize":"1등 이월 (0명) · 이월금 5억 3,658만 원","matches":[{"id":1,"home":"A빌라","away":"크리스털","score":"3:3","result":"무"},{"id":2,"home":"본머스","away":"헐시티","score":"0:2","result":"패"},{"id":3,"home":"리즈U","away":"입스위치","score":"2:1","result":"승"},{"id":4,"home":"맨체스U","away":"코번트리","score":"3:1","result":"승"},{"id":5,"home":"라요바예","away":"레반테","score":"2:1","result":"승"},{"id":6,"home":"비야레알","away":"소시에다","score":"3:1","result":"승"},{"id":7,"home":"브렌트퍼","away":"맨체스C","score":"1:1","result":"무"},{"id":8,"home":"오사수나","away":"엘체","score":"2:0","result":"승"},{"id":9,"home":"에버턴","away":"풀럼","score":"2:2","result":"무"},{"id":10,"home":"뉴캐슬U","away":"선덜랜드","score":"0:1","result":"패"},{"id":11,"home":"A빌바오","away":"레알마드","score":"1:1","result":"무"},{"id":12,"home":"토트넘","away":"아스널","score":"1:1","result":"무"},{"id":13,"home":"헤타페","away":"발렌시아","score":"0:3","result":"패"},{"id":14,"home":"AT마드","away":"베티스","score":"5:6","result":"패"}]},{"round":72,"date":"26.11.28 마감 · 11.30 발표","league":"PL·라리가","prize":"1등 1명 (4억 7,983만 원)","matches":[{"id":1,"home":"리즈U","away":"코번트리","score":"3:0","result":"승"},{"id":2,"home":"맨체스U","away":"브렌트퍼","score":"0:4","result":"패"},{"id":3,"home":"말라가","away":"A빌바오","score":"3:4","result":"패"},{"id":4,"home":"입스위치","away":"A빌라","score":"2:2","result":"무"},{"id":5,"home":"엘체","away":"AT마드","score":"2:3","result":"패"},{"id":6,"home":"에버턴","away":"리버풀","score":"1:1","result":"무"},{"id":7,"home":"발렌시아","away":"오사수나","score":"1:1","result":"무"},{"id":8,"home":"브라이턴","away":"뉴캐슬U","score":"0:1","result":"패"},{"id":9,"home":"크리스털","away":"헐시티","score":"2:3","result":"패"},{"id":10,"home":"풀럼","away":"본머스","score":"1:2","result":"패"},{"id":11,"home":"선덜랜드","away":"토트넘","score":"0:2","result":"패"},{"id":12,"home":"아스널","away":"맨체스C","score":"2:2","result":"무"},{"id":13,"home":"셀타비고","away":"비야레알","score":"1:2","result":"패"},{"id":14,"home":"소시에다","away":"세비야","score":"2:4","result":"패"}]},{"round":71,"date":"26.11.24 마감 · 11.26 발표","league":"UCL 5차전","prize":"1등 4명 (각 2억 8,426만 원)","matches":[{"id":1,"home":"보되글림","away":"LASK","score":"1:0","result":"승"},{"id":2,"home":"갈라타사","away":"A빌라","score":"1:0","result":"승"},{"id":3,"home":"맨체스C","away":"나폴리","score":"2:2","result":"무"},{"id":4,"home":"아스널","away":"도르트문","score":"1:1","result":"무"},{"id":5,"home":"페예노르","away":"포르투","score":"0:1","result":"패"},{"id":6,"home":"라이프치","away":"RC랑스","score":"3:1","result":"승"},{"id":7,"home":"슬로반브","away":"베티스","score":"0:2","result":"패"},{"id":8,"home":"코모1907","away":"AEK아테","score":"1:0","result":"승"},{"id":9,"home":"슬라프라","away":"비야레알","score":"0:1","result":"패"},{"id":10,"home":"인테르","away":"슈투트가","score":"2:0","result":"승"},{"id":11,"home":"스포르CP","away":"맨체스U","score":"2:2","result":"무"},{"id":12,"home":"클뤼브뤼","away":"리버풀","score":"0:3","result":"패"},{"id":13,"home":"릴OSC","away":"바이뮌헨","score":"2:1","result":"승"},{"id":14,"home":"SH도네츠","away":"페네르SK","score":"0:1","result":"패"}]},{"round":70,"date":"26.11.21 마감 · 11.23 발표","league":"PL·라리가","prize":"1등 이월 (0명) · 이월금 5억 2,371만 원","matches":[{"id":1,"home":"A빌라","away":"선덜랜드","score":"0:0","result":"무"},{"id":2,"home":"본머스","away":"노팅엄F","score":"2:0","result":"승"},{"id":3,"home":"첼시","away":"리즈U","score":"1:4","result":"패"},{"id":4,"home":"코번트리","away":"크리스털","score":"3:2","result":"승"},{"id":5,"home":"토트넘","away":"입스위치","score":"2:0","result":"승"},{"id":6,"home":"라요바예","away":"발렌시아","score":"0:1","result":"패"},{"id":7,"home":"뉴캐슬U","away":"아스널","score":"2:2","result":"무"},{"id":8,"home":"세비야","away":"베티스","score":"1:1","result":"무"},{"id":9,"home":"레알마드","away":"셀타비고","score":"2:1","result":"승"},{"id":10,"home":"헐시티","away":"브라이턴","score":"2:0","result":"승"},{"id":11,"home":"라싱산탄","away":"소시에다","score":"3:2","result":"승"},{"id":12,"home":"리버풀","away":"맨체스U","score":"4:0","result":"승"},{"id":13,"home":"오사수나","away":"말라가","score":"1:0","result":"승"},{"id":14,"home":"헤타페","away":"AT마드","score":"0:3","result":"패"}]}];
 
 /* ═══════════════════════════════════════════════════════════════════
-   누적 아카이브 (70~75회차) · 오답 원인 태깅 · 약점 통계 · 다음 회차 경고
+   누적 아카이브 · 오답 원인 태깅 · 약점 통계 · 재혁님 베팅 성향
    ─ 회차 데이터는 (1) 이 파일의 ARCHIVE, (2) localStorage `betman_arch_<회차>`,
      (3) data.json 의 history / 현재 회차 matches 를 합쳐서 만든다.
      새 회차 결과가 data.json 에 들어오면 페이지가 그 회차 분석값을 localStorage 에
@@ -3077,31 +3130,142 @@ function currentWarnMap() {
   return map;
 }
 
-function renderWarnings() {
-  const el = document.getElementById("warnPanel");
+/* ───────────── 🧠 재혁님 베팅 성향 분석 (고위험·다음 회차 주의 카드 대체) ───────────── */
+function tendencyStats() {
+  const top = roundNow();
+  const src = [];
+  savedSlipRounds().forEach(r => {
+    if (r === top && !MATCHES.some(m => isResult(m.actualResult))) return;
+    const my = savedSlips(r).filter(s => slipSource(s) !== "ai");
+    if (!my.length) return;
+    const rr = resolvedRound(r);
+    if (!rr.matches || !rr.matches.length) return;
+    src.push({ r: r, my: my, rr: rr });
+  });
+  src.sort((a, b) => b.r - a.r);
+
+  const out = {
+    rounds: [], n: 0, hits: 0, sel: 0, dbl: 0,
+    byLabel: { "승": 0, "무": 0, "패": 0 },
+    drawN: 0, drawHit: 0, drawPicked: 0, drawPickedHit: 0,
+    fN: 0, fHit: 0, nfN: 0, nfHit: 0,
+    byRes: { "승": { n: 0, hit: 0 }, "무": { n: 0, hit: 0 }, "패": { n: 0, hit: 0 } },
+    ai: { slips: 0, hits: 0, n: 0, roundList: [] },
+    mineBest: { hits: 0, total: 0 }
+  };
+  src.forEach(x => {
+    const union = {};
+    (x.my || []).forEach(s => {
+      Object.keys(s.picks || {}).forEach(id => {
+        const cur = union[id] || (union[id] = []);
+        normPicks(s.picks[id]).forEach(l => { if (cur.indexOf(l) < 0) cur.push(l); });
+      });
+    });
+    let rh = 0, rn = 0, rTotal = 0;
+    (x.rr.matches || []).forEach(m => {
+      const res = isResult(m.result) ? m.result : null;
+      if (!res) return;
+      rTotal++;
+      const picks = union[m.id] || [];
+      if (!picks.length) return;
+      rn++;
+      const hit = picks.indexOf(res) >= 0;
+      if (hit) { rh++; out.hits++; }
+      out.sel += picks.length;
+      if (picks.length > 1) out.dbl++;
+      picks.forEach(l => { if (out.byLabel[l] != null) out.byLabel[l]++; });
+      if (picks.indexOf("무") >= 0) { out.drawPicked++; if (res === "무") out.drawPickedHit++; }
+      if (res === "무") { out.drawN++; if (hit) out.drawHit++; }
+      out.byRes[res].n++; if (hit) out.byRes[res].hit++;
+      if (Array.isArray(m.pub) && m.pub.length === 3) {
+        if (picks.indexOf(pickTopLabel(m.pub)) >= 0) { out.fN++; if (hit) out.fHit++; }
+        else { out.nfN++; if (hit) out.nfHit++; }
+      }
+    });
+    if (!rn) return;
+    out.n += rn;
+    out.rounds.push({
+      r: x.r, hits: rh, n: rn, total: rTotal,
+      cost: (x.my || []).reduce((a, s) => a + (Number(s.cost) || 0), 0)
+    });
+    const ai = savedSlips(x.r).filter(s => slipSource(s) === "ai");
+    if (ai.length) {
+      let ah = 0, an = 0;
+      ai.forEach(s => { const g = gradeSlip(s, x.r); ah += g.hits; an += g.resolved; });
+      if (an) {
+        out.ai.slips += ai.length; out.ai.hits += ah; out.ai.n += an; out.ai.roundList.push(x.r);
+        if (rh > out.mineBest.hits) out.mineBest = { hits: rh, total: rTotal };
+      }
+    }
+  });
+  return out;
+}
+
+function renderTendency() {
+  const el = document.getElementById("tendencyCard");
   if (!el) return;
-  if (!MATCHES.length) { el.innerHTML = ""; return; }
-  const st = archiveStats();
-  const pats = weaknessPatterns(st);
-  if (!pats.length) { el.innerHTML = ""; return; }
-  const closed = MATCHES.every(m => isResult(m.actualResult));
-  let affected = 0;
-  const items = pats.map((p, i) => {
-    const hit = MATCHES.filter(m => p.test(m));
-    affected += hit.length;
-    const list = hit.length
-      ? hit.slice(0, 8).map(m => CIRCLED[m.id - 1] + " " + escText(m.home)).join(" · ") + (hit.length > 8 ? " 외 " + (hit.length - 8) : "")
-      : "이번 회차엔 해당 유형이 없어요";
-    return '<div class="warn-item">' +
-      '<span class="wi-no">P' + (i + 1) + '</span>' +
-      '<div class="wi-b"><div class="wi-t">' + escText(p.title) + '</div>' +
-      '<div class="wi-d">' + escText(p.desc) + (hit.length ? '<br>' + list : "") + '</div>' +
-      '<span class="wi-tip">🛡 ' + escText(p.tip) + '</span></div></div>';
+  const t = tendencyStats();
+  if (!t.n) {
+    el.innerHTML = '<div class="tend-card"><div class="th"><h3>🧠 재혁님 베팅 성향</h3></div>' +
+      '<p class="td-note">결과가 나온 저장 슬립이 쌓이면 이곳에 적중 성향이 채워져요.</p></div>';
+    return;
+  }
+  const pc = v => (v == null || !isFinite(v)) ? "–" : (v * 100).toFixed(1).replace(/\.0$/, "") + "%";
+  const rate = t.hits / t.n;
+  const drawRate = t.drawN ? t.drawHit / t.drawN : null;
+  const followRate = t.n ? t.fN / t.n : null;
+  const fRate = t.fN ? t.fHit / t.fN : null;
+  const nfRate = t.nfN ? t.nfHit / t.nfN : null;
+  const sel = t.sel || 1;
+  const lab = ["승", "무", "패"], lc = { "승": "w", "무": "d", "패": "l" }, lname = { "승": "홈승", "무": "무", "패": "원정승" };
+
+  const dist = lab.map(l => '<span class="' + lc[l] + '" style="width:' + Math.round((t.byLabel[l] || 0) / sel * 100) + '%"></span>').join("");
+  const legend = lab.map(l => '<span><i class="sw ' + lc[l] + '"></i>' + lname[l] + ' <b>' + Math.round((t.byLabel[l] || 0) / sel * 100) + '%</b> (' + (t.byLabel[l] || 0) + '픽)</span>').join("");
+
+  const insights = [];
+  if (t.drawN >= 4 && drawRate != null) {
+    insights.push('<div class="td-insight"><span class="ic">⚖️</span><div>실제 무승부 <b>' + t.drawN + '경기</b> 중 <b>' + t.drawHit + '경기</b>만 맞혔어요 (' + pc(drawRate) + ')' +
+      (drawRate < rate ? ' — 전체 적중률(' + pc(rate) + ')보다 낮은 약점이에요.' : '.') + '</div></div>');
+  }
+  if (t.fN >= 4 && t.nfN >= 4 && fRate != null && nfRate != null) {
+    insights.push('<div class="td-insight"><span class="ic">📊</span><div>여론 1위 추종 <b>' + pc(followRate) + '</b> · 적중 <b>' + pc(fRate) + '</b> vs 여론 역행 ' + t.nfN + '경기 적중 <b>' + pc(nfRate) + '</b></div></div>');
+  }
+  if (t.ai.slips && t.ai.n) {
+    const aiAvg = t.ai.hits / t.ai.n * 14;
+    insights.push('<div class="td-insight"><span class="ic">🤖</span><div>' + t.ai.roundList.slice().reverse().join("·") + '회차 AI 추천 ' + t.ai.slips + '장 평균 <b>' + aiAvg.toFixed(1) + '/14</b> · 내 직접 픽 <b>' + t.mineBest.hits + '/' + t.mineBest.total + '</b></div></div>');
+  }
+
+  const resRows = ["승", "무", "패"].map(k => {
+    const b = t.byRes[k];
+    if (!b.n) return "";
+    const r = b.hit / b.n;
+    return '<div class="bar-row pick-' + lc[k] + '"><span class="lab">' + lname[k] + '</span>' +
+      '<span class="track"><span class="fill" style="width:' + Math.max(2, Math.round(r * 100)) + '%"></span></span>' +
+      '<span class="val"><b>' + b.hit + '</b>/' + b.n + ' ' + pc(r) + '</span></div>';
   }).join("");
-  el.innerHTML = '<div class="warn-card">' +
-    '<div class="wh"><h3>⚠️ 다음 회차 자동 주의</h3><span class="cnt">패턴 ' + pats.length + ' · 경기 ' + affected + '</span>' +
-    '<span class="mode">' + (closed ? roundNow() + "회차 결과 기준 · 다음 회차 개설 대기" : roundNow() + "회차 체크리스트에 적용 중") + '</span></div>' +
-    items + '</div>';
+
+  const roundChips = t.rounds.map(x =>
+    '<span class="rc">' + x.r + '회차 <b>' + x.hits + '/' + x.n + '</b>' + (x.cost ? ' · ' + x.cost.toLocaleString() + '원' : '') + '</span>'
+  ).join("");
+
+  el.innerHTML = '<div class="tend-card">' +
+    '<div class="th"><h3>🧠 재혁님 베팅 성향</h3><span class="cnt">최근 ' + t.rounds.length + '회차 · ' + t.n + '경기</span>' +
+      '<span class="mode">내 저장 슬립 ' + t.rounds.length + '회차 기준</span></div>' +
+    '<div class="td-kpi">' +
+      '<div class="box me"><div class="k">내 슬립 적중</div><div class="v">' + pc(rate).replace("%", "") + '<small>%</small></div><div class="s">' + t.hits + '/' + t.n + '경기</div></div>' +
+      '<div class="box"><div class="k">무승부 적중</div><div class="v">' + (drawRate == null ? "–" : pc(drawRate).replace("%", "") + '<small>%</small>') + '</div><div class="s">' + t.drawHit + '/' + t.drawN + '경기</div></div>' +
+      '<div class="box"><div class="k">여론 추종</div><div class="v">' + (followRate == null ? "–" : pc(followRate).replace("%", "") + '<small>%</small>') + '</div><div class="s">' + t.fN + '/' + t.n + '경기</div></div>' +
+    '</div>' +
+    '<div class="td-dist" title="내가 고른 승·무·패 비중">' + dist + '</div>' +
+    '<div class="td-legend">' + legend + '</div>' +
+    (insights[0] || "") +
+    '<details class="td-more"><summary>회차별 적중 · 진단 더 보기</summary>' +
+      '<div class="td-rounds">' + roundChips + '</div>' +
+      (insights.length > 1 ? '<div class="td-rows">' + insights.slice(1).join("") + '</div>' : '') +
+      '<div class="td-rows">' + resRows + '</div>' +
+      '<p class="td-note">진단 근거 = 결과 유형별로 내 픽이 들어간 비율(홈승·무·원정승) · 여론 1위 추종은 투표율 최고 항목을 픽에 포함한 경기 기준 · 무승부 적중은 실제 무승부 경기 적중 수예요. 새 회차 결과가 들어오면 자동 갱신됩니다.</p>' +
+    '</details>' +
+  '</div>';
 }
 
 /* ───────────── 🧾 슬립 채점 렌더 ───────────── */
@@ -3169,8 +3333,8 @@ function wxMark(hit, hasRes, hasPick) {
   return hit ? '<span class="wx-o">✓</span>' : '<span class="wx-x">✕</span>';
 }
 function wxGridCols(n) {
-  if (n <= 7) return "grid-template-columns:minmax(82px,1fr) 28px repeat(" + n + ",minmax(20px,1fr)) 24px;";
-  return "grid-template-columns:minmax(82px,1fr) 28px repeat(" + n + ",24px) 24px;min-width:" + (82 + 28 + 24 * n + 24 + 2 * (n + 3)) + "px;";
+  if (n <= 7) return "grid-template-columns:minmax(82px,1fr) 28px repeat(" + n + ",minmax(20px,1fr));";
+  return "grid-template-columns:minmax(82px,1fr) 28px repeat(" + n + ",24px);min-width:" + (82 + 28 + 24 * n + 2 * (n + 1)) + "px;";
 }
 function wxGradeSet(round, slips) {
   const rr = resolvedRound(round);
@@ -3197,10 +3361,8 @@ function wxSumHTML(round, slips, gs) {
   const total = gs.total || 14;
   const bestVal = gs.bestIdx >= 0 ? gs.bestHits + '<small>/' + total + '</small>' : '–';
   const avgVal = gs.avg == null ? '–' : gs.avg.toFixed(1) + '<small>/' + total + '</small>';
-  const aiVal = gs.aiN ? gs.aiHits + '<small>/' + gs.aiN + '</small>' : '–';
   const bestSub = best ? (wxKindShort(best) + ' #' + (gs.bestIdx + 1)) : '결과 대기';
   const avgSub = gs.avgN ? gs.avgN + '장 평균' : '결과 대기';
-  const aiSub = gs.aiN ? '단일 기준' : '모델 픽 없음';
   const bestTitle = best ? escText('최고 슬립 #' + (gs.bestIdx + 1) + ' · ' + slipLabel(best)).replace(/"/g, '&quot;') : '';
   return '<div class="wx-sum">' +
     (best
@@ -3209,7 +3371,6 @@ function wxSumHTML(round, slips, gs) {
       '<div class="l">최고 슬립</div><div class="v good">' + bestVal + '</div><div class="s">' + escText(bestSub) + '</div>' +
     (best ? '</button>' : '</div>') +
     '<div class="cell"><div class="l">슬립 평균</div><div class="v">' + avgVal + '</div><div class="s">' + escText(avgSub) + '</div></div>' +
-    '<div class="cell"><div class="l">AI 모델</div><div class="v ai">' + aiVal + '</div><div class="s">' + escText(aiSub) + '</div></div>' +
   '</div>';
 }
 function wxChipsHTML(slips) {
@@ -3233,7 +3394,7 @@ function wxMatrixHTML(round, slips, gs, sum) {
 
   h += '<div class="wx-mrow head" style="' + cols + '"><div class="h g">경기</div><div class="h">결과</div>' +
     slips.map((s, i) => '<button type="button" class="h wx-cellbtn" data-slipsel="' + i + '" title="' + escQ('#' + (i + 1) + ' ' + slipLabel(s)) + '">#' + (i + 1) + '</button>').join("") +
-    '<div class="h">AI</div></div>';
+    '</div>';
 
   gs.ms.forEach(m => {
     const res = isResult(m.result) ? m.result : null;
@@ -3248,13 +3409,10 @@ function wxMatrixHTML(round, slips, gs, sum) {
       return { picks: picks, hit: hit };
     });
     const ko = hasRes && pickedN === n && hitCount === 0;
-    const aiPicks = m.rec || [];
-    const aiHit = hasRes && aiPicks.length ? aiPicks.indexOf(res) >= 0 : null;
     h += '<div class="wx-mrow data' + (ko ? ' ko' : '') + '" data-row="' + m.id + '" style="' + cols + '" role="button" tabindex="0" aria-label="' + escQ(String(m.id).padStart(2, '0') + ' ' + m.home + ' vs ' + m.away + (ko ? ' 전멸' : '')) + '">' +
       '<div class="g"><span class="no">' + String(m.id).padStart(2, '0') + '</span><span class="tm">' + escText(m.home || '') + '</span>' + (ko ? '<span class="wx-ko">전멸</span>' : '') + '</div>' +
       '<div class="wx-colfixed">' + (hasRes ? '<span class="wx-res ' + wxResCls(res) + '">' + res + '</span>' : '<span class="wx-none">·</span>') + '</div>' +
       slips.map((s, i) => '<button type="button" class="wx-cellbtn" data-slipsel="' + i + '" title="' + escQ('#' + (i + 1) + ' ' + (cells[i].picks.length ? cells[i].picks.join('/') : '픽 없음')) + '">' + wxMark(cells[i].hit, hasRes, cells[i].picks.length > 0) + '</button>').join("") +
-      '<div class="wx-colfixed">' + (aiPicks.length ? wxMark(aiHit, hasRes, true) : '<span class="wx-none">–</span>') + '</div>' +
     '</div>';
     if (reviewRowOpen === String(m.id)) {
       const detail = slips.map((s, i) => {
@@ -3267,10 +3425,7 @@ function wxMatrixHTML(round, slips, gs, sum) {
       h += '<div class="wx-trdet">' +
         '<div><b>' + escText((m.home || '') + ' vs ' + (m.away || '')) + '</b>' + (hasRes ? ' · 결과 <b>' + res + '</b>' + (m.score ? ' (' + escText(String(m.score).replace(/:/g, '-')) + ')' : '') : ' · 결과 대기') + '</div>' +
         '<div style="margin-top:3px;display:flex;flex-wrap:wrap;gap:3px 8px;">' + detail + '</div>' +
-        '<div style="margin-top:3px;display:flex;flex-wrap:wrap;align-items:center;gap:3px;">AI 모델 ' +
-          (aiPicks.length ? aiPicks.map(p => '<span class="wx-pchip ai' + (hasRes && p === res ? ' hit' : '') + '">' + p + '</span>').join("") : '<span class="wx-lbl">픽 없음</span>') +
-          (m.pub ? '<span style="margin-left:6px;">베트맨 투표 <b>' + ['승', '무', '패'].map((l, k) => l + ' ' + Math.round(m.pub[k])).join(' · ') + '</b></span>' : '') +
-        '</div>' +
+        (m.pub ? '<div style="margin-top:3px;display:flex;flex-wrap:wrap;align-items:center;gap:3px;"><span>베트맨 투표 <b>' + ['승', '무', '패'].map((l, k) => l + ' ' + Math.round(m.pub[k])).join(' · ') + '</b></span></div>' : '') +
       '</div>';
     }
   });
@@ -3278,7 +3433,6 @@ function wxMatrixHTML(round, slips, gs, sum) {
   h += '<div class="wx-mrow total" style="' + cols + '">' +
     '<div class="lab" style="grid-column:1 / span 2;">적중 수</div>' +
     gs.grades.map((g, i) => '<div class="val' + (i === gs.bestIdx ? ' best' : '') + '">' + (g.resolved ? g.hits : '·') + '</div>').join("") +
-    '<div class="val ai' + (gs.aiN && gs.bestIdx < 0 ? '' : '') + '">' + (gs.aiN ? gs.aiHits : '·') + '</div>' +
   '</div>';
 
   h += '</div></div></div>';
@@ -3462,7 +3616,17 @@ function renderReview() {
       if (dg && dg.n >= 4) ins.push('<div class="insight"><span class="ic">⚖️</span><div>무승부 <span class="m">' + dg.hits + '/' + dg.n + '</span>. 정배(60%↑) 무승부 덫이 ' + st.wrongs.filter(x => x.result === "무" && x.pub && Math.max(x.pub[0], x.pub[2]) >= 60).length + '건이었어요.</div></div>');
       return ins.length ? '<div class="insight-list">' + ins.join("") + '</div>' : "";
     })() +
-    '<p class="arch-note">70~73회차는 결과만 보관돼 있어 투표율·모델 픽 통계에서 빠지고, 74·75회차는 투표율·모델 픽까지 비교해요. 새 회차 결과가 들어오면 이 기록에 자동으로 쌓입니다.</p>' +
+    '<p class="arch-note">' + (function () {
+      const cur = roundNow();
+      const rs = roundList().filter(r => r !== cur).sort((a, b) => a - b);
+      const info = rs.filter(r => roundRows(r).some(x => (Array.isArray(x.pub) && x.pub.length === 3) || (x.rec && x.rec.length)));
+      const bare = rs.filter(r => info.indexOf(r) < 0);
+      const fmt = a => a.length > 1 ? a[0] + "~" + a[a.length - 1] : String(a[0] || "");
+      let t = "새 회차 결과가 들어오면 이 기록에 자동으로 쌓입니다.";
+      if (bare.length && info.length) t = fmt(bare) + "회차는 결과만 보관돼 있어 투표율·모델 픽 통계에서 빠지고, " + info.join("·") + "회차는 투표율·모델 픽까지 비교해요. " + t;
+      else if (info.length) t = info.join("·") + "회차는 투표율·모델 픽까지 비교해요. " + t;
+      return escText(t);
+    })() + '</p>' +
   '</div>';
 
   if (!resolvedN && !slips.length) {
@@ -3857,26 +4021,19 @@ function slipTime(slip) {
   return p(d.getMonth() + 1) + "." + p(d.getDate()) + " " + p(d.getHours()) + ":" + p(d.getMinutes());
 }
 
-/* ───────────────────────────── 고위험 배너 ───────────────────────────── */
+/* ───────────────────────────── 회차 동적 연결 · 아카이브 범위 ───────────────────────────── */
 const CIRCLED = ["①", "②", "③", "④", "⑤", "⑥", "⑦", "⑧", "⑨", "⑩", "⑪", "⑫", "⑬", "⑭"];
 
-function renderRiskBanner() {
-  const el = document.getElementById("riskBanner");
-  if (!el) return;
-  const hi = MATCHES.filter(m => m.riskLevel === "high").sort((a, b) => a.id - b.id);
-  if (!hi.length) { el.innerHTML = ""; return; }
-  const medN = MATCHES.filter(m => m.riskLevel === "medium").length;
-  el.innerHTML = '<div class="risk-banner">' +
-    '<div class="rb-head"><span>⚠️ 고위험 ' + hi.length + '경기' +
-      '<span class="rb-sub-dot"> · 중위험 ' + medN + '경기</span></span>' +
-      '<span class="rb-nums">' + hi.map(m => CIRCLED[m.id - 1]).join(" ") + '</span></div>' +
-    '<details class="rb-more"><summary>고위험 경기 보기 · 복식으로 묶거나 덜어내기</summary>' +
-      '<div class="rb-list">' + hi.map(m =>
-        '<button class="rb-item" data-open="' + m.id + '"><span class="rb-id">' + CIRCLED[m.id - 1] + '</span>' +
-          '<span class="rb-tm">' + escText(m.home + " vs " + m.away) + '</span>' +
-          '<span class="rb-why">' + escText(String(m.riskReason || "").split(" · ")[0]) + '</span></button>').join("") +
-      '</div></details></div>';
-  el.querySelectorAll("[data-open]").forEach(b => b.addEventListener("click", () => openDetail(Number(b.dataset.open))));
+function syncRoundLinks(rq) {
+  const pc = document.getElementById("promptReviewCheck");
+  if (pc) pc.setAttribute("href", "prompt:승무패 " + rq + "회차 체크리스트에서 고른 픽 검토해줘");
+  const pb = document.getElementById("promptReviewBar");
+  if (pb) pb.setAttribute("href", "prompt:승무패 " + rq + "회차 내가 고른 픽 검토해줘");
+  const ar = document.getElementById("archRangeLabel");
+  if (ar) {
+    const rs = roundList().filter(r => r !== rq).sort((a, b) => a - b);
+    ar.textContent = rs.length ? ((rs.length > 1 ? rs[0] + "~" + rs[rs.length - 1] : String(rs[0])) + "회차 누적 아카이브") : "누적 아카이브";
+  }
 }
 
 /* ───────────────────────────── 최종 추천 조합 ───────────────────────────── */
