@@ -1742,6 +1742,7 @@
     font-size: 11.5px; font-weight: 800; letter-spacing: -.02em; cursor: pointer;
   }
   .rec-btn.apply { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .rec-btn.saved { background: var(--accent-soft); border-color: var(--accent); color: var(--accent-text); }
   .rec-btn:active { transform: scale(.985); }
   .rec-note { margin: 0; font-size: 9.5px; color: var(--faint); line-height: 1.55; }
   .rec-sim { margin-top: 2px; }
@@ -1823,6 +1824,24 @@
   .wx-card-head { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; padding: 0 2px; }
   .wx-card-head h3 { margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.03em; }
   .wx-card-head .n { font-family: var(--mono); font-size: 9.5px; color: var(--faint); }
+  /* ↕ 매트릭스 카드 접기/펼치기 (기본 닫힘) */
+  .wx-card.wx-fold { padding: 0; overflow: hidden; }
+  .wx-foldhead {
+    display: grid; grid-template-columns: minmax(0, 1fr) auto auto; align-items: center; gap: 6px;
+    width: 100%; padding: 11px 10px 11px 12px; border: 0; background: none; color: inherit;
+    font-family: inherit; text-align: left; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    min-height: 44px;
+  }
+  .wx-foldhead:active { background: var(--surface-2); }
+  .wx-foldhead .wx-ft { font-size: 12.5px; font-weight: 800; letter-spacing: -.035em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .wx-foldhead .wx-fm { font-family: var(--mono); font-size: 8.5px; font-weight: 800; color: var(--faint); white-space: nowrap; letter-spacing: -.03em; text-align: right; }
+  .wx-foldhead .wx-fm.alive { color: var(--accent-text); }
+  .wx-foldhead .wx-fm.dead { color: var(--danger); }
+  .wx-foldhead .wx-fc { font-size: 10px; font-weight: 800; color: var(--text-muted); white-space: nowrap; }
+  .wx-foldbody { display: none; padding: 0 9px 10px; }
+  .wx-card.wx-fold.open .wx-foldbody { display: block; }
+  .wx-foldbody .wx-card-sub { margin-top: 0; padding-top: 7px; border-top: 1px dashed var(--border); }
+  .wx-card-sub .wx-rnd { font-family: var(--mono); font-size: 8.5px; font-weight: 800; color: var(--text-muted); }
   .wx-card-sub { margin: 4px 2px 0; font-size: 9.5px; color: var(--text-muted); line-height: 1.45; }
   .wx-card-sub .dot-o { color: var(--accent-text); font-weight: 800; }
   .wx-card-sub .dot-x { color: var(--danger); font-weight: 800; }
@@ -2219,6 +2238,7 @@ let currentMode = "current";
 let activeDetailId = null;
 let reviewRound = null;
 let reviewSlipSel = null;   /* null = 전체 보드, 숫자 = #(k+1) 슬립 상세 */
+let wxMatrixOpen = false;   /* 채점 매트릭스 카드 펼침 — 기본 닫힘 */
 let reviewRowOpen = null;   /* 매트릭스 행 상세 펼침 경기 id */
 
 function countByType(t) {
@@ -3263,7 +3283,7 @@ function renderTendency() {
       '<div class="td-rounds">' + roundChips + '</div>' +
       (insights.length > 1 ? '<div class="td-rows">' + insights.slice(1).join("") + '</div>' : '') +
       '<div class="td-rows">' + resRows + '</div>' +
-      '<p class="td-note">진단 근거 = 결과 유형별로 내 픽이 들어간 비율(홈승·무·원정승) · 여론 1위 추종은 투표율 최고 항목을 픽에 포함한 경기 기준 · 무승부 적중은 실제 무승부 경기 적중 수예요. 새 회차 결과가 들어오면 자동 갱신됩니다.</p>' +
+      '<p class="td-note">🤖 AI 추천 슬립은 빼고 직접 고른 <b>내 슬립</b>만 집계했어요. 진단 근거 = 결과 유형별로 내 픽이 들어간 비율(홈승·무·원정승) · 여론 1위 추종은 투표율 최고 항목을 픽에 포함한 경기 기준 · 무승부 적중은 실제 무승부 경기 적중 수예요. 새 회차 결과가 들어오면 자동 갱신됩니다.</p>' +
     '</details>' +
   '</div>';
 }
@@ -3385,11 +3405,18 @@ function wxMatrixHTML(round, slips, gs, sum) {
   const n = slips.length, total = gs.total || 14;
   const cols = wxGridCols(n);
   const escQ = t => escText(t).replace(/"/g, '&quot;');
-  let h = '<div class="wx-card">' +
-    '<div class="wx-card-head"><h3>' + total + '경기 × ' + n + '장 한눈에 채점</h3><span class="n">' + round + '회차</span></div>' +
-    '<div class="wx-card-sub"><span class="dot-o">초록 ✓</span> = 적중 · <span class="dot-x">빨강 ✕</span> = 오답 · 연빨강 줄 = <b>전멸</b>(전체 슬립 오답) · 셀 탭 = 슬립 상세</div>' +
-    '<div class="wx-meta"><span>저장 슬립 ' + n + '장</span><span>' + sum.combos.toLocaleString() + '조합 · ' + sum.cost.toLocaleString() + '원</span>' +
-      '<span class="' + (sum.alive > 0 ? 'alive' : 'dead') + '">생존 조합 ' + Math.round(sum.alive).toLocaleString() + '/' + sum.combos.toLocaleString() + (sum.full ? (sum.alive > 0 ? '' : ' · 전멸') : ' · 결과 반영 중') + '</span></div>' +
+  const aliveN = Math.round(sum.alive).toLocaleString(), combosN = sum.combos.toLocaleString();
+  const aliveCls = sum.alive > 0 ? 'alive' : 'dead';
+  let h = '<div class="wx-card wx-fold' + (wxMatrixOpen ? ' open' : '') + '">' +
+    '<button type="button" class="wx-foldhead" id="wxMatrixToggle" aria-expanded="' + (wxMatrixOpen ? 'true' : 'false') + '" aria-controls="wxFoldBody">' +
+      '<span class="wx-ft">' + total + '경기 × ' + n + '장 한눈에 채점</span>' +
+      '<span class="wx-fm ' + aliveCls + '">생존 조합 ' + aliveN + '/' + combosN + ' · ' + sum.cost.toLocaleString() + '원</span>' +
+      '<span class="wx-fc">' + (wxMatrixOpen ? '접기 ▴' : '펼치기 ▾') + '</span>' +
+    '</button>' +
+    '<div class="wx-foldbody" id="wxFoldBody">' +
+    '<div class="wx-card-sub"><span class="wx-rnd">' + round + '회차</span> · <span class="dot-o">초록 ✓</span> = 적중 · <span class="dot-x">빨강 ✕</span> = 오답 · 연빨강 줄 = <b>전멸</b>(전체 슬립 오답) · 셀 탭 = 슬립 상세</div>' +
+    '<div class="wx-meta"><span>저장 슬립 ' + n + '장</span><span>' + combosN + '조합 · ' + sum.cost.toLocaleString() + '원</span>' +
+      '<span class="' + aliveCls + '">생존 조합 ' + aliveN + '/' + combosN + (sum.full ? (sum.alive > 0 ? '' : ' · 전멸') : ' · 결과 반영 중') + '</span></div>' +
     '<div class="wx-mwrap"><div class="wx-matrix" style="' + cols + '">';
 
   h += '<div class="wx-mrow head" style="' + cols + '"><div class="h g">경기</div><div class="h">결과</div>' +
@@ -3435,13 +3462,14 @@ function wxMatrixHTML(round, slips, gs, sum) {
     gs.grades.map((g, i) => '<div class="val' + (i === gs.bestIdx ? ' best' : '') + '">' + (g.resolved ? g.hits : '·') + '</div>').join("") +
   '</div>';
 
-  h += '</div></div></div>';
+  h += '</div></div>';
 
   if (gs.bestIdx >= 0) {
     const b = slips[gs.bestIdx];
     h += '<button type="button" class="wx-bestbtn" data-slipsel="' + gs.bestIdx + '">' +
       '<b>선택한 슬립 상세 보기</b><span class="sub">(#' + (gs.bestIdx + 1) + ' ' + escText(wxKindShort(b)) + ' · ' + gs.bestHits + '/' + total + ')</span><span class="ar">›</span></button>';
   }
+  h += '</div></div>';
   return h;
 }
 function wxSlipDetailHTML(round, slips, idx, gs) {
@@ -3640,14 +3668,21 @@ function renderReview() {
     reviewRound = Number(b.dataset.rr);
     reviewSlipSel = null;
     reviewRowOpen = null;
+    wxMatrixOpen = false;
     renderReview();
   }));
+  const wxt = document.getElementById("wxMatrixToggle");
+  if (wxt) wxt.addEventListener("click", () => {
+    wxMatrixOpen = !wxMatrixOpen;
+    renderReview();
+  });
   const sb = document.getElementById("saveSlipBtn");
   if (sb) sb.addEventListener("click", () => saveSlip({ origin: "check" }));
   /* 슬립 칩 · 매트릭스 셀 · 최고 슬립 카드 → 해당 슬립 상세 / 전체 보드 */
   view.querySelectorAll("[data-slipsel]").forEach(b => b.addEventListener("click", (e) => {
     e.stopPropagation();
     const v = b.dataset.slipsel;
+    if (v === "all" && reviewSlipSel !== null) wxMatrixOpen = true;
     reviewSlipSel = v === "all" ? null : Number(v);
     reviewRowOpen = null;
     window._wxScrollTop = true;
@@ -5086,7 +5121,7 @@ function renderRec() {
     ? list.map(recCardHTML).join("")
     : '<div class="rv-empty">이 방식으로 만들 조합이 없어요. 보드 데이터(모형·시장·여론)가 채워지면 다시 계산됩니다.</div>';
   body.querySelectorAll("[data-apply]").forEach(b => b.addEventListener("click", () => recApply(b.dataset.apply)));
-  body.querySelectorAll("[data-save]").forEach(b => b.addEventListener("click", () => recSaveToReview(b.dataset.save)));
+  body.querySelectorAll("[data-save]").forEach(b => b.addEventListener("click", () => recSaveToReview(b.dataset.save, b)));
 
   const foot = document.getElementById("recFoot");
   if (foot) {
@@ -5120,7 +5155,7 @@ function recApply(key) {
   toast(card.title + " 조합으로 1~14번 픽을 채웠어요");
   scrollToChecklist();
 }
-function recSaveToReview(key) {
+function recSaveToReview(key, btn) {
   const card = recFindCard(key);
   if (!card) return;
   const secTitle = (REC_META[card.sec] && REC_META[card.sec].title) || "";
@@ -5131,8 +5166,19 @@ function recSaveToReview(key) {
   if (calcSlip().pickedGames !== MATCHES.length) { toast("14경기를 다 채우지 못해 저장할 수 없어요"); return; }
   const title = label || applied.title || "추천";
   const ok = saveSlip({ origin: "rec", title: title, sourceLabel: label, note: applied.title || "" });
-  setMode("review");
-  if (ok) toast(title + " 슬립으로 저장했어요");
+  if (!ok) return;
+  /* 추천 탭에 그대로 머물며 연속 저장 — 토스트 + 버튼 "저장됨 ✓" 피드백만 */
+  toast("🧾 「" + title + "」 채점에 저장했어요!");
+  if (btn) {
+    if (!btn.dataset.label) btn.dataset.label = btn.textContent;
+    btn.textContent = "✓ 저장됨";
+    btn.classList.add("saved");
+    clearTimeout(btn._savedTimer);
+    btn._savedTimer = setTimeout(() => {
+      btn.textContent = btn.dataset.label || "🧾 채점에 저장";
+      btn.classList.remove("saved");
+    }, 1800);
+  }
 }
 function scrollToRec(methodKey) {
   if (methodKey) recMode = methodKey;
