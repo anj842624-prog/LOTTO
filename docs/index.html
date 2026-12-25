@@ -1958,6 +1958,203 @@
     .wx-mrow .tm { font-size: 10.5px; }
   }
 
+
+  /* ═══════════════ ✍️ 내 생각 메모 (경기 분석창) ═══════════════ */
+  .memo2-card { border-left: 3px solid var(--accent); }
+  .memo2-head {
+    display: flex; align-items: center; gap: 6px; margin-bottom: 4px; min-width: 0;
+  }
+  .memo2-head h3 { margin: 0 !important; font-size: 13.5px; font-weight: 800; letter-spacing: -.03em; }
+  .memo2-saved {
+    font-size: 10px; font-weight: 800; color: var(--accent-text); background: var(--accent-soft);
+    padding: 2px 6px; border-radius: 999px; white-space: nowrap;
+  }
+  .memo2-saved:empty { display: none; }
+  .memo2-fold {
+    margin-left: auto; flex: 0 0 auto; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text-muted); border-radius: 8px; padding: 4px 8px;
+    font-size: 10.5px; font-weight: 800; cursor: pointer; font-family: inherit;
+  }
+  .memo2-hint { font-size: 10.8px; line-height: 1.5; color: var(--text-muted); margin: 0 0 8px; }
+  .memo2-hint b { color: var(--accent-text); font-weight: 800; }
+  .memo2-summary {
+    display: none; font-size: 11px; font-weight: 700; color: var(--text-muted);
+    background: var(--surface-2); border-radius: 8px; padding: 6px 8px; line-height: 1.45;
+  }
+  .memo2-card.folded .memo2-body { display: none; }
+  .memo2-card.folded .memo2-summary { display: block; }
+  .memo2-card.folded .memo2-hint { margin-bottom: 6px; }
+  .memo2-label {
+    display: flex; align-items: center; gap: 5px; font-size: 10.5px; font-weight: 800;
+    color: var(--text-muted); margin: 0 0 5px;
+  }
+  .memo2-label span { font-size: 9.5px; font-weight: 700; color: var(--faint); }
+  .memo2-chips { display: flex; flex-wrap: wrap; gap: 5px; margin-bottom: 9px; min-width: 0; }
+  .memo2-chip {
+    display: inline-flex; align-items: center; gap: 3px; min-height: 31px; padding: 5px 8px;
+    border-radius: 9px; border: 1px solid var(--border); background: var(--surface-2);
+    color: var(--text-muted); font-family: inherit; font-size: 11.5px; font-weight: 700;
+    letter-spacing: -.02em; cursor: pointer; white-space: nowrap; transition: transform .08s ease;
+  }
+  .memo2-chip:active { transform: scale(.97); }
+  .memo2-chip.on {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+    box-shadow: 0 4px 10px -6px rgba(14,159,133,.7);
+  }
+  .memo2-input {
+    width: 100%; min-width: 0; height: 42px; margin: 0 0 10px; padding: 0 11px;
+    border: 1.5px solid var(--border); border-radius: 10px; background: var(--surface-2);
+    color: var(--text); font-family: inherit; font-size: 13.5px; font-weight: 600; letter-spacing: -.02em;
+  }
+  .memo2-input::placeholder { color: var(--faint); font-weight: 500; }
+  .memo2-input:focus { outline: none; border-color: var(--accent); background: var(--surface); }
+  .memo2-chip.flag-strong.on {
+    background: var(--accent); border-color: var(--accent); color: #fff;
+  }
+  .memo2-chip.flag-upset.on {
+    background: var(--upset-soft); border-color: var(--upset); color: var(--upset);
+    box-shadow: none;
+  }
+  .memo2-chip.flag-stake1k.on {
+    background: var(--tight-soft); border-color: var(--tight); color: var(--tight);
+    box-shadow: none;
+  }
+  .memo2-foot {
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    font-size: 9.8px; font-weight: 700; color: var(--faint); line-height: 1.4;
+  }
+  .memo2-meta { font-family: var(--mono); white-space: nowrap; }
+
+  /* ═══════════════ 🧠 재혁님 스타일 학습 카드 ═══════════════ */
+  #tendencyCard { display: none; }   /* 새 '스타일 학습' 카드가 이 자리를 대신한다 */
+  .sl-card { margin-bottom: 10px; }
+  .sl-card .th h3 { font-size: 13.5px; }
+  .sl-sec-h {
+    display: flex; align-items: center; gap: 5px; margin: 8px 0 0;
+    font-size: 10px; font-weight: 800; color: var(--text-muted); letter-spacing: -.01em;
+  }
+  .sl-sec-h .real, .sl-taghead .real {
+    font-size: 8.5px; font-weight: 800; color: var(--accent-text); background: var(--accent-soft);
+    padding: 1px 5px; border-radius: 4px;
+  }
+  .sl-sec-h .sep { flex: 1; height: 1px; background: var(--border); }
+  .sl-demo-badge {
+    font-size: 9px; font-weight: 800; letter-spacing: -.01em; color: var(--upset);
+    background: var(--upset-soft); border: 1px solid rgba(180,83,9,.35);
+    padding: 2px 6px; border-radius: 999px; white-space: nowrap;
+  }
+  .sl-taghead {
+    display: flex; align-items: center; gap: 5px; margin: 10px 0 0;
+    font-size: 10px; font-weight: 800; color: var(--text-muted); letter-spacing: -.01em;
+  }
+  .sl-taghead .sl-demo-badge, .sl-taghead .real { margin-left: auto; }
+  .sl-tagbox {
+    margin-top: 6px; padding: 7px 8px; border: 1px dashed rgba(180,83,9,.45);
+    border-radius: 10px; background: var(--surface-2);
+  }
+  .sl-tagbox.real { border: 1px solid var(--border); }
+  .sl-tagrow {
+    display: grid; grid-template-columns: 112px minmax(0,1fr) 36px 30px 38px;
+    align-items: center; gap: 5px; min-height: 22px;
+  }
+  .sl-tagrow + .sl-tagrow { margin-top: 2px; }
+  .sl-tlabel {
+    font-size: 10.5px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap;
+    overflow: hidden; text-overflow: ellipsis; color: var(--text);
+  }
+  .sl-track { height: 6px; border-radius: 999px; background: var(--border); overflow: hidden; }
+  .sl-track i { display: block; height: 100%; border-radius: 999px; background: var(--accent); }
+  .sl-tagrow.mid .sl-track i { background: var(--tight); }
+  .sl-tagrow.low .sl-track i { background: var(--upset); }
+  .sl-rate { font-family: var(--mono); font-size: 11px; font-weight: 800; text-align: right; white-space: nowrap; }
+  .sl-tagrow.mid .sl-rate { color: var(--tight); }
+  .sl-tagrow.low .sl-rate { color: var(--upset); }
+  .sl-tagrow.good .sl-rate { color: var(--accent-text); }
+  .sl-tagrow.small .sl-rate { color: var(--faint); font-size: 10px; }
+  .sl-tagrow.small .sl-tlabel { color: var(--text-muted); }
+  .sl-n { font-family: var(--mono); font-size: 9px; font-weight: 700; color: var(--faint); text-align: right; white-space: nowrap; }
+  .sl-mark {
+    font-size: 8.8px; font-weight: 800; text-align: center; border-radius: 5px;
+    padding: 1px 0; white-space: nowrap; color: var(--faint); background: transparent;
+  }
+  .sl-mark.good { color: var(--accent-text); background: var(--accent-soft); }
+  .sl-mark.low { color: var(--upset); background: var(--upset-soft); }
+  .sl-demo-note {
+    margin: 6px 0 0; font-size: 9.6px; line-height: 1.5; color: var(--text-muted);
+  }
+  .sl-demo-note b { color: var(--upset); }
+  .sl-advice {
+    margin-top: 9px; padding: 8px 10px; border-radius: 10px; background: var(--accent-soft);
+  }
+  .sl-advice-t { font-size: 10.5px; font-weight: 800; color: var(--accent-text); margin-bottom: 2px; }
+  .sl-advice p { margin: 0 !important; font-size: 11.5px; line-height: 1.55; color: var(--text) !important; font-weight: 600; }
+  .sl-prompt {
+    display: flex; align-items: center; justify-content: center; gap: 5px;
+    margin-top: 9px; min-height: 42px; padding: 9px 10px; border-radius: 11px;
+    background: var(--text); color: var(--bg); text-decoration: none;
+    font-size: 12.5px; font-weight: 800; letter-spacing: -.02em;
+  }
+  .sl-prompt:active { opacity: .86; }
+  @media (prefers-color-scheme: dark) {
+    .sl-demo-badge { border-color: rgba(251,191,36,.4); }
+    .sl-tagbox { border-color: rgba(251,191,36,.45); }
+    .sl-tagbox.real { border-color: var(--border); }
+  }
+
+  /* ═══════════ 시안: 추천 카드 쉬운 설명 (2줄 요약 + 경기별 한 줄 이유 + 자세한 지표 접기) ═══════════ */
+  .rec-easy { display: flex; flex-direction: column; gap: 7px; min-width: 0; }
+  .rec-easy-sum {
+    background: var(--surface-2); border: 1px solid var(--border);
+    border-left: 3px solid var(--accent); border-radius: 10px;
+    padding: 8px 10px 10px; display: flex; flex-direction: column; gap: 5px; min-width: 0;
+  }
+  .rec-easy-h {
+    display: flex; align-items: center; gap: 5px; min-width: 0;
+    font-size: 11px; font-weight: 800; letter-spacing: -.02em; color: var(--text);
+  }
+  .rec-easy-h .em { font-size: 12px; line-height: 1; flex: none; }
+  .rec-easy-h small { margin-left: auto; font-size: 9px; font-weight: 700; color: var(--faint); letter-spacing: -.02em; white-space: nowrap; }
+  .rec-easy-sum p { margin: 0; font-size: 12.5px; line-height: 1.5; color: var(--ink-2); letter-spacing: -.025em; word-break: keep-all; }
+  .rec-easy-sum p b { color: var(--text); font-weight: 800; }
+  .rec-easy-list { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; min-width: 0; }
+  .rec-easy-list li { padding: 6px 0 7px; border-top: 1px dashed var(--border); min-width: 0; }
+  .rec-easy-list li:first-child { border-top: 0; padding-top: 1px; }
+  .rec-easy-row { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .rec-easy-n {
+    flex: none; width: 18px; height: 18px; border-radius: 6px; background: var(--surface-2);
+    color: var(--text-muted); font-size: 11.5px; font-weight: 800; line-height: 1;
+    display: inline-flex; align-items: center; justify-content: center;
+  }
+  .rec-easy-ms { min-width: 0; font-size: 12.5px; font-weight: 800; letter-spacing: -.03em; color: var(--text); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rec-easy-ms i { font-style: normal; font-weight: 700; font-size: 10px; color: var(--faint); margin: 0 2px; }
+  .rec-easy-pick {
+    flex: none; margin-left: auto; font-size: 11px; font-weight: 800; letter-spacing: -.02em;
+    padding: 2px 7px; border-radius: 6px; white-space: nowrap;
+  }
+  .rec-easy-pick .pc { font-family: var(--mono); font-size: 9.5px; font-weight: 700; opacity: .78; margin-left: 3px; }
+  .rec-easy-pick.win { background: var(--accent-soft); color: var(--accent-text); }
+  .rec-easy-pick.draw { background: var(--upset-soft); color: var(--upset); }
+  .rec-easy-pick.loss { background: var(--tight-soft); color: var(--tight); }
+  .rec-easy-t { margin: 3px 0 0 23px; font-size: 12px; line-height: 1.5; color: var(--text-muted); letter-spacing: -.02em; word-break: keep-all; }
+  .rec-easy-t b { color: var(--text); font-weight: 800; }
+
+  .rec-metrics {
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2);
+    overflow: hidden; min-width: 0;
+  }
+  .rec-metrics > summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 5px;
+    min-height: 38px; padding: 8px 10px; font-size: 11px; font-weight: 800;
+    letter-spacing: -.02em; color: var(--text-muted); -webkit-tap-highlight-color: transparent;
+  }
+  .rec-metrics > summary::-webkit-details-marker { display: none; }
+  .rec-metrics > summary .em { font-size: 12px; line-height: 1; flex: none; }
+  .rec-metrics > summary .hint { margin-left: auto; font-size: 9px; font-weight: 700; color: var(--faint); letter-spacing: -.02em; white-space: nowrap; }
+  .rec-metrics > summary .caret { flex: none; width: 14px; text-align: center; font-size: 10px; color: var(--faint); transition: transform .15s ease; }
+  .rec-metrics[open] > summary { color: var(--text); border-bottom: 1px dashed var(--border); }
+  .rec-metrics[open] > summary .caret { transform: rotate(180deg); }
+  .rec-metrics-body { background: var(--surface); padding: 10px 10px 11px; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
+  .rec-metrics-body .rec-why { padding-top: 2px; }
 </style>
 </head>
 <body>
@@ -1992,6 +2189,7 @@
 
   <div id="currentView">
   <div id="tendencyCard"></div>
+  <div id="styleLearnCard"></div>
 
   <div class="ck-card" id="checklistCard">
     <div class="ck-head" id="ckHead">
@@ -2223,6 +2421,7 @@ function applyBoard(data, live) {
   render();
   syncRoundLinks(rq);
   renderTendency();
+  renderStyleLearn();
   renderFinalCombo();
   REC_CACHE = null;
   REC_DIST = null;
@@ -2710,6 +2909,8 @@ function renderDetail(id) {
       '</div>' +
     '</div>' +
 
+    memoCardHTML(m) +
+
     '<div class="deep-card">' +
       '<h3>📊 여론 vs 해외시장 괴리</h3>' +
       '<div class="prob-block">' +
@@ -2756,26 +2957,13 @@ function renderDetail(id) {
       (dd.h2h ? '<p><b>특이사항:</b> ' + dd.h2h + '</p>' : "") +
     '</div>' +
 
-    '<div class="deep-card">' +
-      '<div class="memo-head">' +
-        '<h3 style="margin:0;">📝 내 분석 메모</h3>' +
-        '<span class="memo-saved" id="memoSaved"></span>' +
-      '</div>' +
-      '<textarea class="memo-area" id="detailMemo" placeholder="선발 라인업, 배당 변화, 나만의 감 등 자유롭게 메모해 두세요...">' + escText(getMemo(m.id)) + '</textarea>' +
-    '</div>';
+    '';   /* 맨 아래 📝 내 분석 메모 → 픽 바로 아래 ✍️ 내 생각 메모 카드로 이동 */
 
   document.querySelectorAll("[data-dpick]").forEach(btn => {
     btn.addEventListener("click", () => togglePick(m.id, btn.dataset.dpick));
   });
 
-  const memoEl = document.getElementById("detailMemo");
-  const savedEl = document.getElementById("memoSaved");
-  memoEl.addEventListener("input", () => {
-    setMemo(m.id, memoEl.value);
-    savedEl.textContent = "자동 저장됨 ✓";
-    clearTimeout(window._memoTimer);
-    window._memoTimer = setTimeout(() => { if (savedEl) savedEl.textContent = ""; }, 1200);
-  });
+  bindMemoCard(m);
 }
 
 /* ───────────────────────────── 내 슬립 채점 ───────────────────────────── */
@@ -5022,6 +5210,183 @@ function recWhy(card, st) {
 }
 
 
+/* ═══════════════════════════════════════════════════════════════
+   시안: 추천 카드 쉬운 설명 생성기 (data.json 실제 필드만 사용)
+   · recEasySummary(card, st) → 2줄 핵심 요약
+   · recEasyReasons(card)     → 경기별 1줄 쉬운 이유 14개
+   · 결장 정보는 m.lineup.absences.{home,away}.{out,doubt} 에서만 읽는다 (없으면 아예 언급하지 않음)
+   ═══════════════════════════════════════════════════════════════ */
+function recSplitNums(rec) {
+  const mm = /(\d+)경기\s*(\d+)승\s*(\d+)무\s*(\d+)패/.exec(rec || "");
+  return mm ? { g: +mm[1], w: +mm[2], d: +mm[3], l: +mm[4] } : null;
+}
+function recRecentNums(side) {
+  const arr = (side && side.recent) || [];
+  let w = 0, d = 0, l = 0;
+  arr.forEach(s => { if (/승/.test(s)) w++; else if (/무/.test(s)) d++; else if (/패/.test(s)) l++; });
+  return { w: w, d: d, l: l, n: arr.length };
+}
+function recKeyOut(m, side) {
+  const blk = (((m.lineup || {}).absences || {})[side]) || {};
+  const outs = blk.out || [];
+  const key = outs.filter(p => /주전/.test(p.importance || ""));
+  return {
+    outN: outs.length, keyN: key.length,
+    names: key.map(p => String(p.name || "").split(" ").pop()),
+    allNames: outs.map(p => String(p.name || "").split(" ").pop())
+  };
+}
+function recRankOf(sub) {
+  const mm = /(\d+)위\s*·\s*(\d+)점/.exec(sub || "");
+  return mm ? { r: +mm[1], p: +mm[2] } : null;
+}
+function recVenue(side) { return side === "home" ? "홈" : "원정"; }
+function recPickCls(p) { return p === "승" ? "win" : (p === "무" ? "draw" : "loss"); }
+
+/* 홈·원정 분리 note의 두 번째 조각 — 이미 쉬운 말로 적혀 있는 사실만 꺼내 쓴다 (xG 같은 지표 용어는 건너뜀) */
+function recNoteFact(m, side) {
+  const nt = (m.homeAwaySplit && m.homeAwaySplit[side + "Note"]) || "";
+  const bits = nt.split("·").map(s => s.trim()).filter(Boolean);
+  if (bits.length < 2) return null;
+  const tail = bits[bits.length - 1];
+  if (/xG|xGA|경기당 승점/.test(tail)) return null;
+  return tail;
+}
+
+/* 경기 1개의 '쉬운 한 줄 이유' — 실제 필드에서만 만든다 */
+function recEasyLine(m, ps) {
+  const pick = ps[0];
+  const idx = recIdx(pick);
+  const pub = recPubP(m)[idx], mkt = recMktP(m)[idx], mod = recModel(m)[idx];
+  const dblTxt = ps.length > 1 ? " (+" + ps.slice(1).join("·") + " 보험)" : "";
+  if (pick === "무") {
+    const dm = m.drawModel || {};
+    const bits = [];
+    if (dm.marketDraw != null) bits.push("시장 무승부 " + Math.round(dm.marketDraw) + "%");
+    if (dm.recentDraws != null) bits.push("양 팀 최근 10경기 무 " + dm.recentDraws + "회");
+    bits.push("모형 " + Math.round(mod) + "%");
+    return bits.join(" · ") + dblTxt;
+  }
+  const fs = pick === "승" ? "home" : "away";
+  const os = pick === "승" ? "away" : "home";
+  const ft = m[fs], ot = m[os];
+  const fRec = recSplitNums(m.homeAwaySplit && m.homeAwaySplit[fs + "Record"]);
+  const oRec = recSplitNums(m.homeAwaySplit && m.homeAwaySplit[os + "Record"]);
+  const fF = recRecentNums(m.recentStats && m.recentStats[fs]);
+  const oF = recRecentNums(m.recentStats && m.recentStats[os]);
+  const fK = recKeyOut(m, fs), oK = recKeyOut(m, os);
+  const fRk = recRankOf(m[fs + "Sub"]), oRk = recRankOf(m[os + "Sub"]);
+  const cand = [];
+  const push = (score, text, grp) => cand.push({ score: score, text: text, grp: grp || "" });
+  if (oRec) {
+    const wr = oRec.w / Math.max(1, oRec.g);
+    push(wr <= 0.2 ? 12 : (wr <= 0.35 ? 10 : 3), ot + " " + recVenue(os) + " " + oRec.w + "승" + oRec.d + "무" + oRec.l + "패", "form:" + os);
+  }
+  if (fRec) {
+    const wr = fRec.w / Math.max(1, fRec.g);
+    push(wr >= 0.5 && fRec.l <= 2 ? 11 : (wr >= 0.45 ? 8 : 4), ft + " " + recVenue(fs) + " " + fRec.w + "승" + fRec.d + "무" + fRec.l + "패", "form:" + fs);
+  }
+  /* 분리 기록 note의 쉬운 사실 (무패·무득점·무실점·무승 …) */
+  [[fs, true], [os, false]].forEach(pair => {
+    const sd = pair[0], isFav = pair[1];
+    const nf = recNoteFact(m, sd);
+    if (!nf) return;
+    const team = sd === "home" ? m.home : m.away;
+    let sc = 4;
+    if (/무패/.test(nf)) sc = isFav ? 10 : 8;
+    else if (/무득점/.test(nf)) sc = isFav ? 5 : 11;
+    else if (/무승/.test(nf)) sc = isFav ? 4 : 10;
+    else if (/무실점|클린시트/.test(nf)) sc = isFav ? 8 : 6;
+    else if (/무/.test(nf)) sc = 7;
+    push(sc, team + " " + nf, "form:" + sd);
+  });
+  if (oK.keyN >= 3) push(10, ot + " 주전 " + oK.keyN + "명 결장");
+  else if (oK.outN >= 5) push(8, ot + " 결장 " + oK.outN + "명");
+  else if (oK.keyN >= 1) push(6, ot + " " + oK.names[0] + " 결장");
+  if (fK.keyN >= 4) push(5, ft + "도 주전 " + fK.keyN + "명 결장");
+  if (fF.w >= 3) push(9, ft + " 최근 5경기 " + fF.w + "승" + fF.d + "무" + fF.l + "패", "form:" + fs);
+  if (oF.l >= 3) push(9, ot + " 최근 5경기 " + oF.w + "승" + oF.d + "무" + oF.l + "패", "form:" + os);
+  else if (oF.w === 0 && oF.d >= 2) push(8, ot + " 최근 5경기 무승(" + oF.d + "무" + oF.l + "패)", "form:" + os);
+  if (fRk && oRk) push(4, ft + " " + fRk.r + "위 · " + ot + " " + oRk.r + "위");
+  if (pub - mkt >= 10) push(7, "여론 " + Math.round(pub) + "% vs 시장 " + mkt + "% 과열");
+  const p1 = recPubP(m), k1 = recMktP(m);
+  if (p1[1] - k1[1] >= 10) push(8, "여론은 무승부 " + Math.round(p1[1]) + "%에 몰림(시장 " + k1[1] + "%)");
+  if (mkt - pub >= 5) push(10, "여론 " + Math.round(pub) + "% vs 시장 " + mkt + "% — 시장은 " + ft + " 우세");
+  if (mkt - mod >= 6) push(6, "모형 " + Math.round(mod) + "%는 시장 " + mkt + "%보다 낮게 봄");
+
+  cand.sort((a, b) => b.score - a.score);
+  const picked = [];
+  for (let i = 0; i < cand.length && picked.length < 2; i++) {
+    const c = cand[i];
+    if (c.grp && picked.some(p => p.grp === c.grp)) continue;
+    picked.push(c);
+  }
+  if (!picked.length && cand.length) picked.push(cand[0]);
+  /* 짧게 합칠 수 있으면 3번째 근거까지 */
+  let used = picked.reduce((s, c) => s + c.text.length + 3, 0);
+  for (let i = 0; i < cand.length && picked.length < 3; i++) {
+    const c = cand[i];
+    if (picked.indexOf(c) >= 0) continue;
+    if (c.grp && picked.some(p => p.grp === c.grp)) continue;
+    if (c.score >= 8 && used + c.text.length <= 44) { picked.push(c); used += c.text.length + 3; }
+  }
+  picked.sort((a, b) => b.score - a.score);
+  return picked.map(c => escText(c.text)).join(" · ") + dblTxt;
+}
+
+function recEasySummary(card, st) {
+  const rows = recPickRows(card.picks);
+  const cnt = k => rows.filter(r => r.first === k).length;
+  const dPrim = rows.filter(r => r.drawPrimary);
+  const dblRows = rows.filter(r => r.dbl);
+  const weak = rows.slice().sort((a, b) => a.firstMod - b.firstMod).slice(0, 3);
+  const strong = rows.slice().sort((a, b) => b.ratio - a.ratio).slice(0, 2);
+  const B = s => "<b>" + s + "</b>";
+  const L = [];
+  if (card.kind === "base") {
+    L.push(B("14경기 모두 모형 1픽") + "(승 " + cnt("승") + " · 무 " + cnt("무") + " · 패 " + cnt("패") + ") 단통 " + st.combos.toLocaleString() + "조합 — 확률은 가장 높고, 상금은 가장 낮아요");
+    L.push("가장 약한 고리는 " + weak.map(w => B(CIRCLED[w.id - 1] + " " + escText(w.m.home) + "(" + Math.round(w.firstMod) + "%)")).join(" · ") + " — 여기가 뒤집히면 1등이 깨져요");
+  } else if (card.kind === "draw") {
+    L.push(B("모형이 무를 가장 높게 본 " + dPrim.length + "경기") + "(" + dPrim.map(r => CIRCLED[r.id - 1] + " " + escText(r.m.home)).join(" · ") + ")를 무로 바꾼 조합 — 무가 나와도 1등이 살아남아요");
+    L.push("1등 확률은 기준선의 " + B("1/" + Math.round(1 / Math.max(1e-9, st.pModel / recCardStat(recBuildAll()[1][0]).pModel))) + " · 예상 동석 " + B(recPeople(st.crowd)) + " — 여론이 무를 덜 고를수록 상금이 커져요");
+  } else if (card.kind === "runner") {
+    const sw = (card.swaps || []).map(s => { const m = recById(s.id); return CIRCLED[s.id - 1] + " " + escText(m.home) + " → " + s.to; }).join(" · ");
+    L.push(B(sw) + " — 2순위 픽이 두터운 경기를 바꿔 여론 쏠림에서 비켜선 조합");
+    L.push("바꾼 픽도 모형 " + B(Math.round(Math.min.apply(null, (card.swaps || []).map(s => recModel(recById(s.id))[recIdx(s.to)]))) + "%") + " 이상 — 예상 동석 " + B(recPeople(st.crowd)));
+  } else if (card.kind === "double") {
+    L.push(B("접전 " + dblRows.length + "경기") + "(" + (card.dblList || []).map(d => CIRCLED[d.id - 1] + "+" + d.second).join(" · ") + ")를 복식으로 넓힌 " + st.combos + "조합");
+    L.push("1등 확률은 기준선의 " + B((st.pModel / recCardStat(recBuildAll()[1][0]).pModel).toFixed(1) + "배") + " — 원금도 " + B(st.combos + "배(" + recMny(st.cost) + ")"));
+  } else {
+    const pt = [];
+    if (dPrim.length) pt.push("무 " + dPrim.length + "개");
+    if (dblRows.length) pt.push("복식 " + dblRows.length + "곳");
+    L.push(B(escText(card.title)) + " — " + pt.join(" · ") + " · " + st.combos.toLocaleString() + "조합(" + recMny(st.cost) + ")");
+    if (strong.length && strong[0].ratio >= 1.05) {
+      L.push("여론이 덜 고른 " + strong.map(r => B(CIRCLED[r.id - 1] + " " + escText(r.m.home) + "(여론 " + Math.round(r.firstPub) + "% → 모형 " + Math.round(r.firstMod) + "%)")).join(" · "));
+    } else {
+      L.push("1등 확률 " + B(recOdds(st.pModel)) + " · 예상 동석 " + B(recPeople(st.crowd)) + " · 1인당 1등 상금 " + B(recWonShort(st.prize1)));
+    }
+  }
+  return L.slice(0, 2);
+}
+
+function recEasyReasonsHTML(card) {
+  const rows = recPickRows(card.picks);
+  return rows.map(r => {
+    const m = r.m, ps = r.ps;
+    const pubP = ps.reduce((s, o) => s + recPubP(m)[recIdx(o)], 0);
+    const cls = recPickCls(ps[0]);
+    return '<li>' +
+      '<div class="rec-easy-row">' +
+        '<span class="rec-easy-n">' + CIRCLED[m.id - 1] + '</span>' +
+        '<span class="rec-easy-ms">' + escText(m.home) + '<i>vs</i>' + escText(m.away) + '</span>' +
+        '<span class="rec-easy-pick ' + cls + '">' + escText(ps.join("·") || "–") + '<span class="pc">' + Math.round(pubP) + '%</span></span>' +
+      '</div>' +
+      '<p class="rec-easy-t">' + recEasyLine(m, ps) + '</p>' +
+    '</li>';
+  }).join("");
+}
+
 function recCardHTML(card) {
   const st = recCardStat(card);
   const ev = st.evMoney;
@@ -5037,7 +5402,9 @@ function recCardHTML(card) {
       '<span class="p">' + (ps.join("·") || "–") + '</span>' +
       '<span class="v">' + Math.round(cov) + '%</span></span>';
   }).join("");
-  const why = recWhy(card, st).map(t => "<div>" + t + "</div>").join("");
+  const why = recWhy(card, st);
+  const whyHTML = why.map(t => "<div>" + t + "</div>").join("");
+  const sum = recEasySummary(card, st);
   const tags = ['<span class="rec-tagx draw">무 ' + card.draws + '개</span>'];
   if (card.dbls) tags.push('<span class="rec-tagx dbl">복식 ' + card.dbls + '곳</span>');
   if (card.gamma) tags.push('<span class="rec-tagx">γ ' + card.gamma.toFixed(2) + '</span>');
@@ -5054,8 +5421,21 @@ function recCardHTML(card) {
       '<div class="rec-stat"><span>1인당 1등 상금</span><b>' + recWonShort(st.prize1) + '</b><small>' + (st.combos > 1 ? '줄마다 다른 상금의 가중평균' : '1등 적중금 ÷ 동석') + '</small></div>' +
       '<div class="rec-stat ev' + evCls + '"><span>기대환수</span><b>' + recMny(ev) + '</b><small>원금 ' + st.cost.toLocaleString() + '원 대비 ' + Math.round(st.evPct * 100) + '% · 1~4등</small></div>' +
     '</div>' +
-    '<div class="rec-map">' + rows + '</div>' +
-    '<div class="rec-why">' + why + '</div>' +
+    '<div class="rec-easy">' +
+      '<div class="rec-easy-sum">' +
+        '<div class="rec-easy-h"><span class="em">💡</span>한눈에 — 왜 이 조합일까?</div>' +
+        sum.map(t => '<p>' + t + '</p>').join("") +
+      '</div>' +
+      '<div class="rec-easy-h" style="padding:0 2px;"><span class="em">📋</span>경기별 한 줄 이유<small>14경기 · 픽한 이유를 쉬운 말로</small></div>' +
+      '<ul class="rec-easy-list">' + recEasyReasonsHTML(card) + '</ul>' +
+    '</div>' +
+    '<details class="rec-metrics">' +
+      '<summary><span class="em">📊</span>자세한 지표<span class="hint">기존 상세 수치 · 근거 ' + why.length + '줄</span><span class="caret">▾</span></summary>' +
+      '<div class="rec-metrics-body">' +
+        '<div class="rec-map">' + rows + '</div>' +
+        '<div class="rec-why">' + whyHTML + '</div>' +
+      '</div>' +
+    '</details>' +
     '<div class="rec-acts">' +
       '<button class="rec-btn apply" data-apply="' + card.key + '">✓ 체크리스트에 적용</button>' +
       '<button class="rec-btn" data-save="' + card.key + '">🧾 채점에 저장</button>' +
@@ -5586,9 +5966,298 @@ document.addEventListener("keydown", (e) => {
   }
 });
 
+
+/* ═══════════════════════════════════════════════════════════════════
+   ✍️ 내 생각 메모(user_pick_note_{round}_{matchNo}) + 🧠 스타일 학습 카드
+   — 경기 분석창 픽 카드 바로 아래 · 1경기 1키 · 구 betman_memo_* fallback
+   ═══════════════════════════════════════════════════════════════════ */
+const NOTE_TAG_DEFS = [
+  { id: "absence",   emoji: "🚑", label: "결장" },
+  { id: "form",      emoji: "📈", label: "최근 폼" },
+  { id: "rotation",  emoji: "🗓️", label: "일정/로테이션" },
+  { id: "h2h",       emoji: "⚔️", label: "상성/더비" },
+  { id: "odds_trap", emoji: "🎯", label: "배당 역전/함정" },
+  { id: "gut_upset", emoji: "🔥", label: "직감/역배" },
+  { id: "home_edge", emoji: "🛡️", label: "홈 강세" }
+];
+const NOTE_FLAG_DEFS = [
+  { id: "strong",  emoji: "★",       label: "보강(확신)", cls: "strong" },
+  { id: "upset",   emoji: "⚡",       label: "역배 도전",  cls: "upset" },
+  { id: "stake1k", emoji: "1,000원↑", label: "체크",       cls: "stake1k" }
+];
+function noteKeyFor(id) { return "user_pick_note_" + roundNow() + "_" + id; }
+function escAttr(s) { return escText(s).replace(/"/g, "&quot;"); }
+function blankNote() { return { tags: [], flags: [], text: "", updatedAt: "" }; }
+function hasNoteContent(n) { return !!(n && ((n.tags && n.tags.length) || (n.flags && n.flags.length) || String(n.text || "").trim())); }
+function getPickNote(id) {
+  const raw = lsGet(noteKeyFor(id));
+  if (raw) {
+    let o = null;
+    try { o = JSON.parse(raw); } catch (e) { o = null; }
+    if (!o || typeof o !== "object") return blankNote();
+    const out = blankNote();
+    out.text = (typeof o.text === "string" ? o.text : "").slice(0, 80);
+    out.tags = Array.isArray(o.tags) ? o.tags.filter(t => NOTE_TAG_DEFS.some(d => d.id === t)) : [];
+    out.flags = Array.isArray(o.flags) ? o.flags.filter(f => NOTE_FLAG_DEFS.some(d => d.id === f)) : [];
+    out.updatedAt = o.updatedAt || "";
+    return out;
+  }
+  /* 구버전 📝 내 분석 메모(betman_memo_*) — 새 키가 없을 때만 보여 주고, 첫 편집 때 새 키로 이행(구 키는 보존) */
+  const legacy = lsGet("betman_memo_" + roundNow() + "_" + id);
+  if (legacy && String(legacy).trim()) {
+    const out = blankNote();
+    const t = String(legacy).trim();
+    out.text = t.length > 80 ? t.slice(0, 80) + "…" : t;
+    out.legacy = true;
+    return out;
+  }
+  return blankNote();
+}
+function setPickNote(id, n) {
+  const key = noteKeyFor(id);
+  if (!hasNoteContent(n)) { lsDel(key); return true; }
+  const payload = {
+    schema: 1,
+    round: roundNow(),
+    matchNo: Number(id),
+    tags: n.tags || [],
+    flags: n.flags || [],
+    text: String(n.text || "").trim().slice(0, 80),
+    updatedAt: new Date().toISOString()
+  };
+  return lsSet(key, JSON.stringify(payload));
+}
+function notePickLabel(m) {
+  const p = getPick(m.id);
+  return p.length ? p.join("/") : "없음";
+}
+function noteSummaryText(m, n) {
+  const bits = [];
+  const p = getPick(m.id);
+  if (p.length) bits.push(p.join("/") + " 픽");
+  const tags = NOTE_TAG_DEFS.filter(d => (n.tags || []).indexOf(d.id) >= 0).map(d => d.emoji + " " + d.label);
+  if (tags.length) bits.push(tags.join(" · "));
+  const flags = NOTE_FLAG_DEFS.filter(d => (n.flags || []).indexOf(d.id) >= 0).map(d => d.emoji + " " + d.label);
+  if (flags.length) bits.push(flags.join(" · "));
+  if (!bits.length) bits.push("아직 메모 없음");
+  return bits.join(" · ");
+}
+function memoCardHTML(m) {
+  const n = getPickNote(m.id);
+  const has = hasNoteContent(n);
+  const tagBtns = NOTE_TAG_DEFS.map(d =>
+    '<button type="button" class="memo2-chip' + (n.tags.indexOf(d.id) >= 0 ? " on" : "") + '" data-note-tag="' + d.id + '" aria-pressed="' + (n.tags.indexOf(d.id) >= 0) + '">' + d.emoji + " " + d.label + '</button>'
+  ).join("");
+  const flagBtns = NOTE_FLAG_DEFS.map(d =>
+    '<button type="button" class="memo2-chip flag-' + d.cls + (n.flags.indexOf(d.id) >= 0 ? " on" : "") + '" data-note-flag="' + d.id + '" aria-pressed="' + (n.flags.indexOf(d.id) >= 0) + '">' + d.emoji + " " + d.label + '</button>'
+  ).join("");
+  return '<div class="deep-card memo2-card" id="pickMemoCard">' +
+    '<div class="memo2-head">' +
+      '<h3>✍️ 내 생각 메모</h3>' +
+      '<span class="memo2-saved" id="memo2Saved">' + (has ? "저장됨 ✓" : "") + '</span>' +
+      '<button type="button" class="memo2-fold" id="memo2Fold" aria-expanded="true">접기 ▲</button>' +
+    '</div>' +
+    '<div class="memo2-hint"><b>내 픽 ' + escText(notePickLabel(m)) + '</b> · 회차 마감 후 진숙이가 태그와 메모로 학습해요</div>' +
+    '<div class="memo2-summary" id="memo2Summary">' + escText(noteSummaryText(m, n)) + '</div>' +
+    '<div class="memo2-body" id="memo2Body">' +
+      '<div class="memo2-label">빠른 이유 태그 <span>여러 개 선택 가능</span></div>' +
+      '<div class="memo2-chips" role="group" aria-label="이유 태그">' + tagBtns + '</div>' +
+      '<input class="memo2-input" id="memo2Input" type="text" maxlength="80" autocomplete="off" value="' + escAttr(n.text) + '" placeholder="예: 상대 주전 공격수 결장 + 홈 3연승이라 승!">' +
+      '<div class="memo2-label">확신도 · 금액 메모 <span>선택</span></div>' +
+      '<div class="memo2-chips" role="group" aria-label="확신도와 금액 메모">' + flagBtns + '</div>' +
+      '<div class="memo2-foot">' +
+        '<span id="memo2Status">' + (has ? "자동 저장됨 ✓ · 이 기기에 보관" : "태그나 메모를 남기면 자동 저장돼요") + '</span>' +
+        '<span class="memo2-meta">' + roundNow() + '회차 · ' + m.id + '경기</span>' +
+      '</div>' +
+    '</div>' +
+  '</div>';
+}
+function updateMemoChrome(m) {
+  const n = getPickNote(m.id);
+  const has = hasNoteContent(n);
+  const saved = document.getElementById("memo2Saved");
+  if (saved) saved.textContent = has ? "저장됨 ✓" : "";
+  const st = document.getElementById("memo2Status");
+  if (st) st.textContent = has ? "자동 저장됨 ✓ · 이 기기에 보관" : "태그나 메모를 남기면 자동 저장돼요";
+  const sum = document.getElementById("memo2Summary");
+  if (sum) sum.textContent = noteSummaryText(m, n);
+}
+function bindMemoCard(m) {
+  const card = document.getElementById("pickMemoCard");
+  if (!card) return;
+  const inp = document.getElementById("memo2Input");
+  let textTimer = null;
+  const commitText = () => {
+    textTimer = null;
+    if (!inp) return;
+    const cur = getPickNote(m.id);
+    cur.text = inp.value.slice(0, 80);
+    setPickNote(m.id, cur);
+    updateMemoChrome(m);
+  };
+  const flushText = () => { if (textTimer) { clearTimeout(textTimer); commitText(); } };
+  const toggleChip = (field, id, btn) => {
+    flushText();
+    const cur = getPickNote(m.id);
+    const arr = cur[field];
+    const i = arr.indexOf(id);
+    if (i >= 0) arr.splice(i, 1); else arr.push(id);
+    setPickNote(m.id, cur);
+    const on = arr.indexOf(id) >= 0;
+    btn.classList.toggle("on", on);
+    btn.setAttribute("aria-pressed", on ? "true" : "false");
+    updateMemoChrome(m);
+  };
+  card.querySelectorAll("[data-note-tag]").forEach(btn => {
+    btn.addEventListener("click", () => toggleChip("tags", btn.dataset.noteTag, btn));
+  });
+  card.querySelectorAll("[data-note-flag]").forEach(btn => {
+    btn.addEventListener("click", () => toggleChip("flags", btn.dataset.noteFlag, btn));
+  });
+  if (inp) {
+    inp.addEventListener("input", () => {
+      clearTimeout(textTimer);
+      textTimer = setTimeout(commitText, 250);   /* 입력 250ms 디바운스 */
+    });
+    inp.addEventListener("blur", flushText);
+    inp.addEventListener("change", flushText);
+  }
+  const fold = document.getElementById("memo2Fold");
+  if (fold) fold.addEventListener("click", () => {
+    flushText();
+    const folded = card.classList.toggle("folded");
+    fold.textContent = folded ? "펼치기 ▼" : "접기 ▲";
+    fold.setAttribute("aria-expanded", folded ? "false" : "true");
+    updateMemoChrome(m);
+  });
+}
+
+/* ── 재혁님 스타일 학습 카드 (실데이터 3회차 + 태그별 학습: 실측 or 예시 미리보기) ── */
+function pct1(v) {
+  if (v == null || !isFinite(v)) return "–";
+  return (v * 100).toFixed(1).replace(/\.0$/, "") + "%";
+}
+/* 진숙이가 회차 정산 뒤 써 두는 학습 프로필 — 현재·직전 회차 것만 사용 */
+function styleLearnProfile() {
+  const raw = lsGet("user_style_learn_v1");
+  if (!raw) return null;
+  let p = null;
+  try { p = JSON.parse(raw); } catch (e) { p = null; }
+  if (!p || typeof p !== "object") return null;
+  const tr = Number(p.throughRound);
+  const rq = roundNow();
+  if (!isFinite(tr) || (tr !== rq && tr !== rq - 1)) return null;
+  return p;
+}
+function styleTagRowHTML(def, d) {
+  const width = Math.max(0, Math.min(100, Number(d.pct) || 0));
+  return '<div class="sl-tagrow ' + d.cls + '">' +
+    '<span class="sl-tlabel">' + def.emoji + ' ' + def.label + '</span>' +
+    '<span class="sl-track"><i style="width:' + width + '%"></i></span>' +
+    '<span class="sl-rate">' + d.rate + '</span>' +
+    '<span class="sl-n">' + d.hits + '/' + d.n + '</span>' +
+    '<span class="sl-mark ' + (d.markCls || "") + '">' + d.mark + '</span>' +
+  '</div>';
+}
+function styleTagRowsReal(p) {
+  const order = ["absence", "form", "home_edge", "h2h", "odds_trap", "rotation", "gut_upset"];
+  const tags = (p && p.tags) || {};
+  const base = (p && p.baseline && isFinite(Number(p.baseline.rate))) ? Number(p.baseline.rate) : 59.5;
+  return order.map(id => {
+    const def = NOTE_TAG_DEFS.find(x => x.id === id);
+    const g = tags[id] || {};
+    const n = Number(g.n) || 0, hits = Number(g.hits) || 0;
+    if (n < 4) {
+      return styleTagRowHTML(def, { pct: 0, rate: "—", hits: hits, n: n, mark: "부족", markCls: "", cls: "small" });
+    }
+    const ratePct = (g.rate != null && isFinite(Number(g.rate))) ? Number(g.rate) : (hits / n * 100);
+    const status = g.status || "";
+    const cls = status === "strong" ? "good" : (status === "caution" ? "low" : (ratePct >= base ? "good" : (ratePct >= base - 15 ? "mid" : "low")));
+    const mark = status === "strong" ? "강점!" : (status === "caution" ? "신중" : "");
+    const markCls = status === "strong" ? "good" : (status === "caution" ? "low" : "");
+    return styleTagRowHTML(def, { pct: Math.round(ratePct), rate: Math.round(ratePct) + "%", hits: hits, n: n, mark: mark, markCls: markCls, cls: cls });
+  }).join("");
+}
+function styleAdviceReal(p) {
+  if (p && typeof p.proposal === "string" && p.proposal.trim()) return p.proposal.trim();
+  const tags = (p && p.tags) || {};
+  const names = st => NOTE_TAG_DEFS.filter(d => tags[d.id] && tags[d.id].status === st).map(d => d.emoji + " " + d.label);
+  const strong = names("strong"), caution = names("caution");
+  if (strong.length) return strong.join("·") + " 근거 픽은 추천 가중치를 올리고" + (caution.length ? ", " + caution.join("·") + "는 복식 보험을 붙일게요." : " 다음 회차 표본이 더 쌓이면 조정할게요.");
+  if (caution.length) return caution.join("·") + " 근거 픽은 단통보다 복식 보험을 붙일게요.";
+  return "아직 뚜렷한 강점·주의 태그가 없어요. 표본이 더 쌓이면 다음 회차 추천에 반영할게요.";
+}
+function styleLearnHTML() {
+  const t = tendencyStats();
+  const rate = t.n ? t.hits / t.n : null;
+  const drawRate = t.drawN ? t.drawHit / t.drawN : null;
+  const followRate = t.n ? t.fN / t.n : null;
+  const r = t.rounds.slice().sort((a, b) => b.r - a.r).map(x => x.r).join("·");
+  const kpiV = v => v == null ? "–" : pct1(v).replace("%", "") + "<small>%</small>";
+  const p = styleLearnProfile();
+
+  let tagHead, tagBox, noteHTML, adviceText;
+  if (p) {
+    /* user_style_learn_v1 실측 프로필 — 표본 4건 이상 태그만 수치, 미만은 '부족' */
+    const notesN = Number(p.notes) || 0, pendingN = Number(p.pending) || 0;
+    tagHead = '<span>🏷️ 내 생각 메모 · 태그별 적중률</span><span class="real">실데이터</span>';
+    tagBox = '<div class="sl-tagbox real">' + styleTagRowsReal(p) + '</div>';
+    noteHTML = '<p class="sl-demo-note">실제로 내가 남긴 메모 ' + notesN + '건' + (pendingN ? ' (결과 대기 ' + pendingN + '건 제외)' : '') + '을 결과와 대조한 값이에요. 표본 4건 미만인 태그는 숫자 대신 ‘부족’으로 표시합니다.</p>';
+    adviceText = styleAdviceReal(p);
+  } else {
+    /* 실측 프로필이 없을 때: 시안과 동일한 예시 미리보기 (앰버 배지) */
+    const demo = [
+      { tag: "absence",   pct: 75, hits: 3, n: 4, mark: "강점!", cls: "good" },
+      { tag: "form",      pct: 67, hits: 4, n: 6, mark: "",      cls: "good" },
+      { tag: "home_edge", pct: 60, hits: 3, n: 5, mark: "",      cls: "good" },
+      { tag: "h2h",       pct: 50, hits: 2, n: 4, mark: "",      cls: "mid"  },
+      { tag: "odds_trap", pct: 50, hits: 2, n: 4, mark: "",      cls: "mid"  },
+      { tag: "rotation",  pct: 33, hits: 1, n: 3, mark: "",      cls: "low"  },
+      { tag: "gut_upset", pct: 25, hits: 1, n: 4, mark: "신중",   cls: "low"  }
+    ];
+    tagHead = '<span>🏷️ 내 생각 메모 · 태그별 적중률</span><span class="sl-demo-badge">예시 미리보기</span>';
+    tagBox = '<div class="sl-tagbox">' + demo.map(d => {
+      const def = NOTE_TAG_DEFS.find(x => x.id === d.tag);
+      return styleTagRowHTML(def, { pct: d.pct, rate: d.pct + '%', hits: d.hits, n: d.n, mark: d.mark, markCls: (d.mark === "신중" ? "low" : (d.mark ? "good" : "")), cls: d.cls });
+    }).join("") + '</div>';
+    noteHTML = '<p class="sl-demo-note">태그별 적중률과 표본 수는 아직 내 메모가 쌓이기 전 화면을 보여 주는 <b>예시 수치</b>예요. 위 3회차 성향 3종만 실제 저장 슬립 기준입니다.</p>';
+    adviceText = "🚑 결장·📈 폼 근거 픽은 추천 가중치를 올리고, 🔥 직감·역배는 복식 보험을 붙일게요.";
+  }
+
+  return '<div class="tend-card sl-card">' +
+    '<div class="th">' +
+      '<h3>🧠 재혁님 스타일 학습</h3>' +
+      '<span class="cnt">' + (t.n ? '실데이터 ' + t.rounds.length + '회차 · ' + t.n + '경기' : '실데이터 없음') + '</span>' +
+    '</div>' +
+    '<div class="sl-sec-h"><span>내 저장 슬립 성향</span><span class="real">실데이터</span><span class="sep"></span><span style="font-family:var(--mono);font-weight:700;color:var(--faint);">' + r + '회차</span></div>' +
+    '<div class="td-kpi">' +
+      '<div class="box me"><div class="k">내 슬립 적중</div><div class="v">' + kpiV(rate) + '</div><div class="s">' + t.hits + '/' + t.n + '경기</div></div>' +
+      '<div class="box"><div class="k">무승부 적중</div><div class="v">' + kpiV(drawRate) + '</div><div class="s">' + t.drawHit + '/' + t.drawN + '경기</div></div>' +
+      '<div class="box"><div class="k">여론 추종</div><div class="v">' + kpiV(followRate) + '</div><div class="s">' + t.fN + '/' + t.n + '경기</div></div>' +
+    '</div>' +
+    '<div class="sl-taghead">' + tagHead + '</div>' +
+    tagBox +
+    noteHTML +
+    '<div class="sl-advice">' +
+      '<div class="sl-advice-t">💡 진숙이 학습 반영 제안</div>' +
+      '<p>' + escText(adviceText) + '</p>' +
+    '</div>' +
+    '<a class="sl-prompt" id="stylePromptLink" href="prompt:승무패 77회차 내 생각 메모와 태그를 학습해서 78회차 분석에 반영해줘">💬 진숙이에게 이 회차 학습 요청</a>' +
+  '</div>';
+}
+function renderStyleLearn() {
+  const el = document.getElementById("styleLearnCard");
+  if (!el) return;
+  el.innerHTML = styleLearnHTML();
+  const rq = Number(roundNow());
+  const sp = document.getElementById("stylePromptLink");
+  if (sp) sp.setAttribute("href", "prompt:승무패 " + rq + "회차 내 생각 메모와 태그를 학습해서 " + (rq + 1) + "회차 분석에 반영해줘");
+}
+
 /* ───────────────────────────── 시작 ───────────────────────────── */
 applyBoard(BOARD);
-loadLatest();
+renderStyleLearn();
+loadLatest().then(() => renderStyleLearn());
 
 document.addEventListener("visibilitychange", () => {
   if (document.visibilityState === "visible") {
