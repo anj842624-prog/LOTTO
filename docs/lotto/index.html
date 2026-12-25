@@ -1189,10 +1189,12 @@
     box-shadow:0 -24px 60px -28px #000;animation:sheetUp .28s cubic-bezier(.2,.85,.2,1) both}
   .sheet[hidden]{display:none!important}
   @keyframes sheetUp{from{transform:translateY(32px);opacity:.6}to{transform:none;opacity:1}}
-  .sheet-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:13px}
-  .sheet-head h3{margin:0;font-size:15px;font-weight:800;letter-spacing:-.03em}
-  .sheet-close{flex:0 0 auto;width:32px;height:32px;border-radius:50%;border:0;background:var(--surface2);color:var(--ink2);
-    font-size:13px;font-weight:800;line-height:1;cursor:pointer}
+  .sheet-head{display:flex;align-items:center;gap:6px;margin-bottom:13px;min-height:44px}
+  .sheet-head h3{margin:0;font-size:15px;font-weight:800;letter-spacing:-.03em;flex:1 1 auto;min-width:0}
+  .sh-back{flex:0 0 auto;width:44px;height:44px;margin-left:-6px;border-radius:50%;border:0;background:var(--surface2);color:var(--ink2);
+    display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .sh-back svg{width:19px;height:19px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  .sh-back:active{background:var(--surface3)}
   .omr-paper{background:#fffdf6;border:1px solid #e4deca;border-radius:14px;padding:12px 10px 14px;color:#15181d}
   .omr-cap{display:flex;align-items:flex-end;justify-content:space-between;gap:8px;border-bottom:1.5px solid #15181d;padding-bottom:7px;margin-bottom:4px}
   .omr-cap .t1{font-size:15px;font-weight:800;letter-spacing:-.05em;line-height:1.1}
@@ -1973,7 +1975,7 @@
   .sheet-mask{background:rgba(8,13,21,.42);backdrop-filter:blur(2px)}
   .sheet{border-radius:18px 18px 0 0;background:var(--surface);box-shadow:var(--shadow-lg);padding:16px 15px calc(18px + env(safe-area-inset-bottom))}
   .sheet-head h3{font-size:14px;letter-spacing:-.03em}
-  .sheet-close{background:var(--surface2);border:1px solid var(--line);color:var(--muted);border-radius:8px}
+  .sh-back{background:var(--surface2);border:1px solid var(--line);color:var(--ink2)}
   .omr-paper{border:1px solid var(--line);background:var(--paper)}
   .omr-cap .t1{color:var(--ink)}
   .omr-tag{background:var(--surface2);color:var(--muted)}
@@ -2340,6 +2342,37 @@
   .pd-note{margin:8px 0 0;font-size:9px;font-weight:700;color:var(--brand-ink);opacity:.7}
   .pd-go{margin-top:9px;width:100%;font-size:10.5px;padding:8px;background:var(--surface);border-color:var(--brand-line);color:var(--brand-ink)}
   .rank.wait{background:var(--surface2);color:var(--ink2);border:1px solid var(--line)}
+
+  /* ── 💬 우측 가장자리 여닫이 손잡이 (진숙이에게 요청 · 말풍선 아이콘만) ── */
+  .edge-panel{position:fixed;right:0;bottom:calc(104px + env(safe-area-inset-bottom));z-index:82;width:0;height:0}
+  .edge-tab{
+    position:absolute;right:0;bottom:0;width:24px;height:46px;padding:0;
+    display:grid;place-items:center;border:0;border-radius:12px 0 0 12px;
+    background:rgba(14,20,36,.72);color:#fff;
+    -webkit-backdrop-filter:blur(6px);backdrop-filter:blur(6px);
+    box-shadow:-4px 4px 14px -6px rgba(13,20,33,.45);
+    cursor:pointer;-webkit-tap-highlight-color:transparent;touch-action:manipulation;
+    transition:background .15s ease;
+  }
+  .edge-tab:active{background:rgba(14,20,36,.9)}
+  .edge-tab svg{width:15px;height:15px;stroke:currentColor;stroke-width:2.6;fill:none;stroke-linecap:round;stroke-linejoin:round;
+    transition:transform .22s cubic-bezier(.2,.85,.2,1)}
+  .edge-panel.open .edge-tab svg{transform:rotate(180deg)}
+  .edge-chat{
+    position:absolute;right:32px;bottom:1px;width:44px;height:44px;border-radius:50%;
+    display:grid;place-items:center;text-decoration:none;
+    background:var(--surface);color:var(--ink);border:1px solid var(--line);
+    box-shadow:0 10px 24px -12px rgba(13,20,33,.42), 0 2px 5px rgba(13,20,33,.06);
+    font-size:21px;line-height:1;
+    opacity:0;pointer-events:none;transform:translateX(44px) scale(.88);
+    transition:transform .24s cubic-bezier(.2,.85,.2,1), opacity .18s ease;
+  }
+  .edge-panel.open .edge-chat{opacity:1;pointer-events:auto;transform:translateX(0) scale(1)}
+  .edge-chat:active{background:var(--surface2)}
+  .edge-panel.open .edge-chat:active{transform:translateX(0) scale(.94)}
+  .edge-chat .edge-emoji{display:block;line-height:1;transform:translateY(-1px)}
+  html[data-theme="dark"] .edge-chat{box-shadow:0 10px 24px -12px rgba(0,0,0,.6), 0 0 0 1px var(--line)}
+  @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .edge-chat{box-shadow:0 10px 24px -12px rgba(0,0,0,.6), 0 0 0 1px var(--line)}}
 </style>
 </head>
 <body>
@@ -2522,8 +2555,8 @@
         </div>
         <div id="pzBody"><div class="pz-load">당첨내역을 불러오는 중…</div></div>
         <div class="pz-foot">
-          <a class="pz-off" href="https://www.dhlottery.co.kr/lt645/result" target="_blank" rel="noopener">🔗 동행복권 추첨결과</a>
-          <a class="pz-off ghost" href="https://www.dhlottery.co.kr/wnprchsplcsrch/home" target="_blank" rel="noopener">🏪 당첨판매점 조회</a>
+          <a class="pz-off" href="https://www.dhlottery.co.kr/lt645/result">🔗 동행복권 추첨결과</a>
+          <a class="pz-off ghost" href="https://www.dhlottery.co.kr/wnprchsplcsrch/home">🏪 당첨판매점 조회</a>
         </div>
         <p class="pz-note">동행복권이 발표한 회차별 실제 당첨내역입니다. 1등 금액은 세전 기준이고, 실수령액은 세금(3억 이하 22% · 3억 초과분 33%)을 뺀 추정치예요. 판매점 주소는 동행복권 공개 자료를 그대로 옮겼어요. 공식 사이트는 최신 회차로 열리니, 지난 회차는 사이트에서 회차를 골라 확인해 주세요.</p>
       </div>
@@ -2743,12 +2776,18 @@
   </main>
 </div>
 
+<!-- 💬 진숙이에게 요청 — 우측 엣지 손잡이(평소엔 얇게, 누르면 💬 말풍선이 나온다). 정적 prompt: 링크 · target 없음 -->
+<div class="edge-panel" id="edgePanel">
+  <a class="edge-chat" href="prompt:로또 &amp; 스피또에서 진숙이에게 요청: " aria-label="진숙이에게 요청" title="진숙이에게 요청"><span class="edge-emoji" aria-hidden="true">💬</span></a>
+  <button class="edge-tab" id="edgeTab" type="button" aria-label="진숙이에게 요청 열기" aria-expanded="false" aria-controls="edgePanel"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 6L8.5 12l6 6"/></svg></button>
+</div>
+
 <!-- ============ 바텀시트 : OMR 마킹 용지 · 예산 기록 ============ -->
 <div class="sheet-mask" id="sheetMask" hidden>
   <section class="sheet" id="budgetSheet" hidden aria-label="로또 예산 기록">
     <div class="sheet-head">
+      <button class="sh-back" type="button" data-close="1" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12H5M11 5.5L4.5 12 11 18.5"/></svg></button>
       <h3>💸 로또 예산 기록</h3>
-      <button class="sheet-close" type="button" data-close="1" aria-label="닫기">✕</button>
     </div>
     <p class="lede" id="budgetLede"></p>
     <div class="amt-grid" id="amtGrid">
@@ -2764,8 +2803,8 @@
 
   <section class="sheet" id="birthSheet" hidden aria-label="생년월일 · 성별 · 태어난 시 입력">
     <div class="sheet-head">
+      <button class="sh-back" type="button" data-close="1" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12H5M11 5.5L4.5 12 11 18.5"/></svg></button>
       <h3 id="birthSheetTitle">👤 다른 사람으로 보기</h3>
-      <button class="sheet-close" type="button" data-close="1" aria-label="닫기">✕</button>
     </div>
     <p class="bs-note" id="birthSheetLede">생년월일·성별·태어난 시를 넣으면 그 사람 기준으로 사주·행운번호를 다시 뽑아요. 입력한 값은 내 계정 공간에만 저장되고 다른 사람에게는 보이지 않아요.</p>
     <div class="bs-row">
@@ -2789,8 +2828,8 @@
   <!-- 실구매 QR·사진 등록 -->
   <section class="sheet" id="qrSheet" hidden aria-label="실구매 티켓 QR 등록">
     <div class="sheet-head">
+      <button class="sh-back" type="button" data-close="1" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12H5M11 5.5L4.5 12 11 18.5"/></svg></button>
       <h3>📷 실구매 티켓 QR 등록</h3>
-      <button class="sheet-close" type="button" data-close="1" aria-label="닫기">✕</button>
     </div>
     <p class="en-lede">로또 용지 위쪽 QR을 찍은 사진을 고르거나, 휴대폰 카메라로 QR을 찍었을 때 나오는 <b>m.dhlottery.co.kr/?v=…</b> 주소를 붙여넣으세요. 한 장에 5게임이면 5,000원으로 바로 잡혀요.</p>
     <label class="qr-pick" for="qrFile">📷 QR 사진 찍기 · 고르기<small>카메라로 찍거나 앨범에서 골라도 돼요 — 용지 전체가 크게 나온 사진이 잘 읽혀요</small></label>
@@ -2818,8 +2857,8 @@
   <!-- 실구매 조합·직접 입력 등록 -->
   <section class="sheet" id="enterSheet" hidden aria-label="실구매 조합 등록">
     <div class="sheet-head">
+      <button class="sh-back" type="button" data-close="1" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12H5M11 5.5L4.5 12 11 18.5"/></svg></button>
       <h3 id="enTitle">⚡ 실구매 등록</h3>
-      <button class="sheet-close" type="button" data-close="1" aria-label="닫기">✕</button>
     </div>
     <p class="en-lede" id="enLede">실제로 산 게임만 골라 주세요. 고른 게임 수 × 1,000원으로 금액이 자동으로 잡혀요.</p>
     <div class="en-row">
@@ -2847,8 +2886,8 @@
   <!-- 장부 기록 수정 -->
   <section class="sheet" id="ldEditSheet" hidden aria-label="장부 기록 수정">
     <div class="sheet-head">
+      <button class="sh-back" type="button" data-close="1" aria-label="뒤로"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12H5M11 5.5L4.5 12 11 18.5"/></svg></button>
       <h3 id="ldEditTitle">기록 수정</h3>
-      <button class="sheet-close" type="button" data-close="1" aria-label="닫기">✕</button>
     </div>
     <p class="en-lede" id="ldEditLede">회차와 금액을 고칠 수 있어요.</p>
     <div class="ld-form" id="ldEditLotto">
@@ -3618,8 +3657,164 @@
 
   /* 🎱 로또 서브탭 (추천 · 고정/제외 · 내 조합 · 결과) */
   var REC_SUB = "pick";
-  function selectRecSub(sub){
-    if (sub !== "pick" && sub !== "filter" && sub !== "mine" && sub !== "result") sub = "pick";
+
+  /* ---------- ⬅️ 뒤로가기(history) — 화면 스택 ----------
+     탭/서브탭/시트를 history 스택에 쌓는다. 안드로이드 시스템 < (popstate) → 맨 위 시트 닫기 →
+     이전 하위/상위 탭으로 복귀. 기본 홈(로또 → 추천)에서는 스택이 비어 있어 기존처럼 앱이 종료된다. */
+  var CUR_TAB = "rec";     /* 지금 보이는 상단 탭 */
+  var OPEN_SHEET = "";     /* 지금 열린 바텀시트 id (없으면 "") */
+  var NAV = { stack: [], applying: false, pendingBack: false, timer: null };
+
+  function navHistState(){
+    return { __lotto: 1, stack: NAV.stack.slice() };
+  }
+  function navNormSub(sub){
+    return (sub === "filter" || sub === "mine" || sub === "result") ? sub : "pick";
+  }
+  function navView(tab, sub){
+    return { tab: tab, sub: tab === "rec" ? navNormSub(sub) : "", sheet: "" };
+  }
+  function navIsBase(v){
+    return !!v && v.tab === "rec" && v.sub === "pick" && !v.sheet;
+  }
+  function navCur(){
+    return { tab: CUR_TAB, sub: CUR_TAB === "rec" ? REC_SUB : "", sheet: OPEN_SHEET };
+  }
+  function navSetState(){
+    try { history.replaceState(navHistState(), ""); } catch(e){}
+  }
+  function navClearTimer(){
+    if (NAV.timer){ clearTimeout(NAV.timer); NAV.timer = null; }
+  }
+
+  /* popstate(시스템 뒤로가기·history.back) → 스택 상태를 그대로 화면에 반영 */
+  function navApplyTop(){
+    NAV.applying = true;
+    try {
+      var top = NAV.stack.length ? NAV.stack[NAV.stack.length - 1] : null;
+      var tab = top ? top.tab : "rec";
+      var sub = tab === "rec" ? ((top && top.sub) || "pick") : "";
+      var sheet = top && top.sheet ? top.sheet : "";
+      if (CUR_TAB !== tab) selectTabRaw(tab);
+      if (tab === "rec" && REC_SUB !== sub) selectRecSubRaw(sub);
+      if (sheet){
+        if (OPEN_SHEET !== sheet) openSheetRaw(sheet);
+      } else if (OPEN_SHEET){
+        closeSheetRaw();
+      }
+    } finally { NAV.applying = false; }
+  }
+
+  function onNavPopState(ev){
+    NAV.pendingBack = false;
+    navClearTimer();
+    var st = ev && ev.state;
+    if (st && st.__lotto && Array.isArray(st.stack)) NAV.stack = st.stack.slice();
+    else NAV.stack = [];
+    navApplyTop();
+  }
+
+  /* 탭/서브탭 이동 — 기본 홈으로 가면 스택을 비워(이전 기록으로 되돌아가) 홈에서는 < 가 앱을 닫는다 */
+  function navPushView(view){
+    if (NAV.applying) return;
+    var cur = navCur();
+    if (cur.sheet) closeSheetRaw();   /* 방어: 시트가 열린 채 탭을 바꾸는 경우 */
+    if (cur.tab === view.tab && (view.tab !== "rec" || cur.sub === view.sub)){
+      /* 같은 화면을 다시 누름 → 새로 그리기만 */
+      if (view.tab === "rec") selectRecSubRaw(view.sub); else selectTabRaw(view.tab);
+      return;
+    }
+    if (navIsBase(view)){ navGoBase(); return; }
+    NAV.stack.push({ tab: view.tab, sub: view.tab === "rec" ? view.sub : "", sheet: "" });
+    try { history.pushState(navHistState(), ""); } catch(e){}
+    navApplyTop();
+  }
+
+  function navGoBase(){
+    if (!NAV.stack.length) return;
+    if (NAV.pendingBack) return;
+    var n = NAV.stack.length;
+    var hs = null;
+    try { hs = history.state; } catch(e){}
+    if (hs && hs.__lotto && hs.stack && hs.stack.length >= n){
+      NAV.pendingBack = true;
+      navClearTimer();
+      /* history.go 가 popstate 를 주지 않는 웹뷰를 위한 안전망 */
+      NAV.timer = setTimeout(function(){
+        NAV.timer = null;
+        if (!NAV.pendingBack) return;
+        NAV.pendingBack = false;
+        NAV.stack = [];
+        navSetState();
+        navApplyTop();
+      }, 450);
+      try { history.go(-n); return; } catch(e){ NAV.pendingBack = false; navClearTimer(); }
+    }
+    NAV.stack = [];
+    navSetState();
+    navApplyTop();
+  }
+
+  /* ← 버튼 · 시트 닫기 · popstate 공용: 맨 위 레이어 하나만 되돌린다 */
+  function goBackLayer(){
+    if (NAV.applying) return;
+    if (!NAV.stack.length) return;
+    if (NAV.pendingBack) return;
+    var hs = null;
+    try { hs = history.state; } catch(e){}
+    if (hs && hs.__lotto && hs.stack && hs.stack.length >= NAV.stack.length){
+      NAV.pendingBack = true;
+      navClearTimer();
+      NAV.timer = setTimeout(function(){
+        NAV.timer = null;
+        if (!NAV.pendingBack) return;
+        NAV.pendingBack = false;
+        NAV.stack.pop();
+        navSetState();
+        navApplyTop();
+      }, 450);
+      try { history.back(); return; } catch(e){ NAV.pendingBack = false; navClearTimer(); }
+    }
+    NAV.stack.pop();
+    navApplyTop();
+  }
+
+  function navInit(){
+    NAV.stack = [];
+    CUR_TAB = "rec";
+    OPEN_SHEET = "";
+    navSetState();
+    window.addEventListener("popstate", onNavPopState);
+  }
+
+  /* 💬 엣지 손잡이 — 누르면 💬 말풍선이 슬라이드로 나오고, 바깥을 누르거나 다시 누르면 닫힌다 */
+  function bindEdgePanel(){
+    var panel = $(".edge-panel"), tab = $("#edgeTab");
+    if (!panel || !tab) return;
+    function setEdge(open){
+      panel.classList.toggle("open", !!open);
+      tab.setAttribute("aria-expanded", open ? "true" : "false");
+      tab.setAttribute("aria-label", open ? "진숙이에게 요청 닫기" : "진숙이에게 요청 열기");
+    }
+    tab.addEventListener("click", function(ev){
+      if (ev && ev.stopPropagation) ev.stopPropagation();
+      setEdge(!panel.classList.contains("open"));
+    });
+    var chat = panel.querySelector(".edge-chat");
+    if (chat) chat.addEventListener("click", function(){ setEdge(false); });
+    document.addEventListener("click", function(ev){
+      if (!panel.classList.contains("open")) return;
+      if (ev.target && ev.target.closest && ev.target.closest(".edge-panel")) return;
+      setEdge(false);
+    });
+    document.addEventListener("keydown", function(ev){
+      if (ev.key === "Escape" && panel.classList.contains("open")) setEdge(false);
+    });
+  }
+
+  /* ----- 원래 화면 그리기 함수 (history 를 건드리지 않음) ----- */
+  function selectRecSubRaw(sub){
+    sub = navNormSub(sub);
     REC_SUB = sub;
     $$("#recSubTabs .seg-btn").forEach(function(b){
       var on = b.getAttribute("data-sub") === sub;
@@ -3645,11 +3840,8 @@
     try { window.scrollTo(0, 0); } catch(e){}
   }
 
-  function selectTab(id){
-    if (id === "birth"){ id = "saju"; }
-    if (id === "prize"){ selectTab("rec"); selectRecSub("result"); return; }
-    if (id === "mine"){ selectTab("rec"); selectRecSub("mine"); return; }
-    if (id === "ledger" || id === "analyze" || id === "check" || id === "health") id = "rec";
+  function selectTabRaw(id){
+    CUR_TAB = id;
     $$(".tab").forEach(function(t){
       var on = t.getAttribute("data-tab") === id;
       t.classList.toggle("is-active", on);
@@ -3662,10 +3854,6 @@
       renderSaju();
       renderSjArchive();
     }
-    if (id === "mine"){
-      buildRoundSelect();
-      renderMine();
-    }
     if (id === "rec" && REC_SUB === "result"){
       buildPzRoundSelect();
       renderPrizePanel();
@@ -3675,6 +3863,30 @@
       renderMine();
     }
     try { window.scrollTo(0, 0); } catch(e){}
+  }
+
+  /* ----- 바깥에서 부르는 이동 함수 (history 스택에 쌓음) ----- */
+  function selectRecSub(sub){
+    sub = navNormSub(sub);
+    if (NAV.applying){ selectRecSubRaw(sub); return; }
+    navPushView(navView("rec", sub));
+  }
+
+  function selectTab(id){
+    if (NAV.applying){
+      if (id === "prize"){ selectTabRaw("rec"); selectRecSubRaw("result"); return; }
+      if (id === "mine"){ selectTabRaw("rec"); selectRecSubRaw("mine"); return; }
+      if (id === "birth") id = "saju";
+      if (id === "ledger" || id === "analyze" || id === "check" || id === "health") id = "rec";
+      selectTabRaw((id === "saju" || id === "spt") ? id : "rec");
+      return;
+    }
+    if (id === "birth"){ id = "saju"; }
+    if (id === "prize"){ navPushView(navView("rec", "result")); return; }
+    if (id === "mine"){ navPushView(navView("rec", "mine")); return; }
+    if (id === "ledger" || id === "analyze" || id === "check" || id === "health") id = "rec";
+    if (id !== "saju" && id !== "spt") id = "rec";
+    navPushView(navView(id, id === "rec" ? REC_SUB : ""));
   }
 
   /* ---------- 최신 회차 배너 ---------- */
@@ -6964,13 +7176,7 @@
     __ME.userActed = true;
     var box = document.getElementById("fBirthBox");
     if (box) box.hidden = true;
-    var sheet = document.getElementById("birthSheet");
-    if (sheet) sheet.hidden = true;
-    var mask = document.getElementById("sheetMask");
-    if (mask){
-      mask.hidden = true;
-      try { document.body.style.overflow = ""; } catch(e){}
-    }
+    closeSheet();   /* 시트 닫기 + history 스택 한 칸 되돌림 */
     renderFortune();
     renderBirthday();
     renderSaju();
@@ -7558,20 +7764,40 @@
   /* ===================== OMR 마킹 용지 ===================== */
   var omrGames = [];
 
-  function openSheet(id){
+  function openSheetRaw(id){
     var mask = $("#sheetMask");
     if (!mask) return;
     mask.hidden = false;
     $$(".sheet", mask).forEach(function(s){ s.hidden = s.id !== id; });
+    OPEN_SHEET = id;
     try { document.body.style.overflow = "hidden"; } catch(e){}
   }
 
-  function closeSheet(){
+  function closeSheetRaw(){
     var mask = $("#sheetMask");
     if (!mask) return;
     mask.hidden = true;
     $$(".sheet", mask).forEach(function(s){ s.hidden = true; });
+    OPEN_SHEET = "";
     try { document.body.style.overflow = ""; } catch(e){}
+  }
+
+  /* 시트 열기/닫기도 history 스택에 쌓는다 → 시스템 < 나 시트 ← 로 한 단계씩 */
+  function openSheet(id){
+    if (NAV.applying){ openSheetRaw(id); return; }
+    if (!document.getElementById(id)) return;   /* 없는 시트(레거시)는 빈 오버레이를 띄우지 않음 */
+    if (OPEN_SHEET === id) return;
+    var cur = navCur();
+    NAV.stack.push({ tab: cur.tab, sub: cur.tab === "rec" ? cur.sub : "", sheet: id });
+    try { history.pushState(navHistState(), ""); } catch(e){}
+    openSheetRaw(id);
+  }
+
+  function closeSheet(){
+    if (NAV.applying){ closeSheetRaw(); return; }
+    var top = NAV.stack.length ? NAV.stack[NAV.stack.length - 1] : null;
+    if (top && top.sheet){ goBackLayer(); return; }
+    if (OPEN_SHEET) closeSheetRaw();
   }
 
   function openOMR(games, title){
@@ -7702,7 +7928,7 @@
         '<div class="md-bd"><div class="nm">' + esc(x.name) + '<em>1등 ' + x.w + '회</em></div>' +
           '<div class="ad">' + esc(x.addr) + '</div></div>' +
         '<div class="md-rt"><small>최근 ' + x.recent + '회</small>' +
-          '<a class="md-map" href="' + mapURL(x.addr) + '" target="_blank" rel="noopener" aria-label="' + esc(x.name) + ' 지도에서 보기">📍 지도</a></div>' +
+          '<a class="md-map" href="' + mapURL(x.addr) + '" aria-label="' + esc(x.name) + ' 지도에서 보기">📍 지도</a></div>' +
       '</div>';
     }).join("");
     var hint = $("#mdHint");
@@ -7988,8 +8214,8 @@
     var banner = $("#roundBanner");
     if (banner) banner.addEventListener("click", function(){
       PZ_STATE.round = latestRound();
-      selectTab("rec");
-      selectRecSub("result");
+      selectTab("prize");   /* 로또 → 결과 (history 한 칸) */
+      if (CUR_TAB === "rec" && REC_SUB === "result"){ buildPzRoundSelect(); renderPrizePanel(); }
     });
 
     /* 추첨결과 — 회차 이동 · 등수별 판매점 필터 (다시 그려지므로 위임) */
@@ -8156,6 +8382,8 @@
       a.addEventListener("click", function(){ rememberBudget(parseInt(a.getAttribute("data-amt"), 10)); });
     });
 
+    navInit();
+    bindEdgePanel();
     refreshFromBackend();
 
     if (RECEIVE_BIRTH){
@@ -9482,6 +9710,10 @@
     selectAna: selectAna,
     openBirthSheet: openBirthSheet,
     backToMine: backToMine,
+    openSheet: openSheet,
+    closeSheet: closeSheet,
+    goBackLayer: goBackLayer,
+    get nav(){ return { stack: NAV.stack.slice(), tab: CUR_TAB, sub: CUR_TAB === "rec" ? REC_SUB : "", sheet: OPEN_SHEET, pending: NAV.pendingBack }; },
     applyPreset: applyPreset,
     toggleBand: toggleBand,
     tapNumpad: tapNumpad,
