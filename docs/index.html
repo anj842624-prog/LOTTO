@@ -2155,6 +2155,146 @@
   .rec-metrics[open] > summary .caret { transform: rotate(180deg); }
   .rec-metrics-body { background: var(--surface); padding: 10px 10px 11px; display: flex; flex-direction: column; gap: 9px; min-width: 0; }
   .rec-metrics-body .rec-why { padding-top: 2px; }
+
+  /* ═══════════ 📊 Brier 점수 · 객관 채점 카드 (채점 탭 상단 · 3열 컴팩트) ═══════════ */
+  .br-card {
+    background: var(--surface); border: 1px solid var(--border); border-radius: var(--r);
+    padding: 11px 11px 10px; box-shadow: 0 1px 2px rgba(13,21,38,.05); min-width: 0;
+  }
+  .br-head { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; min-width: 0; }
+  .br-head h3 {
+    margin: 0; font-size: 13.5px; font-weight: 800; letter-spacing: -.03em;
+    display: inline-flex; align-items: center; gap: 4px; white-space: nowrap;
+  }
+  .br-head h3 .em { font-size: 13px; line-height: 1; flex: none; }
+  .br-real {
+    font-size: 9px; font-weight: 800; padding: 2px 6px; border-radius: 5px;
+    background: var(--accent-soft); color: var(--accent-text); white-space: nowrap;
+  }
+  .br-meta {
+    margin-left: auto; font-family: var(--mono); font-size: 9px; font-weight: 700;
+    color: var(--faint); white-space: nowrap; letter-spacing: -.02em;
+  }
+  .br-top {
+    display: flex; align-items: center; justify-content: space-between;
+    gap: 4px 8px; flex-wrap: wrap; margin-top: 4px; min-width: 0;
+  }
+  .br-lead {
+    margin: 0; font-size: 11px; line-height: 1.45; color: var(--text-muted);
+    letter-spacing: -.02em; word-break: keep-all; min-width: 0;
+  }
+  .br-lead b { color: var(--text); font-weight: 800; }
+  .br-badge {
+    margin-left: auto; flex: none; font-size: 10px; font-weight: 800; line-height: 1.35;
+    padding: 2px 7px; border-radius: 999px; white-space: nowrap; letter-spacing: -.02em;
+  }
+  .br-badge b {
+    font-family: var(--mono); font-size: 11.5px; font-weight: 800;
+    letter-spacing: -.04em; font-feature-settings: "tnum";
+  }
+  .br-badge .sq { font-family: var(--mono); font-size: 8.5px; font-weight: 700; letter-spacing: -.02em; }
+  .br-badge.bad { background: var(--upset-soft); color: var(--upset); }
+  .br-badge.good { background: var(--accent-soft); color: var(--accent-text); }
+  .br-badge.even { background: var(--surface-2); color: var(--text-muted); }
+
+  .br-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-top: 7px; }
+  .br-tile {
+    background: var(--surface-2); border-radius: 10px; padding: 6px 7px 7px;
+    min-width: 0; display: flex; flex-direction: column;
+  }
+  .br-tl {
+    display: flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 800;
+    color: var(--text-muted); letter-spacing: -.02em; line-height: 1.3;
+    white-space: nowrap; min-width: 0; overflow: hidden;
+  }
+  .br-tl .em { font-size: 11px; line-height: 1; flex: none; }
+  .br-tv {
+    font-family: var(--mono); font-size: 19px; font-weight: 800; letter-spacing: -.05em;
+    line-height: 1.15; color: var(--text); font-feature-settings: "tnum";
+    margin-top: 2px; white-space: nowrap;
+  }
+  .br-td {
+    font-family: var(--mono); font-size: 9.5px; font-weight: 800; letter-spacing: -.02em;
+    line-height: 1.3; margin-top: 0; white-space: nowrap;
+  }
+  .br-td.bad { color: var(--upset); }
+  .br-td.good { color: var(--accent-text); }
+  .br-td.even { color: var(--text-muted); }
+  .br-td.base { color: var(--tight); }
+  .br-track {
+    position: relative; height: 5px; border-radius: 999px; background: var(--border);
+    margin-top: 6px; min-width: 0;
+  }
+  .br-track i { position: absolute; left: 0; top: 0; bottom: 0; border-radius: 999px; }
+  .br-tile.me .br-track i { background: var(--accent); }
+  .br-tile.mk .br-track i { background: var(--tight); }
+  .br-tile.pb .br-track i { background: var(--draw); }
+  .br-track u {
+    position: absolute; top: -2px; bottom: -2px; width: 1.5px; background: var(--text);
+    border-radius: 2px; transform: translateX(-50%); opacity: .8;
+  }
+  @media (max-width: 360px) {
+    .br-card { padding: 10px 9px 9px; }
+    .br-tl { font-size: 9.5px; }
+    .br-tv { font-size: 17.5px; }
+    .br-lead { font-size: 10.5px; }
+  }
+
+  .br-calc {
+    border: 1px solid var(--border); border-radius: 10px; background: var(--surface-2);
+    overflow: hidden; min-width: 0; margin-top: 8px;
+  }
+  .br-calc > summary {
+    list-style: none; cursor: pointer; display: flex; align-items: center; gap: 5px;
+    min-height: 38px; padding: 7px 10px; font-size: 11px; font-weight: 800;
+    letter-spacing: -.02em; color: var(--text-muted); -webkit-tap-highlight-color: transparent;
+  }
+  .br-calc > summary::-webkit-details-marker { display: none; }
+  .br-calc > summary .em { font-size: 12px; line-height: 1; flex: none; }
+  .br-calc > summary .hint {
+    margin-left: auto; font-size: 9px; font-weight: 700; color: var(--faint);
+    letter-spacing: -.02em; white-space: nowrap;
+  }
+  .br-calc > summary .caret {
+    flex: none; width: 14px; text-align: center; font-size: 10px; color: var(--faint);
+    transition: transform .15s ease;
+  }
+  .br-calc[open] > summary { color: var(--text); border-bottom: 1px dashed var(--border); }
+  .br-calc[open] > summary .caret { transform: rotate(180deg); }
+  .br-calc-body {
+    background: var(--surface); padding: 10px 10px 11px;
+    display: flex; flex-direction: column; gap: 8px; min-width: 0;
+  }
+  .br-formula {
+    font-family: var(--mono); font-size: 10.5px; font-weight: 700; color: var(--text);
+    background: var(--surface-2); border: 1px solid var(--border); border-radius: 8px;
+    padding: 8px 9px; text-align: center; line-height: 1.6; overflow-wrap: anywhere;
+  }
+  @media (max-width: 360px) { .br-formula { font-size: 9.5px; } }
+  .br-note {
+    margin: 0; font-size: 10px; line-height: 1.55; color: var(--text-muted);
+    letter-spacing: -.01em; word-break: keep-all;
+  }
+  .br-note b { color: var(--text); font-weight: 800; }
+  .br-srcs { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: 4px; }
+  .br-srcs li {
+    display: flex; align-items: baseline; gap: 5px; font-size: 10px; line-height: 1.45;
+    color: var(--text-muted); min-width: 0;
+  }
+  .br-srcs li b { flex: none; color: var(--text); font-weight: 800; white-space: nowrap; }
+  .br-srcs li span { min-width: 0; word-break: keep-all; }
+  .br-tbl { border-top: 1px dashed var(--border); display: flex; flex-direction: column; min-width: 0; }
+  .br-tr {
+    display: grid; grid-template-columns: 46px 1fr 1fr 1fr; align-items: center; gap: 2px;
+    padding: 5px 1px; border-bottom: 1px solid var(--border); font-family: var(--mono);
+    font-size: 10px; font-weight: 700; color: var(--text-muted); font-feature-settings: "tnum";
+  }
+  .br-tr:last-child { border-bottom: 0; }
+  .br-tr.h { border-bottom: 0; padding-bottom: 2px; font-size: 8.5px; color: var(--faint); }
+  .br-tr .r { font-weight: 800; color: var(--text); white-space: nowrap; }
+  .br-tr .c { text-align: right; white-space: nowrap; }
+  .br-tr .c.me.better { color: var(--accent-text); }
+  .br-tr .c.me.worse { color: var(--upset); }
 </style>
 </head>
 <body>
@@ -3043,6 +3183,7 @@ function resolvedRound(r) {
         result: isResult(m.actualResult) ? m.actualResult : null,
         score: m.actualScore || null,
         pub: cur.pub ? null : (m.pub || null),
+        mkt: cur.mkt ? null : (m.mkt || null),
         rec: cur.rec ? null : (m.rec || null),
         pred: cur.pred ? null : (m.predictedScore || null),
         mp: cur.mp ? null : (m.modelProb || null),
@@ -3075,7 +3216,7 @@ function accrueArchive() {
       matches: MATCHES.map(m => ({
         id: m.id, home: m.home, away: m.away,
         result: isResult(m.actualResult) ? m.actualResult : null,
-        score: m.actualScore || null, pub: m.pub || null, rec: m.rec || null,
+        score: m.actualScore || null, pub: m.pub || null, mkt: m.mkt || null, rec: m.rec || null,
         pred: m.predictedScore || null, mp: m.modelProb || null
       }))
     });
@@ -3717,6 +3858,157 @@ function wxSlipDetailHTML(round, slips, idx, gs) {
   return h;
 }
 
+/* ═══════════════════════════════════════════════════════════════════
+   📊 Brier 점수 · 객관 채점 — 실제 저장 회차 데이터만으로 계산 (3열 컴팩트)
+   · 멀티클래스 Brier = Σ_{승,무,패} (p_k − a_k)²  (한 경기 0~2 · 낮을수록 정확)
+   · 74·75회차: index.html ARCHIVE 의 mp(모형)·mkt(시장)·pub(여론)·result
+   · 76회차: betman_arch_76 저장값(pub·mp) + 76회차 종료 data.json 스냅샷의 mkt(아래 표)
+   · 77회차부터는 accrueArchive() 가 mkt 도 함께 저장해 자동으로 더해진다
+   ═══════════════════════════════════════════════════════════════════ */
+const BRIER_MKT_76 = [[52,26,22],[69,19,12],[52,26,22],[37,27,36],[50,25,25],[50,26,24],[42,29,29],[45,28,27],[42,28,30],[47,29,24],[42,28,30],[71,17,12],[42,30,28],[37,25,38]];
+const BRIER_SCALE = { min: 0.55, max: 0.75 };
+
+function brierUnit3(a) {
+  if (!Array.isArray(a) || a.length !== 3) return null;
+  const v = a.map(Number);
+  if (v.some(x => !isFinite(x))) return null;
+  const s = v[0] + v[1] + v[2];
+  if (!(s > 0)) return null;
+  return [v[0] / s, v[1] / s, v[2] / s];
+}
+function brierOne(p, res) {
+  const i = ORDER.indexOf(res);
+  if (i < 0 || !p) return null;
+  let v = 0;
+  for (let k = 0; k < 3; k++) { const d = p[k] - (k === i ? 1 : 0); v += d * d; }
+  return v;
+}
+function brierRoundStat(r) {
+  const rr = resolvedRound(r);
+  let n = 0, sm = 0, sk = 0, sp = 0, nm = 0, nk = 0, np = 0, mw = 0, ml = 0, pw = 0, pl = 0;
+  rr.matches.forEach(m => {
+    if (!isResult(m.result)) return;
+    const mp = brierUnit3(m.mp);
+    const mktRaw = (Array.isArray(m.mkt) && m.mkt.length === 3) ? m.mkt : (r === 76 && BRIER_MKT_76[(m.id || 0) - 1]) || null;
+    const mkt = brierUnit3(mktRaw);
+    const pub = brierUnit3(m.pub);
+    const bm = brierOne(mp, m.result);
+    if (bm == null) return;
+    const bk = brierOne(mkt, m.result);
+    const bp = brierOne(pub, m.result);
+    n++; sm += bm; nm++;
+    if (bk != null) { sk += bk; nk++; if (bm < bk) mw++; else if (bm > bk) ml++; }
+    if (bp != null) { sp += bp; np++; if (bk != null) { if (bp < bk) pw++; else if (bp > bk) pl++; } }
+  });
+  return {
+    round: r, n: n,
+    model: nm ? sm / nm : null,
+    market: nk ? sk / nk : null,
+    public: np ? sp / np : null,
+    mw: mw, ml: ml, pw: pw, pl: pl
+  };
+}
+function brierSummary() {
+  const rounds = roundList().map(brierRoundStat).filter(x => x.n > 0 && x.model != null);
+  if (!rounds.length) return null;
+  const tot = { n: 0, sm: 0, sk: 0, sp: 0, nm: 0, nk: 0, np: 0, mw: 0, ml: 0, pw: 0, pl: 0 };
+  rounds.forEach(x => {
+    tot.n += x.n; tot.sm += x.model * x.n; tot.nm += x.n;
+    if (x.market != null) { tot.sk += x.market * x.n; tot.nk += x.n; }
+    if (x.public != null) { tot.sp += x.public * x.n; tot.np += x.n; }
+    tot.mw += x.mw; tot.ml += x.ml; tot.pw += x.pw; tot.pl += x.pl;
+  });
+  return {
+    rounds: rounds.slice().sort((a, b) => b.round - a.round),
+    n: tot.n,
+    model: tot.nm ? tot.sm / tot.nm : null,
+    market: tot.nk ? tot.sk / tot.nk : null,
+    public: tot.np ? tot.sp / tot.np : null,
+    mw: tot.mw, ml: tot.ml, pw: tot.pw, pl: tot.pl,
+    from: Math.min.apply(null, rounds.map(x => x.round)),
+    to: Math.max.apply(null, rounds.map(x => x.round))
+  };
+}
+function brierF3(v) { return (v == null || !isFinite(v)) ? "–" : v.toFixed(3); }
+function brierDiffTxt(d) {
+  if (d == null || !isFinite(d)) return "–";
+  const a = Math.abs(d);
+  if (a < 0.0005) return "±0.000";
+  return (d < 0 ? "−" : "+") + a.toFixed(3);
+}
+function brierPos(v) {
+  const p = (v - BRIER_SCALE.min) / (BRIER_SCALE.max - BRIER_SCALE.min) * 100;
+  return Math.max(3, Math.min(97, p));
+}
+function brierCls(d) { return d == null ? "even" : (d <= -0.002 ? "good" : (d >= 0.002 ? "bad" : "even")); }
+
+function brierCardHTML() {
+  const S = brierSummary();
+  if (!S) return "";
+  const d = (S.market != null) ? S.model - S.market : null;          /* 음수 = 내 픽이 시장보다 정확 */
+  const dp = (S.market != null && S.public != null) ? S.public - S.market : null;
+  const vcls = brierCls(d);
+  const dword = d == null ? "" : (d <= -0.002 ? "우세" : (d >= 0.002 ? "열세" : "동률"));
+  const tick = S.market != null ? brierPos(S.market).toFixed(1) + "%" : "0%";
+  const tile = (key, em, lab, v, diff, base) => {
+    const cls = base ? "base" : brierCls(diff);
+    return '<div class="br-tile ' + key + '">' +
+      '<div class="br-tl"><span class="em">' + em + '</span>' + lab + '</div>' +
+      '<div class="br-tv">' + brierF3(v) + '</div>' +
+      '<div class="br-td ' + cls + '">' + (base ? "기준" : brierDiffTxt(diff)) + '</div>' +
+      '<div class="br-track" aria-hidden="true"><i style="width:' + (v == null ? 0 : brierPos(v)).toFixed(1) + '%"></i>' +
+        (base ? '' : '<u style="left:' + tick + '"></u>') + '</div>' +
+    '</div>';
+  };
+  const badge = d == null
+    ? '<span class="br-badge even">시장 기록 없음</span>'
+    : '<span class="br-badge ' + vcls + '"><b>' + brierDiffTxt(d) + '</b> · ' + dword + ' <span class="sq">(' + S.mw + '/' + S.n + ' 우세)</span></span>';
+  const trs = S.rounds.map(x => {
+    const dd = x.market != null ? x.model - x.market : null;
+    const cc = dd == null ? "even" : (dd <= -0.0005 ? "better" : (dd >= 0.0005 ? "worse" : "even"));
+    return '<div class="br-tr">' +
+      '<span class="r">' + x.round + '회차</span>' +
+      '<span class="c me ' + cc + '">' + brierF3(x.model) + '</span>' +
+      '<span class="c">' + brierF3(x.market) + '</span>' +
+      '<span class="c">' + brierF3(x.public) + '</span></div>';
+  }).join("");
+
+  return '<section class="br-card" id="brierCard" aria-label="Brier 점수 객관 채점">' +
+    '<div class="br-head">' +
+      '<h3><span class="em">📊</span>Brier 점수 · 객관 채점</h3>' +
+      '<span class="br-real">실데이터</span>' +
+      '<span class="br-meta">' + S.from + '~' + S.to + '회차 · ' + S.n + '경기</span>' +
+    '</div>' +
+    '<div class="br-top">' +
+      '<p class="br-lead">결과 운 빼고 <b>확률만 채점</b> · <b>낮을수록 정확!</b></p>' +
+      badge +
+    '</div>' +
+    '<div class="br-grid">' +
+      tile("me", "🎯", "내 픽", S.model, d, false) +
+      tile("mk", "🌍", "시장", S.market, 0, true) +
+      tile("pb", "🇰🇷", "여론", S.public, dp, false) +
+    '</div>' +
+    '<details class="br-calc">' +
+      '<summary><span class="em">🧮</span>자세한 계산식<span class="hint">공식 · 회차별</span><span class="caret">▾</span></summary>' +
+      '<div class="br-calc-body">' +
+        '<div class="br-formula">Brier = (p승 − a승)² + (p무 − a무)² + (p패 − a패)²</div>' +
+        '<p class="br-note">한 경기 <b>0(완벽) ~ 2(완전 반대)</b> · 14경기 평균이 회차 점수 · <b>0.667</b>은 승/무/패를 1/3씩 찍는 수준이에요. 막대는 짧을수록 정확하고, 작은 세로선이 해외 시장 기준선이에요.</p>' +
+        '<ul class="br-srcs">' +
+          '<li><b>🎯 내 픽</b><span>앱 모형 확률(modelProb) — 포아송 60% + 시장 40% 블렌드</span></li>' +
+          '<li><b>🌍 시장</b><span>25개사 평균 배당의 마진 제거 확률(디비깅)</span></li>' +
+          '<li><b>🇰🇷 여론</b><span>베트맨 실시간 투표율(pub)</span></li>' +
+        '</ul>' +
+        '<div class="br-tbl">' +
+          '<div class="br-tr h"><span>회차</span><span class="c">🎯 내 픽</span><span class="c">🌍 시장</span><span class="c">🇰🇷 여론</span></div>' +
+          trs +
+        '</div>' +
+        '<p class="br-note">· 74·75회차 = 앱 ARCHIVE 저장값 · 76회차 = 76회차 종료 data.json 스냅샷의 시장확률 · 77회차는 결과 발표 후 자동으로 더해져요.</p>' +
+        '<p class="br-note">· ' + S.n + '경기 표본에서 ' + Math.abs(d == null ? 0 : d).toFixed(3) + ' 차이는 아직 우연일 수 있어요. 회차가 쌓일수록 의미가 커져요.</p>' +
+      '</div>' +
+    '</details>' +
+  '</section>';
+}
+
 function renderReview() {
   const view = document.getElementById("reviewView");
   if (!view) return;
@@ -3759,6 +4051,9 @@ function renderReview() {
       (rs.length ? ' <span class="pk-src" title="' + escText(rs.map((x, i) => "#" + (i + 1) + " " + slipLabel(x)).join(" · ")).replace(/"/g, "&quot;") + '">' + badge + '</span>' : "") +
       (rs.length ? ' <span class="m">' + (rn ? rh + '/' + rrows.length : comboSum.toLocaleString() + '조합') + '</span>' : "") + '</button>';
   }).join("") + '</div>';
+
+  /* 📊 Brier 점수 · 객관 채점 */
+  html += brierCardHTML();
 
   /* 공식 당첨금·이월·1등 인원·마감/발표 배너 */
   html += rvPrizeHTML(round);
