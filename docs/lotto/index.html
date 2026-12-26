@@ -5017,6 +5017,7 @@
     var host = $("#mineRounds");
     if (!host) return;
     var all = readSaved();
+    if (!all.length){ host.innerHTML = ""; host.hidden = true; return; }
     var B = mineBuckets(all);
     var cur = (mineRound != null) ? mineRound : latestRound();
     var chip = function(val, label, n, on){
