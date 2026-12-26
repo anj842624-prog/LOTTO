@@ -6,6 +6,7 @@
 <!-- v6 2026-12-14 KST · 디자인 전면 리디자인: 매치데이 슬립 시스템(네이비·민트·화이트, 모노 숫자, 절취선·바코드) -->
 <!-- v11 2026-12-17 KST · 🙋 내 픽 vs 🤖 추천: 장부 소스 배지·필터 칩·성향/맞대결 비교 카드 -->
 <!-- v12 2026-12-17 KST · 상단 탭 스크롤 고정(body overflow-x: clip · sticky) · 🎲 시뮬·🧪 모의 제거 -->
+<!-- v14 2026-12-26 KST · 🛡️ 포트폴리오 점검 — 배당대 막대(중배당 공백)·경기 노출 히트맵(방향 구분)·누적 손익 가드레일(회차 예산 캡)·승무패 77 모델 교차 EV% -->
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
@@ -1382,6 +1383,97 @@
     .msw.on[data-mode="rec"] { background: #92610a; border-color: #b57b12; }
     .sc.low { border-color: #2dd4bf; }
   }
+
+  /* ═══════ 🛡️ 포트폴리오 점검 — 현재 회차 저장 슬립 가드레일 4종 ═══════ */
+  .pg { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); margin: 0 0 10px; box-shadow: var(--shadow-sm); overflow: hidden; }
+  .pg > summary.pgsum { list-style: none; display: flex; align-items: center; gap: 7px; min-height: 46px; padding: 9px 12px; cursor: pointer; }
+  .pg > summary.pgsum::-webkit-details-marker { display: none; }
+  .pgsum .pgt { flex: none; font-size: 13px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
+  .pgsum .pgm { margin-left: auto; min-width: 0; font-family: var(--mono); font-size: 8.5px; color: var(--faint); text-align: right; line-height: 1.4; letter-spacing: -.02em; }
+  .pgsum .pgchev { flex: none; font-size: 9px; color: var(--faint); transition: transform .15s; }
+  .pg[open] > summary.pgsum .pgchev { transform: rotate(180deg); }
+  .pg > summary.pgsum:active { background: var(--card-2); }
+  .pgbody { padding: 2px 12px 12px; border-top: 1px dashed var(--line-soft); }
+  .pgempty { padding: 10px 0 2px; font-size: 10px; line-height: 1.6; color: var(--faint); }
+  .pgsec { margin-top: 11px; }
+  .pgsec .pgsh { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; margin-bottom: 5px; }
+  .pgsec .pgsh b { font-size: 11px; font-weight: 800; letter-spacing: -.02em; }
+  .pgsec .pgsh .pgn { margin-left: auto; font-family: var(--mono); font-size: 8px; color: var(--faint); letter-spacing: -.02em; }
+  /* ① 배당대별 막대 */
+  .pgbar { display: flex; height: 13px; border-radius: 999px; overflow: hidden; background: var(--line-soft); gap: 1px; }
+  .pgbar i { display: block; height: 100%; min-width: 0; }
+  .pgbar i.low { background: var(--orange-2); }
+  .pgbar i.mid { background: var(--blue); }
+  .pgbar i.long { background: var(--gold); }
+  .pgbar i.lot { background: var(--red); }
+  .pglegs { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 4px 8px; margin-top: 6px; }
+  @media (min-width: 640px) { .pglegs { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
+  .pgleg { display: flex; align-items: baseline; gap: 4px; min-width: 0; font-size: 9px; }
+  .pgleg .dot { flex: none; align-self: center; width: 7px; height: 7px; border-radius: 50%; }
+  .pgleg .dot.low { background: var(--orange-2); } .pgleg .dot.mid { background: var(--blue); }
+  .pgleg .dot.long { background: var(--gold); } .pgleg .dot.lot { background: var(--red); }
+  .pgleg .k { font-weight: 800; color: var(--ink-2); white-space: nowrap; }
+  .pgleg .k i { font-style: normal; font-weight: 700; font-family: var(--mono); font-size: 8px; color: var(--faint); }
+  .pgleg .v { margin-left: auto; font-family: var(--mono); font-size: 8.5px; color: var(--muted); white-space: nowrap; }
+  .pgleg.zero { opacity: .55; }
+  .pgflags { display: flex; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+  .pgwarn { display: inline-flex; align-items: center; gap: 3px; font-size: 10px; font-weight: 800; letter-spacing: -.01em; color: var(--gold); background: var(--gold-soft); border: 1px solid rgba(180, 83, 9, .28); border-radius: 999px; padding: 4px 9px; }
+  .pgok { display: inline-flex; align-items: center; gap: 3px; font-size: 9.5px; font-weight: 800; color: var(--green); background: var(--green-soft); border-radius: 999px; padding: 3px 8px; }
+  /* ② 노출 히트맵 */
+  .pghlegend { display: flex; align-items: center; gap: 4px 9px; flex-wrap: wrap; margin-bottom: 4px; font-size: 8.5px; color: var(--faint); }
+  .pghlegend .it { display: inline-flex; align-items: center; gap: 3px; }
+  .pghlegend i { display: inline-block; width: 8px; height: 8px; border-radius: 50%; }
+  .pghlegend i.r { background: var(--red); } .pghlegend i.g { background: var(--green); } .pghlegend i.n { background: var(--card-3); border: 1px solid var(--line); }
+  .pghrow { display: flex; flex-wrap: wrap; align-items: center; gap: 3px 5px; min-width: 0; margin-top: 4px; padding: 5px 7px; border: 1px solid var(--line); border-radius: 9px; background: var(--card-2); }
+  .pghrow.red { background: var(--red-soft); border-color: rgba(217, 45, 32, .32); }
+  .pghrow.green { background: var(--green-soft); border-color: rgba(21, 128, 61, .28); }
+  .pghrow .pgno { flex: none; font-family: var(--mono); font-size: 8px; font-weight: 800; border-radius: 5px; padding: 1.5px 5px; background: var(--card-3); color: var(--muted); }
+  .pghrow.red .pgno { background: var(--red); color: #fff; }
+  .pghrow.green .pgno { background: var(--green); color: #fff; }
+  .pghrow .pgtm { flex: 1 1 100px; min-width: 0; font-size: 10px; font-weight: 700; letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .pghrow .pgdir { flex: none; font-family: var(--mono); font-size: 8.5px; font-weight: 800; padding: 1.5px 5px; border-radius: 5px; border: 1px solid var(--line); background: var(--card); color: var(--ink-2); white-space: nowrap; }
+  .pghrow.red .pgdir { border-color: rgba(217, 45, 32, .35); color: var(--red); }
+  .pghrow.green .pgdir { border-color: rgba(21, 128, 61, .3); color: var(--green); }
+  .pgmore { margin-top: 7px; border: 1px dashed var(--line); border-radius: 10px; background: var(--card-2); }
+  .pgmore > summary { list-style: none; display: flex; align-items: center; gap: 5px; min-height: 40px; padding: 8px 10px; cursor: pointer; font-size: 9.5px; font-weight: 800; color: var(--muted); }
+  .pgmore > summary::-webkit-details-marker { display: none; }
+  .pgmore > summary::after { content: '▾'; margin-left: auto; font-size: 8px; color: var(--faint); transition: transform .15s; }
+  .pgmore[open] > summary::after { transform: rotate(180deg); }
+  .pgmorebody { padding: 0 7px 7px; }
+  /* 승무패 교차 EV% 배지 */
+  .evpill { display: inline-flex; align-items: center; flex: none; font-family: var(--mono); font-size: 8px; font-weight: 800; letter-spacing: -.02em; line-height: 1.25; padding: 1.5px 5px; border-radius: 5px; white-space: nowrap; }
+  .evpill.pos { color: var(--green); background: var(--green-soft); border: 1px solid rgba(21, 128, 61, .32); }
+  .evpill.neg { color: var(--gold); background: var(--gold-soft); border: 1px solid rgba(180, 83, 9, .25); }
+  .pghrow.red .evpill.neg, .pghrow.green .evpill.neg { background: var(--card); }
+  /* ③ 누적 손익 가드레일 */
+  .pgled { display: flex; align-items: baseline; gap: 7px; flex-wrap: wrap; }
+  .pgled .pgnet { font-family: var(--mono); font-size: 18px; font-weight: 800; letter-spacing: -.05em; line-height: 1.1; }
+  .pgled .pgnet.n { color: var(--red); } .pgled .pgnet.p { color: var(--green); }
+  .pgled .pgsub { font-family: var(--mono); font-size: 8.5px; color: var(--faint); }
+  .pgcap { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 7px; }
+  .pgcap .pglab { font-size: 9.5px; font-weight: 800; color: var(--muted); }
+  .pgcapbox { display: inline-flex; align-items: center; gap: 3px; border: 1px solid var(--line); background: var(--card-2); border-radius: 9px; padding: 0 7px; }
+  .pgcapbox:focus-within { border-color: var(--orange); background: var(--card); }
+  .pgcapbox input { width: 58px; border: 0; background: none; color: var(--ink); font-family: var(--mono); font-size: 11.5px; font-weight: 800; text-align: right; padding: 7px 0; outline: none; -moz-appearance: textfield; appearance: textfield; }
+  .pgcapbox input::-webkit-outer-spin-button, .pgcapbox input::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
+  .pgcapbox span { font-size: 9px; color: var(--faint); font-weight: 700; }
+  .pgcapchips { display: flex; gap: 3px; flex-wrap: wrap; margin-left: auto; }
+  .pgcapchip { border: 1px solid var(--line); background: var(--card-2); color: var(--muted); font-family: var(--mono); font-size: 8.5px; font-weight: 800; padding: 5px 7px; border-radius: 999px; cursor: pointer; }
+  .pgcapchip.on { background: var(--orange); border-color: var(--orange); color: var(--on-brand); }
+  .pgprog { height: 8px; border-radius: 999px; background: var(--line-soft); overflow: hidden; margin-top: 6px; }
+  .pgprog i { display: block; height: 100%; border-radius: 999px; background: var(--orange); }
+  .pgprog i.over { background: var(--red); }
+  .pgprogline { display: flex; align-items: baseline; gap: 4px 8px; flex-wrap: wrap; margin-top: 4px; font-family: var(--mono); font-size: 9px; letter-spacing: -.02em; color: var(--muted); }
+  .pgprogline b { color: var(--ink); font-weight: 800; }
+  .pgprogline .rest { margin-left: auto; }
+  .pgprogline .rest.over { color: var(--red); font-weight: 800; }
+  .pgalloc { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 8px; }
+  .pgallocchip { display: inline-flex; align-items: center; flex: none; font-size: 9.5px; font-weight: 800; letter-spacing: -.01em; color: var(--orange); background: var(--orange-soft); border-radius: 999px; padding: 4px 9px; white-space: nowrap; }
+  .pgalloc .now { font-family: var(--mono); font-size: 8px; color: var(--faint); letter-spacing: -.02em; }
+  .pgbe { margin-top: 7px; font-size: 9.5px; line-height: 1.55; color: var(--muted); letter-spacing: -.02em; }
+  .pgbe b { font-family: var(--mono); font-weight: 800; color: var(--ink); }
+  .pgbe .sub { display: block; margin-top: 1px; font-family: var(--mono); font-size: 8px; color: var(--faint); }
+  .pgfoot { margin-top: 10px; padding-top: 7px; border-top: 1px dashed var(--line-soft); font-size: 8.5px; line-height: 1.55; color: var(--faint); }
 </style>
 </head>
 <body>
@@ -1524,6 +1616,17 @@
       <span class="sel" id="chkSelCnt">0개 선택</span>
       <a class="btn orange" data-multicart="1" href="prompt:프로토 보드에서 체크한 조합들을 베트맨 장바구니에 한 번에 담아줘">🛒 선택한 조합 한 번에 카트담기</a>
     </div>
+
+    <!-- 🛡️ 포트폴리오 점검 — 현재 회차 저장 슬립 가드레일 4종 (① 배당대 막대 ② 경기 노출 히트맵 ③ 누적 손익 가드레일 ④ 승무패 77 교차 EV%) -->
+    <details class="pg" id="pfGuard" open>
+      <summary class="pgsum">
+        <span class="pgt">🛡️ 포트폴리오 점검</span>
+        <span class="pgm" id="pgMeta"></span>
+        <span class="pgchev">▾</span>
+      </summary>
+      <div class="pgbody" id="pfBody"></div>
+    </details>
+
     <div id="slips"></div>
     <div class="chkbar bottom" id="chkbarBottom" style="display:none">
       <a class="btn orange" data-multicart="1" href="prompt:프로토 보드에서 체크한 조합들을 베트맨 장바구니에 한 번에 담아줘">🛒 선택한 조합 한 번에 카트담기</a>
@@ -1976,6 +2079,7 @@ function afterLoad() {
   pruneClosedSel(true);          // 마감·발매중단 픽은 체크리스트에서 제거
   closedSeen = closedCount();
   ledger = loadLedger();
+  mirrorLedgerSoon(1600);   // 🔗 열 때 한 번 — 미러가 뒤처져 있으면 조용히 맞춘다
   restoreStyle();
   $('#rnd').textContent = DATA.round + '회차';
   $('#fstamp').textContent = '최근 갱신 ' + fmtStamp(DATA.updatedAt || DATA.updated);
@@ -4012,6 +4116,261 @@ function loadSaved() {
 }
 function persistSaved() { try { localStorage.setItem(LS_KEY, JSON.stringify(saved)); } catch (e) { toast('저장 공간이 부족해요'); } }
 
+/* ═══════════════════════════════════════════════════════════════
+   🛡️ 포트폴리오 점검 — 현재 회차 저장 슬립 가드레일 4종 (v14 · 2026-12-26)
+   ① 배당대별 포트폴리오 막대(중배당 공백 경고) ② 경기 노출 히트맵 + 방향 구분
+   ③ 누적 손익 가드레일(회차 예산 캡 · 배분 프리셋 · 손실 복구 배수) ④ 승무패 77회차 모델 교차 EV%
+   ═══════════════════════════════════════════════════════════════ */
+const LS_ROUND_CAP = 'proto_round_budget_cap';
+const PF_CAP_DEFAULT = 20000;
+/* 🤝 승무패 77회차(미니앱 betman-74) 모델확률 스냅샷 — 12.26 09:54 기준 · 승/무/패 %
+   이 회차(프로토) 경기와 팀명이 겹치면 EV% = 모델확률 × 이 회차 배당 − 1 을 교차 표시한다 */
+const WDL77_AT = '12.26 09:54';
+const WDL77_MATCHES = [
+  { i: 1, h: '카디프C', a: '밀월', p: [50, 22, 28] },
+  { i: 2, h: '포츠머스', a: '왓포드', p: [46, 26, 28] },
+  { i: 3, h: '프레스턴', a: '더비카운', p: [47, 25, 28] },
+  { i: 4, h: '웨스트햄', a: '노리치C', p: [51, 23, 26] },
+  { i: 5, h: '울버햄튼', a: '스완지C', p: [63, 21, 16] },
+  { i: 6, h: '에버턴', a: '선덜랜드', p: [48, 25, 27] },
+  { i: 7, h: '풀럼', a: '브라이턴', p: [33, 24, 43] },
+  { i: 8, h: '입스위치', a: '브렌트퍼', p: [29, 24, 47] },
+  { i: 9, h: '토트넘', a: '본머스', p: [46, 26, 28] },
+  { i: 10, h: '헐시티', a: '리버풀', p: [24, 22, 54] },
+  { i: 11, h: '뉴캐슬U', a: '맨체스C', p: [26, 23, 51] },
+  { i: 12, h: '코번트리', a: '첼시', p: [32, 23, 45] },
+  { i: 13, h: '맨체스U', a: '노팅엄F', p: [40, 22, 38] },
+  { i: 14, h: '크리스털', a: '아스널', p: [21, 21, 58] },
+];
+function pfNormTeam(s) {
+  return String(s || '').toLowerCase().replace(/\s+/g, '')
+    .replace(/fc|afc/g, '')
+    .replace(/유나이티드/g, 'u').replace(/시티/g, 'c')
+    .replace(/[^0-9a-z가-힣]/g, '');
+}
+function pfTeamSame(a, b) {
+  const x = pfNormTeam(a), y = pfNormTeam(b);
+  if (!x || !y) return false;
+  if (x === y || x.startsWith(y) || y.startsWith(x)) return true;
+  return x.slice(0, 3) === y.slice(0, 3);
+}
+function pfWdlOf(m) {
+  if (!m) return null;
+  for (let i = 0; i < WDL77_MATCHES.length; i++) {
+    const w = WDL77_MATCHES[i];
+    if (pfTeamSame(m.home, w.h) && pfTeamSame(m.away, w.a)) return w;
+  }
+  return null;
+}
+const PF_DIR_IDX = { '승': 0, '무': 1, '패': 2 };
+/* 승무패 77회차 모델 교차 EV% — 1X2(승무패) 폴더 · 겹치는 경기만 → 없으면 null */
+function pfEvOfLeg(leg) {
+  if (!leg || leg.mk !== 'mo') return null;
+  const w = pfWdlOf(matchByNo(leg.m));
+  if (!w) return null;
+  const idx = PF_DIR_IDX[leg.pick];
+  const p = idx == null ? 0 : Number(w.p[idx]) / 100;
+  const o = Number(leg.odds);
+  if (!(p > 0) || !(o > 0)) return null;
+  return { ev: (p * o - 1) * 100, p: w.p[idx], odds: o };
+}
+function pfEvPill(leg) {
+  const x = pfEvOfLeg(leg);
+  if (!x) return '';
+  const v = Math.round(x.ev * 10) / 10;
+  const txt = 'EV ' + (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1) + '%';
+  const tip = '승무패 77회차(' + WDL77_AT + ' 기준) 모델 ' + x.p + '% × 배당 ' + x.odds + ' − 1 = ' + txt.replace('EV ', '');
+  return '<span class="evpill ' + (v >= 0 ? 'pos' : 'neg') + '" title="' + esc(tip) + '">' + txt + '</span>';
+}
+/* 배당대 구간: 저 1~5배 / 중 5~20배 / 롱샷 20~100배 / 복권 100배+ */
+const PF_BUCKETS = [
+  { k: 'low',  nm: '저',   rng: '1~5배' },
+  { k: 'mid',  nm: '중',   rng: '5~20배' },
+  { k: 'long', nm: '롱샷', rng: '20~100배' },
+  { k: 'lot',  nm: '복권', rng: '100배+' },
+];
+function pfBucketOf(o) { return o < 5 ? 'low' : o < 20 ? 'mid' : o < 100 ? 'long' : 'lot'; }
+function pfOddsOf(s) { return (s.legs || []).reduce((a, l) => a * Number(l.odds || 0), 1); }
+function pfIsRecordSlip(s) {
+  const l = (s && s.legs) || [];
+  return !!(s && (s.tag === 'record' || (l.length > 0 && l.every(x => x.mk === 'score'))));
+}
+function pfRoundSlips() {
+  if (!DATA) return [];
+  return (saved || []).filter(s => Number(s.round) === Number(DATA.round) && !pfIsRecordSlip(s));
+}
+/* 폴더의 '방향' — 핸디캡은 결과 방향으로 정규화해 같은 방향 겹침을 센다
+   mo 승→H · 무→D · 패→A / 핸디-1 승·무→H(홈 2골차+·1골차 승) · 핸디-1 패→AD / 핸디+1 승→HD · 무·패→A */
+function pfLegDir(l) {
+  if (l.mk === 'mo') return l.pick === '승' ? 'H' : l.pick === '무' ? 'D' : 'A';
+  if (l.mk === 'hc') {
+    const ln = Number(l.line);
+    if (ln < 0) return l.pick === '패' ? 'AD' : 'H';
+    if (ln > 0) return l.pick === '승' ? 'HD' : 'A';
+    return 'D';
+  }
+  if (l.mk === 'uo') return 'UO' + Number(l.line) + l.pick;
+  return 'X';
+}
+const PF_DIR_NAME = { H: '홈승', D: '무승부', A: '원정승', HD: '홈 비패(승·무)', AD: '홈 비승(무·패)' };
+function pfPickLabel(l) {
+  if (l.mk === 'mo') return String(l.pick);
+  if (l.mk === 'hc') return '핸디' + (Number(l.line) > 0 ? '+' : '') + String(Number(l.line)).replace('-', '−') + ' ' + l.pick;
+  if (l.mk === 'uo') return l.pick + ' ' + Number(l.line).toFixed(1);
+  return String(l.pick);
+}
+/* 같은 경기에 걸린 폴더들을 방향 단위로 묶는다 → 빨강(같은 방향 3장↑ 동시 탈락 위험) / 초록(방향 엇갈림·헤지) */
+function pfExposure(slips) {
+  const map = new Map();
+  slips.forEach(s => (s.legs || []).forEach(l => {
+    if (l.mk === 'score') return;
+    if (!map.has(l.m)) map.set(l.m, { no: l.m, m: matchByNo(l.m), legs: [] });
+    map.get(l.m).legs.push(l);
+  }));
+  const out = [];
+  map.forEach(g => {
+    const groups = new Map();
+    g.legs.forEach(leg => {
+      const dir = pfLegDir(leg);
+      const label = pfPickLabel(leg);
+      const key = dir + '|' + label;
+      if (!groups.has(key)) groups.set(key, { dir, label, n: 0, leg });
+      groups.get(key).n++;
+    });
+    const dirs = [...groups.values()].sort((a, b) => b.n - a.n || a.label.localeCompare(b.label));
+    const byDir = new Map();
+    dirs.forEach(d => byDir.set(d.dir, (byDir.get(d.dir) || 0) + d.n));
+    const maxSame = Math.max(...byDir.values());
+    const status = maxSame >= 3 ? 'red' : (byDir.size >= 2 ? 'green' : 'neutral');
+    out.push({ no: g.no, m: g.m, n: g.legs.length, dirs, maxSame, status });
+  });
+  const rank = { red: 0, green: 1, neutral: 2 };
+  out.sort((a, b) => (rank[a.status] - rank[b.status]) || (b.n - a.n) || (a.no - b.no));
+  return out;
+}
+function pfHrow(r) {
+  const m = r.m || {};
+  const team = (m.home || '?') + ' vs ' + (m.away || '?');
+  const flag = r.status === 'red' ? ' · 같은 방향 ' + r.maxSame + '장 겹침 — 동시 탈락 위험'
+    : r.status === 'green' ? ' · 방향 엇갈림(헤지)' : '';
+  const dirs = r.dirs.map(d => {
+    const tip = (PF_DIR_NAME[d.dir] || d.dir) + ' 방향 · ' + d.label + ' ×' + d.n;
+    return '<span class="pgdir" title="' + esc(tip) + '">' + esc(d.label) + '×' + d.n + '</span>' + pfEvPill(d.leg);
+  }).join('');
+  return '<div class="pghrow ' + r.status + '" title="' + esc(team + ' · 노출 ' + r.n + '장' + flag) + '">' +
+    '<span class="pgno">' + esc(String(r.no)) + '</span>' +
+    '<span class="pgtm">' + esc(team) + '</span>' + dirs + '</div>';
+}
+/* 회차 예산 캡 — 이 미니앱 전용 localStorage 키(proto_round_budget_cap) · 기본 20,000원 */
+function pfCap() {
+  try {
+    const raw = localStorage.getItem(LS_ROUND_CAP);
+    if (raw != null && raw !== '') {
+      const v = Number(raw);
+      if (Number.isFinite(v) && v >= 0) return Math.round(v);
+    }
+  } catch (e) {}
+  return PF_CAP_DEFAULT;
+}
+function pfSaveCap(v) {
+  const n = Math.max(0, Math.round(Number(v) || 0));
+  try { localStorage.setItem(LS_ROUND_CAP, String(n)); } catch (e) {}
+  return n;
+}
+function renderPortfolio() {
+  const box = $('#pfBody'), meta = $('#pgMeta');
+  if (!box || !DATA) return;
+  const slips = pfRoundSlips();
+  const tot = ledTotals();
+  const spend = slips.reduce((a, s) => a + (Number(s.stake) || 0), 0);
+  const cap = pfCap();
+  const netTxt = (tot.net > 0 ? '+' : tot.net < 0 ? '−' : '') + FMT(Math.abs(Math.round(tot.net))) + '원';
+  if (meta) meta.textContent = DATA.round + '회차 ' + slips.length + '장 · ' + FMT(spend) + '원 · 누적 ' + netTxt;
+  if (!slips.length) {
+    box.innerHTML = '<div class="pgempty">지금 ' + esc(String(DATA.round)) + '회차에 저장한 슬립이 없어요. 🧾 조합에서 조합을 저장하면 ① 배당대별 포트폴리오 · ② 경기 노출 히트맵 · ③ 누적 손익 가드레일 · ④ 승무패 77 교차 EV가 자동으로 계산돼요.</div>';
+    return;
+  }
+  /* ① 배당대별 포트폴리오 막대 */
+  const bk = { low: { n: 0, st: 0 }, mid: { n: 0, st: 0 }, long: { n: 0, st: 0 }, lot: { n: 0, st: 0 } };
+  slips.forEach(s => { const k = pfBucketOf(pfOddsOf(s)); bk[k].n++; bk[k].st += Number(s.stake) || 0; });
+  const bar = PF_BUCKETS.map(b => {
+    const pct = bk[b.k].n / slips.length * 100;
+    return pct > 0 ? '<i class="' + b.k + '" style="width:' + pct.toFixed(1) + '%"></i>' : '';
+  }).join('');
+  const legHtml = PF_BUCKETS.map(b => {
+    const x = bk[b.k];
+    return '<div class="pgleg' + (x.n ? '' : ' zero') + '"><span class="dot ' + b.k + '"></span>' +
+      '<span class="k">' + b.nm + ' <i>' + b.rng + '</i></span>' +
+      '<span class="v">' + x.n + '장 · ' + FMT(x.st) + '원</span></div>';
+  }).join('');
+  const gapFlag = bk.mid.n === 0
+    ? '<span class="pgwarn">⚠️ 5~20배 중배당 안전판 0장</span>'
+    : '<span class="pgok">✓ 5~20배 중배당 ' + bk.mid.n + '장</span>';
+  const s1 = '<div class="pgsec">' +
+    '<div class="pgsh"><b>① 배당대별 포트폴리오</b><span class="pgn">' + DATA.round + '회차 저장 슬립 ' + slips.length + '장</span></div>' +
+    '<div class="pgbar" role="img" aria-label="배당대 구성 · 저 ' + bk.low.n + '장 · 중 ' + bk.mid.n + '장 · 롱샷 ' + bk.long.n + '장 · 복권 ' + bk.lot.n + '장">' + bar + '</div>' +
+    '<div class="pglegs">' + legHtml + '</div>' +
+    '<div class="pgflags">' + gapFlag + '</div>' +
+    '</div>';
+  /* ② 경기 노출 히트맵 */
+  const expo = pfExposure(slips);
+  const hot = expo.filter(r => r.status !== 'neutral');
+  const rest = expo.filter(r => r.status === 'neutral');
+  const same2 = rest.filter(r => r.n >= 2).length;
+  const one = rest.length - same2;
+  const s2 = '<div class="pgsec">' +
+    '<div class="pgsh"><b>② 경기 노출 히트맵 · 방향 구분</b><span class="pgn">노출 ' + expo.length + '경기</span></div>' +
+    '<div class="pghlegend"><span class="it"><i class="r"></i>같은 방향 3장↑ 동시 탈락 위험</span><span class="it"><i class="g"></i>방향 엇갈림(헤지)</span><span class="it"><i class="n"></i>1~2장 노출</span></div>' +
+    hot.map(pfHrow).join('') +
+    (rest.length ? '<details class="pgmore"><summary>그 외 노출 ' + rest.length + '경기 · 같은 방향 2장 ' + same2 + ' · 단일 1장 ' + one + '</summary>' +
+      '<div class="pgmorebody">' + rest.map(pfHrow).join('') + '</div></details>' : '') +
+    '</div>';
+  /* ③ 누적 손익 가드레일 */
+  const over = spend > cap;
+  const capPct = cap > 0 ? Math.min(100, spend / cap * 100) : 100;
+  const capPctTxt = cap > 0 ? Math.round(spend / cap * 100) + '%' : '—';
+  const aSafe = Math.round(cap * 0.5), aLong = Math.round(cap * 0.3), aLot = Math.max(0, cap - aSafe - aLong);
+  const pSafe = spend ? Math.round((bk.low.st + bk.mid.st) / spend * 100) : 0;
+  const pLong = spend ? Math.round(bk.long.st / spend * 100) : 0;
+  const pLot = spend ? Math.max(0, 100 - pSafe - pLong) : 0;
+  const need = (tot.net < 0 && spend > 0) ? (Math.abs(tot.net) + spend) / spend : null;
+  const s3 = '<div class="pgsec">' +
+    '<div class="pgsh"><b>③ 누적 손익 가드레일</b><span class="pgn">장부 ' + tot.n + '건</span></div>' +
+    '<div class="pgled"><span class="pgnet ' + (tot.net < 0 ? 'n' : tot.net > 0 ? 'p' : '') + '">' + netTxt + '</span>' +
+      '<span class="pgsub">누적 순손익 · 적중 ' + tot.hit + ' · 낙첨 ' + tot.miss + (tot.wait ? ' · 대기 ' + tot.wait : '') + '</span></div>' +
+    '<div class="pgcap">' +
+      '<label class="pglab" for="pfCap">회차 예산 캡</label>' +
+      '<span class="pgcapbox"><input id="pfCap" type="number" inputmode="numeric" min="0" step="1000" value="' + cap + '" aria-label="회차 예산 캡"><span>원</span></span>' +
+      '<span class="pgcapchips">' + [10000, 20000, 30000, 50000].map(v => '<button type="button" class="pgcapchip' + (cap === v ? ' on' : '') + '" data-pfcap="' + v + '">' + (v / 10000) + '만</button>').join('') + '</span>' +
+    '</div>' +
+    '<div class="pgprog"><i class="' + (over ? 'over' : '') + '" style="width:' + capPct.toFixed(1) + '%"></i></div>' +
+    '<div class="pgprogline"><span>이번 회차 합계 <b>' + FMT(spend) + '원</b> / 캡 <b>' + FMT(cap) + '원</b> · ' + capPctTxt + '</span>' +
+      (over ? '<span class="rest over">⚠️ 캡 초과 +' + FMT(spend - cap) + '원</span>'
+            : '<span class="rest">남은 <b>' + FMT(Math.max(0, cap - spend)) + '원</b></span>') +
+    '</div>' +
+    '<div class="pgalloc"><span class="pgallocchip">💡 안전판 50% / 롱샷 30% / 복권 20%</span>' +
+      '<span class="now">→ ' + FMT(aSafe) + ' · ' + FMT(aLong) + ' · ' + FMT(aLot) + '원 · 현재 안전판 ' + pSafe + '% · 롱샷 ' + pLong + '% · 복권 ' + pLot + '%</span></div>' +
+    (need != null
+      ? '<div class="pgbe">⛳ 손실 복구엔 현재 회차 합계 <b>' + FMT(spend) + '원</b> 대비 <b>~' + need.toFixed(1) + '배</b> 필요' +
+        '<span class="sub">누적 ' + netTxt + ' + 이번 회차 ' + FMT(spend) + '원 = ' + FMT(Math.abs(Math.round(tot.net)) + spend) + '원 → 적중 1장이 이 금액 이상 환수해야 본전</span></div>'
+      : '<div class="pgbe">⛳ 누적 ' + netTxt + ' · 지금은 손실 복구 배수 계산 없음</div>') +
+    '</div>';
+  const foot = '<div class="pgfoot">EV% = <b>승무패 77회차</b>(' + WDL77_AT + ' 기준) 모델확률 × 이 회차 배당 − 1 · 겹치는 경기의 1X2(승무패) 픽만 표시(핸디·U/O 제외) · 초록 EV ≥ 0% / 노랑 EV &lt; 0% · 배당대 저 1~5배 · 중 5~20배 · 롱샷 20~100배 · 복권 100배+ · 예산 캡은 이 미니앱의 localStorage(proto_round_budget_cap)에 저장돼요.</div>';
+  box.innerHTML = s1 + s2 + s3 + foot;
+  const capIn = box.querySelector('#pfCap');
+  if (capIn) capIn.addEventListener('change', () => {
+    if (capIn.value === '' || !Number.isFinite(Number(capIn.value)) || Number(capIn.value) < 0) { renderPortfolio(); return; }
+    const n = pfSaveCap(capIn.value);
+    toast('회차 예산 캡 ' + FMT(n) + '원으로 저장했어요');
+    renderPortfolio();
+  });
+  box.querySelectorAll('[data-pfcap]').forEach(b => b.addEventListener('click', () => {
+    const n = pfSaveCap(b.dataset.pfcap);
+    toast('회차 예산 캡 ' + FMT(n) + '원으로 저장했어요');
+    renderPortfolio();
+  }));
+}
+
 function legResult(m, leg) {
   if (!m) return null;
   if (leg && leg.mk === 'score') {            // 📝 기록식: 실제 스코어(또는 기타 버킷)와 비교
@@ -4152,12 +4511,13 @@ function slipCardEl(s, i, ev) {
       '<div class="r1">' +
       '<span class="hitmark ' + (r.ok === true ? 'y' : r.ok === false ? 'n' : '') + '">' + (r.ok === true ? '✓' : r.ok === false ? '✕' : '·') + '</span>' +
       '<span class="mt">' + esc(m.home) + ' vs ' + esc(m.away) + '</span>' +
-      '<span class="pk3">' + esc(label) + '</span><span class="od3">' + odd(r.leg.odds) + '</span></div>' +
+      '<span class="pk3">' + esc(label) + '</span><span class="od3">' + odd(r.leg.odds) + '</span>' + pfEvPill(r.leg) + '</div>' +
       '<div class="r2">' + leagueBadge(r.leg.lg || (r.m && r.m.lg), r.m && r.m.league, true) + tm + '</div>'));
   });
   return card;
 }
 function renderSlips() {
+  renderPortfolio();
   const w = $('#slips'); w.innerHTML = '';
   const evals = new Map();
   saved.forEach(s => evals.set(s.id, slipEval(s)));
@@ -4300,7 +4660,24 @@ function loadLedger() {
   try { const a = JSON.parse(localStorage.getItem(LS_LEDGER) || '[]'); return Array.isArray(a) ? a : []; }
   catch (e) { return []; }
 }
-function persistLedger() { try { localStorage.setItem(LS_LEDGER, JSON.stringify(ledger)); } catch (e) { toast('장부를 저장하지 못했어요'); } }
+function persistLedger() { try { localStorage.setItem(LS_LEDGER, JSON.stringify(ledger)); } catch (e) { toast('장부를 저장하지 못했어요'); } mirrorLedgerSoon(); }
+/* 🔗 pickle-hub Supabase 미러 — 장부는 이 앱(localStorage)이 원본, Supabase betman_ledger 는 백업 미러.
+   장부가 바뀌거나 화면이 열릴 때 잠깐 뒤 조용히 밀어 넣는다(실패해도 장부·화면엔 영향 없음). */
+let ledgerMirrorTimer = null;
+function mirrorLedgerSoon(delay) {
+  try {
+    if (location.hostname.endsWith('github.io')) return;   // PC 웹(GitHub Pages)에는 백엔드가 없다
+    clearTimeout(ledgerMirrorTimer);
+    ledgerMirrorTimer = setTimeout(function () {
+      try {
+        fetch('api/supabase/mirror', {
+          method: 'POST', headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ ledger: ledger }),
+        }).catch(function () {});
+      } catch (e) {}
+    }, delay == null ? 900 : delay);
+  } catch (e) {}
+}
 let ledDraftLegs = null;   // '지금 조합으로 채우기'로 올린 폴더 — 기록 추가 때 함께 저장(자동 채점)
 let ledDraftSource = 'mine';  // 그 기록의 출처 — 🔀 추천 조합을 적용한 그대로면 'ai'
 let aiAppliedSig = '';        // 🔀 추천 탭에서 체크리스트에 적용한 조합의 지문(그대로면 'ai'로 남긴다)
@@ -4651,6 +5028,7 @@ function renderLedgerInner() {
 }
 /* v11 · 필터 칩 — 선택한 소스만 위 요약·베팅 종류별 통계·기록 목록에 반영하고, 비교 카드는 항상 둘 다 보여준다 */
 function renderLedger() {
+  renderPortfolio();
   const all = ledger;
   const nMine = all.filter(e => ledSrcOf(e) === 'mine').length;
   const nAi = all.length - nMine;
