@@ -2341,6 +2341,43 @@
   .pd-go{margin-top:9px;width:100%;font-size:10.5px;padding:8px;background:var(--surface);border-color:var(--brand-line);color:var(--brand-ink)}
   .rank.wait{background:var(--surface2);color:var(--ink2);border:1px solid var(--line)}
 
+  /* 내 조합 — 회차별 칩 · 전체 회차 묶음 */
+  .mine-rounds{position:relative;display:flex;gap:5px;overflow-x:auto;margin:0 0 11px;padding:0 1px 2px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+  .mine-rounds::-webkit-scrollbar{display:none}
+  .mine-rounds[hidden]{display:none}
+  .mr-chip{
+    flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:44px;padding:0 10px;
+    border:1px solid var(--line);border-radius:12px;background:var(--surface);color:var(--ink2);
+    font-family:var(--sans);font-size:11.5px;font-weight:800;letter-spacing:-.02em;white-space:nowrap;
+    cursor:pointer;-webkit-tap-highlight-color:transparent;
+  }
+  .mr-chip .mr-c{
+    font-family:var(--mono);font-size:10px;font-weight:800;color:var(--muted);
+    background:var(--surface2);border-radius:6px;padding:2px 5px;min-width:16px;text-align:center;
+  }
+  .mr-chip.on{border-color:var(--brand);background:var(--brand-soft);color:var(--brand-ink)}
+  .mr-chip.on .mr-c{background:var(--surface);color:var(--brand-ink);border:1px solid var(--brand-line)}
+  .mine-none p b{color:var(--ink)}
+  .mine-all-btn{
+    display:block;width:100%;margin-top:9px;min-height:44px;padding:10px 12px;font-size:12px;font-weight:800;
+    color:var(--brand-ink);background:var(--brand-soft);border:1px solid var(--brand-line);border-radius:var(--r-in);
+  }
+  details.mg{border:1px solid var(--line);border-radius:14px;background:var(--surface2);margin-top:9px;overflow:hidden}
+  details.mg:first-child{margin-top:0}
+  details.mg > summary{list-style:none;cursor:pointer;display:flex;align-items:center;gap:7px;min-height:46px;padding:10px 12px;-webkit-tap-highlight-color:transparent}
+  details.mg > summary::-webkit-details-marker{display:none}
+  details.mg > summary::after{content:"▾";font-size:9px;color:var(--muted);transition:transform .18s;flex:0 0 auto}
+  details.mg[open] > summary::after{transform:rotate(180deg)}
+  details.mg[open] > summary{border-bottom:1px solid var(--line)}
+  .mg-r{flex:0 0 auto;font-family:var(--mono);font-size:12.5px;font-weight:800;color:var(--ink);letter-spacing:-.02em}
+  .mg-s{flex:1;min-width:0;font-size:10.5px;font-weight:700;color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mg-res{flex:0 0 auto;font-family:var(--mono);font-size:9.5px;font-weight:800;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:7px;padding:3px 6px;white-space:nowrap}
+  .mg-res.hit{color:var(--brand-ink);background:var(--brand-soft);border-color:var(--brand-line)}
+  .mg-res.wait{color:var(--ink2)}
+  .mg-body{padding:10px}
+  .mg-body .saved + .saved{margin-top:8px}
+  .score-note{margin:0;padding:0 14px 11px;font-size:10px;line-height:1.5;color:var(--muted)}
+
   /* ── 💬 우측 가장자리 여닫이 손잡이 (진숙이에게 요청 · 말풍선 아이콘만) ── */
   .edge-panel{position:fixed;right:0;bottom:calc(104px + env(safe-area-inset-bottom));z-index:82;width:0;height:0}
   .edge-tab{
@@ -2558,6 +2595,8 @@
           </div>
           <button class="round-step" id="roundNext" type="button" aria-label="한 회차 뒤(최신 쪽)으로">▶</button>
         </div>
+
+        <div class="mine-rounds" id="mineRounds" role="tablist" aria-label="내 조합 회차"></div>
 
         <div id="mineScore"></div>
         <div id="mineBase"></div>
@@ -4640,10 +4679,18 @@
     if (!list.length){ sel.innerHTML = ""; return; }
     var cur = (mineRound != null) ? mineRound : list[0].round;
     var last = list[list.length - 1].round, first = list[0].round;
-    if (cur !== 0){
+    if (cur !== 0 && cur !== -1 && cur !== -2){
       if (cur < last) cur = last;
       if (cur > first) cur = first;
     }
+    /* 회차별로 저장한 조합 건수 — 조합이 있는 회차를 한눈에 보려고 */
+    var cnt = {}, pendN = 0, total = 0;
+    readSaved().forEach(function(c){
+      total++;
+      var r = comboRoundOf(c);
+      if (r && r > latestRound()){ pendN++; return; }
+      if (r != null) cnt[r] = (cnt[r] || 0) + 1;
+    });
     var byYear = {}, years = [];
     list.forEach(function(d){
       var y = d.date ? String(d.date).slice(0, 4) : "이전";
@@ -4651,33 +4698,35 @@
       byYear[y].push(d);
     });
     years.sort(function(a, b){ return String(b).localeCompare(String(a)); });
-    var pendN = readSaved().filter(isPendingCombo).length;
+    var allOpt = total ? '<option value="-1"' + (cur === -1 ? " selected" : "") + '>전체 회차 · ' + total + '게임</option>' : "";
     var pendOpt = '<option value="0"' + (cur === 0 ? " selected" : "") + '>' + nextRound() + '회 (추첨 대기)' +
       (pendN ? ' · ' + pendN + '게임' : '') + '</option>';
-    sel.innerHTML = pendOpt + years.map(function(y){
+    sel.innerHTML = allOpt + pendOpt + years.map(function(y){
       return '<optgroup label="' + y + '">' + byYear[y].map(function(d){
         return '<option value="' + d.round + '"' + (d.round === cur ? " selected" : "") + '>' +
-          d.round + '회' + (d.date ? ' · ' + fmtDate(d.date) : '') +
+          d.round + '회' + (cnt[d.round] ? ' · ' + cnt[d.round] + '게임' : '') +
+          (d.date ? ' · ' + fmtDate(d.date) : '') +
           (d.round === latestRound() ? " (최신)" : "") + '</option>';
       }).join("") + '</optgroup>';
     }).join("");
     mineRound = cur;
     sel.onchange = function(){
       mineRound = parseInt(sel.value, 10);
-      renderMine();
       buildRoundSelect();
+      renderMine();
     };
-    /* ◀ = 한 회차 전(과거), ▶ = 한 회차 뒤(최신) — 1254회(최신)의 오른편은 1255회(추첨 대기) */
+    /* ◀ = 한 회차 전(과거), ▶ = 한 회차 뒤(최신) — 최신 회차의 오른편은 다음 회차(추첨 대기) */
     var hasPend = nextRound() > first;
     var prev = $("#roundPrev"), next = $("#roundNext");
-    if (prev) prev.disabled = (cur !== 0) && cur <= last;
-    if (next) next.disabled = (cur === 0) || (cur >= first && !hasPend);
+    if (prev) prev.disabled = (cur === -1 || cur === -2) || ((cur !== 0) && cur <= last);
+    if (next) next.disabled = (cur === -1 || cur === -2) || (cur === 0) || (cur >= first && !hasPend);
   }
 
   function stepRound(delta){   /* delta +1 = 한 회차 뒤(최신 쪽) */
     var list = roundList();
     if (!list.length) return;
     var cur = (mineRound != null) ? mineRound : list[0].round;
+    if (cur === -1 || cur === -2) return;   /* 전체·회차 미상은 양옆 이동 대상이 아니다 */
     if (cur === 0){   /* 추첨 대기(맨 오른쪽) → ◀ 면 최신 회차로 */
       if (delta > 0) return;
       mineRound = list[0].round;
@@ -4769,12 +4818,16 @@
     }).slice(0, 3);
   }
 
-  function renderScore(arr, draw){
+  function renderScore(arr, draw, allMode){
     var host = $("#mineScore");
     if (!host) return;
     if (!arr || !arr.length){ host.innerHTML = ""; return; }
 
-    var evs = arr.map(function(c){ return evaluateRank(c.numbers, draw); });
+    /* 이번 회차 = 고른 회차 조합만 그 회차 당첨번호로 / 전체 = 조합마다 자기 회차 당첨번호로 */
+    var evs = arr.map(function(c){
+      var d = allMode ? (drawByRound(comboRoundOf(c)) || draw) : draw;
+      return evaluateRank(c.numbers, d);
+    });
     var bestNow = 0, hitsSum = 0;
     evs.forEach(function(e){
       hitsSum += e.hits.length;
@@ -4797,7 +4850,7 @@
     }
 
     var nowCell = '<div class="score-cell' + (winsNow ? " win" : "") + '">' +
-      '<span class="k">이번 회차(' + rd + '회)</span>' +
+      '<span class="k">' + (allMode ? "회차별 가상 채점" : ('이번 회차(' + rd + '회)')) + '</span>' +
       '<span class="v">' + (winsNow ? winsNow + '게임 당첨<small>' + rankLabel[bestNow] + '</small>' : '낙첨') + '</span></div>';
 
     var rankChips = "";
@@ -4823,6 +4876,7 @@
         '<div class="score-cell"><span class="k">게임당 평균 일치</span><span class="v">' + avg.toFixed(1) + '<small>개</small></span></div>' +
         '<div class="score-cell"><span class="k">역대 최다 일치</span><span class="v">' + (hist ? hist.maxHits : "—") + '<small>개</small></span></div>' +
       '</div>' +
+      (allMode ? '<p class="score-note">조합마다 그 조합을 담았던 회차의 당첨번호로 대조한 가상 채점이에요.</p>' : "") +
       rankChips +
       luckyHTML +
     '</div>';
@@ -4944,6 +4998,137 @@
     return '<button class="sv-bt" type="button" data-ldreg="' + esc(c.id) + '">🧾 실구매</button>';
   }
 
+  /* 회차별 묶음 — 추첨 대기(다음 회차) · 회차별 · 회차 미상 */
+  function mineBuckets(all){
+    var out = { pend: [], rounds: {}, order: [], unknown: [] };
+    (all || []).forEach(function(c){
+      var r = comboRoundOf(c);
+      if (r == null){ out.unknown.push(c); return; }
+      if (r > latestRound()){ out.pend.push(c); return; }
+      if (!out.rounds[r]){ out.rounds[r] = []; out.order.push(r); }
+      out.rounds[r].push(c);
+    });
+    out.order.sort(function(a, b){ return b - a; });
+    return out;
+  }
+
+  /* 내 조합이 있는 회차만 칩으로 — [전체 28] [1256회 5] [1255회 12] [1254회 11] */
+  function buildMineChips(){
+    var host = $("#mineRounds");
+    if (!host) return;
+    var all = readSaved();
+    var B = mineBuckets(all);
+    var cur = (mineRound != null) ? mineRound : latestRound();
+    var chip = function(val, label, n, on){
+      return '<button class="mr-chip' + (on ? " on" : "") + '" type="button" role="tab" aria-selected="' + (on ? "true" : "false") +
+        '" data-mr="' + val + '"><span class="mr-l">' + label + '</span><span class="mr-c">' + n + '</span></button>';
+    };
+    var html = "";
+    if (all.length) html += chip(-1, "전체", all.length, cur === -1);
+    var order = B.order.slice();
+    if (cur > 0 && !B.rounds[cur] && cur <= latestRound()){ order.push(cur); order.sort(function(a, b){ return b - a; }); }
+    order.forEach(function(r){
+      html += chip(r, r + "회", B.rounds[r] ? B.rounds[r].length : 0, cur === r);
+    });
+    if (B.unknown.length || cur === -2) html += chip(-2, "회차 —", B.unknown.length, cur === -2);
+    if (B.pend.length || cur === 0) html += chip(0, nextRound() + "회 대기", B.pend.length, cur === 0);
+    host.innerHTML = html;
+    host.hidden = !html;
+    /* 칩이 한 줄을 넘기면 선택된 칩이 가려져 있을 때만 그쪽으로 살짝 밀어 준다 */
+    if (html && host.scrollWidth > host.clientWidth + 1){
+      var on = host.querySelector(".mr-chip.on");
+      if (on){
+        var vl = host.scrollLeft, vr = vl + host.clientWidth;
+        if (on.offsetLeft < vl || on.offsetLeft + on.offsetWidth > vr){
+          host.scrollLeft = Math.min(Math.max(0, on.offsetLeft - 8), host.scrollWidth - host.clientWidth);
+        }
+      }
+    }
+  }
+
+  function minePendingCardHTML(c, idxMap, pmap){
+    var bought = boughtOf(c, pmap);
+    return '<div class="saved wait' + (bought ? " bought" : "") + '">' +
+      svHeadHTML(c, idxMap, '<span class="rank wait">⏳ 추첨 대기</span>') +
+      '<div class="ballrow">' + c.numbers.map(function(n){ return ball(n, 30, ""); }).join("") + '</div>' +
+      '<div class="sv-foot"><span class="sv-hit">' + (comboRoundOf(c) || nextRound()) + '회 추첨 대기</span>' +
+        '<div class="sv-acts">' + svBuyHTML(c, pmap) +
+          '<button class="del" type="button" data-id="' + esc(c.id) + '">삭제</button></div></div>' +
+    '</div>';
+  }
+
+  /* 그 회차 당첨번호(draw)로 채점한 조합 카드 한 장 */
+  function mineCardHTML(c, draw, idxMap, pmap, hist){
+    var ev = evaluateRank(c.numbers, draw);
+    var badge = badgeOf(ev);
+    var hitSet = {};
+    ev.hits.forEach(function(n){ hitSet[n] = 1; });
+    var ballHtml = c.numbers.map(function(n){
+      var cls = hitSet[n] ? "hit" : (draw && n === draw.bonus ? "bhit" : "dim");
+      return ball(n, 30, cls);
+    }).join("");
+    var bt = hist ? hist.map[c.id] : null;
+    var bought = boughtOf(c, pmap);
+    return '<div class="saved' + (ev.rank >= 1 ? " win" : "") + (bought ? " bought" : "") + '">' +
+      svHeadHTML(c, idxMap, '<span class="rank ' + badge.cls + '">' + badge.text + '</span>') +
+      '<div class="ballrow">' + ballHtml + '</div>' +
+      (bt ? '<div class="sv-hist">역대 최고 <b>' + (bt.best ? bt.best + "등" : "낙첨") + '</b>' +
+        (bt.wins[0] ? ' · ' + bt.wins[0].round + '회' : '') + '</div>' : '') +
+      '<div class="sv-foot">' +
+        '<span class="sv-hit">' + (ev.rank
+          ? '일치 <b>' + ev.hits.length + '</b>' + (ev.rank === 2 ? ' + 보너스' : '')
+          : '5등까지 <b>' + Math.max(0, 3 - ev.hits.length) + '개</b>') + '</span>' +
+        '<div class="sv-acts">' +
+          svBuyHTML(c, pmap) +
+          '<button class="del" type="button" data-id="' + esc(c.id) + '">삭제</button>' +
+        '</div>' +
+      '</div>' +
+    '</div>';
+  }
+
+  /* 전체 모드 — 회차별 묶음 헤더(1256회 · 5게임 · 5등 3게임) + 접기/펼치기 */
+  function mineGroupHTML(round, arr, draw, idxMap, pmap){
+    var isPend = (round === 0);
+    var hist = isPend ? null : mineHistory(arr);
+    /* 묶음 안에서도 저장 순번(#01, #02, …) 그대로 */
+    var sorted = arr.slice().sort(function(a, b){
+      var sa = (idxMap[a.id] || {}).seq || 0, sb = (idxMap[b.id] || {}).seq || 0;
+      return sa - sb;
+    });
+    var cards = sorted.map(function(c){
+      return isPend ? minePendingCardHTML(c, idxMap, pmap) : mineCardHTML(c, draw, idxMap, pmap, hist);
+    }).join("");
+    var title = isPend ? nextRound() + "회" : ((round > 0) ? round + "회" : "회차 —");
+    var meta = arr.length + "게임" + (draw && draw.date ? " · " + fmtDate(draw.date) : "");
+    var resCls = "", resTxt = "—";
+    if (isPend) resTxt = "⏳ 추첨 대기";
+    else if (draw){
+      var wins = 0, best = 0;
+      arr.forEach(function(c){
+        var e = evaluateRank(c.numbers, draw);
+        if (e.rank){ wins++; if (!best || e.rank < best) best = e.rank; }
+      });
+      if (wins){ resCls = " hit"; resTxt = rankLabel[best] + " " + wins + "게임"; }
+      else resTxt = "낙첨";
+    }
+    return '<details class="mg" open data-mg="' + (isPend ? "pend" : round) + '">' +
+      '<summary><span class="mg-r">' + title + '</span>' +
+        '<span class="mg-s">' + meta + '</span>' +
+        '<span class="mg-res' + resCls + '">' + resTxt + '</span></summary>' +
+      '<div class="mg-body">' + cards + '</div>' +
+    '</details>';
+  }
+
+  /* 고른 회차에 저장한 조합이 없을 때 — 안내 + 전체 회차 가상 채점으로 가는 버튼 */
+  function mineNoComboHTML(round){
+    var total = readSaved().length;
+    var label = (round > 0) ? round + "회" : "이 회차";
+    return '<div class="empty mine-none"><span class="em">🗂️</span>' +
+        '<p><b>' + label + '</b>에 저장한 조합이 없어요.<br>위 회차 칩에서 조합이 있는 회차를 골라 보세요.</p></div>' +
+      (total ? '<button class="btn mine-all-btn" id="mineAllBtn" type="button" data-mine-all="1">' +
+        '전체 회차 조합으로 채점하기 · ' + total + '게임</button>' : "");
+  }
+
   function renderMine(){
     var allSaved = readSaved();
     if (!hasAllDraws() && DATA.allDraws && DATA.allDraws.length){
@@ -4951,16 +5136,28 @@
     }
     var idxMap = comboIndexMap(allSaved);
     var pmap = purchaseMap();
-    var pend = allSaved.filter(isPendingCombo);
-    var arr = allSaved.filter(function(c){ return pend.indexOf(c) < 0; });
-    var pendingView = (mineRound === 0);
-    var draw = pendingView ? DATA.latestDraw : drawByRound(mineRound);
+    var B = mineBuckets(allSaved);
+    var pend = B.pend;
+    var allMode = (mineRound === -1), pendingView = (mineRound === 0), unknownView = (mineRound === -2);
+    var draw = (allMode || pendingView || unknownView) ? null : drawByRound(mineRound);
+    var curArr = allMode ? null : (unknownView ? B.unknown : (pendingView ? null : (B.rounds[mineRound] || [])));
+    var drawnAll = [];
+    B.order.forEach(function(r){ drawnAll = drawnAll.concat(B.rounds[r]); });
+    drawnAll = drawnAll.concat(B.unknown);
 
-    renderScore(arr, draw);
-    renderPendingBox(pend);
+    buildMineChips();
+
+    /* 상단 채점 성적표 — 고른 회차 조합만 그 회차 기준으로(전체 = 회차별 가상 채점) */
+    if (allMode) renderScore(drawnAll, null, true);
+    else if (pendingView || unknownView) renderScore([], null);
+    else renderScore(curArr, draw);
+
+    /* 추첨 대기 박스 — 전체 모드에서는 목록의 '대기' 묶음으로 들어가므로 숨긴다 */
+    if (allMode){ var pd = $("#minePending"); if (pd){ pd.hidden = true; pd.innerHTML = ""; } }
+    else renderPendingBox(pend);
 
     /* 기준 회차 카드 */
-    if (!pendingView && draw && draw.numbers && draw.numbers.length){
+    if (!allMode && !pendingView && !unknownView && draw && draw.numbers && draw.numbers.length){
       $("#mineBase").innerHTML = '<div class="card" style="padding:12px 13px">' +
         '<div class="picked-head" style="margin-bottom:8px"><span class="t">' + draw.round + '회 당첨번호 · ' + fmtDate(draw.date) + '</span>' +
         (draw.round === latestRound() ? '<span class="now-tag">최신</span>' : '') + '</div>' +
@@ -4973,59 +5170,41 @@
     if (PZ.data) renderPrizePanel();
 
     var host = $("#mineList");
-    if (pendingView){
-      host.innerHTML = pend.length
-        ? pend.map(function(c){
-            var bought = boughtOf(c, pmap);
-            return '<div class="saved wait' + (bought ? " bought" : "") + '">' +
-              svHeadHTML(c, idxMap, '<span class="rank wait">⏳ 추첨 대기</span>') +
-              '<div class="ballrow">' + c.numbers.map(function(n){ return ball(n, 30, ""); }).join("") + '</div>' +
-              '<div class="sv-foot"><span class="sv-hit">' + (comboRoundOf(c) || nextRound()) + '회 추첨 대기</span>' +
-                '<div class="sv-acts">' + svBuyHTML(c, pmap) +
-                  '<button class="del" type="button" data-id="' + esc(c.id) + '">삭제</button></div></div>' +
-            '</div>';
-          }).join("")
-        : '<div class="empty"><span class="em">🎟️</span><p>이번 회차에 담은 조합이 없어요.<br>추천이나 사주에서 <b>저장</b>을 누르면 여기에 모여요.</p></div>';
-    } else if (!allSaved.length){
+    if (!allSaved.length){
       host.innerHTML = '<div class="empty"><span class="em">🎫</span><p>아직 저장한 조합이 없어요.<br>추천 탭에서 <b>저장</b>을 눌러 보세요.</p></div>';
+    } else if (allMode){
+      var groups = "";
+      if (B.pend.length) groups += mineGroupHTML(0, B.pend, null, idxMap, pmap);
+      B.order.forEach(function(r){
+        groups += mineGroupHTML(r, B.rounds[r], drawByRound(r), idxMap, pmap);
+      });
+      if (B.unknown.length) groups += mineGroupHTML(-2, B.unknown, null, idxMap, pmap);
+      host.innerHTML = groups;
+    } else if (pendingView){
+      host.innerHTML = pend.length
+        ? pend.map(function(c){ return minePendingCardHTML(c, idxMap, pmap); }).join("")
+        : '<div class="empty"><span class="em">🎟️</span><p>이번 회차에 담은 조합이 없어요.<br>추천이나 사주에서 <b>저장</b>을 누르면 여기에 모여요.</p></div>';
+    } else if (!curArr.length){
+      host.innerHTML = mineNoComboHTML(mineRound);
     } else {
-      var hist = mineHistory(arr);
-      var scored = arr.map(function(c){
-        return { combo: c, ev: evaluateRank(c.numbers, draw) };
-      }).sort(function(a, b){
+      var hist = mineHistory(curArr);
+      var scored = curArr.slice().sort(function(a, b){
         /* 화면 순서도 저장 순번 그대로 — 카드의 #번호가 위에서부터 01, 02, … 로 이어진다 */
-        var sa = (idxMap[a.combo.id] || {}).seq || 0, sb = (idxMap[b.combo.id] || {}).seq || 0;
+        var sa = (idxMap[a.id] || {}).seq || 0, sb = (idxMap[b.id] || {}).seq || 0;
         return sa - sb;
       });
-
-      host.innerHTML = scored.length ? scored.map(function(row){
-        var c = row.combo, ev = row.ev, badge = badgeOf(ev);
-        var hitSet = {};
-        ev.hits.forEach(function(n){ hitSet[n] = 1; });
-        var ballHtml = c.numbers.map(function(n){
-          var cls = hitSet[n] ? "hit" : (draw && n === draw.bonus ? "bhit" : "dim");
-          return ball(n, 30, cls);
-        }).join("");
-        var bt = hist ? hist.map[c.id] : null;
-        var bought = boughtOf(c, pmap);
-        return '<div class="saved' + (ev.rank >= 1 ? " win" : "") + (bought ? " bought" : "") + '">' +
-          svHeadHTML(c, idxMap, '<span class="rank ' + badge.cls + '">' + badge.text + '</span>') +
-          '<div class="ballrow">' + ballHtml + '</div>' +
-          (bt ? '<div class="sv-hist">역대 최고 <b>' + (bt.best ? bt.best + "등" : "낙첨") + '</b>' +
-            (bt.wins[0] ? ' · ' + bt.wins[0].round + '회' : '') + '</div>' : '') +
-          '<div class="sv-foot">' +
-            '<span class="sv-hit">' + (ev.rank
-              ? '일치 <b>' + ev.hits.length + '</b>' + (ev.rank === 2 ? ' + 보너스' : '')
-              : '5등까지 <b>' + Math.max(0, 3 - ev.hits.length) + '개</b>') + '</span>' +
-            '<div class="sv-acts">' +
-              svBuyHTML(c, pmap) +
-              '<button class="del" type="button" data-id="' + esc(c.id) + '">삭제</button>' +
-            '</div>' +
-          '</div>' +
-        '</div>';
-      }).join("")
-      : '<div class="empty"><span class="em">⏳</span><p>' + latestRound() + '회에 채점할 조합이 없어요.<br>이번 주 조합은 위 <b>' + nextRound() + '회 추첨 대기</b>에 모아 뒀어요.</p></div>';
+      host.innerHTML = scored.map(function(c){
+        return mineCardHTML(c, draw, idxMap, pmap, hist);
+      }).join("");
     }
+
+    $$("[data-mine-all]", host).forEach(function(btn){
+      btn.addEventListener("click", function(){
+        mineRound = -1;
+        buildRoundSelect();
+        renderMine();
+      });
+    });
 
     $$("[data-ldreg]", host).forEach(function(btn){
       btn.addEventListener("click", function(){
@@ -8821,6 +9000,14 @@
     if (mineBudget) mineBudget.addEventListener("click", function(){
       openBudget(readSaved().slice(0, 20).map(function(c){ return c.numbers; }));
     });
+    var mineRoundsHost = $("#mineRounds");
+    if (mineRoundsHost) mineRoundsHost.addEventListener("click", function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest("[data-mr]") : null;
+      if (!b) return;
+      mineRound = parseInt(b.getAttribute("data-mr"), 10);
+      buildRoundSelect();
+      renderMine();
+    });
     var pendHost = $("#minePending");
     if (pendHost) pendHost.addEventListener("click", function(ev){
       var b = ev.target && ev.target.closest ? ev.target.closest("#pdGo") : null;
@@ -10223,6 +10410,10 @@
     get sj5(){ return { page: SJ5.page, size: SJ5.pool.length, top: SJ5.pool.slice(0, 5) }; },
     get pending(){ return readSaved().filter(isPendingCombo); },
     get latestRound(){ return latestRound(); },
+    /* 2026-12-26 내 조합 회차별 분리 (검증용) */
+    get mineRound(){ return mineRound; },
+    setMineRound: function(r){ mineRound = r; buildRoundSelect(); renderMine(); },
+    get mineBuckets(){ var B = mineBuckets(readSaved()); return { rounds: B.order.map(function(r){ return { round: r, count: B.rounds[r].length }; }), pending: B.pend.length, unknown: B.unknown.length }; },
     /* 사용자별 독립 공간 (테스트 · 검증용) */
     meTestBoot: meTestBoot,
     meTestLocal: function(){ __ME.mode = "local"; loadSelection(); },
