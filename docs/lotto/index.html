@@ -1277,7 +1277,7 @@
 
   /* ================= 토스트 ================= */
   .toast{
-    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:90;
+    position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:140; /* 2026-12-27 #fab-back(130) 위로 */
     transform:translate(-50%,12px);opacity:0;pointer-events:none;
     background:#0e1424;color:#fff;font-size:12.5px;font-weight:700;
     padding:11px 17px;border-radius:999px;max-width:84vw;text-align:center;
@@ -1971,7 +1971,7 @@
 
   /* ── 바텀시트 ── */
   .sheet-mask{background:rgba(8,13,21,.42);backdrop-filter:blur(2px)}
-  .sheet{border-radius:18px 18px 0 0;background:var(--surface);box-shadow:var(--shadow-lg);padding:16px 15px calc(18px + env(safe-area-inset-bottom))}
+  .sheet{border-radius:18px 18px 0 0;background:var(--surface);box-shadow:var(--shadow-lg);padding:16px 15px calc(72px + env(safe-area-inset-bottom))}
   .sheet-head h3{font-size:14px;letter-spacing:-.03em}
   .sh-back{background:var(--surface2);border:1px solid var(--line);color:var(--ink2)}
   .omr-paper{border:1px solid var(--line);background:var(--paper)}
@@ -2419,6 +2419,30 @@
   html[data-theme="dark"] .edge-chat{box-shadow:0 10px 24px -12px rgba(0,0,0,.6), 0 0 0 1px var(--line)}
   @media (prefers-color-scheme: dark){:root:not([data-theme="light"]) .edge-chat{box-shadow:0 10px 24px -12px rgba(0,0,0,.6), 0 0 0 1px var(--line)}}
 
+  /* ── ⬅️ 우하단 반투명 플로팅 뒤로가기 (2026-12-27) ──
+     갤럭시 하단 내비바 ‹ 바로 위 오른손 엄지 자리. 메인 루트(스택 비어 있음)에선 숨김(opacity 0).
+     시트·하위 탭일 때만 표시. z 130 = 시트(120)·엣지 손잡이(82) 위 · 토스트(140) 아래.
+     시트 하단 내용은 .sheet/.mine-sheet padding-bottom 72px 로 비켜 준다. */
+  .fab-back{
+    position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom, 0px) + 14px);z-index:130;
+    width:46px;height:46px;display:grid;place-items:center;padding:0;border-radius:50%;
+    border:1px solid rgba(255,255,255,.28);background:rgba(15,23,42,.20);
+    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:#fff;
+    box-shadow:0 4px 14px rgba(15,23,42,.18);cursor:pointer;-webkit-tap-highlight-color:transparent;
+    opacity:0;pointer-events:none;visibility:hidden;
+    transition:opacity .18s ease, background .12s ease, visibility .18s;
+  }
+  .fab-back.on{opacity:1;pointer-events:auto;visibility:visible}
+  .fab-back:active{background:rgba(15,23,42,.64);transform:scale(.92)}
+  .fab-back:focus-visible{outline:2px solid #fff;outline-offset:2px}
+  .fab-back svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
+  html[data-theme="dark"] .fab-back{background:rgba(15,23,42,.28);border-color:rgba(255,255,255,.34)}
+  html[data-theme="dark"] .fab-back:active{background:rgba(15,23,42,.74)}
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]) .fab-back{background:rgba(15,23,42,.28);border-color:rgba(255,255,255,.34)}
+    :root:not([data-theme="light"]) .fab-back:active{background:rgba(15,23,42,.74)}
+  }
+
   /* ── ✨ 풀 게임 · 압축 휠링 (6개↑ 풀 모드) ── */
   #poolGameCard{margin:0 0 12px;padding:11px 13px 10px;border-radius:var(--r-card);border:1px solid var(--line);background:var(--surface);box-shadow:var(--shadow)}
   #poolGameCard .pg-head{display:flex;align-items:center;justify-content:space-between;gap:8px;line-height:1.25}
@@ -2618,7 +2642,7 @@
   .mine-mrow .buy.off{background:var(--mine-buy-off-bg);color:var(--mine-buy-off-ink);border:1px solid var(--mine-buy-off-line)}
 
   /* ── 바텀시트: 회차 선택 · 적중 성적 · 조합 자세히 ── */
-  .mine-sheet{padding:8px 16px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+  .mine-sheet{padding:8px 16px calc(72px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
   .mine-sh-grab{width:34px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
   .mine-sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
   .mine-sh-head h2{margin:0;font-size:15.5px;font-weight:900;letter-spacing:-.04em;color:var(--ink)}
@@ -3244,6 +3268,9 @@
     <div id="mineComboBody"></div>
   </section>
 </div>
+
+<!-- ⬅️ 우하단 반투명 플로팅 뒤로가기 (2026-12-27) — 메인 루트에선 숨김 · 시트/하위 탭에서 표시 -->
+<button type="button" class="fab-back" id="fab-back" data-act="back" aria-label="뒤로" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12H5M11 5.5L4.5 12 11 18.5"/></svg></button>
 
 <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -4038,6 +4065,7 @@
         closeSheetRaw();
       }
     } finally { NAV.applying = false; }
+    navSyncFab();
   }
 
   function onNavPopState(ev){
@@ -4120,6 +4148,27 @@
     OPEN_SHEET = "";
     navSetState();
     window.addEventListener("popstate", onNavPopState);
+  }
+
+  /* ── ⬅️ 우하단 반투명 플로팅 뒤로가기 (2026-12-27) ──
+     · NAV.stack 이 비어 있으면(메인 루트 = 로또 → 추천) 숨김 · 시트·하위 탭일 때만 표시
+     · 누르면 goBackLayer() 로 한 겹씩 되돌린다 (시트 닫기 → 서브탭 → 탭 → 홈) */
+  function navSyncFab(){
+    var fab = $("#fab-back");
+    if (!fab) return;
+    var show = NAV.stack.length > 0;
+    fab.classList.toggle("on", show);
+    fab.setAttribute("aria-hidden", show ? "false" : "true");
+    fab.tabIndex = show ? 0 : -1;
+  }
+  function bindFabBack(){
+    var fab = $("#fab-back");
+    if (!fab) return;
+    fab.addEventListener("click", function(ev){
+      if (ev && ev.preventDefault) ev.preventDefault();
+      goBackLayer();
+    });
+    navSyncFab();
   }
 
   /* 💬 엣지 손잡이 — 누르면 💬 말풍선이 슬라이드로 나오고, 바깥을 누르거나 다시 누르면 닫힌다 */
@@ -8637,6 +8686,7 @@
     $$(".sheet", mask).forEach(function(s){ s.hidden = s.id !== id; });
     OPEN_SHEET = id;
     try { document.body.style.overflow = "hidden"; } catch(e){}
+    navSyncFab();
   }
 
   function closeSheetRaw(){
@@ -8646,6 +8696,7 @@
     $$(".sheet", mask).forEach(function(s){ s.hidden = true; });
     OPEN_SHEET = "";
     try { document.body.style.overflow = ""; } catch(e){}
+    navSyncFab();
   }
 
   /* 시트 열기/닫기도 history 스택에 쌓는다 → 시스템 < 나 시트 ← 로 한 단계씩 */
@@ -9317,6 +9368,7 @@
     });
 
     navInit();
+    bindFabBack();
     bindEdgePanel();
     refreshFromBackend();
 
