@@ -2699,6 +2699,53 @@
   .mine-cd-del{color:var(--risk);border-color:var(--line)}
   .mine-cd-del.armed{color:#fff;background:var(--risk);border-color:transparent}
 </style>
+<style id="autoStatsCss">
+  /* =====================================================================
+     [2026-12-27] 내부 자동화 — 실구매 자동 집계 카드 (시안 1:1)
+     기존 토큰(흰 카드 · 민트/네이비 · Pretendard)만 사용
+     ===================================================================== */
+  .astat{
+    background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;
+    box-shadow:0 1px 2px rgba(13,20,33,.04),0 12px 26px -20px rgba(13,20,33,.30);
+  }
+  .astat-head{
+    height:34px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 10px 0 12px;
+    background:linear-gradient(90deg,var(--mine-sum-bg1) 0%,var(--surface) 76%);border-bottom:1px solid var(--line2);
+  }
+  .astat-title{display:inline-flex;align-items:center;gap:5px;min-width:0;font-size:12px;font-weight:900;letter-spacing:-.035em;color:var(--ink);white-space:nowrap;line-height:1}
+  .astat-title .em{font-size:12px;line-height:1}
+  .astat-badge{flex:0 0 auto;font-size:9px;font-weight:800;letter-spacing:-.02em;color:var(--mine-rsel-cnt);background:var(--mine-buy-on-bg);border:1px solid var(--mine-buy-on-line);border-radius:999px;padding:3px 7px;line-height:1.15;white-space:nowrap}
+  .astat-kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 4px 0}
+  .astat-kpi{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:0;padding:0 3px}
+  .astat-kpi + .astat-kpi{box-shadow:-1px 0 0 var(--line2)}
+  .astat-kpi .k{font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:-.02em;line-height:1.2;white-space:nowrap}
+  .astat-kpi .v{font-size:13.5px;font-weight:900;color:var(--ink);letter-spacing:-.04em;line-height:1.25;font-variant-numeric:tabular-nums;white-space:nowrap}
+  .astat-kpi .v.ok{color:var(--ok)}
+  .astat-kpi .v.neg{color:var(--risk)}
+  .astat-meta{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 12px 0;font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:-.02em;white-space:nowrap;line-height:1.3}
+  .astat-meta b{color:var(--ink2);font-weight:800}
+  .astat-meta .rc b{color:var(--mine-rsel-cnt)}
+  .astat-bar{height:5px;margin:5px 12px 0;border-radius:3px;background:var(--surface2);overflow:hidden}
+  .astat-bar i{display:block;height:100%;border-radius:3px;background:linear-gradient(90deg,var(--ok) 0%,#5eead4 100%)}
+  .astat-sep{height:1px;margin:8px 12px 0;background:var(--line2)}
+  .astat-sub{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 12px 2px}
+  .astat-sub .t{font-size:11px;font-weight:800;color:var(--ink);letter-spacing:-.03em;line-height:1.2}
+  .astat-sub .l{font-size:8.8px;font-weight:700;color:var(--muted);letter-spacing:-.02em;white-space:nowrap;line-height:1.2}
+  .astat-rows{display:flex;flex-direction:column;gap:1px;padding:1px 12px 0}
+  .astat-row{display:grid;grid-template-columns:72px minmax(0,1fr) 86px;align-items:center;gap:8px;height:28px}
+  .astat-row .nm{display:flex;flex-direction:column;gap:1px;font-size:10.5px;font-weight:800;color:var(--ink);letter-spacing:-.035em;line-height:1.12;white-space:nowrap}
+  .astat-row .nm i{font-style:normal;font-size:8.8px;font-weight:700;color:var(--muted);letter-spacing:-.01em;line-height:1.12}
+  .astat-row .tr{height:7px;border-radius:4px;background:var(--surface2);overflow:hidden}
+  .astat-row .tr i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--ok) 0%,#5eead4 100%)}
+  .astat-row .vl{display:flex;flex-direction:column;align-items:flex-end;gap:1px;line-height:1.12;white-space:nowrap}
+  .astat-row .vl b{font-size:10px;font-weight:800;color:var(--muted);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .astat-row .vl b.hit{color:var(--mine-rsel-cnt)}
+  .astat-row .vl i{font-style:normal;font-size:8.8px;font-weight:700;color:var(--muted);letter-spacing:-.015em}
+  .astat-note{margin:6px 12px 10px;padding:5px 8px;border-radius:9px;background:var(--surface2);font-size:8.6px;line-height:1.5;font-weight:600;color:var(--muted);letter-spacing:-.015em;word-break:keep-all}
+  .astat-note b{color:var(--ink2);font-weight:800}
+  .astat-note .ln{display:block}
+  .astat-empty{margin:2px 0 4px;font-size:9.5px;line-height:1.5;font-weight:700;color:var(--muted);letter-spacing:-.02em;word-break:keep-all}
+</style>
 </head>
 <body>
 <div class="app">
@@ -2836,6 +2883,15 @@
             <button class="mine-arr" id="roundNext" type="button" aria-label="한 회차 뒤(최신 쪽)으로"><i><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.2 3.2 11 8l-4.8 4.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
           </div>
           <div class="mine-rwin" id="mineWinRow"></div>
+        </section>
+        <div class="mine-gap8"></div>
+
+        <!-- 🧾 실구매 자동 집계 카드 (2026-12-27) — 장부 · 저장 조합 · 회차별 공식 당첨번호로 실시간 계산 (renderAutoStats) -->
+        <section class="astat" id="autoStatsCard" aria-label="실구매 자동 집계 — 누적 투자·당첨 회수·번호 방식별 적중률">
+          <div class="astat-head">
+            <span class="astat-title"><span class="em" aria-hidden="true">🧾</span>실구매 자동 집계</span>
+            <span class="astat-badge">토큰 0원 · 내 장부 자동 집계</span>
+          </div>
         </section>
         <div class="mine-gap8"></div>
 
@@ -3986,6 +4042,7 @@
     };
     /* meta.source 는 선택 항목 — 없으면 기존 저장 항목과 똑같은 모양으로 남는다 */
     if (meta && meta.source) rec.source = String(meta.source);
+    if (meta && meta.method) rec.method = String(meta.method);   /* 2026-12-27 번호 방식 태그 */
     /* 이번 주(다음 회차)에 사는 조합 — 추첨 전에는 낙첨이 아니라 '추첨 대기'로 모아 둔다 */
     var tr = (meta && meta.targetRound) ? parseInt(meta.targetRound, 10) : (latestRound() + 1);
     if (tr > 0) rec.targetRound = tr;
@@ -4315,6 +4372,7 @@
 
   /* ---------- simulator ---------- */
   var lastTop = null;
+  var lastTopTag = "ai";   /* 2026-12-27 — 이 5게임의 번호 방식 태그: auto(첫 화면 자동) · ai(직접 뽑기) · fixed(고정수 적용) */
 
   function setProgress(pct, label){
     $("#progBar").style.width = Math.max(0, Math.min(100, pct)) + "%";
@@ -4342,6 +4400,7 @@
       var result;
       try {
         result = runSimulation(DATA, 10000, null, { mode: MODE, fixed: FIXED, excluded: EXCL, weights: WGT });
+        lastTopTag = FIXED.length ? "fixed" : (auto === true ? "auto" : "ai");   /* #runSim 클릭은 MouseEvent 가 인자로 온다 → true 일 때만 자동 */
       } catch(err){
         clearInterval(ticker);
         $("#progWrap").hidden = true;
@@ -4420,7 +4479,7 @@
       btn.addEventListener("click", function(){
         var card = btn.closest(".combo");
         var nums = card.getAttribute("data-nums").split(",").map(Number);
-        saveCombo(nums);
+        saveCombo(nums, { source: lastTopTag, method: lastTopTag });
         btn.textContent = "저장됨 ✓";
         btn.disabled = true;
         toast("내 조합에 저장했어요 · " + (latestRound() + 1) + "회 대기");
@@ -4582,7 +4641,7 @@
     host.innerHTML = head + metrics + flags + saveBtn;
     var sb = $("#savePick");
     if (sb) sb.addEventListener("click", function(){
-      saveCombo(picked);
+      saveCombo(picked, { source: "manual", method: "manual" });
       sb.textContent = "저장됨 ✓";
       sb.disabled = true;
       toast("내 조합에 저장했어요");
@@ -4920,6 +4979,7 @@
         renderPrizeAll();
         renderPoolGame();
         buildRoundSelect();   /* 회차 카드의 1등 금액도 같이 채운다 */
+        renderAutoStats();    /* 1~3등 실제 당첨금 반영 후 실구매 자동 집계도 다시 */
         return j;
       })
       .catch(function(err){
@@ -5310,6 +5370,185 @@
       '<div class="mine-mhead"><span class="mt">' + title + '</span>' + right + '</div>' + rows + '</section>';
   }
 
+  /* ============================================================
+     🧾 실구매 자동 집계 (2026-12-27) — 내 조합 탭 카드 1장
+     · 장부(api/me/ledger → readLedger) · 저장 조합(api/me/state) · 회차별 공식 당첨번호(gradePurchase)
+       로 누적 투자 · 당첨 회수 · 순손익 · ROI · 회수율과 '번호 방식별 적중률'을 실시간 계산한다.
+     · 번호 방식 분류: saju·birth=사주·생일 / fixed=고정수 / manual=직접 입력 / wheel=휠링 /
+       full=전체 풀 / ai=AI 추천 / auto=AI 자동. 태그 없는 기존 장부는 저장 조합으로 정직 표기.
+     ============================================================ */
+  var ASTAT_ORDER = ["saju", "fixed", "manual", "wheel", "full", "ai", "saved", "auto", "none"];
+  var ASTAT_NAME = { saju: "사주·생일", fixed: "고정수", manual: "직접 입력", wheel: "휠링",
+                     full: "전체 풀", ai: "AI 추천", saved: "저장 조합", auto: "AI 자동", none: "태그 없음" };
+  /* 각주에 '새 기록 필요'로 안내하는 새 방식 태그 */
+  var ASTAT_NOTICE = [{ key: "fixed", name: "고정수" }, { key: "manual", name: "직접 입력" }];
+
+  /* 알려진 방식 태그만 소문자로 통과 */
+  function astatRawTag(v){
+    var m = String(v || "").toLowerCase();
+    return (m === "saju" || m === "birth" || m === "fixed" || m === "manual" || m === "wheel" ||
+            m === "full" || m === "ai" || m === "auto") ? m : "";
+  }
+  /* 표에 보여 줄 그룹 — birth 는 saju(사주·생일)에 합친다 */
+  function astatGroup(tag){ return !tag ? "" : (tag === "birth" ? "saju" : tag); }
+  /* 조합에 찍힌 방식 태그 — 새 기록은 method, 기존 기록은 source */
+  function comboMethodTag(c){ return c ? astatRawTag(c.method || c.source) : ""; }
+
+  function astatWon(v){
+    v = Math.round(Number(v) || 0);
+    return (v < 0 ? "-" : "") + Math.abs(v).toLocaleString("ko-KR") + "원";
+  }
+  function astatPct(v, signed){
+    v = Math.round((Number(v) || 0) * 10) / 10;
+    if (v === 0) return "0%";
+    var s = (Math.abs(v - Math.round(v)) < 1e-9) ? String(Math.round(v)) : v.toFixed(1);
+    return (signed && v > 0 ? "+" : "") + s + "%";
+  }
+  function astatEsc(s){ return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;"); }
+
+  /* 장부 게임 한 판씩 → 방식별 집계 모델 */
+  function autoStatsModel(){
+    var all = readLedger(), led = [], i, j;
+    for (i = 0; i < all.length; i++) if (all[i].kind === "lotto") led.push(all[i]);
+
+    /* 조합 색인 — (대상 회차 + 번호) 우선, 없으면 번호만으로 유일하게 맞을 때 (compute_stats.py 와 같은 규칙) */
+    var saved = readSaved();
+    var byRound = {}, byNums = {};
+    function keyOf(a){ return a.slice().sort(function(x, y){ return x - y; }).join(","); }
+    for (i = 0; i < saved.length; i++){
+      var c = saved[i], ck = keyOf(c.numbers);
+      (byNums[ck] = byNums[ck] || []).push(c);
+      if (c.targetRound) byRound[parseInt(c.targetRound, 10) + "|" + ck] = c;
+    }
+    function findCombo(round, nums){
+      var k = keyOf(nums);
+      if (byRound[round + "|" + k]) return byRound[round + "|" + k];
+      var arr = byNums[k];
+      return (arr && arr.length === 1) ? arr[0] : null;
+    }
+
+    var groups = {}, spend = 0, win = 0, games = 0, winGames = 0;
+    function bucket(gk){
+      if (!groups[gk]) groups[gk] = { key: gk, games: 0, hits: 0, wins: 0, prize: 0, fromNote: 0, tagged: 0 };
+      return groups[gk];
+    }
+    for (i = 0; i < led.length; i++){
+      var rec = led[i];
+      var g = gradePurchase(rec);            /* 회차별 공식 당첨번호(evaluateRank · prizeAt)로 채점 */
+      spend += g.spend || 0; win += g.win || 0;
+      var note = rec.note || "";
+      for (j = 0; j < rec.games.length; j++){
+        var gg = g.games[j] || { rank: 0, hits: 0, prize: 0 };
+        var nums = rec.games[j];
+        var tag = "";
+        if (rec.methods && rec.methods[j]) tag = astatRawTag(rec.methods[j]);   /* 새 장부: 게임별 태그 */
+        if (!tag && rec.method) tag = astatRawTag(rec.method);
+        var matched = null;
+        if (!tag){
+          matched = findCombo(rec.round, nums);                               /* 조합의 source·method 연결 */
+          if (matched) tag = comboMethodTag(matched);
+        }
+        var fromNote = false;
+        if (!tag && /AI/i.test(note)){ tag = "auto"; fromNote = true; }        /* 기존 장부 메모 'AI 5게임' → AI 자동 */
+        var gk = astatGroup(tag);
+        if (!gk) gk = matched ? "saved" : "none";                              /* 기존 미기록 저장 조합은 '저장 조합' */
+        var gr = bucket(gk);
+        gr.games++; games++;
+        gr.hits += (gg.hits || 0);
+        if (gg.rank){ gr.wins++; winGames++; gr.prize += (gg.prize || 0); }
+        if (gk === "auto"){ if (fromNote) gr.fromNote++; else gr.tagged++; }
+      }
+    }
+
+    var rows = [];
+    for (i = 0; i < ASTAT_ORDER.length; i++){
+      var gk2 = ASTAT_ORDER[i], b = groups[gk2];
+      if (!b || !b.games) continue;
+      var foot = ASTAT_NAME[gk2];
+      if (gk2 === "auto" && b.fromNote > 0 && b.tagged === 0) foot = "AI 5게임";   /* 장부 메모 그대로 */
+      rows.push({ key: gk2, name: ASTAT_NAME[gk2], foot: foot, games: b.games, wins: b.wins,
+                  winRate: Math.round(b.wins / b.games * 1000) / 10,
+                  avgHits: Math.round(b.hits / b.games * 100) / 100, prize: b.prize });
+    }
+
+    var net = win - spend;
+    var roi = spend ? Math.round((net / spend * 100) * 10) / 10 : 0;
+    var recovery = spend ? Math.round((win / spend * 100) * 10) / 10 : 0;
+
+    /* 저장만 하고 장부에 없는(실구매 안 한) 지난 회차 — 각주에 제외 표시 */
+    var ledgerRounds = {}, savedRounds = {};
+    for (i = 0; i < led.length; i++) ledgerRounds[led[i].round] = 1;
+    for (i = 0; i < saved.length; i++){
+      var rr = comboRoundOf(saved[i]);
+      if (!(rr > 0) || rr > latestRound() || ledgerRounds[rr]) continue;
+      savedRounds[rr] = (savedRounds[rr] || 0) + 1;
+    }
+    var savedOnly = Object.keys(savedRounds).map(Number).sort(function(a, b){ return a - b; })
+      .map(function(r){ return { round: r, games: savedRounds[r] }; });
+
+    return { entries: led.length, games: games, spend: spend, win: win, net: net, roi: roi,
+             recovery: recovery, winGames: winGames, rows: rows, savedOnly: savedOnly };
+  }
+
+  /* 카드 렌더 — HTML 구조·클래스는 승인 시안(after-lotto-stats.png)과 동일 */
+  function renderAutoStats(){
+    var card = $("#autoStatsCard");
+    if (!card) return null;
+    var M = autoStatsModel();
+    var netCls = M.net < 0 ? " neg" : (M.net > 0 ? " ok" : "");
+    var roiCls = M.roi < 0 ? " neg" : (M.roi > 0 ? " ok" : "");
+
+    var rowsHTML = "", has = {}, i;
+    for (i = 0; i < M.rows.length; i++){
+      var r = M.rows[i];
+      has[r.key] = 1;
+      var bar = Math.max(0, Math.min(100, r.winRate));
+      rowsHTML += '<div class="astat-row"><span class="nm">' + r.name + '<i>' + r.games + '게임</i></span>' +
+        '<span class="tr"><i style="width:' + bar.toFixed(1) + '%"></i></span>' +
+        '<span class="vl"><b class="' + (r.wins ? "hit" : "zero") + '">' + r.wins + '/' + r.games + ' · ' + astatPct(r.winRate) + '</b>' +
+        '<i>평균 ' + r.avgHits.toFixed(2) + '개</i></span></div>';
+    }
+    if (!rowsHTML) rowsHTML = '<p class="astat-empty">실구매 장부에 번호를 넣어 기록하면 번호 방식별 적중률이 자동으로 계산돼요.</p>';
+
+    var line1 = "장부 " + M.entries + "건 · 실구매 " + M.games + "게임 기준";
+    if (M.savedOnly.length){
+      line1 += " (저장만 한 " + M.savedOnly.map(function(x){ return x.round + "회 " + x.games + "게임"; }).join(" · ") + " 제외)";
+    }
+    var line2;
+    if (!M.rows.length){
+      line2 = "방식 태그: 아직 기록 없음 — 장부에 실구매를 기록하면 번호 방식 태그가 자동으로 붙어요";
+    } else {
+      var present = M.rows.map(function(x){ return x.foot; }).join(" / ");
+      var missing = [];
+      for (i = 0; i < ASTAT_NOTICE.length; i++) if (!has[ASTAT_NOTICE[i].key]) missing.push(ASTAT_NOTICE[i].name);
+      line2 = "방식 태그: " + astatEsc(present) + " · " +
+        (missing.length ? "<b>" + missing.join("·") + " 태그는 없어 새 기록 필요</b>" : "<b>모든 방식 태그 기록 중</b>");
+    }
+
+    card.innerHTML =
+      '<div class="astat-head">' +
+        '<span class="astat-title"><span class="em" aria-hidden="true">🧾</span>실구매 자동 집계</span>' +
+        '<span class="astat-badge">토큰 0원 · 내 장부 자동 집계</span>' +
+      '</div>' +
+      '<div class="astat-kpis">' +
+        '<div class="astat-kpi"><span class="k">누적 투자</span><span class="v">' + astatWon(M.spend) + '</span></div>' +
+        '<div class="astat-kpi"><span class="k">당첨 회수</span><span class="v' + (M.win > 0 ? " ok" : "") + '">' + astatWon(M.win) + '</span></div>' +
+        '<div class="astat-kpi"><span class="k">순손익</span><span class="v' + netCls + '">' + astatWon(M.net) + '</span></div>' +
+        '<div class="astat-kpi"><span class="k">ROI</span><span class="v' + roiCls + '">' + astatPct(M.roi, true) + '</span></div>' +
+      '</div>' +
+      '<div class="astat-meta">' +
+        '<span>장부 <b>' + M.entries + '건</b> · 실구매 <b>' + M.games + '게임</b> · 5등↑ <b>' + M.winGames + '게임</b></span>' +
+        '<span class="rc">회수율 <b>' + astatPct(M.recovery) + '</b></span>' +
+      '</div>' +
+      '<div class="astat-bar" role="img" aria-label="회수율 ' + astatPct(M.recovery) + '"><i style="width:' + Math.max(0, Math.min(100, M.recovery)).toFixed(1) + '%"></i></div>' +
+      '<div class="astat-sep"></div>' +
+      '<div class="astat-sub"><span class="t">번호 방식별 적중률</span><span class="l">막대 = 5등↑ 비율 · 평균 일치</span></div>' +
+      '<div class="astat-rows">' + rowsHTML + '</div>' +
+      '<p class="astat-note"><span class="ln">' + line1 + '</span><span class="ln">' + line2 + '</span></p>';
+
+    return M;
+  }
+
   function renderMine(){
     var allSaved = readSaved();
     if (!hasAllDraws() && DATA.allDraws && DATA.allDraws.length){
@@ -5319,6 +5558,7 @@
     var pmap = purchaseMap();
     var host = $("#mineList"), tools = $("#mineTools"), foot = $("#mineFoot");
     buildRoundSelect();
+    renderAutoStats();   /* 🧾 실구매 자동 집계 — 저장 조합이 0개여도 장부 기준으로 그린다 */
 
     if (!allSaved.length){
       if (host) host.innerHTML = '<div class="empty"><span class="em">🎫</span><p>아직 저장한 조합이 없어요.<br>추천 탭에서 <b>저장</b>을 눌러 보세요.</p></div>';
@@ -5418,10 +5658,15 @@
   var mineDetailId = null;
 
   function mineComboSrcBit(c){
-    if (c.source === "birth") return "🎂 생일";
-    if (c.source === "saju") return "🔮 사주";
-    if (c.source === "wheel") return "✨ 압축 휠링";
-    if (c.source === "full") return "🎱 전체 풀";
+    var m = astatRawTag(c && (c.method || c.source));
+    if (m === "birth") return "🎂 생일";
+    if (m === "saju") return "🔮 사주";
+    if (m === "wheel") return "✨ 압축 휠링";
+    if (m === "full") return "🎱 전체 풀";
+    if (m === "fixed") return "🔒 고정수";
+    if (m === "manual") return "✍️ 직접 입력";
+    if (m === "ai") return "🤖 AI 추천";
+    if (m === "auto") return "🤖 AI 자동";
     return "";
   }
   function renderMineCombo(){
@@ -6063,7 +6308,7 @@
       var rr = calculateRiskMatrix(nums, POPULAR_NUMBERS);
       arr.push({
         id: id, numbers: nums, quality: q, risk: rr.risk, monopoly: monopolyScore(nums),
-        savedAt: nowIso, source: mode === "full" ? "full" : "wheel", targetRound: tr
+        savedAt: nowIso, source: mode === "full" ? "full" : "wheel", method: mode === "full" ? "full" : "wheel", targetRound: tr
       });
       added++;
     }
@@ -6845,7 +7090,7 @@
     var key = g.numbers.join(",");
     var dup = readSaved().some(function(c){ return c.numbers.join(",") === key; });
     if (dup){ toast("이미 내 조합에 있는 번호예요"); renderSj5(); return; }
-    saveCombo(g.numbers, { source: "saju" });
+    saveCombo(g.numbers, { source: "saju", method: "saju" });
     renderSj5();
     toast((latestRound() + 1) + "회 추첨 대기로 담았어요 · " + g.score + "점 " + g.grade);
   }
@@ -6859,7 +7104,7 @@
       var k = g.numbers.join(",");
       if (saved[k]) return;
       saved[k] = 1;
-      saveCombo(g.numbers, { source: "saju" });
+      saveCombo(g.numbers, { source: "saju", method: "saju" });
       add++;
     });
     renderSj5();
@@ -8400,7 +8645,7 @@
     for (i = 0; i < saved.length; i++){
       if (saved[i].numbers.join(",") === key){ toast("이미 내 조합에 있는 번호예요"); markBirthAdded(); return; }
     }
-    saveCombo(g.numbers, { source: "birth" });
+    saveCombo(g.numbers, { source: "birth", method: "birth" });
     toast((BIRTH_LETTERS[idx] || "") + " 게임을 내 조합에 담았어요");
     markBirthAdded();
   }
@@ -8413,7 +8658,7 @@
       var key = BIRTH_GAMES[i].numbers.join(",");
       if (keys[key]) continue;
       keys[key] = 1;
-      saveCombo(BIRTH_GAMES[i].numbers, { source: "birth" });
+      saveCombo(BIRTH_GAMES[i].numbers, { source: "birth", method: "birth" });
       added++;
     }
     toast(added ? added + "게임을 내 조합에 담았어요" : "이미 세 게임 모두 담겨 있어요");
@@ -8748,7 +8993,7 @@
         return c.numbers.length === 6 && c.numbers.slice().sort(function(a,b){return a-b;}).join(",") === nums.join(",");
       });
       if (dup) return;
-      saveCombo(nums);
+      saveCombo(nums, { source: "manual", method: "manual" });
       added++;
     });
     var btn = $("#omrSave");
@@ -9321,7 +9566,7 @@
         var combo = null;
         list.forEach(function(x){ if (x.id === id) combo = x; });
         if (!combo){ closeSheet(); return; }
-        var ok = quickRegister([combo.numbers], "combo", "저장 조합");
+        var ok = quickRegister([combo.numbers], "combo", "저장 조합", [comboMethodTag(combo)], [combo.id]);
         if (ok){
           /* 이 카드에서 산 것 — 장부 중복으로 걸러도 카드에는 남긴다 */
           list.forEach(function(x){ if (x.id === id && !x.boughtAt) x.boughtAt = new Date().toISOString(); });
@@ -9455,7 +9700,7 @@
           if (g.length === 6) games.push(g);
         }
       }
-      out.push({
+      var litem = {
         id: String(r.id || ("p" + i + Date.now().toString(36))),
         kind: "lotto",
         round: parseInt(r.round, 10),
@@ -9467,7 +9712,19 @@
         qr: r.qr || "",
         syncAt: r.syncAt || "",
         game: "", tickets: 0, win: 0
-      });
+      };
+      /* 2026-12-27 — 게임별 번호 방식 태그(methods) · 조합 연결(comboIds)은 그대로 보존한다 */
+      if (games.length && Array.isArray(r.methods) && r.methods.length){
+        var lmm = [];
+        for (var lm = 0; lm < games.length; lm++) lmm.push(astatRawTag(r.methods[lm]));
+        if (lmm.join("")) litem.methods = lmm;
+      }
+      if (games.length && Array.isArray(r.comboIds) && r.comboIds.length){
+        var lcc = [];
+        for (var lc = 0; lc < games.length; lc++) lcc.push(r.comboIds[lc] ? String(r.comboIds[lc]) : "");
+        if (lcc.join("")) litem.comboIds = lcc;
+      }
+      out.push(litem);
     }
     return out;
   }
@@ -9616,6 +9873,7 @@
   }
 
   function renderLedger(){
+    renderAutoStats();   /* 🧾 실구매 자동 집계 — 장부가 바뀌면 함께 갱신 (내 조합 탭 카드) */
     var host = $("#ledgerCard");
     if (!host) return;
     LEDGER = readLedger();
@@ -9881,15 +10139,26 @@
       qr: rec.qr || "",
       syncAt: ""
     };
+    /* 2026-12-27 — 구매한 게임이 내 조합·추천에서 왔으면 번호 방식 태그(·조합 id)를 게임 순서대로 함께 저장 */
+    if (games.length && Array.isArray(rec.methods) && rec.methods.length){
+      var pm = [];
+      for (var pi = 0; pi < games.length; pi++) pm.push(astatRawTag(rec.methods[pi]));
+      if (pm.join("")) item.methods = pm;
+    }
+    if (games.length && Array.isArray(rec.comboIds) && rec.comboIds.length){
+      var pc = [];
+      for (var pj = 0; pj < games.length; pj++) pc.push(rec.comboIds[pj] ? String(rec.comboIds[pj]) : "");
+      if (pc.join("")) item.comboIds = pc;
+    }
     arr.push(item);
     writeLedger(arr);
     return { ok: true, item: item };
   }
 
-  function quickRegister(games, source, label){
+  function quickRegister(games, source, label, methods, comboIds){
     var list = (games || []).filter(function(g){ return Array.isArray(g) && g.length === 6; });
     if (!list.length){ toast("등록할 조합이 없어요"); return false; }
-    var res = addPurchase({ round: nextRound(), amount: list.length * PICK_PRICE, games: list, source: source || "combo", note: label || "" });
+    var res = addPurchase({ round: nextRound(), amount: list.length * PICK_PRICE, games: list, source: source || "combo", note: label || "", methods: methods || null, comboIds: comboIds || null });
     if (!res.ok){
       toast(res.why === "dup" ? "이미 이번 주에 등록한 조합이에요" : "등록하지 못했어요");
       return false;
@@ -10028,6 +10297,26 @@
     return out;
   }
 
+  /* 등록 시트에 들어온 게임의 번호 방식 태그 — 저장 조합 · 방금 뽑은 AI 5게임과 같은 번호면 그 태그, 직접 입력이면 manual */
+  function enMethodsOf(games){
+    var out = [], saved = readSaved();
+    function keyOf(a){ return a.slice().sort(function(x, y){ return x - y; }).join(","); }
+    for (var i = 0; i < games.length; i++){
+      var key = keyOf(games[i]), tag = "";
+      for (var j = saved.length - 1; j >= 0; j--){
+        if (saved[j].numbers && keyOf(saved[j].numbers) === key){ tag = comboMethodTag(saved[j]); break; }
+      }
+      if (!tag && lastTop && lastTop.length){
+        for (var k = 0; k < lastTop.length; k++){
+          if (keyOf(lastTop[k].numbers) === key){ tag = lastTopTag; break; }
+        }
+      }
+      if (!tag && ENTRY_SRC === "manual") tag = "manual";
+      out.push(tag);
+    }
+    return out;
+  }
+
   function enParse(){
     var text = ($("#enNums") && $("#enNums").value) || "";
     var lines = text.split(/[\n;]+/), out = [];
@@ -10115,7 +10404,7 @@
     var amount = amtRaw > 0 ? amtRaw : games.length * PICK_PRICE;
     if (!(round > 0)){ toast("회차를 확인해 주세요"); return; }
     if (!(amount > 0)){ toast("금액이나 게임 번호를 넣어 주세요"); return; }
-    var res = addPurchase({ round: round, amount: amount, games: games, source: ENTRY_SRC });
+    var res = addPurchase({ round: round, amount: amount, games: games, source: ENTRY_SRC, methods: enMethodsOf(games) });
     if (!res.ok){
       toast(res.why === "dup" ? "이미 같은 조합이 등록돼 있어요" : "등록하지 못했어요");
       return;
@@ -10757,6 +11046,10 @@
     get mineVirtual(){ var G = mineGroup(); return mineHistory(G.all); },
     openMineCombo: openMineCombo,
     renderMineCombo: renderMineCombo,
+    /* 🧾 실구매 자동 집계 · 번호 방식 태그 (2026-12-27 검증용) */
+    autoStats: function(){ return autoStatsModel(); },
+    renderAutoStats: renderAutoStats,
+    comboMethodTag: comboMethodTag,
     /* 사용자별 독립 공간 (테스트 · 검증용) */
     meTestBoot: meTestBoot,
     meTestLocal: function(){ __ME.mode = "local"; loadSelection(); },
