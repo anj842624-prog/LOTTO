@@ -2453,6 +2453,217 @@
   #poolGameCard .pg-combo .res.miss{color:var(--muted);background:var(--surface);border:1px solid var(--line)}
   #poolGameCard .pg-more{padding:8px 12px;border-top:1px solid var(--line2);font-family:var(--mono);font-size:9px;font-weight:700;color:var(--muted);text-align:center}
   #poolGameCard .pg-add{margin-top:6px;width:100%;min-height:44px;font-size:12.5px;font-weight:800;padding:11px}
+
+  /* =====================================================================
+     2026-12-27 · 로또 '내 조합' 개편 (v6)
+     시안: work/lotto-mine-mockup/after-mine-390.png · after-summary-sheet-390.png
+     상단 압축(타이틀 32 · 메인 탭 36 · 서브탭 34) → 통합 회차 카드 96 →
+     누적 요약 36 → 흰 카드 1장에 44px 행.
+     ===================================================================== */
+  :root{
+    --mine-miss-bg:#f5f7fa; --mine-miss-ink:#a4adba; --mine-miss-line:#e4e9ef;
+    --mine-bon-bg:#faf8f1; --mine-bon-ink:#94a0ad; --mine-bon-line:#d3b160;
+    --mine-arr-bg:#f1f4f8; --mine-arr-line:#e3e8ef; --mine-arr-ink:#16202f; --mine-arr-off:#c7ced9; --mine-arr-offline:#eef1f5;
+    --mine-rsel-bg:#f2faf8; --mine-rsel-line:#cdebe3; --mine-rsel-dot:#8ea0a9; --mine-rsel-cnt:#0b7a67;
+    --mine-sum-bg1:#ecfaf5; --mine-sum-line:#cfece3; --mine-sum-tx:#3d4a5c; --mine-chev:#8fa0ae;
+    --mine-rk-win-bg:#fff4d9; --mine-rk-win-ink:#8a5a05; --mine-rk-win-line:#f2deb0; --mine-rk-miss:#9aa5b4;
+    --mine-buy-on-bg:#e6f7f1; --mine-buy-on-ink:#0b7a67; --mine-buy-on-line:#bfe9db;
+    --mine-buy-off-bg:#f3f5f8; --mine-buy-off-ink:#98a2b1; --mine-buy-off-line:#e4e8ee;
+    --mine-prize:#a85b06; --mine-bd-bg:#fff6df; --mine-bd-ink:#8a5a05; --mine-bd-line:#f3dfae;
+    --mine-head-bg1:#fbfdfd; --mine-sec-real1:#f6fcfa;
+    --mine-tag-r-bg:#dff5ee; --mine-tag-r-line:#bfe9db;
+    --mine-tot-bg:#0e1424; --mine-tot-ink:#ffffff; --mine-tot-sub:#c8d2de; --mine-tot-mint:#7df0d3;
+    --mine-chip-bg:#f3f5f8; --mine-chip-line:#e7ebf1;
+    --mine-sub-bg:rgba(255,255,255,.62); --mine-sub-line:#dfe7ec; --mine-sub-ink:#5b6777; --mine-sub-online:#c7ebe1;
+    --mine-tab-ink:#4c5768; --mine-tab-line:#e4e9f0; --mine-basis:#77828f;
+  }
+  @media (prefers-color-scheme: dark){
+    :root:not([data-theme="light"]){
+      --mine-miss-bg:#17212f; --mine-miss-ink:#8ea0b5; --mine-miss-line:#24303f;
+      --mine-bon-bg:#1c2534; --mine-bon-ink:#c9b477; --mine-bon-line:#8a7434;
+      --mine-arr-bg:#17212f; --mine-arr-line:#24303f; --mine-arr-ink:#eef3f9; --mine-arr-off:#4a586b; --mine-arr-offline:#1a2432;
+      --mine-rsel-bg:#0c2c29; --mine-rsel-line:#1d4b45; --mine-rsel-dot:#7f93a6; --mine-rsel-cnt:#5eead4;
+      --mine-sum-bg1:#0c2c29; --mine-sum-line:#1d4b45; --mine-sum-tx:#cfd9e6; --mine-chev:#6d7b8e;
+      --mine-rk-win-bg:#2f250d; --mine-rk-win-ink:#fbbf24; --mine-rk-win-line:#4a3a12; --mine-rk-miss:#7d8ca0;
+      --mine-buy-on-bg:#0c2c29; --mine-buy-on-ink:#5eead4; --mine-buy-on-line:#1d4b45;
+      --mine-buy-off-bg:#17212f; --mine-buy-off-ink:#8ea0b5; --mine-buy-off-line:#24303f;
+      --mine-prize:#fbbf24; --mine-bd-bg:#2f250d; --mine-bd-ink:#fbbf24; --mine-bd-line:#4a3a12;
+      --mine-head-bg1:#17212f; --mine-sec-real1:#0c2c29;
+      --mine-tag-r-bg:#0c2c29; --mine-tag-r-line:#1d4b45;
+      --mine-tot-bg:#0c1420; --mine-tot-ink:#f4f8ff; --mine-tot-sub:#b9c6d8; --mine-tot-mint:#5eead4;
+      --mine-chip-bg:#17212f; --mine-chip-line:#24303f;
+      --mine-sub-bg:rgba(17,26,40,.72); --mine-sub-line:#24303f; --mine-sub-ink:#9aa8bb; --mine-sub-online:#1d4b45;
+      --mine-tab-ink:#9aa8bb; --mine-tab-line:#24303f; --mine-basis:#9aa8bb;
+    }
+  }
+  html[data-theme="dark"]{
+    --mine-miss-bg:#17212f; --mine-miss-ink:#8ea0b5; --mine-miss-line:#24303f;
+    --mine-bon-bg:#1c2534; --mine-bon-ink:#c9b477; --mine-bon-line:#8a7434;
+    --mine-arr-bg:#17212f; --mine-arr-line:#24303f; --mine-arr-ink:#eef3f9; --mine-arr-off:#4a586b; --mine-arr-offline:#1a2432;
+    --mine-rsel-bg:#0c2c29; --mine-rsel-line:#1d4b45; --mine-rsel-dot:#7f93a6; --mine-rsel-cnt:#5eead4;
+    --mine-sum-bg1:#0c2c29; --mine-sum-line:#1d4b45; --mine-sum-tx:#cfd9e6; --mine-chev:#6d7b8e;
+    --mine-rk-win-bg:#2f250d; --mine-rk-win-ink:#fbbf24; --mine-rk-win-line:#4a3a12; --mine-rk-miss:#7d8ca0;
+    --mine-buy-on-bg:#0c2c29; --mine-buy-on-ink:#5eead4; --mine-buy-on-line:#1d4b45;
+    --mine-buy-off-bg:#17212f; --mine-buy-off-ink:#8ea0b5; --mine-buy-off-line:#24303f;
+    --mine-prize:#fbbf24; --mine-bd-bg:#2f250d; --mine-bd-ink:#fbbf24; --mine-bd-line:#4a3a12;
+    --mine-head-bg1:#17212f; --mine-sec-real1:#0c2c29;
+    --mine-tag-r-bg:#0c2c29; --mine-tag-r-line:#1d4b45;
+    --mine-tot-bg:#0c1420; --mine-tot-ink:#f4f8ff; --mine-tot-sub:#b9c6d8; --mine-tot-mint:#5eead4;
+    --mine-chip-bg:#17212f; --mine-chip-line:#24303f;
+    --mine-sub-bg:rgba(17,26,40,.72); --mine-sub-line:#24303f; --mine-sub-ink:#9aa8bb; --mine-sub-online:#1d4b45;
+    --mine-tab-ink:#9aa8bb; --mine-tab-line:#24303f; --mine-basis:#9aa8bb;
+  }
+
+  /* ── 상단 압축: 타이틀 1줄 32px ── */
+  .hero-top{height:32px;padding:0 2px;align-items:center}
+  .hero-top .brand h1{font-size:20px;font-weight:900;letter-spacing:-.045em;line-height:1}
+  .live{font-family:var(--sans);font-size:10.5px;font-weight:700;color:var(--mine-basis);letter-spacing:-.01em;font-variant-numeric:tabular-nums;line-height:1}
+
+  /* ── 메인 탭 36px · 1줄 인라인 ── */
+  .tabbar{display:flex;gap:2px;height:36px;padding:3px;margin:0 0 6px;border-radius:12px;background:var(--surface);border:1px solid var(--mine-tab-line);box-shadow:0 1px 2px rgba(13,20,33,.03)}
+  .tab{flex:1;min-width:0;display:flex;flex-direction:row;align-items:center;justify-content:center;gap:0;padding:0;border:0;border-radius:9px;background:transparent;color:var(--mine-tab-ink);font-size:12.5px;font-weight:800;letter-spacing:-.02em}
+  .tab .txt{font-size:12.5px;font-weight:800;letter-spacing:-.02em;line-height:1}
+  .tab.is-active{background:linear-gradient(180deg,#1e2837 0%,#0d1320 100%);color:#fff;box-shadow:0 2px 7px -2px rgba(13,20,33,.45)}
+  .tab.is-active .txt{font-weight:800}
+
+  /* ── 서브탭 34px (이모지 없음) ── */
+  .seg.rec-sub{height:34px;gap:2px;padding:3px;margin:0 0 8px;background:var(--mine-sub-bg);border:1px solid var(--mine-sub-line);border-radius:11px}
+  .seg.rec-sub .seg-btn{display:flex;align-items:center;justify-content:center;padding:0;border:1px solid transparent;border-radius:8px;font-size:11.5px;font-weight:700;letter-spacing:-.03em;color:var(--mine-sub-ink);line-height:1}
+  .seg.rec-sub .seg-btn.on{background:var(--surface);color:var(--mine-rsel-cnt);font-weight:800;border-color:var(--mine-sub-online);box-shadow:0 1px 3px rgba(13,20,33,.07)}
+
+  /* 내 조합 화면에서는 상단 최신 회차 배너를 숨긴다 (통합 회차 카드가 대신) */
+  body.view-mine #roundBanner{display:none!important}
+  .round-banner{margin:8px 0 10px}
+
+  /* ── 통합 회차 카드 96px ── */
+  .mine-rcard{height:96px;display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;
+    box-shadow:0 1px 2px rgba(13,20,33,.04),0 12px 26px -20px rgba(13,20,33,.30)}
+  .mine-rstep{height:44px;flex:0 0 44px;display:flex;align-items:center;gap:6px;padding:0 5px;border-bottom:1px solid var(--line2)}
+  .mine-arr{flex:0 0 44px;width:44px;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:0;background:transparent;color:var(--mine-arr-ink);cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .mine-arr i{width:34px;height:34px;border-radius:50%;display:flex;align-items:center;justify-content:center;background:var(--mine-arr-bg);border:1px solid var(--mine-arr-line);font-style:normal}
+  .mine-arr svg{width:15px;height:15px;display:block}
+  .mine-arr:active i{filter:brightness(.96)}
+  .mine-arr:disabled{cursor:default;color:var(--mine-arr-off)}
+  .mine-arr:disabled i{background:transparent;border-color:var(--mine-arr-offline)}
+  .mine-rsel{flex:1;min-width:0;height:44px;padding:0;display:flex;align-items:center;justify-content:center;border:0;background:transparent;cursor:pointer;-webkit-tap-highlight-color:transparent}
+  .mine-rsel-in{width:100%;height:32px;display:flex;align-items:center;justify-content:center;gap:4px;background:var(--mine-rsel-bg);border:1px solid var(--mine-rsel-line);border-radius:10px;
+    font-size:14.5px;font-weight:800;letter-spacing:-.035em;color:var(--ink);line-height:1;white-space:nowrap}
+  .mine-rsel .dot{color:var(--mine-rsel-dot);font-weight:700}
+  .mine-rsel .cnt{color:var(--mine-rsel-cnt);font-weight:800}
+  .mine-rsel .car{color:var(--mine-rsel-cnt);font-size:11px;margin-left:1px;line-height:1}
+  .mine-rwin{height:50px;flex:0 0 50px;display:flex;align-items:center;padding:0 10px;gap:0;white-space:nowrap;min-width:0;overflow:hidden}
+  .mine-rwin .rl{font-size:10.5px;font-weight:800;color:var(--mine-sum-tx);letter-spacing:-.03em;margin-right:5px}
+  .mine-rwin .wr{display:inline-flex;gap:3px}
+  .mine-rwin .pl{font-size:10px;font-weight:800;color:var(--mine-chev);margin:0 3px 0 4px}
+  .mine-rwin .bd{font-size:8px;font-weight:800;color:var(--mine-bd-ink);background:var(--mine-bd-bg);border:1px solid var(--mine-bd-line);border-radius:4px;padding:1px 2.5px;margin-right:3px;line-height:1.2}
+  .mine-rwin .prize{margin-left:auto;font-size:9.5px;font-weight:800;color:var(--mine-prize);letter-spacing:-.035em;font-variant-numeric:tabular-nums}
+  .mine-rwin .mine-wait{font-size:11px;font-weight:800;color:var(--muted);letter-spacing:-.02em}
+
+  /* 내 조합 · 시트 공통 번호공: 일치=로또 색 채움 / 불일치=연회색 / 보너스=점선 링 */
+  #sub-mine .ball,.mine-sheet .ball{background:var(--c);color:#fff;text-shadow:none;box-shadow:none;border:0;font-weight:800;letter-spacing:-.04em}
+  #sub-mine .ball[data-z="1"],.mine-sheet .ball[data-z="1"]{color:#3d2b00}
+  #sub-mine .ball.wbon{outline:1.3px dashed rgba(255,255,255,.92);outline-offset:-3px}
+  #sub-mine .ball.mmiss,.mine-sheet .ball.mmiss{background:var(--mine-miss-bg);color:var(--mine-miss-ink);box-shadow:inset 0 0 0 1.2px var(--mine-miss-line);font-weight:700}
+  #sub-mine .ball.mmiss.mbonus,.mine-sheet .ball.mmiss.mbonus{background:var(--mine-bon-bg);color:var(--mine-bon-ink);outline:1.4px dashed var(--mine-bon-line);outline-offset:-1px;box-shadow:none;font-weight:700}
+  #sub-mine .ball.mhit,.mine-sheet .ball.mhit{box-shadow:inset 0 0 0 1px rgba(0,0,0,.05)}
+
+  /* ── 누적 요약 1줄 36px ── */
+  .mine-gap8{height:8px}
+  .mine-sum{width:100%;height:36px;display:flex;align-items:center;gap:5px;padding:0 10px 0 11px;border-radius:12px;cursor:pointer;text-align:left;
+    background:linear-gradient(90deg,var(--mine-sum-bg1) 0%,var(--surface) 72%);border:1px solid var(--mine-sum-line);-webkit-tap-highlight-color:transparent}
+  .mine-sum .em{font-size:12px;line-height:1}
+  .mine-sum .tx{font-size:11.5px;font-weight:700;color:var(--mine-sum-tx);letter-spacing:-.025em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mine-sum .tx b{font-weight:800;color:var(--ink)}
+  .mine-sum .tx b.win{color:var(--mine-rsel-cnt)}
+  .mine-sum .chev{margin-left:auto;font-size:15px;font-weight:800;color:var(--mine-chev);line-height:1;padding-bottom:1px}
+
+  /* ── 내 조합 흰 카드 · 44px 행 ── */
+  .mine-list{display:block}
+  .mine-card{display:flex;flex-direction:column;background:var(--surface);border:1px solid var(--line);border-radius:18px;overflow:hidden;padding-bottom:8px;
+    box-shadow:0 1px 2px rgba(13,20,33,.04),0 12px 26px -20px rgba(13,20,33,.30)}
+  .mine-card + .mine-card{margin-top:10px;box-shadow:0 1px 2px rgba(13,20,33,.03),0 10px 22px -20px rgba(13,20,33,.24)}
+  .mine-mhead{height:28px;flex:0 0 28px;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:0 12px;border-bottom:1px solid var(--line2);background:linear-gradient(180deg,var(--mine-head-bg1) 0%,var(--surface) 100%)}
+  .mine-mhead .mt{font-size:11px;font-weight:800;letter-spacing:-.03em;color:var(--ink);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .mine-mhead .lg{display:inline-flex;align-items:center;gap:2.5px;font-size:8.5px;font-weight:800;color:var(--mine-rk-miss);flex:0 0 auto;line-height:1}
+  .mine-mhead .lg i{font-style:normal;display:inline-flex;align-items:center;justify-content:center;width:17px;height:15px;border-radius:4.5px;font-size:8.5px;font-weight:800}
+  .mine-mhead .lg i.on{background:var(--mine-buy-on-bg);color:var(--mine-buy-on-ink);border:1px solid var(--mine-buy-on-line)}
+  .mine-mhead .lg i.off{background:var(--mine-buy-off-bg);color:var(--mine-buy-off-ink);border:1px solid var(--mine-buy-off-line)}
+  .mine-mhead .res{flex:0 0 auto;font-family:var(--mono);font-size:9px;font-weight:800;color:var(--muted);background:var(--surface);border:1px solid var(--line);border-radius:6px;padding:2px 6px;line-height:1.2;white-space:nowrap}
+  .mine-mhead .res.hit{color:var(--mine-rk-win-ink);background:var(--mine-rk-win-bg);border-color:var(--mine-rk-win-line)}
+  .mine-rowwrap{display:block;border-bottom:1px solid var(--line2)}
+  .mine-card .mine-rowwrap:last-child{border-bottom:0}
+  .mine-mrow{width:calc(100% - 10px);height:44px;display:flex;align-items:center;gap:6px;padding:0 0 0 12px;border:0;background:transparent;cursor:pointer;text-align:left;
+    -webkit-tap-highlight-color:transparent;font-family:inherit}
+  .mine-mrow:active{background:var(--surface2)}
+  .mine-mrow .idx{width:12px;flex:0 0 12px;font-family:var(--mono);font-size:10.5px;font-weight:800;color:var(--mine-rk-miss);letter-spacing:-.02em}
+  .mine-mrow .mballs{display:flex;gap:5px;flex:0 0 auto}
+  .mine-mrow .rk{margin-left:auto;min-width:35px;height:22px;display:inline-flex;align-items:center;justify-content:center;border-radius:7px;font-size:10px;font-weight:800;letter-spacing:-.02em;padding:0 6px;white-space:nowrap;
+    background:transparent;color:var(--mine-rk-miss);border:1px solid transparent;box-sizing:border-box}
+  .mine-mrow .rk.r5{background:var(--mine-rk-win-bg);color:var(--mine-rk-win-ink);border-color:var(--mine-rk-win-line)}
+  .mine-mrow .rk.r1{background:#f9dc6a;color:#1b1503;border-color:transparent}
+  .mine-mrow .rk.r2{background:var(--info-soft);color:var(--info);border-color:transparent}
+  .mine-mrow .rk.r3,.mine-mrow .rk.r4{background:var(--brand-soft);color:var(--brand-ink);border-color:transparent}
+  .mine-mrow .buy{width:20px;height:20px;flex:0 0 20px;display:inline-flex;align-items:center;justify-content:center;border-radius:6px;font-size:9.5px;font-weight:800;letter-spacing:-.02em;box-sizing:border-box}
+  .mine-mrow .buy.on{background:var(--mine-buy-on-bg);color:var(--mine-buy-on-ink);border:1px solid var(--mine-buy-on-line)}
+  .mine-mrow .buy.off{background:var(--mine-buy-off-bg);color:var(--mine-buy-off-ink);border:1px solid var(--mine-buy-off-line)}
+
+  /* ── 바텀시트: 회차 선택 · 적중 성적 · 조합 자세히 ── */
+  .mine-sheet{padding:8px 16px calc(18px + env(safe-area-inset-bottom));border-radius:22px 22px 0 0}
+  .mine-sh-grab{width:34px;height:4px;border-radius:2px;background:var(--line);margin:0 auto 10px}
+  .mine-sh-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:10px}
+  .mine-sh-head h2{margin:0;font-size:15.5px;font-weight:900;letter-spacing:-.04em;color:var(--ink)}
+  .mine-sh-x{flex:0 0 44px;width:44px;height:44px;margin:-9px -9px -9px 0;padding:0;display:flex;align-items:center;justify-content:center;border:0;background:transparent;cursor:pointer}
+  .mine-sh-x i{width:26px;height:26px;border-radius:50%;background:var(--surface2);border:1px solid var(--line);display:flex;align-items:center;justify-content:center;font-style:normal;font-size:11px;font-weight:800;color:var(--muted)}
+  .mine-rsum{margin:0 0 8px;font-size:11.5px;font-weight:700;color:var(--mine-sum-tx);letter-spacing:-.02em}
+  .mine-rsum b{color:var(--ink);font-weight:800}
+  .mine-rlist{display:flex;flex-direction:column;gap:5px}
+  .mine-rrow{display:flex;align-items:center;gap:0;width:100%;min-height:48px;padding:0 12px;border:1px solid var(--line);border-radius:12px;background:var(--surface);cursor:pointer;text-align:left;-webkit-tap-highlight-color:transparent}
+  .mine-rrow.on{border-color:var(--mine-rsel-line);background:var(--mine-rsel-bg)}
+  .mine-rrow .rd{font-family:var(--mono);font-size:13px;font-weight:800;color:var(--ink)}
+  .mine-rrow .cn{font-size:11.5px;font-weight:700;color:var(--muted);margin-left:6px}
+  .mine-rrow .tg{margin-left:auto;font-size:8.5px;font-weight:800;color:var(--mine-rk-win-ink);background:var(--mine-rk-win-bg);border:1px solid var(--mine-rk-win-line);border-radius:5px;padding:2px 5px}
+  .mine-rrow .cg{flex:0 0 20px;font-size:13px;font-weight:900;color:var(--mine-rsel-cnt);text-align:center}
+  .mine-rrow:not(.on) .tg{margin-left:auto}
+  .mine-rrow.on .tg{margin-left:auto}
+  .mine-sec{border:1px solid var(--line);border-radius:14px;padding:10px 12px 11px;background:var(--surface)}
+  .mine-sec.real{background:linear-gradient(180deg,var(--mine-sec-real1) 0%,var(--surface) 60%);border-color:var(--mine-sum-line)}
+  .mine-sec-t{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:800;letter-spacing:-.03em;color:var(--ink);margin-bottom:7px}
+  .mine-tag{font-size:8.5px;font-weight:800;padding:2px 5px;border-radius:5px;letter-spacing:-.01em}
+  .mine-tag.r{background:var(--mine-tag-r-bg);color:var(--mine-rsel-cnt);border:1px solid var(--mine-tag-r-line)}
+  .mine-tag.v{background:var(--mine-rk-win-bg);color:var(--mine-rk-win-ink);border:1px solid var(--mine-rk-win-line)}
+  .mine-sline{display:flex;align-items:center;justify-content:space-between;height:27px;font-size:11.5px;font-weight:700;color:var(--mine-sum-tx);border-bottom:1px dashed var(--line2)}
+  .mine-sline:last-of-type{border-bottom:0}
+  .mine-sline .rd{font-family:var(--mono);font-weight:800;color:var(--ink);font-variant-numeric:tabular-nums}
+  .mine-sline .w5{background:var(--mine-rk-win-bg);color:var(--mine-rk-win-ink);border:1px solid var(--mine-rk-win-line);font-size:10px;font-weight:800;border-radius:6px;padding:2px 7px}
+  .mine-sline .no{color:var(--mine-rk-miss);font-size:10.5px;font-weight:700}
+  .mine-tot{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-top:7px;background:var(--mine-tot-bg);color:var(--mine-tot-ink);border-radius:10px;padding:8px 11px}
+  .mine-tot .l{font-size:11px;font-weight:700;color:var(--mine-tot-sub);letter-spacing:-.02em}
+  .mine-tot .l b{color:var(--mine-tot-ink);font-weight:800}
+  .mine-tot .m{font-size:12px;font-weight:800;color:var(--mine-tot-mint);letter-spacing:-.02em;font-variant-numeric:tabular-nums}
+  .mine-sep{height:9px}
+  .mine-vbest{display:flex;align-items:baseline;gap:6px;margin-bottom:7px;flex-wrap:wrap}
+  .mine-vbest .v{font-size:20px;font-weight:900;color:var(--mine-prize);letter-spacing:-.045em;line-height:1.15}
+  .mine-vbest .v.miss{font-size:15px;color:var(--muted);letter-spacing:-.03em}
+  .mine-vbest .d{font-size:9.5px;font-weight:700;color:var(--muted);letter-spacing:-.01em}
+  .mine-vchips{display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px}
+  .mine-vchips span{font-size:9px;font-weight:800;color:var(--muted);background:var(--mine-chip-bg);border:1px solid var(--mine-chip-line);border-radius:6px;padding:3px 6px;font-variant-numeric:tabular-nums}
+  .mine-vchips span.h{color:var(--mine-rk-win-ink);background:var(--mine-bd-bg);border-color:var(--mine-bd-line)}
+  .mine-vnote{margin:0;font-size:9.5px;line-height:1.55;color:var(--muted);font-weight:600;letter-spacing:-.01em}
+  .mine-cd-meta{margin:0 0 10px;font-size:10.5px;font-weight:600;color:var(--muted);line-height:1.55}
+  .mine-cd-balls{display:flex;align-items:center;gap:6px;flex-wrap:wrap;margin-bottom:11px}
+  .mine-cd-res{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 9px;font-size:11.5px;font-weight:700;color:var(--mine-sum-tx)}
+  .mine-cd-res .rv{font-size:11.5px;font-weight:800;padding:4px 9px;border-radius:8px;background:transparent;color:var(--mine-rk-miss);border:1px solid transparent}
+  .mine-cd-res .rv.r5{background:var(--mine-rk-win-bg);color:var(--mine-rk-win-ink);border-color:var(--mine-rk-win-line)}
+  .mine-cd-res .rv.r1{background:#f9dc6a;color:#1b1503}
+  .mine-cd-res .rv.r2{background:var(--info-soft);color:var(--info)}
+  .mine-cd-res .rv.r3,.mine-cd-res .rv.r4{background:var(--brand-soft);color:var(--brand-ink)}
+  .mine-cd-hist{margin:0 0 12px;font-size:10.5px;font-weight:700;color:var(--muted)}
+  .mine-cd-hist b{color:var(--ink2);font-weight:800}
+  .mine-cd-acts{display:flex;gap:7px;align-items:center;flex-wrap:wrap}
+  .mine-cd-acts .btn{flex:1 1 120px;min-height:44px}
+  .mine-cd-acts .buy-ok{flex:1 1 120px;justify-content:center;min-height:44px;font-size:11.5px}
+  .mine-cd-del{color:var(--risk);border-color:var(--line)}
+  .mine-cd-del.armed{color:#fff;background:var(--risk);border-color:transparent}
 </style>
 </head>
 <body>
@@ -2463,7 +2674,6 @@
       <div class="brand">
         <div>
           <h1>로또 &amp; 스피또</h1>
-          <p>동행복권 6/45 · 스피또 발행현황</p>
         </div>
       </div>
       <span class="live"><span id="syncTxt">최근 갱신 —</span></span>
@@ -2483,19 +2693,19 @@
 
   <!-- ===== 상단 탭 (2026-12-15 하단 고정 → 최근 회차 카드 아래로 이동) ===== -->
   <nav class="tabbar" role="tablist" aria-label="화면 선택">
-    <button class="tab is-active" data-tab="rec" type="button" role="tab" aria-selected="true"><span class="ico">🎱</span><span class="txt">로또</span></button>
-    <button class="tab" data-tab="saju" type="button" role="tab" aria-selected="false"><span class="ico">🔮</span><span class="txt">사주</span></button>
-    <button class="tab" data-tab="spt" type="button" role="tab" aria-selected="false"><span class="ico">🎫</span><span class="txt">스피또</span></button>
+    <button class="tab is-active" data-tab="rec" type="button" role="tab" aria-selected="true"><span class="txt">로또</span></button>
+    <button class="tab" data-tab="saju" type="button" role="tab" aria-selected="false"><span class="txt">사주</span></button>
+    <button class="tab" data-tab="spt" type="button" role="tab" aria-selected="false"><span class="txt">스피또</span></button>
   </nav>
 
   <main>
     <!-- ============ TAB : 🎱 로또 (추천 · 고정/제외 · 내 조합 · 결과) ============ -->
     <section class="panel" data-panel="rec">
       <div class="seg rec-sub" id="recSubTabs" role="tablist" aria-label="로또 화면">
-        <button class="seg-btn on" data-sub="pick" type="button" role="tab" aria-selected="true">🎲 추천</button>
-        <button class="seg-btn" data-sub="filter" type="button" role="tab" aria-selected="false">🔒 고정·제외</button>
-        <button class="seg-btn" data-sub="mine" type="button" role="tab" aria-selected="false">🎟️ 내 조합</button>
-        <button class="seg-btn" data-sub="result" type="button" role="tab" aria-selected="false">🎊 결과</button>
+        <button class="seg-btn on" data-sub="pick" type="button" role="tab" aria-selected="true">추천</button>
+        <button class="seg-btn" data-sub="filter" type="button" role="tab" aria-selected="false">고정·제외</button>
+        <button class="seg-btn" data-sub="mine" type="button" role="tab" aria-selected="false">내 조합</button>
+        <button class="seg-btn" data-sub="result" type="button" role="tab" aria-selected="false">결과</button>
       </div>
 
       <!-- (a) 추천 -->
@@ -2581,34 +2791,34 @@
         </div>
       </div>
 
-      <!-- (c) 내 조합 -->
+      <!-- (c) 내 조합 — 2026-12-27 통합 회차 카드 · 누적 1줄 · 흰 카드 44px 행 -->
       <div class="sub" id="sub-mine" hidden>
-        <div class="sec-h">
-          <h2>내 조합 · 당첨 확인</h2>
-          <span class="hint" id="mineCount">0 SAVED</span>
-        </div>
-
-        <div class="round-row">
-          <button class="round-step" id="roundPrev" type="button" aria-label="한 회차 전(과거)으로">◀</button>
-          <div class="select-wrap">
-            <select id="roundSel" aria-label="당첨 확인 기준 회차"></select>
+        <section class="mine-rcard" id="mineRoundCard" aria-label="회차 선택 · 당첨번호">
+          <div class="mine-rstep">
+            <button class="mine-arr" id="roundPrev" type="button" aria-label="한 회차 전(과거)으로"><i><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M9.8 3.2 5 8l4.8 4.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
+            <button class="mine-rsel" id="mineRoundPick" type="button" aria-haspopup="dialog" aria-label="회차 선택 — 저장한 회차 목록 열기">
+              <span class="mine-rsel-in"><span id="mineRoundTxt">—</span><span class="dot">·</span><span class="cnt" id="mineGameCnt">—게임</span><span class="car" aria-hidden="true">▾</span></span>
+            </button>
+            <button class="mine-arr" id="roundNext" type="button" aria-label="한 회차 뒤(최신 쪽)으로"><i><svg viewBox="0 0 16 16" fill="none" aria-hidden="true"><path d="M6.2 3.2 11 8l-4.8 4.8" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></svg></i></button>
           </div>
-          <button class="round-step" id="roundNext" type="button" aria-label="한 회차 뒤(최신 쪽)으로">▶</button>
-        </div>
+          <div class="mine-rwin" id="mineWinRow"></div>
+        </section>
+        <div class="mine-gap8"></div>
 
-        <div class="mine-rounds" id="mineRounds" role="tablist" aria-label="내 조합 회차"></div>
+        <button class="mine-sum" id="mineSumBtn" type="button" aria-haspopup="dialog" aria-label="적중 성적 자세히 보기">
+          <span class="em" aria-hidden="true">📊</span>
+          <span class="tx" id="mineSumTx"></span>
+          <span class="chev" aria-hidden="true">›</span>
+        </button>
+        <div class="mine-gap8"></div>
 
-        <div id="mineScore"></div>
-        <div id="mineBase"></div>
-
-        <div class="pend" id="minePending"></div>
+        <div id="mineList" class="mine-list"></div>
 
         <div class="tool-row" id="mineTools">
           <button class="btn btn-sm" id="minePrize" type="button">🎊 이 회차 추첨결과</button>
           <button class="btn btn-sm" id="mineBudget" type="button">💸 예산 보드에 기록</button>
         </div>
-        <div id="mineList" style="margin-top:12px"></div>
-        <p class="foot-note">저장한 조합은 내 Pickle 계정 공간에 저장되고 다른 사람에게는 보이지 않습니다. 삭제하면 되돌릴 수 없습니다.</p>
+        <p class="foot-note" id="mineFoot">저장한 조합은 내 Pickle 계정 공간에 저장되고 다른 사람에게는 보이지 않습니다. 삭제하면 되돌릴 수 없습니다.</p>
       </div>
 
       <!-- (d) 결과 -->
@@ -2991,6 +3201,37 @@
       <button class="btn primary" id="ldEditSave" type="button">저장</button>
     </div>
     <p class="qr-note">당첨금을 0원으로 두면 낙첨으로 계산해요. 스피또는 긁은 뒤 당첨금을 여기서 적어 주세요.</p>
+  </section>
+
+  <!-- 내 조합 · 회차 선택 (저장한 회차만 · 전체 회차 옵션 없음) -->
+  <section class="sheet mine-sheet" id="mineRoundSheet" hidden aria-label="회차 선택">
+    <div class="mine-sh-grab" aria-hidden="true"></div>
+    <div class="mine-sh-head"><h2>회차 선택</h2><button class="mine-sh-x" type="button" data-close="1" aria-label="닫기"><i>✕</i></button></div>
+    <p class="mine-rsum" id="mineRoundSheetSum"></p>
+    <div class="mine-rlist" id="mineRoundSheetList"></div>
+  </section>
+
+  <!-- 내 조합 · 적중 성적 (실제 저장 회차 채점 / 역대 대입 가상 분리) -->
+  <section class="sheet mine-sheet" id="mineStatsSheet" hidden aria-label="적중 성적">
+    <div class="mine-sh-grab" aria-hidden="true"></div>
+    <div class="mine-sh-head"><h2>적중 성적</h2><button class="mine-sh-x" type="button" data-close="1" aria-label="닫기"><i>✕</i></button></div>
+    <div class="mine-sec real">
+      <div class="mine-sec-t">저장 회차 채점 <span class="mine-tag r">실제</span></div>
+      <div id="mineStatsReal"></div>
+      <div class="mine-tot"><span class="l" id="mineStatsTotL"></span><span class="m" id="mineStatsTotM"></span></div>
+    </div>
+    <div class="mine-sep"></div>
+    <div class="mine-sec">
+      <div class="mine-sec-t"><span id="mineStatsVirtTitle">역대 대입</span> <span class="mine-tag v">가상</span></div>
+      <div id="mineStatsVirt"></div>
+    </div>
+  </section>
+
+  <!-- 내 조합 · 한 게임 자세히 -->
+  <section class="sheet mine-sheet" id="mineComboSheet" hidden aria-label="내 조합 자세히">
+    <div class="mine-sh-grab" aria-hidden="true"></div>
+    <div class="mine-sh-head"><h2 id="mineComboTitle">내 조합</h2><button class="mine-sh-x" type="button" data-close="1" aria-label="닫기"><i>✕</i></button></div>
+    <div id="mineComboBody"></div>
   </section>
 </div>
 
@@ -3713,6 +3954,7 @@
     if (tr > 0) rec.targetRound = tr;
     arr.push(rec);
     writeSaved(arr);
+    mineRound = (tr > 0) ? tr : null;   /* 방금 담은 회차를 내 조합에서 바로 보여 준다 */
     renderMine();
     updateMineHint();
     return true;
@@ -3920,7 +4162,14 @@
       renderPrizePanel();
       if (!PZ.data) ensurePrizes().catch(function(){});
     }
+    syncMineChrome();
     try { window.scrollTo(0, 0); } catch(e){}
+  }
+
+  /* 내 조합 화면에서는 상단 최신 회차 배너를 숨긴다 (통합 회차 카드가 대신한다) */
+  function syncMineChrome(){
+    var on = (CUR_TAB === "rec" && REC_SUB === "mine");
+    try { document.body.classList.toggle("view-mine", !!on); } catch(e){}
   }
 
   function selectTabRaw(id){
@@ -3945,6 +4194,7 @@
       buildRoundSelect();
       renderMine();
     }
+    syncMineChrome();
     try { window.scrollTo(0, 0); } catch(e){}
   }
 
@@ -3983,7 +4233,7 @@
       var lr = DATA.latestDraw && DATA.latestDraw.round;
       var scan = gen.length >= 10 ? gen.slice(0, 10).replace(/-/g, ".") : fmtDate(d.date);
       syncEl.textContent = (lr ? lr + "회 기준" : "기준 —") +
-        (scan ? " · " + (scan.length >= 10 ? scan.slice(5) : scan) + " 스캔" : "");
+        (scan ? " · " + (scan.length >= 10 ? scan.slice(5) : scan) : "");
     }
     var balls = $("#tBalls");
     if (balls){
@@ -4610,6 +4860,7 @@
         PZ.data = j; PZ.err = false;
         renderPrizeAll();
         renderPoolGame();
+        buildRoundSelect();   /* 회차 카드의 1등 금액도 같이 채운다 */
         return j;
       })
       .catch(function(err){
@@ -4627,8 +4878,8 @@
   var MINE_HIST_KEY = "";
 
   function updateMineHint(){
-    var arr = readSaved();
-    $("#mineCount").textContent = arr.length + " GAMES";
+    var el = $("#mineCount");
+    if (el) el.textContent = readSaved().length + " GAMES";
   }
 
   function latestRound(){ return (DATA.latestDraw && DATA.latestDraw.round) || 0; }
@@ -4668,84 +4919,135 @@
     return DATA.latestDraw;
   }
 
+  /* 저장 조합을 회차별로 묶는다 — 조합이 있는 회차만, 최신순. 회차 미상(null)은 -2 */
+  function mineGroup(){
+    var all = readSaved();
+    var map = {}, keys = [];
+    all.forEach(function(c){
+      var r = comboRoundOf(c);
+      var k = (r == null) ? -2 : r;
+      if (!map[k]){ map[k] = []; keys.push(k); }
+      map[k].push(c);
+    });
+    keys.sort(function(a, b){ return b - a; });
+    keys.forEach(function(k){
+      map[k].sort(function(a, b){
+        var ta = Date.parse(String(a.savedAt || a.createdAt || "")), tb = Date.parse(String(b.savedAt || b.createdAt || ""));
+        if (isNaN(ta) && isNaN(tb)) return 0;
+        if (isNaN(ta)) return 1;
+        if (isNaN(tb)) return -1;
+        return ta - tb;
+      });
+    });
+    return { all: all, map: map, keys: keys };
+  }
+  /* 지금 고른 회차 — 없거나 사라졌으면 저장 조합이 있는 최신 회차(기본) */
+  function mineCurKey(G){
+    G = G || mineGroup();
+    if (!G.keys.length) return null;
+    if (mineRound != null && G.map[mineRound]) return mineRound;
+    return G.keys[0];
+  }
+  function mineIsPending(k){ return k > 0 && k > latestRound(); }
+  function mineDrawOf(k){
+    if (!(k > 0) || k > latestRound()) return null;
+    var d = drawByRound(k);
+    return (d && d.round === k) ? d : null;
+  }
+  /* 등수별 1게임당 당첨금 — 동행복권 발표값(추첨결과 데이터) 우선, 없으면 고정 금액 */
+  function minePrizeOf(round, rank){
+    var rec = prizeRound(round);
+    var row = rec && rec.r && rec.r[rank - 1];
+    if (row && row[2]) return Number(row[2]) || 0;
+    if (rank === 5) return 5000;
+    if (rank === 4) return 50000;
+    return 0;
+  }
+  /* 저장 회차 실제 채점 합계 — 누적 요약 · 적중 성적 시트 */
+  function mineSavedSummary(G){
+    G = G || mineGroup();
+    var out = { total: G.all.length, wins: 0, best: 0, prize: 0, byRank: { 1:0, 2:0, 3:0, 4:0, 5:0 }, rows: [] };
+    G.keys.forEach(function(k){
+      if (k === -2 || mineIsPending(k)) return;
+      var d = mineDrawOf(k);
+      if (!d) return;
+      var wins = 0, best = 0, prize = 0;
+      G.map[k].forEach(function(c){
+        var ev = evaluateRank(c.numbers, d);
+        if (!ev.rank) return;
+        wins++; out.wins++; out.byRank[ev.rank]++;
+        if (!best || ev.rank < best) best = ev.rank;
+        if (!out.best || ev.rank < out.best) out.best = ev.rank;
+        var pz = minePrizeOf(k, ev.rank);
+        prize += pz; out.prize += pz;
+      });
+      out.rows.push({ round: k, count: G.map[k].length, wins: wins, best: best, prize: prize });
+    });
+    return out;
+  }
+  function mineWinsText(S){
+    if (!S.wins) return "당첨 없음";
+    var ranks = [];
+    for (var r = 1; r <= 5; r++) if (S.byRank[r]) ranks.push(r);
+    if (ranks.length === 1) return ranks[0] + "등 " + S.wins + "게임";
+    return S.wins + "게임 당첨";
+  }
+
+  /* 통합 회차 카드 — ◀ [1256회 · 5게임 ▾] ▶ + 선택 회차 당첨번호 1줄 */
   function buildRoundSelect(){
-    var sel = $("#roundSel");
-    if (!sel) return;
-    /* 역대 회차 배열이 DATA 에 있으면 먼저 붙여 1254회 전체를 목록에 올린다 */
     if (!hasAllDraws() && DATA.allDraws && DATA.allDraws.length){
       setAllDraws(DATA.allDraws, DATA.allDrawsFrom);
     }
-    var list = roundList();
-    if (!list.length){ sel.innerHTML = ""; return; }
-    var cur = (mineRound != null) ? mineRound : list[0].round;
-    var last = list[list.length - 1].round, first = list[0].round;
-    if (cur !== 0 && cur !== -1 && cur !== -2){
-      if (cur < last) cur = last;
-      if (cur > first) cur = first;
+    var G = mineGroup();
+    var card = $("#mineRoundCard"), sum = $("#mineSumBtn");
+    if (!G.keys.length){
+      mineRound = null;
+      if (card) card.hidden = true;
+      if (sum) sum.hidden = true;
+      return;
     }
-    /* 회차별로 저장한 조합 건수 — 조합이 있는 회차를 한눈에 보려고 */
-    var cnt = {}, pendN = 0, total = 0;
-    readSaved().forEach(function(c){
-      total++;
-      var r = comboRoundOf(c);
-      if (r && r > latestRound()){ pendN++; return; }
-      if (r != null) cnt[r] = (cnt[r] || 0) + 1;
-    });
-    var byYear = {}, years = [];
-    list.forEach(function(d){
-      var y = d.date ? String(d.date).slice(0, 4) : "이전";
-      if (!byYear[y]){ byYear[y] = []; years.push(y); }
-      byYear[y].push(d);
-    });
-    years.sort(function(a, b){ return String(b).localeCompare(String(a)); });
-    var allOpt = total ? '<option value="-1"' + (cur === -1 ? " selected" : "") + '>전체 회차 · ' + total + '게임</option>' : "";
-    var pendOpt = '<option value="0"' + (cur === 0 ? " selected" : "") + '>' + nextRound() + '회 (추첨 대기)' +
-      (pendN ? ' · ' + pendN + '게임' : '') + '</option>';
-    sel.innerHTML = allOpt + pendOpt + years.map(function(y){
-      return '<optgroup label="' + y + '">' + byYear[y].map(function(d){
-        return '<option value="' + d.round + '"' + (d.round === cur ? " selected" : "") + '>' +
-          d.round + '회' + (cnt[d.round] ? ' · ' + cnt[d.round] + '게임' : '') +
-          (d.date ? ' · ' + fmtDate(d.date) : '') +
-          (d.round === latestRound() ? " (최신)" : "") + '</option>';
-      }).join("") + '</optgroup>';
-    }).join("");
+    var cur = mineCurKey(G);
     mineRound = cur;
-    sel.onchange = function(){
-      mineRound = parseInt(sel.value, 10);
-      buildRoundSelect();
-      renderMine();
-    };
-    /* ◀ = 한 회차 전(과거), ▶ = 한 회차 뒤(최신) — 최신 회차의 오른편은 다음 회차(추첨 대기) */
-    var hasPend = nextRound() > first;
+    if (card) card.hidden = false;
+    if (sum) sum.hidden = false;
+    var i = G.keys.indexOf(cur);
+    var txt = $("#mineRoundTxt"), cnt = $("#mineGameCnt");
+    if (txt) txt.textContent = (cur > 0) ? (cur + "회") : "회차 미상";
+    if (cnt) cnt.textContent = G.map[cur].length + "게임";
     var prev = $("#roundPrev"), next = $("#roundNext");
-    if (prev) prev.disabled = (cur === -1 || cur === -2) || ((cur !== 0) && cur <= last);
-    if (next) next.disabled = (cur === -1 || cur === -2) || (cur === 0) || (cur >= first && !hasPend);
+    if (prev) prev.disabled = (i >= G.keys.length - 1);
+    if (next) next.disabled = (i <= 0);
+    var row = $("#mineWinRow");
+    if (!row) return;
+    if (mineIsPending(cur)){
+      row.innerHTML = '<span class="rl">' + cur + '회</span><span class="mine-wait">토요일 추첨 전 · 대기 중</span>';
+      return;
+    }
+    if (cur === -2){
+      row.innerHTML = '<span class="rl">회차 미상</span><span class="mine-wait">저장 시각으로 회차를 알 수 없어요</span>';
+      return;
+    }
+    var d = mineDrawOf(cur);
+    if (d && d.numbers && d.numbers.length){
+      var rec = prizeRound(cur);
+      var r1 = rec && rec.r && rec.r[0];
+      row.innerHTML = '<span class="rl">' + cur + '회</span>' +
+        '<span class="wr">' + ballsHTML(d.numbers, 22, "") + '</span>' +
+        '<span class="pl">+</span><span class="bd">보</span>' +
+        ball(d.bonus, 22, "wbon") +
+        (r1 ? '<span class="prize">1등 ' + wonKo(r1[2]) + '</span>' : '');
+    } else {
+      row.innerHTML = '<span class="rl">' + cur + '회</span><span class="mine-wait">당첨번호를 불러오는 중…</span>';
+    }
   }
 
-  function stepRound(delta){   /* delta +1 = 한 회차 뒤(최신 쪽) */
-    var list = roundList();
-    if (!list.length) return;
-    var cur = (mineRound != null) ? mineRound : list[0].round;
-    if (cur === -1 || cur === -2) return;   /* 전체·회차 미상은 양옆 이동 대상이 아니다 */
-    if (cur === 0){   /* 추첨 대기(맨 오른쪽) → ◀ 면 최신 회차로 */
-      if (delta > 0) return;
-      mineRound = list[0].round;
-      buildRoundSelect();
-      renderMine();
-      return;
-    }
-    var target = cur + delta;
-    if (delta > 0 && target > list[0].round){
-      /* 최신 회차에서 오른쪽 → 대기 회차(다음 회차) */
-      if (nextRound() > list[0].round){
-        mineRound = 0;
-        buildRoundSelect();
-        renderMine();
-      }
-      return;
-    }
-    if (target < list[list.length - 1].round || target > list[0].round) return;
-    mineRound = target;
+  function stepRound(delta){   /* +1 = 한 회차 뒤(최신 쪽), -1 = 한 회차 전(과거) */
+    var G = mineGroup();
+    if (!G.keys.length) return;
+    var cur = mineCurKey(G);
+    var j = G.keys.indexOf(cur) - delta;   /* keys 는 최신이 앞(0) */
+    if (j < 0 || j >= G.keys.length) return;
+    mineRound = G.keys[j];
     buildRoundSelect();
     renderMine();
   }
@@ -4818,96 +5120,6 @@
     }).slice(0, 3);
   }
 
-  function renderScore(arr, draw, allMode){
-    var host = $("#mineScore");
-    if (!host) return;
-    if (!arr || !arr.length){ host.innerHTML = ""; return; }
-
-    /* 이번 회차 = 고른 회차 조합만 그 회차 당첨번호로 / 전체 = 조합마다 자기 회차 당첨번호로 */
-    var evs = arr.map(function(c){
-      var d = allMode ? (drawByRound(comboRoundOf(c)) || draw) : draw;
-      return evaluateRank(c.numbers, d);
-    });
-    var bestNow = 0, hitsSum = 0;
-    evs.forEach(function(e){
-      hitsSum += e.hits.length;
-      if (e.rank && (!bestNow || e.rank < bestNow)) bestNow = e.rank;
-    });
-    var avg = arr.length ? (hitsSum / arr.length) : 0;
-    var winsNow = evs.filter(function(e){ return e.rank > 0; }).length;
-    var hist = mineHistory(arr);
-    var rd = (draw && draw.round) || latestRound();
-
-    var bestHTML;
-    if (!hist){
-      bestHTML = '<span class="v miss">역대 대조 준비 중</span>';
-    } else if (hist.best){
-      bestHTML = '<span class="v">역대 최고 ' + hist.best + '등</span>' +
-        '<span class="d">' + (hist.bestRound ? hist.bestRound + '회' : '—') + ' · 5등 이상 ' + hist.wins + '번</span>';
-    } else {
-      bestHTML = '<span class="v miss">5등 이상 당첨 없음</span>' +
-        '<span class="d">역대 최다 ' + hist.maxHits + '개 일치</span>';
-    }
-
-    var nowCell = '<div class="score-cell' + (winsNow ? " win" : "") + '">' +
-      '<span class="k">' + (allMode ? "회차별 가상 채점" : ('이번 회차(' + rd + '회)')) + '</span>' +
-      '<span class="v">' + (winsNow ? winsNow + '게임 당첨<small>' + rankLabel[bestNow] + '</small>' : '낙첨') + '</span></div>';
-
-    var rankChips = "";
-    if (hist){
-      rankChips = '<div class="score-rank">' + [1,2,3,4,5].map(function(r){
-        return '<span class="' + (hist.counts[r] ? "hit" : "") + '">' + r + '등 ' + hist.counts[r] + '</span>';
-      }).join("") + '</div>';
-    }
-
-    var lucky = luckyTop3(arr);
-    var luckyHTML = lucky.length ? '<div class="score-lucky"><span class="cap">🍀 행운 번호 TOP 3 <small>역대 적중 순</small></span>' +
-      lucky.map(function(x){
-        return '<span class="lk">' + ball(x.n, 26, "") + '<small>' + x.hits + '회</small></span>';
-      }).join("") + '</div>' : "";
-
-    host.innerHTML = '<div class="score">' +
-      '<div class="score-head"><span class="t">📊 내 번호 적중 성적표</span>' +
-        '<span class="s">' + (hist ? "역대 " + hist.rounds.toLocaleString("ko-KR") + "회 대조" : "역대 대조 중") + '</span></div>' +
-      '<div class="score-best">' + bestHTML + '</div>' +
-      '<div class="score-grid">' +
-        '<div class="score-cell"><span class="k">총 게임</span><span class="v">' + arr.length + '<small>게임</small></span></div>' +
-        nowCell +
-        '<div class="score-cell"><span class="k">게임당 평균 일치</span><span class="v">' + avg.toFixed(1) + '<small>개</small></span></div>' +
-        '<div class="score-cell"><span class="k">역대 최다 일치</span><span class="v">' + (hist ? hist.maxHits : "—") + '<small>개</small></span></div>' +
-      '</div>' +
-      (allMode ? '<p class="score-note">조합마다 그 조합을 담았던 회차의 당첨번호로 대조한 가상 채점이에요.</p>' : "") +
-      rankChips +
-      luckyHTML +
-    '</div>';
-  }
-
-  /* 이번 주(다음 회차)에 담아 둔 '추첨 대기' 조합 */
-  function pendingCombos(){
-    var next = latestRound();
-    return readSaved().filter(isPendingCombo);
-  }
-
-  function pendingRowHTML(c, idx){
-    return '<div class="pd-row"><span class="pd-rk">' + pad2(idx + 1) + '</span>' +
-      '<div class="ballrow">' + ballsHTML(c.numbers, 24, "") + '</div></div>';
-  }
-
-  function renderPendingBox(pend){
-    var host = $("#minePending");
-    if (!host) return;
-    var next = nextRound();
-    var head = '<div class="pd-head"><span class="t">🎟️ ' + next + '회 (추첨 대기)</span>' +
-      '<span class="s">토요일 추첨 후 자동 채점</span></div>';
-    var body = pend.length
-      ? pend.map(pendingRowHTML).join("") +
-        '<p class="pd-note">' + pend.length + '게임 · ' + (pend.length * 1000).toLocaleString("ko-KR") + '원</p>' +
-        '<button class="btn pd-go" id="pdGo" type="button">🎟️ 대기 조합만 보기</button>'
-      : '<p class="pd-empty">이번 회차에 담은 조합이 아직 없어요.<br>추천이나 사주에서 <b>저장</b>을 누르면 여기에 모여요.</p>';
-    host.innerHTML = head + body;
-    host.hidden = false;
-  }
-
   /* ---- 카드 머리글 : 회차 + 순번 + 저장 일시 / 실구매 완료 ---- */
   function fmtStamp(iso){
     var t = Date.parse(String(iso || ""));
@@ -4976,28 +5188,6 @@
     if (r == null) return "";
     return pmap[r + "|" + c.numbers.join(",")] || "";
   }
-  function svHeadHTML(c, idx, right){
-    var m = idx[c.id] || {};
-    var bits = [];
-    if (c.quality != null) bits.push("품질 " + c.quality);
-    if (c.source === "birth") bits.push("🎂 생일");
-    else if (c.source === "saju") bits.push("🔮 사주");
-    else if (c.source === "wheel") bits.push("✨ 압축 휠링");
-    else if (c.source === "full") bits.push("🎱 전체 풀");
-    var st = fmtStamp(c.savedAt || c.createdAt);
-    if (st) bits.push(st + " 저장");
-    return '<div class="sv-head">' +
-      '<span class="sv-idx">' +
-        '<b class="sv-no">' + (m.round ? m.round + "회" : "회차 —") + ' <i>#' + pad2(m.seq || 1) + '</i></b>' +
-        '<span class="sv-meta">' + bits.join(" · ") + '</span>' +
-      '</span>' + (right || '') + '</div>';
-  }
-  function svBuyHTML(c, pmap){
-    var bought = boughtOf(c, pmap);
-    if (bought) return '<span class="buy-ok" title="실구매 장부에 등록됨">🧾 실구매 완료 (' + fmtDay(bought) + ')</span>';
-    return '<button class="sv-bt" type="button" data-ldreg="' + esc(c.id) + '">🧾 실구매</button>';
-  }
-
   /* 회차별 묶음 — 추첨 대기(다음 회차) · 회차별 · 회차 미상 */
   function mineBuckets(all){
     var out = { pend: [], rounds: {}, order: [], unknown: [] };
@@ -5012,122 +5202,53 @@
     return out;
   }
 
-  /* 내 조합이 있는 회차만 칩으로 — [전체 28] [1256회 5] [1255회 12] [1254회 11] */
-  function buildMineChips(){
-    var host = $("#mineRounds");
-    if (!host) return;
-    var all = readSaved();
-    if (!all.length){ host.innerHTML = ""; host.hidden = true; return; }
-    var B = mineBuckets(all);
-    var cur = (mineRound != null) ? mineRound : latestRound();
-    var chip = function(val, label, n, on){
-      return '<button class="mr-chip' + (on ? " on" : "") + '" type="button" role="tab" aria-selected="' + (on ? "true" : "false") +
-        '" data-mr="' + val + '"><span class="mr-l">' + label + '</span><span class="mr-c">' + n + '</span></button>';
-    };
-    var html = "";
-    if (all.length) html += chip(-1, "전체", all.length, cur === -1);
-    var order = B.order.slice();
-    if (cur > 0 && !B.rounds[cur] && cur <= latestRound()){ order.push(cur); order.sort(function(a, b){ return b - a; }); }
-    order.forEach(function(r){
-      html += chip(r, r + "회", B.rounds[r] ? B.rounds[r].length : 0, cur === r);
-    });
-    if (B.unknown.length || cur === -2) html += chip(-2, "회차 —", B.unknown.length, cur === -2);
-    if (B.pend.length || cur === 0) html += chip(0, nextRound() + "회 대기", B.pend.length, cur === 0);
-    host.innerHTML = html;
-    host.hidden = !html;
-    /* 칩이 한 줄을 넘기면 선택된 칩이 가려져 있을 때만 그쪽으로 살짝 밀어 준다 */
-    if (html && host.scrollWidth > host.clientWidth + 1){
-      var on = host.querySelector(".mr-chip.on");
-      if (on){
-        var vl = host.scrollLeft, vr = vl + host.clientWidth;
-        if (on.offsetLeft < vl || on.offsetLeft + on.offsetWidth > vr){
-          host.scrollLeft = Math.min(Math.max(0, on.offsetLeft - 8), host.scrollWidth - host.clientWidth);
-        }
-      }
-    }
-  }
+  /* ---------- 2026-12-27 내 조합 개편 — 흰 카드 1장에 44px 행 ---------- */
+  function mineLetter(i){ return i < 26 ? String.fromCharCode(65 + i) : ("A" + (i - 25)); }
 
-  function minePendingCardHTML(c, idxMap, pmap){
-    var bought = boughtOf(c, pmap);
-    return '<div class="saved wait' + (bought ? " bought" : "") + '">' +
-      svHeadHTML(c, idxMap, '<span class="rank wait">⏳ 추첨 대기</span>') +
-      '<div class="ballrow">' + c.numbers.map(function(n){ return ball(n, 30, ""); }).join("") + '</div>' +
-      '<div class="sv-foot"><span class="sv-hit">' + (comboRoundOf(c) || nextRound()) + '회 추첨 대기</span>' +
-        '<div class="sv-acts">' + svBuyHTML(c, pmap) +
-          '<button class="del" type="button" data-id="' + esc(c.id) + '">삭제</button></div></div>' +
-    '</div>';
-  }
-
-  /* 그 회차 당첨번호(draw)로 채점한 조합 카드 한 장 */
-  function mineCardHTML(c, draw, idxMap, pmap, hist){
-    var ev = evaluateRank(c.numbers, draw);
-    var badge = badgeOf(ev);
+  function mineRowHTML(letter, c, draw, isPend, pmap){
+    var ev = draw ? evaluateRank(c.numbers, draw) : null;
     var hitSet = {};
-    ev.hits.forEach(function(n){ hitSet[n] = 1; });
-    var ballHtml = c.numbers.map(function(n){
-      var cls = hitSet[n] ? "hit" : (draw && n === draw.bonus ? "bhit" : "dim");
-      return ball(n, 30, cls);
+    if (ev) ev.hits.forEach(function(n){ hitSet[n] = 1; });
+    var cells = c.numbers.map(function(n){
+      if (ev && hitSet[n]) return ball(n, 28, "mhit");
+      if (ev && draw && n === draw.bonus) return ball(n, 28, "mmiss mbonus");
+      return ball(n, 28, "mmiss");
     }).join("");
-    var bt = hist ? hist.map[c.id] : null;
-    var bought = boughtOf(c, pmap);
-    return '<div class="saved' + (ev.rank >= 1 ? " win" : "") + (bought ? " bought" : "") + '">' +
-      svHeadHTML(c, idxMap, '<span class="rank ' + badge.cls + '">' + badge.text + '</span>') +
-      '<div class="ballrow">' + ballHtml + '</div>' +
-      (bt ? '<div class="sv-hist">역대 최고 <b>' + (bt.best ? bt.best + "등" : "낙첨") + '</b>' +
-        (bt.wins[0] ? ' · ' + bt.wins[0].round + '회' : '') + '</div>' : '') +
-      '<div class="sv-foot">' +
-        '<span class="sv-hit">' + (ev.rank
-          ? '일치 <b>' + ev.hits.length + '</b>' + (ev.rank === 2 ? ' + 보너스' : '')
-          : '5등까지 <b>' + Math.max(0, 3 - ev.hits.length) + '개</b>') + '</span>' +
-        '<div class="sv-acts">' +
-          svBuyHTML(c, pmap) +
-          '<button class="del" type="button" data-id="' + esc(c.id) + '">삭제</button>' +
-        '</div>' +
-      '</div>' +
-    '</div>';
+    var rk;
+    if (isPend) rk = '<span class="rk r0">대기</span>';
+    else if (!draw) rk = '<span class="rk r0">—</span>';
+    else if (ev && ev.rank) rk = '<span class="rk r' + ev.rank + '">' + ev.rank + '등</span>';
+    else rk = '<span class="rk r0">낙첨</span>';
+    var bought = !!boughtOf(c, pmap);
+    return '<div class="mine-rowwrap"><button class="mine-mrow" type="button" data-combo="' + esc(c.id) + '" aria-label="' +
+      c.numbers.map(function(n){ return pad2(n); }).join(" ") + ' — 자세히 보기">' +
+      '<span class="idx">' + letter + '</span>' +
+      '<span class="mballs">' + cells + '</span>' + rk +
+      '<span class="buy ' + (bought ? "on" : "off") + '">' + (bought ? "실" : "미") + '</span>' +
+      '</button></div>';
   }
 
-  /* 전체 모드 — 회차별 묶음 헤더(1256회 · 5게임 · 5등 3게임) + 접기/펼치기 */
-  function mineGroupHTML(round, arr, draw, idxMap, pmap){
-    var isPend = (round === 0);
-    var hist = isPend ? null : mineHistory(arr);
-    /* 묶음 안에서도 저장 순번(#01, #02, …) 그대로 */
-    var sorted = arr.slice().sort(function(a, b){
-      var sa = (idxMap[a.id] || {}).seq || 0, sb = (idxMap[b.id] || {}).seq || 0;
-      return sa - sb;
-    });
-    var cards = sorted.map(function(c){
-      return isPend ? minePendingCardHTML(c, idxMap, pmap) : mineCardHTML(c, draw, idxMap, pmap, hist);
-    }).join("");
-    var title = isPend ? nextRound() + "회" : ((round > 0) ? round + "회" : "회차 —");
-    var meta = arr.length + "게임" + (draw && draw.date ? " · " + fmtDate(draw.date) : "");
-    var resCls = "", resTxt = "—";
-    if (isPend) resTxt = "⏳ 추첨 대기";
-    else if (draw){
-      var wins = 0, best = 0;
+  function mineCardBlock(G, k, isSelected, pmap){
+    var arr = G.map[k];
+    var isPend = mineIsPending(k);
+    var draw = (k === -2 || isPend) ? null : mineDrawOf(k);
+    var wins = 0, best = 0;
+    if (draw){
       arr.forEach(function(c){
         var e = evaluateRank(c.numbers, draw);
         if (e.rank){ wins++; if (!best || e.rank < best) best = e.rank; }
       });
-      if (wins){ resCls = " hit"; resTxt = rankLabel[best] + " " + wins + "게임"; }
-      else resTxt = "낙첨";
     }
-    return '<details class="mg" open data-mg="' + (isPend ? "pend" : round) + '">' +
-      '<summary><span class="mg-r">' + title + '</span>' +
-        '<span class="mg-s">' + meta + '</span>' +
-        '<span class="mg-res' + resCls + '">' + resTxt + '</span></summary>' +
-      '<div class="mg-body">' + cards + '</div>' +
-    '</details>';
-  }
-
-  /* 고른 회차에 저장한 조합이 없을 때 — 안내 + 전체 회차 가상 채점으로 가는 버튼 */
-  function mineNoComboHTML(round){
-    var total = readSaved().length;
-    var label = (round > 0) ? round + "회" : "이 회차";
-    return '<div class="empty mine-none"><span class="em">🗂️</span>' +
-        '<p><b>' + label + '</b>에 저장한 조합이 없어요.<br>위 회차 칩에서 조합이 있는 회차를 골라 보세요.</p></div>' +
-      (total ? '<button class="btn mine-all-btn" id="mineAllBtn" type="button" data-mine-all="1">' +
-        '전체 회차 조합으로 채점하기 · ' + total + '게임</button>' : "");
+    var right;
+    if (isSelected) right = '<span class="lg" aria-label="실구매 / 미구매"><i class="on">실</i><em>/</em><i class="off">미</i></span>';
+    else if (isPend) right = '<span class="res">추첨 대기</span>';
+    else if (wins) right = '<span class="res hit">' + best + '등 ' + wins + '게임</span>';
+    else if (draw) right = '<span class="res">낙첨</span>';
+    else right = '<span class="res">회차 미상</span>';
+    var title = (k > 0 ? k + '회' : '회차 미상') + ' 내 조합 · ' + arr.length + '게임';
+    var rows = arr.map(function(c, i){ return mineRowHTML(mineLetter(i), c, draw, isPend, pmap); }).join("");
+    return '<section class="mine-card' + (isSelected ? ' sel' : '') + '" data-round="' + k + '">' +
+      '<div class="mine-mhead"><span class="mt">' + title + '</span>' + right + '</div>' + rows + '</section>';
   }
 
   function renderMine(){
@@ -5135,115 +5256,34 @@
     if (!hasAllDraws() && DATA.allDraws && DATA.allDraws.length){
       setAllDraws(DATA.allDraws, DATA.allDrawsFrom);
     }
-    var idxMap = comboIndexMap(allSaved);
+    var G = mineGroup();
     var pmap = purchaseMap();
-    var B = mineBuckets(allSaved);
-    var pend = B.pend;
-    var allMode = (mineRound === -1), pendingView = (mineRound === 0), unknownView = (mineRound === -2);
-    var draw = (allMode || pendingView || unknownView) ? null : drawByRound(mineRound);
-    var curArr = allMode ? null : (unknownView ? B.unknown : (pendingView ? null : (B.rounds[mineRound] || [])));
-    var drawnAll = [];
-    B.order.forEach(function(r){ drawnAll = drawnAll.concat(B.rounds[r]); });
-    drawnAll = drawnAll.concat(B.unknown);
+    var host = $("#mineList"), tools = $("#mineTools"), foot = $("#mineFoot");
+    buildRoundSelect();
 
-    buildMineChips();
-
-    /* 상단 채점 성적표 — 고른 회차 조합만 그 회차 기준으로(전체 = 회차별 가상 채점) */
-    if (allMode) renderScore(drawnAll, null, true);
-    else if (pendingView || unknownView) renderScore([], null);
-    else renderScore(curArr, draw);
-
-    /* 추첨 대기 박스 — 전체 모드에서는 목록의 '대기' 묶음으로 들어가므로 숨긴다 */
-    if (allMode){ var pd = $("#minePending"); if (pd){ pd.hidden = true; pd.innerHTML = ""; } }
-    else renderPendingBox(pend);
-
-    /* 기준 회차 카드 */
-    if (!allMode && !pendingView && !unknownView && draw && draw.numbers && draw.numbers.length){
-      $("#mineBase").innerHTML = '<div class="card" style="padding:12px 13px">' +
-        '<div class="picked-head" style="margin-bottom:8px"><span class="t">' + draw.round + '회 당첨번호 · ' + fmtDate(draw.date) + '</span>' +
-        (draw.round === latestRound() ? '<span class="now-tag">최신</span>' : '') + '</div>' +
-        '<div class="ballrow">' + ballsHTML(draw.numbers, 30, "") + '<span class="plus">+</span>' + ball(draw.bonus, 30, "bonus") + '</div>' +
-      '</div>';
-    } else {
-      $("#mineBase").innerHTML = "";
-    }
-
-    if (PZ.data) renderPrizePanel();
-
-    var host = $("#mineList");
     if (!allSaved.length){
-      host.innerHTML = '<div class="empty"><span class="em">🎫</span><p>아직 저장한 조합이 없어요.<br>추천 탭에서 <b>저장</b>을 눌러 보세요.</p></div>';
-    } else if (allMode){
-      var groups = "";
-      if (B.pend.length) groups += mineGroupHTML(0, B.pend, null, idxMap, pmap);
-      B.order.forEach(function(r){
-        groups += mineGroupHTML(r, B.rounds[r], drawByRound(r), idxMap, pmap);
-      });
-      if (B.unknown.length) groups += mineGroupHTML(-2, B.unknown, null, idxMap, pmap);
-      host.innerHTML = groups;
-    } else if (pendingView){
-      host.innerHTML = pend.length
-        ? pend.map(function(c){ return minePendingCardHTML(c, idxMap, pmap); }).join("")
-        : '<div class="empty"><span class="em">🎟️</span><p>이번 회차에 담은 조합이 없어요.<br>추천이나 사주에서 <b>저장</b>을 누르면 여기에 모여요.</p></div>';
-    } else if (!curArr.length){
-      host.innerHTML = mineNoComboHTML(mineRound);
-    } else {
-      var hist = mineHistory(curArr);
-      var scored = curArr.slice().sort(function(a, b){
-        /* 화면 순서도 저장 순번 그대로 — 카드의 #번호가 위에서부터 01, 02, … 로 이어진다 */
-        var sa = (idxMap[a.id] || {}).seq || 0, sb = (idxMap[b.id] || {}).seq || 0;
-        return sa - sb;
-      });
-      host.innerHTML = scored.map(function(c){
-        return mineCardHTML(c, draw, idxMap, pmap, hist);
-      }).join("");
+      if (host) host.innerHTML = '<div class="empty"><span class="em">🎫</span><p>아직 저장한 조합이 없어요.<br>추천 탭에서 <b>저장</b>을 눌러 보세요.</p></div>';
+      if (tools) tools.hidden = true;
+      if (foot) foot.hidden = true;
+      var st = $("#mineSumTx"); if (st) st.textContent = "";
+      return;
     }
+    if (tools) tools.hidden = false;
+    if (foot) foot.hidden = false;
 
-    $$("[data-mine-all]", host).forEach(function(btn){
-      btn.addEventListener("click", function(){
-        mineRound = -1;
-        buildRoundSelect();
-        renderMine();
-      });
+    var cur = mineCurKey(G);
+    var S = mineSavedSummary(G);
+    var tx = $("#mineSumTx");
+    if (tx) tx.innerHTML = '누적: <b>' + S.total + '게임</b> 중 <b class="win">' + mineWinsText(S) + '</b>';
+
+    /* 고른 회차 카드가 맨 위, 그 아래로 이전 회차 카드가 이어진다 */
+    var cards = "";
+    G.keys.forEach(function(k){
+      if (k <= cur) cards += mineCardBlock(G, k, k === cur, pmap);
     });
+    if (host) host.innerHTML = cards;
 
-    $$("[data-ldreg]", host).forEach(function(btn){
-      btn.addEventListener("click", function(){
-        var id = btn.getAttribute("data-ldreg");
-        var combo = readSaved().filter(function(c){ return c.id === id; })[0];
-        if (!combo){ toast("조합을 찾지 못했어요"); return; }
-        var ok = quickRegister([combo.numbers], "combo", "저장 조합");
-        if (ok){
-          /* 이 카드에서 산 것 — 장부 중복으로 걸러도 카드에는 남긴다 */
-          var list = readSaved();
-          list.forEach(function(x){ if (x.id === id && !x.boughtAt) x.boughtAt = new Date().toISOString(); });
-          writeSaved(list);
-        }
-        renderMine();
-      });
-    });
-
-    $$(".del", host).forEach(function(btn){
-      btn.addEventListener("click", function(){
-        if (!btn.classList.contains("armed")){
-          btn.classList.add("armed");
-          btn.textContent = "정말 삭제?";
-          setTimeout(function(){
-            if (btn.isConnected){ btn.classList.remove("armed"); btn.textContent = "삭제"; }
-          }, 2600);
-          return;
-        }
-        var id = btn.getAttribute("data-id");
-        var left = readSaved().filter(function(c){ return c.id !== id; });
-        writeSaved(left);
-        MINE_HIST = null;
-        renderMine();
-        updateMineHint();
-        toast("조합을 삭제했어요");
-      });
-    });
-
-    /* 역대 데이터가 뒤늦게 오면 회차 목록·성적표를 한 번 다시 그린다 */
+    /* 역대 데이터가 뒤늦게 오면 회차 카드·성적을 한 번 다시 그린다 */
     if (!hasAllDraws()){
       ensureAllDraws().then(function(){
         ROUNDS = null;
@@ -5251,6 +5291,154 @@
         renderMine();
       }).catch(function(){});
     }
+  }
+
+  /* ---------- 바텀시트: 회차 선택 (저장한 회차만 · 전체 회차 옵션 없음) ---------- */
+  function renderMineRoundSheet(){
+    var G = mineGroup();
+    var S = mineSavedSummary(G);
+    var cur = mineCurKey(G);
+    var sum = $("#mineRoundSheetSum");
+    if (sum) sum.innerHTML = '누적 성적 · <b>' + S.total + '게임</b> · <b>' + mineWinsText(S) + '</b>';
+    var list = $("#mineRoundSheetList");
+    if (!list) return;
+    list.innerHTML = G.keys.map(function(k){
+      var on = (k === cur), n = G.map[k].length;
+      var tag = mineIsPending(k) ? '<span class="tg">대기</span>' : (k === latestRound() ? '<span class="tg">최신</span>' : '');
+      var label = (k > 0) ? (k + '회') : '회차 미상';
+      return '<button class="mine-rrow' + (on ? ' on' : '') + '" type="button" data-pick-round="' + k + '" aria-pressed="' + (on ? 'true' : 'false') + '">' +
+        '<span class="rd">' + label + '</span><span class="cn">· ' + n + '게임</span>' + tag +
+        '<span class="cg" aria-hidden="true">' + (on ? '✓' : '') + '</span></button>';
+    }).join("");
+  }
+
+  /* ---------- 바텀시트: 적중 성적 — 저장 회차 채점(실제) / 역대 대입(가상) 분리 ---------- */
+  function renderMineStatsSheet(){
+    var G = mineGroup();
+    var S = mineSavedSummary(G);
+    var real = $("#mineStatsReal");
+    if (real){
+      var lines = "";
+      var rowOf = {};
+      S.rows.forEach(function(x){ rowOf[x.round] = x; });
+      G.keys.forEach(function(k){
+        if (k === -2) return;
+        if (mineIsPending(k)){ lines += '<div class="mine-sline"><span class="rd">' + k + '회</span><span class="no">추첨 대기</span></div>'; return; }
+        var row = rowOf[k];
+        if (!row) return;
+        lines += '<div class="mine-sline"><span class="rd">' + k + '회</span>' +
+          (row.wins ? '<span class="w5">' + row.best + '등 ' + row.wins + '게임</span>' : '<span class="no">낙첨</span>') + '</div>';
+      });
+      real.innerHTML = lines || '<div class="mine-sline"><span class="no">저장 회차 조합이 없어요</span></div>';
+    }
+    var tl = $("#mineStatsTotL"), tm = $("#mineStatsTotM");
+    if (tl) tl.innerHTML = '<b>' + S.total + '게임</b> 중 <b>' + mineWinsText(S) + '</b>';
+    if (tm) tm.textContent = S.prize.toLocaleString("ko-KR") + "원";
+
+    var hist = mineHistory(G.all);
+    var title = $("#mineStatsVirtTitle");
+    if (title) title.textContent = '역대 ' + (hist ? hist.rounds.toLocaleString("ko-KR") : "—") + '회 대입';
+    var vb = $("#mineStatsVirt");
+    if (!vb) return;
+    if (!hist){
+      vb.innerHTML = '<div class="mine-vbest"><span class="v miss">역대 대조 준비 중</span></div>';
+      return;
+    }
+    var chips = [1,2,3,4,5].map(function(r){
+      return '<span class="' + (hist.counts[r] ? "h" : "") + '">' + r + '등 ' + hist.counts[r].toLocaleString("ko-KR") + '</span>';
+    }).join("");
+    var bestHTML = hist.best
+      ? '<span class="v">최고 ' + hist.best + '등</span><span class="d">' + (hist.bestRound ? hist.bestRound + '회' : '—') + ' · 5등 이상 ' + hist.wins.toLocaleString("ko-KR") + '번</span>'
+      : '<span class="v miss">5등 이상 당첨 없음</span><span class="d">역대 최다 ' + hist.maxHits + '개 일치</span>';
+    vb.innerHTML = '<div class="mine-vbest">' + bestHTML + '</div>' +
+      '<div class="mine-vchips">' + chips + '</div>' +
+      '<p class="mine-vnote">저장 조합 ' + G.all.length + '개를 역대 ' + hist.rounds.toLocaleString("ko-KR") + '회 당첨번호에 모두 대입해 본 가상 점수예요. 실제 당첨과는 달라요.</p>';
+  }
+
+  /* ---------- 바텀시트: 한 게임 자세히 (저장 일시 · 실구매 · 삭제) ---------- */
+  var mineDetailId = null;
+
+  function mineComboSrcBit(c){
+    if (c.source === "birth") return "🎂 생일";
+    if (c.source === "saju") return "🔮 사주";
+    if (c.source === "wheel") return "✨ 압축 휠링";
+    if (c.source === "full") return "🎱 전체 풀";
+    return "";
+  }
+  function renderMineCombo(){
+    var G = mineGroup();
+    var c = null;
+    G.all.forEach(function(x){ if (x.id === mineDetailId) c = x; });
+    var body = $("#mineComboBody"), title = $("#mineComboTitle");
+    if (!c){ if (body) body.innerHTML = '<p class="mine-cd-meta">조합을 찾지 못했어요.</p>'; return; }
+    var k = comboRoundOf(c); k = (k == null) ? -2 : k;
+    var arr = G.map[k] || [];
+    var li = -1;
+    arr.forEach(function(x, i){ if (x.id === c.id) li = i; });
+    var letter = li >= 0 ? mineLetter(li) : "?";
+    var idx = comboIndexMap(G.all)[c.id] || {};
+    var isPend = mineIsPending(k);
+    var draw = (isPend || k === -2) ? null : mineDrawOf(k);
+    var ev = draw ? evaluateRank(c.numbers, draw) : null;
+    var pmap = purchaseMap();
+    var bought = boughtOf(c, pmap);
+    if (title) title.textContent = (k > 0 ? k + '회 ' : '') + letter + ' · #' + pad2(idx.seq || 1);
+    var bits = [];
+    if (c.quality != null) bits.push('품질 ' + c.quality);
+    var sb = mineComboSrcBit(c);
+    if (sb) bits.push(sb);
+    var st = fmtStamp(c.savedAt || c.createdAt);
+    if (st) bits.push(st + ' 저장');
+    /* 장부에 적힌 메모(있으면) — 저장 조합·AI 5게임 등 */
+    if (bought && k > 0){
+      var memo = "";
+      readLedger().forEach(function(e){
+        if (memo || e.kind !== "lotto" || !e.games || !e.note) return;
+        if (Number(e.round) !== k) return;
+        e.games.forEach(function(g){ if (!memo && g.join(",") === c.numbers.join(",")) memo = String(e.note); });
+      });
+      if (memo) bits.push('메모: ' + esc(memo));
+    }
+
+    var hitSet = {};
+    if (ev) ev.hits.forEach(function(n){ hitSet[n] = 1; });
+    var cells = c.numbers.map(function(n){
+      if (ev && hitSet[n]) return ball(n, 34, "mhit");
+      if (ev && draw && n === draw.bonus) return ball(n, 34, "mmiss mbonus");
+      return ball(n, 34, "mmiss");
+    }).join("");
+
+    var resTxt, resCls, resK;
+    if (isPend){ resK = '추첨 전'; resCls = ''; resTxt = '대기'; }
+    else if (ev && ev.rank){ resK = (k > 0 ? k + '회' : '') + ' 결과'; resCls = ' r' + ev.rank; resTxt = ev.rank + '등 · ' + ev.hits.length + '개 일치' + (ev.rank === 2 ? ' + 보너스' : ''); }
+    else if (ev){ resK = (k > 0 ? k + '회' : '') + ' 결과'; resCls = ''; resTxt = '낙첨 · ' + ev.hits.length + '개 일치'; }
+    else { resK = '결과'; resCls = ''; resTxt = '채점 전'; }
+
+    var hist = mineHistory(G.all);
+    var bt = hist ? hist.map[c.id] : null;
+    var histHTML = '';
+    if (bt){
+      histHTML = '<p class="mine-cd-hist">역대 최고 <b>' + (bt.best ? bt.best + '등' : '낙첨') + '</b>' +
+        (bt.wins[0] ? ' · ' + bt.wins[0].round + '회' : '') + ' · 5등 이상 <b>' + (bt.wins.length || 0) + '번</b></p>';
+    }
+
+    var acts = bought
+      ? '<span class="buy-ok" title="실구매 장부에 등록됨">🧾 실구매 완료 (' + fmtDay(bought) + ')</span>'
+      : '<button class="btn" type="button" id="mineComboBuy">🧾 실구매</button>';
+    acts += '<button class="btn mine-cd-del" type="button" id="mineComboDel">삭제</button>';
+
+    if (body) body.innerHTML =
+      '<p class="mine-cd-meta">' + bits.join(' · ') + '</p>' +
+      '<div class="mine-cd-balls">' + cells + '</div>' +
+      '<div class="mine-cd-res"><span>' + resK + '</span><span class="rv' + resCls + '">' + resTxt + '</span></div>' +
+      histHTML +
+      '<div class="mine-cd-acts">' + acts + '</div>';
+  }
+
+  function openMineCombo(id){
+    mineDetailId = id;
+    renderMineCombo();
+    openSheet("mineComboSheet");
   }
 
   /* ===================== 전략 모드 · 고정수/제외수 ===================== */
@@ -5825,6 +6013,7 @@
       return;
     }
     writeSaved(arr);
+    if (tr > 0) mineRound = tr;   /* 방금 담은 회차를 내 조합에서 바로 보여 준다 */
     renderMine();
     updateMineHint();
     toast("🎟️ " + added + "게임을 내 조합에 담았어요" + (skipped ? " · 중복 " + skipped + "게임 건너뜀" : "") +
@@ -8814,6 +9003,7 @@
     updateMineHint();
     renderSpeetto();
     renderMyeongdang();
+    syncMineChrome();
   }
 
   function init(){
@@ -8995,27 +9185,76 @@
     if (roundNext) roundNext.addEventListener("click", function(){ stepRound(1); });
     var minePrize = $("#minePrize");
     if (minePrize) minePrize.addEventListener("click", function(){
-      openRoundPrize((mineRound && mineRound > 0) ? mineRound : latestRound());
+      var pr = (mineRound && mineRound > 0 && mineRound <= latestRound()) ? mineRound : latestRound();
+      openRoundPrize(pr);
     });
     var mineBudget = $("#mineBudget");
     if (mineBudget) mineBudget.addEventListener("click", function(){
       openBudget(readSaved().slice(0, 20).map(function(c){ return c.numbers; }));
     });
-    var mineRoundsHost = $("#mineRounds");
-    if (mineRoundsHost) mineRoundsHost.addEventListener("click", function(ev){
-      var b = ev.target && ev.target.closest ? ev.target.closest("[data-mr]") : null;
-      if (!b) return;
-      mineRound = parseInt(b.getAttribute("data-mr"), 10);
-      buildRoundSelect();
-      renderMine();
+    var mineRoundPick = $("#mineRoundPick");
+    if (mineRoundPick) mineRoundPick.addEventListener("click", function(){
+      renderMineRoundSheet();
+      openSheet("mineRoundSheet");
     });
-    var pendHost = $("#minePending");
-    if (pendHost) pendHost.addEventListener("click", function(ev){
-      var b = ev.target && ev.target.closest ? ev.target.closest("#pdGo") : null;
+    var mineSumBtn = $("#mineSumBtn");
+    if (mineSumBtn) mineSumBtn.addEventListener("click", function(){
+      renderMineStatsSheet();
+      openSheet("mineStatsSheet");
+    });
+    var mineListHost = $("#mineList");
+    if (mineListHost) mineListHost.addEventListener("click", function(ev){
+      var row = ev.target && ev.target.closest ? ev.target.closest("[data-combo]") : null;
+      if (!row) return;
+      openMineCombo(row.getAttribute("data-combo"));
+    });
+    var mineRoundList = $("#mineRoundSheetList");
+    if (mineRoundList) mineRoundList.addEventListener("click", function(ev){
+      var b = ev.target && ev.target.closest ? ev.target.closest("[data-pick-round]") : null;
       if (!b) return;
-      mineRound = 0;
+      mineRound = parseInt(b.getAttribute("data-pick-round"), 10);
       buildRoundSelect();
       renderMine();
+      closeSheet();
+    });
+    var mineComboBody = $("#mineComboBody");
+    if (mineComboBody) mineComboBody.addEventListener("click", function(ev){
+      var t = ev.target;
+      if (!t || !t.closest) return;
+      var id = mineDetailId;
+      if (t.closest("#mineComboBuy")){
+        var list = readSaved();
+        var combo = null;
+        list.forEach(function(x){ if (x.id === id) combo = x; });
+        if (!combo){ closeSheet(); return; }
+        var ok = quickRegister([combo.numbers], "combo", "저장 조합");
+        if (ok){
+          /* 이 카드에서 산 것 — 장부 중복으로 걸러도 카드에는 남긴다 */
+          list.forEach(function(x){ if (x.id === id && !x.boughtAt) x.boughtAt = new Date().toISOString(); });
+          writeSaved(list);
+        }
+        renderMineCombo();
+        renderMine();
+        return;
+      }
+      var delBtn = t.closest("#mineComboDel");
+      if (delBtn){
+        if (!delBtn.classList.contains("armed")){
+          delBtn.classList.add("armed");
+          delBtn.textContent = "정말 삭제?";
+          setTimeout(function(){
+            if (delBtn.isConnected){ delBtn.classList.remove("armed"); delBtn.textContent = "삭제"; }
+          }, 2600);
+          return;
+        }
+        var left = readSaved().filter(function(c){ return c.id !== id; });
+        writeSaved(left);
+        MINE_HIST = null;
+        closeSheet();
+        renderMine();
+        updateMineHint();
+        toast("조합을 삭제했어요");
+      }
     });
 
     /* AI 5게임 */
@@ -10415,6 +10654,14 @@
     get mineRound(){ return mineRound; },
     setMineRound: function(r){ mineRound = r; buildRoundSelect(); renderMine(); },
     get mineBuckets(){ var B = mineBuckets(readSaved()); return { rounds: B.order.map(function(r){ return { round: r, count: B.rounds[r].length }; }), pending: B.pend.length, unknown: B.unknown.length }; },
+    /* 2026-12-27 내 조합 개편 (검증용) */
+    get mineView(){
+      var G = mineGroup(); var S = mineSavedSummary(G);
+      return { round: mineCurKey(G), keys: G.keys.slice(), total: S.total, wins: S.wins, best: S.best, prize: S.prize, byRank: S.byRank, rows: S.rows, winsText: mineWinsText(S) };
+    },
+    get mineVirtual(){ var G = mineGroup(); return mineHistory(G.all); },
+    openMineCombo: openMineCombo,
+    renderMineCombo: renderMineCombo,
     /* 사용자별 독립 공간 (테스트 · 검증용) */
     meTestBoot: meTestBoot,
     meTestLocal: function(){ __ME.mode = "local"; loadSelection(); },
