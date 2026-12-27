@@ -2426,8 +2426,8 @@
   .fab-back{
     position:fixed;right:16px;bottom:calc(env(safe-area-inset-bottom, 0px) + 14px);z-index:130;
     width:46px;height:46px;display:grid;place-items:center;padding:0;border-radius:50%;
-    border:1px solid rgba(15,23,42,.05);background:rgba(15,23,42,.02);
-    -webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px);color:rgba(71,85,105,.18);
+    border:1px solid rgba(15,23,42,.05);background:transparent;
+    color:rgba(71,85,105,.18);
     box-shadow:none;cursor:pointer;-webkit-tap-highlight-color:transparent;
     opacity:0;pointer-events:none;visibility:hidden;
     transition:opacity .18s ease, background .12s ease, visibility .18s;
@@ -2436,10 +2436,10 @@
   .fab-back:active{background:rgba(15,23,42,.16);border-color:rgba(15,23,42,.22);color:rgba(15,23,42,.70);transform:scale(.92)}
   .fab-back:focus-visible{outline:2px solid #fff;outline-offset:2px}
   .fab-back svg{width:20px;height:20px;stroke:currentColor;stroke-width:2.4;fill:none;stroke-linecap:round;stroke-linejoin:round}
-  html[data-theme="dark"] .fab-back{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.08);color:rgba(226,232,240,.22)}
+  html[data-theme="dark"] .fab-back{background:transparent;border-color:rgba(255,255,255,.08);color:rgba(226,232,240,.22)}
   html[data-theme="dark"] .fab-back:active{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.28);color:rgba(255,255,255,.78)}
   @media (prefers-color-scheme: dark){
-    :root:not([data-theme="light"]) .fab-back{background:rgba(255,255,255,.03);border-color:rgba(255,255,255,.08);color:rgba(226,232,240,.22)}
+    :root:not([data-theme="light"]) .fab-back{background:transparent;border-color:rgba(255,255,255,.08);color:rgba(226,232,240,.22)}
     :root:not([data-theme="light"]) .fab-back:active{background:rgba(255,255,255,.18);border-color:rgba(255,255,255,.28);color:rgba(255,255,255,.78)}
   }
 
