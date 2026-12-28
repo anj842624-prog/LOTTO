@@ -245,7 +245,7 @@
   .modal {
     width: 100%; max-width: 520px; max-height: 82vh; overflow-y: auto;
     background: var(--surface); border: 1px solid var(--border);
-    border-radius: 18px; padding: 16px; box-shadow: var(--shadow);
+    border-radius: 18px; padding: 16px 16px 62px; box-shadow: var(--shadow);
   }
   .modal-head {
     display: flex; align-items: center; justify-content: space-between;
@@ -296,7 +296,7 @@
   .detail-page {
     display: none; position: fixed; inset: 0; z-index: 40;
     background: var(--bg); overflow-y: auto;
-    padding-bottom: calc(32px + env(safe-area-inset-bottom));
+    padding-bottom: calc(84px + env(safe-area-inset-bottom));
   }
   .detail-page.open { display: block; }
   .detail-topbar {
@@ -2402,6 +2402,26 @@
   .rk-save-btn { flex: 1 1 auto; background: var(--text); color: var(--bg); border: 1px solid var(--text); padding: 10px 12px; }
   .rk-save-btn:active { transform: scale(.99); }
   .rk-sim-close2 { flex: 0 0 auto; background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border); padding: 10px 14px; }
+  /* ── ⬅️ 우하단 반투명 플로팅 뒤로가기 (2026-12-27) ──
+     하단 바(.bottom-bar) 위로 자동 리프트 · 메인 루트(76회차 탭 · 오버레이 없음)에선 숨김.
+     z 55 = 모달(50)·경기 상세(40) 위 · 토스트(60) 아래. */
+  .fab-back {
+    position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 14px); z-index: 55;
+    width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border-radius: 50%;
+    border: 1px solid rgba(15, 23, 42, .12); background: transparent;
+    color: rgba(71, 85, 105, .35);
+    box-shadow: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    opacity: 0; pointer-events: none; visibility: hidden;
+    transition: opacity .18s ease, background .12s ease, bottom .2s ease, visibility .18s;
+  }
+  .fab-back.on { opacity: 1; pointer-events: auto; visibility: visible; }
+  .fab-back:active { background: rgba(15, 23, 42, .16); border-color: rgba(15, 23, 42, .22); color: rgba(15, 23, 42, .70); transform: scale(.92); }
+  .fab-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .fab-back svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-color-scheme: dark) {
+    .fab-back { background: transparent; border-color: rgba(255, 255, 255, .16); color: rgba(226, 232, 240, .40); }
+    .fab-back:active { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .28); color: rgba(255, 255, 255, .78); }
+  }
 </style>
 </head>
 <body>
@@ -2564,6 +2584,8 @@
 </div>
 
 <div class="toast" id="toast"></div>
+<!-- ⬅️ 우하단 반투명 플로팅 뒤로가기 (2026-12-27) — 메인 루트면 숨김, 추천/채점 탭·경기 상세·모달가 열려 있을 때만 표시 -->
+<button type="button" class="fab-back" id="fab-back" aria-label="뒤로" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12H5M11 5.5L4.5 12 11 18.5"/></svg></button>
 
 <script>
 /* ───────────────────────────── 데이터 ───────────────────────────── */
@@ -2797,11 +2819,13 @@ function openDetail(id) {
   renderDetail(id);
   document.getElementById("detailPage").classList.add("open");
   document.getElementById("detailPage").scrollTop = 0;
+  if (typeof fabSync === "function") fabSync();
 }
 function closeDetail() {
   activeDetailId = null;
   document.getElementById("detailPage").classList.remove("open");
   render();
+  if (typeof fabSync === "function") fabSync();
 }
 
 function playerName(n) {
@@ -4867,11 +4891,13 @@ function openRiskSim(key) {
   const c2 = document.getElementById("riskSimClose2");
   if (c2) c2.addEventListener("click", closeRiskSim);
   document.getElementById("riskSimBg").classList.add("open");
+  if (typeof fabSync === "function") fabSync();
 }
 function closeRiskSim() {
   riskSimKey = null;
   const bg = document.getElementById("riskSimBg");
   if (bg) bg.classList.remove("open");
+  if (typeof fabSync === "function") fabSync();
 }
 
 /* 헤지 슬립 저장 — 모달 안 저장 버튼을 눌렀을 때만 이 회차 배열 끝에 1장을 더한다 */
@@ -6602,6 +6628,7 @@ function execSim() {
 
 /* ───────────────────────────── 모드 전환 ───────────────────────────── */
 function setMode(mode, keepScroll) {
+  const prevF = { mode: currentMode };
   currentMode = mode;
   document.querySelectorAll(".mode-btn").forEach(x => x.classList.toggle("active", x.dataset.mode === mode));
   const isCur = mode === "current";
@@ -6615,7 +6642,71 @@ function setMode(mode, keepScroll) {
   if (isRec) renderRec();
   if (isRev) renderReview();
   if (!keepScroll) window.scrollTo(0, 0);
+  if (typeof fabRecordView === "function") fabRecordView(prevF);
 }
+
+/* ── ⬅️ 우하단 반투명 플로팅 뒤로가기 (2026-12-27) ──
+   · 하단 바(.bottom-bar) 높이만큼 위로 자동 리프트 (경기 상세·모달 열리면 기본 위치)
+   · 메인 루트(🎯 회차 탭 · 오버레이 없음)에선 숨김
+   · 누르면 모달 → 경기 상세 → 이전 모드(추천→회차, 채점→회차) 순서대로 한 단계씩 복귀 */
+var FSTACK = [];
+var FREADY = false;
+var FAPPLY = false;
+function fabOverlayOpen() {
+  const d = document.getElementById("detailPage");
+  const m1 = document.getElementById("modalBg");
+  const m2 = document.getElementById("riskSimBg");
+  return !!((d && d.classList.contains("open")) || (m1 && m1.classList.contains("open")) || (m2 && m2.classList.contains("open")));
+}
+function fabLift() {
+  const fb = document.getElementById("fab-back");
+  if (!fb) return;
+  const bar = document.querySelector(".bottom-bar");
+  let lift = 0;
+  if (!fabOverlayOpen() && bar && bar.style.display !== "none") lift = bar.offsetHeight + 10;
+  fb.style.bottom = lift ? lift + "px" : "";
+}
+function fabSync() {
+  const fb = document.getElementById("fab-back");
+  if (!fb) return;
+  fabLift();
+  const show = fabOverlayOpen() || currentMode !== "current" || FSTACK.length > 0;
+  fb.classList.toggle("on", show);
+  fb.setAttribute("aria-hidden", show ? "false" : "true");
+  fb.tabIndex = show ? 0 : -1;
+}
+function fabRecordView(prev) {
+  if (!FREADY || FAPPLY) return;
+  if (prev.mode === currentMode) { fabSync(); return; }
+  if (currentMode === "current") { FSTACK = []; fabSync(); return; }
+  const top = FSTACK.length ? FSTACK[FSTACK.length - 1] : null;
+  if (top && top.mode === currentMode) { FSTACK.pop(); fabSync(); return; }
+  FSTACK.push(prev);
+  fabSync();
+}
+function fabBack() {
+  const m1 = document.getElementById("modalBg");
+  const m2 = document.getElementById("riskSimBg");
+  const d = document.getElementById("detailPage");
+  if (m1 && m1.classList.contains("open")) { m1.classList.remove("open"); fabSync(); return; }
+  if (m2 && m2.classList.contains("open")) { closeRiskSim(); return; }
+  if (d && d.classList.contains("open")) { closeDetail(); return; }
+  if (FSTACK.length) {
+    const snap = FSTACK.pop();
+    FAPPLY = true;
+    try { setMode(snap.mode, false); } finally { FAPPLY = false; }
+    fabSync();
+    return;
+  }
+  fabSync();
+}
+(function () {
+  const fb = document.getElementById("fab-back");
+  if (fb) fb.addEventListener("click", fabBack);
+  FREADY = true;
+  fabSync();
+})();
+
 
 /* ───────────────────────────── 기타 UI ───────────────────────────── */
 function toast(msg) {
@@ -6699,14 +6790,16 @@ document.getElementById("simHead").addEventListener("click", () => {
 document.getElementById("openSlip").addEventListener("click", () => {
   document.getElementById("slipSummary").textContent = buildSlipText();
   document.getElementById("modalBg").classList.add("open");
+  if (typeof fabSync === "function") fabSync();
 });
 
 document.getElementById("closeModal").addEventListener("click", () => {
   document.getElementById("modalBg").classList.remove("open");
+  if (typeof fabSync === "function") fabSync();
 });
 
 document.getElementById("modalBg").addEventListener("click", (e) => {
-  if (e.target.id === "modalBg") document.getElementById("modalBg").classList.remove("open");
+  if (e.target.id === "modalBg") { document.getElementById("modalBg").classList.remove("open"); if (typeof fabSync === "function") fabSync(); }
 });
 
 document.getElementById("riskSimClose").addEventListener("click", closeRiskSim);
@@ -6720,6 +6813,7 @@ document.addEventListener("keydown", (e) => {
     document.getElementById("modalBg").classList.remove("open");
     closeRiskSim();
     activeDetailId = null;
+    if (typeof fabSync === "function") fabSync();
   }
 });
 
