@@ -2775,9 +2775,11 @@ function cardHTML(m) {
     '<div class="quick-row">' +
       '<span class="score-pill">🎯 예상 ' + (m.predictedScore || "-") + '</span>' +
       '<span class="score-pill soft">모형 ' + (m.modelProb ? m.modelProb.join("/") + "%" : "-") + '</span>' +
-      '<span class="score-pill soft">평점 ' + r1(m.lineup && m.lineup.homeAvgRating) + ' · ' + r1(m.lineup && m.lineup.awayAvgRating) + '</span>' +
+      (m.lineup && typeof m.lineup.homeAvgRating === "number"
+        ? '<span class="score-pill soft">평점 ' + r1(m.lineup.homeAvgRating) + ' · ' + r1(m.lineup.awayAvgRating) + '</span>' : '') +
       (m.drawModel && m.drawModel.prob >= 26 ? '<span class="risk-chip medium">⚖️ 무 ' + m.drawModel.prob.toFixed(1) + '%</span>' : '') +
       (m.riskLevel === "high" ? '<span class="risk-chip high">⚠️ 고위험</span>' : (m.riskLevel === "medium" ? '<span class="risk-chip medium">주의</span>' : '')) +
+      (isResult(m.actualResult) ? '<span class="score-pill" style="background:var(--accent-soft);color:var(--accent-text);font-weight:800;">📌 결과 ' + escText((m.actualScore || '') + ' ' + m.actualResult) + '</span>' : '') +
     '</div>' +
     '<div class="picks">' +
       ORDER.map((lbl, i) =>
@@ -2888,6 +2890,14 @@ function lineupHTML(m) {
   }
   const homeXI = lu.homeXI || [];
   const awayXI = lu.awayXI || [];
+  /* 선발 XI가 아직 공개되지 않은 경기(킥오프 1시간 전 발표)는 빈 그라운드 대신 안내만 */
+  if (!homeXI.length && !awayXI.length) {
+    return '<div class="deep-card"><h3>👥 예상 라인업 <span class="lu-badge">발표 전</span></h3>' +
+      '<p>선발 11명은 킥오프 1시간 전 구단·리그 공식 발표로 확정됩니다. 지금은 결장·제외 명단만 반영했어요.</p>' +
+      (lu.note ? '<p class="lu-note">※ ' + escText(lu.note) + '</p>' : '') +
+      '<p class="lu-note">출처: ' + escText(lu.src || "부상·선발 리포트") + '</p>' +
+    '</div>';
+  }
   const homeRows = formationRows(lu.homeFormation, homeXI);
   const awayRows = formationRows(lu.awayFormation, awayXI);
 
@@ -7119,5 +7129,7 @@ document.addEventListener("visibilitychange", () => {
   }
 });
 </script>
+
+
 </body>
 </html>
