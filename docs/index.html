@@ -2402,6 +2402,81 @@
   .rk-h-cmp .m { font-family: 'Pretendard', sans-serif; font-size: 9px; font-weight: 700; color: var(--faint); margin-left: auto; }
   .rk-foot { margin: 10px 0 0; font-size: 9px; line-height: 1.5; color: var(--faint); letter-spacing: -.01em; word-break: keep-all; }
 
+  /* ── ⚡ 1장 반전 칩 · 1장 미리보기 카드 · 세부 통과율 접기 (v3 전역 ΔP4) ── */
+  .rk-flips { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 5px; margin-top: 1px; }
+  .rk-flip-lbl { font-size: 9.5px; font-weight: 800; color: var(--faint); letter-spacing: -.02em; white-space: nowrap; }
+  .rk-flip {
+    display: inline-flex; align-items: center; justify-content: center; min-height: 38px;
+    padding: 4px 10px; border-radius: 999px; border: 1px solid var(--border); background: var(--surface);
+    color: var(--text); font-family: inherit; font-size: 10.5px; font-weight: 800; letter-spacing: -.02em;
+    white-space: nowrap; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    transition: transform .08s ease;
+  }
+  .rk-flip:active { transform: scale(.96); }
+  .rk-flip.on { background: var(--text); border-color: var(--text); color: var(--bg); }
+  .rk-pv {
+    margin-top: 9px; border: 1px solid var(--border); border-radius: 13px;
+    background: var(--surface-2); padding: 11px 11px 10px; min-width: 0;
+  }
+  .rk-pv-empty { padding: 10px 11px; }
+  .rk-pv-top { display: flex; align-items: center; flex-wrap: wrap; gap: 4px 6px; min-width: 0; }
+  .rk-pv-tag {
+    flex: none; display: inline-flex; align-items: center; border-radius: 999px; padding: 2px 7px;
+    font-size: 9.5px; font-weight: 800; letter-spacing: -.02em; white-space: nowrap;
+    background: var(--accent-soft); color: var(--accent-text);
+  }
+  .rk-pv-tag.man { background: var(--upset-soft); color: var(--upset); }
+  .rk-pv-reset {
+    margin-left: auto; flex: none; min-height: 30px; padding: 2px 8px; border-radius: 999px;
+    border: 1px dashed var(--border); background: transparent; color: var(--text-muted);
+    font-family: inherit; font-size: 9.5px; font-weight: 800; letter-spacing: -.02em; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rk-pv-title { flex-basis: 100%; font-size: 14.5px; font-weight: 800; letter-spacing: -.035em; line-height: 1.35; color: var(--text); word-break: keep-all; }
+  .rk-pv-title b { font-weight: 800; }
+  .rk-pv-title i { font-style: normal; font-family: var(--mono); font-size: 13px; font-weight: 800; color: var(--accent-text); letter-spacing: -.04em; }
+  .rk-pv-sub { margin-top: 3px; font-size: 10px; font-weight: 700; color: var(--text-muted); line-height: 1.45; letter-spacing: -.02em; word-break: keep-all; }
+  .rk-pv-chips { display: flex; flex-wrap: wrap; gap: 3px; margin-top: 7px; }
+  .rk-pv-chip {
+    display: inline-flex; align-items: center; gap: 2px; font-family: var(--mono); font-size: 9.5px; font-weight: 800;
+    padding: 2px 5px; border-radius: 6px; background: var(--surface); border: 1px solid var(--border);
+    color: var(--text-muted); white-space: nowrap; letter-spacing: -.02em;
+  }
+  .rk-pv-chip em { font-style: normal; font-size: 8px; color: var(--faint); }
+  .rk-pv-chip.chg { background: var(--upset-soft); border-color: transparent; color: var(--upset); }
+  .rk-pv-chip.chg em { color: var(--upset); opacity: .75; }
+  .rk-pv-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px; margin-top: 9px; }
+  .rk-pv-box { background: var(--surface); border: 1px solid var(--border); border-radius: 11px; padding: 9px 10px; min-width: 0; }
+  .rk-pv-box.hero { grid-column: 1 / -1; }
+  .rk-pv-box .k { font-size: 10px; font-weight: 800; color: var(--text-muted); letter-spacing: -.02em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .rk-pv-box .v { margin-top: 3px; display: flex; align-items: baseline; gap: 2px 4px; flex-wrap: wrap; font-family: var(--mono); font-feature-settings: "tnum"; }
+  .rk-pv-box .v .before { font-size: 10.5px; font-weight: 700; color: var(--faint); letter-spacing: -.04em; }
+  .rk-pv-box .v .arrow { font-size: 10px; color: var(--faint); }
+  .rk-pv-box .v .after { font-size: 17px; font-weight: 800; letter-spacing: -.055em; color: var(--accent-text); line-height: 1.15; }
+  .rk-pv-box .v .delta { font-size: 10.5px; font-weight: 800; color: var(--upset); letter-spacing: -.03em; }
+  .rk-pv-box .v .big { font-size: 16px; font-weight: 800; letter-spacing: -.055em; color: var(--accent-text); line-height: 1.15; }
+  .rk-pv-box .v .plain { font-family: 'Pretendard', sans-serif; font-size: 12px; font-weight: 800; letter-spacing: -.03em; color: var(--text-muted); }
+  .rk-pv-box .s { font-size: 9px; color: var(--faint); margin-top: 3px; line-height: 1.4; letter-spacing: -.01em; word-break: keep-all; }
+  .rk-pv-line { margin: 9px 0 0; font-size: 11.5px; font-weight: 800; color: var(--text); letter-spacing: -.02em; line-height: 1.5; word-break: keep-all; }
+  .rk-pv-line b { font-family: var(--mono); color: var(--accent-text); font-weight: 800; }
+  .rk-pv-btn {
+    width: 100%; min-height: 44px; margin-top: 9px; border-radius: 12px; border: 1px solid var(--text);
+    background: var(--text); color: var(--bg); font-family: inherit; font-size: 12.5px; font-weight: 800;
+    letter-spacing: -.02em; cursor: pointer; -webkit-tap-highlight-color: transparent;
+  }
+  .rk-pv-btn:active { transform: scale(.99); }
+  .rk-pv-btn[disabled] { opacity: .4; cursor: default; }
+  .rk-det { margin-top: 10px; border-top: 1px dashed var(--border); padding-top: 8px; }
+  .rk-det summary {
+    display: flex; align-items: center; gap: 4px; min-height: 32px; list-style: none;
+    font-size: 10.5px; font-weight: 800; color: var(--text-muted); letter-spacing: -.02em; cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+  }
+  .rk-det summary::-webkit-details-marker { display: none; }
+  .rk-det summary::before { content: "▸"; color: var(--faint); }
+  .rk-det[open] summary::before { content: "▾"; }
+  .rk-det-note { margin: 5px 0 0; font-size: 9px; line-height: 1.45; color: var(--faint); letter-spacing: -.01em; word-break: keep-all; }
+
   /* 🧪 1장 헤지 시뮬레이션 모달 */
   .rk-sim-sub { font-size: 12px; color: var(--text-muted); margin: -4px 0 9px; line-height: 1.5; word-break: keep-all; }
   .rk-sim-sub b { color: var(--text); font-weight: 800; }
@@ -4356,6 +4431,7 @@ function renderReview() {
     wxMatrixOpen = false;
     riskWarnOpen = null;
     riskWarnShowAll = false;
+    riskFlipSel = null;
     renderReview();
   }));
   const wxt = document.getElementById("wxMatrixToggle");
@@ -4375,6 +4451,20 @@ function renderReview() {
   }));
   const rkMore = document.getElementById("riskMoreBtn");
   if (rkMore) rkMore.addEventListener("click", () => { riskWarnShowAll = !riskWarnShowAll; renderReview(); });
+  /* 🛡️ 경고 행 펼침 안 '+1장 반전' 칩 → 아래 '1장 미리보기' 카드만 갈아 끼운다 */
+  view.querySelectorAll("[data-rkflip]").forEach(b => b.addEventListener("click", (e) => {
+    e.stopPropagation();
+    const parts = String(b.dataset.rkflip || "").split(":");
+    const id = Number(parts[0]), k = Number(parts[1]);
+    if (!id || !(k >= 0)) return;
+    riskFlipSel = (riskFlipSel && riskFlipSel.id === id && riskFlipSel.k === k) ? null : { id: id, k: k };
+    window._rkScrollPrev = true;
+    renderReview();
+  }));
+  const rkPvReset = document.getElementById("rkPvReset");
+  if (rkPvReset) rkPvReset.addEventListener("click", () => { riskFlipSel = null; window._rkScrollPrev = true; renderReview(); });
+  const rkPvSave = document.getElementById("rkPvSave");
+  if (rkPvSave) rkPvSave.addEventListener("click", () => savePreviewSlip());
   /* 슬립 칩 · 매트릭스 셀 · 최고 슬립 카드 → 해당 슬립 상세 / 전체 보드 */
   view.querySelectorAll("[data-slipsel]").forEach(b => b.addEventListener("click", (e) => {
     e.stopPropagation();
@@ -4418,6 +4508,16 @@ function renderReview() {
     if (el) {
       const y = el.getBoundingClientRect().top + window.scrollY - 58;
       window.scrollTo(0, Math.max(0, y));
+    }
+  }
+  if (window._rkScrollPrev) {
+    window._rkScrollPrev = false;
+    const el = view.querySelector(".rk-pv");
+    if (el) {
+      const r = el.getBoundingClientRect();
+      if (r.top < 58 || r.bottom > window.innerHeight - 8) {
+        window.scrollTo(0, Math.max(0, r.top + window.scrollY - 64));
+      }
     }
   }
 }
@@ -4684,6 +4784,7 @@ let riskSimKey = null;   /* 헤지 시뮬레이션 모달에 열어 둔 미커�
 let riskSimSnap = null;  /* 모달을 연 순간의 대상 경기·수치 스냅샷 — 뒤에서 분석이 바뀌어도 모달이 안 튀게 */
 let riskWarnOpen = null; /* 펼쳐 둔 몰림 경고 행 키 (예: "f:3" · "c:8-11") */
 let riskWarnShowAll = false;   /* 몰림 경고 3개 초과분 펼침 여부 */
+let riskFlipSel = null;   /* 경고 행 '+1장 반전' 칩으로 직접 고른 반전 {id, k} — null 이면 전역 최적 */
 
 function riskP1(v) {
   if (v == null || !isFinite(v)) return "–";
@@ -4704,11 +4805,18 @@ function riskTeamShort(name) {
   const s = String(name == null ? "" : name).trim();
   return s.length > 5 ? s.slice(0, 5) : s;
 }
-/* 몰림 등급 — 100% 전멸 · 80~99%(N≥4) N장 탈락 · 65~79%(N≥4) 편중 주의 */
+/* 실점 수에 따른 남은 등수 안내 — 4등은 3경기까지 오답 허용(11/14), 1경기 오답은 1등 탈락일 뿐 */
+function riskMissLine(k) {
+  if (k <= 1) return "1실점 · 2~4등 가능";
+  if (k === 2) return "2실점 · 3~4등 가능";
+  if (k === 3) return "3실점 · 4등 가능";
+  return "4등 탈락";
+}
+/* 몰림 등급 — 100% 1등 탈락 · 80~99%(N≥4) 1등 N장 탈락 · 65~79%(N≥4) 편중 주의 */
 function riskTier(topN, N) {
   if (!N) return null;
-  if (topN === N) return { cls: "danger", badge: "전멸", rank: 0 };
-  if (N >= 4 && topN * 100 >= N * 80) return { cls: "orange", badge: topN + "장 탈락", rank: 1 };
+  if (topN === N) return { cls: "danger", badge: "1등 탈락", rank: 0 };
+  if (N >= 4 && topN * 100 >= N * 80) return { cls: "orange", badge: "1등 " + topN + "장 탈락", rank: 1 };
   if (N >= 4 && topN * 100 >= N * 65) return { cls: "amber", badge: "편중 주의", rank: 2 };
   return null;
 }
@@ -4716,13 +4824,13 @@ function riskTier(topN, N) {
 function riskFixedSub(c, N) {
   const others = ORDER.filter(l => l !== c.top);
   const rows = others.map(l => ({ l: l, alive: c.col.filter(p => p.indexOf(l) >= 0).length }));
-  if (rows.every(r => r.alive === 0)) return others.join("·") + " 나오면 " + N + "장 모두 전멸";
+  if (rows.every(r => r.alive === 0)) return others.join("·") + " 나오면 " + N + "장 모두 1등 탈락 (" + riskMissLine(1) + ")";
   const groups = {};
   rows.forEach(r => { (groups[r.alive] = groups[r.alive] || []).push(r.l); });
   return Object.keys(groups).map(Number).sort((a, b) => a - b).map(alive => {
     const labs = groups[alive].join("·");
-    if (alive === 0) return labs + "면 " + N + "장 전멸";
-    return labs + "면 " + (N - alive) + "장 탈락 · " + alive + "장 생존";
+    if (alive === 0) return labs + "면 " + N + "장 1등 탈락 (" + riskMissLine(1) + ")";
+    return labs + "면 " + (N - alive) + "장 1등 탈락 · " + alive + "장 생존";
   }).join(" · ");
 }
 
@@ -4834,10 +4942,193 @@ function riskAnalysis(round, slips) {
       covModel: covM, covMkt: covK, uncovered: unc
     };
   }
+  /* 전역 ΔP4 최적화 — 4등 이상(3오답 이내) 커버 집합 기준 (모델 확률, 없으면 시장) */
+  out.opt = riskGlobalOptFor(round, slips, out);
   return out;
 }
 
-/* 위 ① — 몰림 경고 목록 (등급 높은 순: 전멸 → N장 탈락 → 편중 주의 → 같이 움직임/무 0장) */
+/* ══════════════════════ 🎯 1장 전역 최적화 — ΔP4 (4등 이상 = 3오답 이내) ══════════════════════
+   저장 슬립 S 의 4등 이상 커버 집합 C(S) = ∪_{s∈S} { r : Hamming(r,s) ≤ 3 } (14경기 · 결과 3가지).
+   3^14 = 4,782,969 칸 Uint8Array 마스크로 정확히 열거·중복 제거하고,
+   후보 1장 x 마다 반경 3 이웃(3,305개) 중 아직 커버되지 않은 결과의 확률만 더해
+   ΔP4 = P4(S ∪ {x}) − P4(S) 를 정확히 계산한다.
+   후보 = 모델 1순위 1개 + 단일 반전 28개 + 2경기 반전 364개 = 393개. */
+const RK_POW3 = (function () { const p = [1]; for (let i = 1; i < 14; i++) p.push(p[i - 1] * 3); return p; })();
+const RK_STATES = 4782969;   /* 3^14 */
+let rkMaskBuf = null;
+const riskOptCache = Object.create(null);
+const riskOptCacheKeys = [];
+
+function riskOutcomeProbs(a) {
+  if (!a || !a.ms || a.ms.length !== 14) return null;
+  const probs = [];
+  let modelN = 0, mktN = 0;
+  for (let i = 0; i < 14; i++) {
+    const info = a.byId[a.ms[i].id];
+    const pr = info && info.probs ? info.probs : null;
+    let arr = null;
+    if (pr && pr.model && pr.model.length === 3 && pr.model.every(v => isFinite(v) && v >= 0)) { arr = pr.model; modelN++; }
+    else if (pr && pr.mkt && pr.mkt.length === 3 && pr.mkt.every(v => isFinite(v) && v >= 0)) { arr = pr.mkt; mktN++; }
+    if (!arr) return null;
+    const tot = arr[0] + arr[1] + arr[2];
+    if (!(tot > 0)) return null;
+    probs.push([arr[0] / tot, arr[1] / tot, arr[2] / tot]);
+  }
+  return {
+    probs: probs,
+    metricKey: modelN === 14 ? "model" : (mktN === 14 ? "mkt" : "mixed"),
+    metricName: modelN === 14 ? "모델" : (mktN === 14 ? "시장" : "모델·시장")
+  };
+}
+
+function riskSlipVectors(slips, ms) {
+  const out = [], seen = Object.create(null);
+  for (let si = 0; si < slips.length; si++) {
+    const s = slips[si];
+    let combos = [[]], ok = true;
+    for (let i = 0; i < ms.length; i++) {
+      const raw = normPicks(s.picks && s.picks[ms[i].id]);
+      const picks = [];
+      for (let j = 0; j < raw.length; j++) {
+        const k = ORDER.indexOf(raw[j]);
+        if (k >= 0 && picks.indexOf(k) < 0) picks.push(k);
+      }
+      if (!picks.length) { ok = false; break; }
+      const next = [];
+      for (let c = 0; c < combos.length; c++) {
+        for (let j = 0; j < picks.length; j++) next.push(combos[c].concat([picks[j]]));
+      }
+      combos = next;
+      if (combos.length > 4096) { ok = false; break; }
+    }
+    if (!ok) continue;
+    for (let c = 0; c < combos.length; c++) {
+      const v = combos[c];
+      let code = 0;
+      for (let i = 0; i < 14; i++) code += v[i] * RK_POW3[i];
+      if (!seen[code]) { seen[code] = 1; out.push({ vec: v, code: code }); }
+    }
+  }
+  return out;
+}
+
+function rkWeight(vec, probs) {
+  let w = 1;
+  for (let i = 0; i < 14; i++) w *= probs[i][vec[i]];
+  return w;
+}
+
+/* 반경 3(Hamming ≤ 3) 이웃 열거 — 결과 벡터 x 기준, 코드·확률곱을 함께 넘긴다 */
+function rkWalkBall(x, probs, onLeaf) {
+  function rec(i, r, code, w) {
+    if (i === 14) { onLeaf(code, w); return; }
+    const xi = x[i], pi = probs[i], p3 = RK_POW3[i];
+    rec(i + 1, r, code + xi * p3, w * pi[xi]);
+    if (r > 0) {
+      for (let k = 0; k < 3; k++) {
+        if (k !== xi) rec(i + 1, r - 1, code + k * p3, w * pi[k]);
+      }
+    }
+  }
+  rec(0, 3, 0, 1);
+}
+
+function riskGlobalOptimize(a, slips) {
+  const mp = riskOutcomeProbs(a);
+  if (!mp) return null;
+  const probs = mp.probs;
+  const sv = riskSlipVectors(slips, a.ms);
+  if (!rkMaskBuf || rkMaskBuf.length !== RK_STATES) rkMaskBuf = new Uint8Array(RK_STATES);
+  const mask = rkMaskBuf;
+  mask.fill(0);
+  let p4Now = 0;
+  for (let s = 0; s < sv.length; s++) {
+    const v = sv[s].vec;
+    rkWalkBall(v, probs, function (code, w) {
+      if (!mask[code]) { mask[code] = 1; p4Now += w; }
+    });
+  }
+  let p1Now = 0;
+  const inS = Object.create(null);
+  for (let s = 0; s < sv.length; s++) { p1Now += rkWeight(sv[s].vec, probs); inS[sv[s].code] = 1; }
+  const top1 = [];
+  for (let i = 0; i < 14; i++) {
+    const pi = probs[i];
+    let k = 0; if (pi[1] > pi[k]) k = 1; if (pi[2] > pi[k]) k = 2;
+    top1.push(k);
+  }
+  function codeOf(v) { let c = 0; for (let i = 0; i < 14; i++) c += v[i] * RK_POW3[i]; return c; }
+  const cands = [], seenC = Object.create(null);
+  function addCand(vec, flips) {
+    const code = codeOf(vec);
+    if (seenC[code]) return;
+    seenC[code] = 1;
+    const dup = !!inS[code];
+    let dP4 = 0;
+    rkWalkBall(vec, probs, function (c, w) { if (!mask[c]) dP4 += w; });
+    const weight = rkWeight(vec, probs);
+    const dP1 = dup ? 0 : weight;
+    cands.push({
+      vec: vec.slice(), code: code, flips: flips,
+      kind: flips.length === 0 ? "base" : (flips.length === 1 ? "flip1" : "flip2"),
+      dup: dup, weight: weight, dP4: dP4, dP1: dP1,
+      p4After: p4Now + dP4, p1After: p1Now + dP1
+    });
+  }
+  addCand(top1, []);
+  for (let i = 0; i < 14; i++) {
+    for (let k = 0; k < 3; k++) {
+      if (k === top1[i]) continue;
+      const v = top1.slice(); v[i] = k;
+      addCand(v, [{ pos: i, id: a.ms[i].id, from: top1[i], to: k }]);
+    }
+  }
+  for (let i = 0; i < 14; i++) {
+    for (let j = i + 1; j < 14; j++) {
+      for (let ki = 0; ki < 3; ki++) {
+        if (ki === top1[i]) continue;
+        for (let kj = 0; kj < 3; kj++) {
+          if (kj === top1[j]) continue;
+          const v = top1.slice(); v[i] = ki; v[j] = kj;
+          addCand(v, [
+            { pos: i, id: a.ms[i].id, from: top1[i], to: ki },
+            { pos: j, id: a.ms[j].id, from: top1[j], to: kj }
+          ]);
+        }
+      }
+    }
+  }
+  let best = cands[0];
+  for (let i = 1; i < cands.length; i++) {
+    const c = cands[i];
+    const dp = c.dP4 - best.dP4;
+    if (dp > 1e-9 || (Math.abs(dp) <= 1e-9 && c.dP1 - best.dP1 > 1e-9)) best = c;
+  }
+  const byCode = Object.create(null);
+  for (let i = 0; i < cands.length; i++) byCode[cands[i].code] = cands[i];
+  return {
+    probs: probs, metricKey: mp.metricKey, metricName: mp.metricName,
+    p4Now: p4Now, p1Now: p1Now, nSlips: slips.length, nVectors: sv.length,
+    top1: top1, top1Code: codeOf(top1), cands: cands, byCode: byCode, best: best
+  };
+}
+
+/* 같은 회차·같은 저장 슬립이면 계산을 다시 하지 않는다 (경고 행 펼침·칩 탭 때 재계산 금지) */
+function riskGlobalOptFor(round, slips, a) {
+  const key = round + "|" + slips.length + "|" + slips.map(s => picksSig(s.picks || {})).join("~") + "|" + a.ms.map(m => m.id).join(",");
+  if (key in riskOptCache) return riskOptCache[key];
+  const t0 = (typeof performance !== "undefined" && performance.now) ? performance.now() : 0;
+  let opt = null;
+  try { opt = riskGlobalOptimize(a, slips); } catch (e) { opt = null; }
+  const t1 = (typeof performance !== "undefined" && performance.now) ? performance.now() : 0;
+  if (opt) opt.computeMs = t1 - t0;
+  riskOptCache[key] = opt;
+  riskOptCacheKeys.push(key);
+  if (riskOptCacheKeys.length > 8) delete riskOptCache[riskOptCacheKeys.shift()];
+  return opt;
+}
+
+/* 위 ① — 몰림 경고 목록 (등급 높은 순: 1등 탈락 → 1등 N장 탈락 → 편중 주의 → 같이 움직임/무 0장) */
 function riskWarnItems(a) {
   const N = a.n, items = [];
   a.clusters.forEach(cl => {
@@ -4845,14 +5136,15 @@ function riskWarnItems(a) {
     const topN = topT.n;
     const tier = riskTier(topN, N);
     const topLab = topT.labels.join("·");
+    const miss = riskMissLine(cl.ids.length);
     let sub;
     if (topN === N) {
-      sub = "같이 움직이는 경기 · 다른 조합 나오면 " + N + "장 모두 전멸";
+      sub = "같이 움직이는 경기 · 다른 조합 나오면 " + N + "장 모두 1등 탈락 (" + miss + ")";
     } else if (tier) {
       const restTxt = cl.tuples.slice(1).map(t => t.labels.join("·")).join(" · ");
-      sub = "같이 움직이는 경기 · " + restTxt + " 나오면 " + topN + "장 탈락 · " + (N - topN) + "장 생존 · 그 외 조합은 전멸";
+      sub = "같이 움직이는 경기 · " + restTxt + " 나오면 " + topN + "장 1등 탈락 · " + (N - topN) + "장 생존";
     } else {
-      sub = "같이 움직이는 경기 · " + cl.tuples.map(t => t.labels.join("·") + " " + t.n + "장").join(" · ") + " · 다른 조합 나오면 " + N + "장 전멸";
+      sub = "같이 움직이는 경기 · " + cl.tuples.map(t => t.labels.join("·") + " " + t.n + "장").join(" · ") + " · 다른 조합 나오면 " + N + "장 모두 1등 탈락 (" + miss + ")";
     }
     const teamTxt = cl.ids.map(id => id + " " + riskTeamShort(a.byId[id].home)).join(" · ");
     items.push({
@@ -4886,6 +5178,24 @@ function riskWarnItems(a) {
   return items;
 }
 
+/* 경고 행 펼침 안의 '+1장 반전' 칩 — 누르면 아래 '1장 미리보기' 카드만 바뀐다(행별 %p 합산 없음) */
+function riskFlipRowHTML(id, rowTop, a) {
+  const opt = a.opt;
+  if (!opt) return "";
+  const c = a.byId[id] || {};
+  const short = riskTeamShort(c.home || "");
+  const alts = ORDER.filter(l => l !== rowTop);
+  if (!alts.length) return "";
+  const btns = alts.map(l => {
+    const k = ORDER.indexOf(l);
+    const on = !!(riskFlipSel && riskFlipSel.id === id && riskFlipSel.k === k);
+    const aria = id + " " + (c.home || "") + " 반전 " + l + " · 1장 미리보기 바꾸기";
+    return '<button type="button" class="rk-flip' + (on ? ' on' : '') + '" data-rkflip="' + id + ':' + k + '" aria-pressed="' + (on ? "true" : "false") + '" aria-label="' + escText(aria) + '">' +
+      id + ' ' + escText(short) + ' ' + escText(l) + '</button>';
+  }).join("");
+  return '<div class="rk-flips"><span class="rk-flip-lbl">+1장 반전</span>' + btns + '</div>';
+}
+
 function riskWarnRowHTML(it, a) {
   const open = riskWarnOpen === it.key;
   const expandable = it.kind !== "draw";
@@ -4901,6 +5211,7 @@ function riskWarnRowHTML(it, a) {
         const cls = p.indexOf(want) >= 0 ? "same" : (p.length ? "diff" : "none");
         return '<span class="rk-mk ' + cls + '">#' + (i + 1) + ' ' + escText(p.length ? p.join("/") : "–") + '</span>';
       }).join("") + '</div>');
+      parts.push(riskFlipRowHTML(id, want, a));
     });
     exp = '<div class="rk-w-exp">' + parts.join("") + '</div>';
   }
@@ -4983,18 +5294,155 @@ function riskTuplesHTML(a) {
   return h + '</div>';
 }
 
+/* ══════════════════════ ➕ 1장 미리보기 카드 (전역 ΔP4 최적 · 정직한 3지표) ══════════════════════ */
+function riskPct2(v) { return (Math.round(v * 10000) / 100).toFixed(2) + "%"; }
+function riskPp2(v) {
+  const n = Math.round(v * 10000) / 100;
+  return (n > 0 ? "+" : "") + n.toFixed(2) + "%p";
+}
+function riskOneIn(p) {
+  if (!(p > 0) || !isFinite(p)) return "–";
+  return "1/" + Math.round(1 / p).toLocaleString("en-US");
+}
+function riskPct4(v) { return (v * 100).toFixed(4) + "%"; }
+
+/* 지금 고른 후보 1장 — 직접 고른 반전(riskFlipSel)이 있으면 그 후보, 없으면 전역 최적 */
+function riskPreviewCandidate(a, opt) {
+  if (!opt) return null;
+  if (riskFlipSel) {
+    let pos = -1;
+    for (let i = 0; i < a.ms.length; i++) if (a.ms[i].id === riskFlipSel.id) { pos = i; break; }
+    if (pos >= 0) {
+      const v = opt.top1.slice(); v[pos] = riskFlipSel.k;
+      let code = 0; for (let i = 0; i < 14; i++) code += v[i] * RK_POW3[i];
+      if (opt.byCode[code]) return opt.byCode[code];
+    }
+  }
+  return opt.best;
+}
+
+function riskCandText(a, cand) {
+  if (!cand) return "";
+  if (!cand.flips || !cand.flips.length) return "모델 1순위 그대로";
+  return cand.flips.map(f => {
+    const info = a.byId[f.id] || {};
+    return f.id + " " + riskTeamShort(info.home || "") + " [" + ORDER[f.from] + "→" + ORDER[f.to] + "]";
+  }).join(" · ");
+}
+
+function riskCandTitleHTML(a, cand) {
+  if (!cand.flips || !cand.flips.length) return "모델 1순위 14경기 그대로";
+  return cand.flips.map(f => {
+    const info = a.byId[f.id] || {};
+    return '<b>' + f.id + ' ' + escText(riskTeamShort(info.home || "")) + '</b> <i>[' + escText(ORDER[f.from] + "→" + ORDER[f.to]) + ']</i>';
+  }).join(' · ');
+}
+
+function riskPreviewHTML(round, slips, a) {
+  const opt = a.opt;
+  if (!opt) {
+    return '<div class="rk-pv rk-pv-empty"><div class="rk-pv-sub">이 회차는 경기별 모델·시장 확률이 없어 1장 추가 효과를 계산하지 않아요.</div></div>';
+  }
+  const cand = riskPreviewCandidate(a, opt);
+  if (!cand) return "";
+  const isBest = cand.code === opt.best.code;
+  const flipMap = {};
+  cand.flips.forEach(f => { flipMap[f.pos] = f; });
+  const chips = a.ms.map((m, i) => {
+    const f = flipMap[i];
+    if (f) return '<span class="rk-pv-chip chg"><em>' + m.id + '</em>' + escText(ORDER[f.from] + "→" + ORDER[f.to]) + '</span>';
+    return '<span class="rk-pv-chip"><em>' + m.id + '</em>' + escText(ORDER[cand.vec[i]]) + '</span>';
+  }).join("");
+  const nFlip = cand.flips.length;
+  const subTxt = nFlip === 0
+    ? "모델 1순위 14경기 그대로 1장 · 기존 " + opt.nSlips + "장은 그대로 둬요"
+    : "모델 1순위에서 " + (nFlip === 1 ? "이 1경기만" : "이 " + nFlip + "경기만") + " 바꾼 1장 · 기존 " + opt.nSlips + "장은 그대로 둬요";
+  const dP4Txt = riskPp2(cand.dP4);
+  let line;
+  if (cand.dup) line = '이미 같은 14경기 조합이 저장 슬립에 있어요.';
+  else if (cand.dP4 > 1e-12) line = '1,000원 추가 시 4등 이상 확률이 <b>' + dP4Txt + '</b> 올라가요.';
+  else line = '1,000원 추가 시 4등 이상 확률 변화는 없어요.';
+  return '<div class="rk-pv" data-rkpv="1">' +
+    '<div class="rk-pv-top">' +
+      '<span class="rk-pv-tag' + (isBest ? '' : ' man') + '">' + (isBest ? '전역 최적' : '직접 고른 반전') + '</span>' +
+      (isBest ? '' : '<button type="button" class="rk-pv-reset" id="rkPvReset">최적안으로</button>') +
+      '<div class="rk-pv-title">' + riskCandTitleHTML(a, cand) + '</div>' +
+      '<div class="rk-pv-sub">' + escText(subTxt) + '</div>' +
+    '</div>' +
+    '<div class="rk-pv-chips" aria-label="1장 14경기 픽 미리보기">' + chips + '</div>' +
+    '<div class="rk-pv-grid">' +
+      '<div class="rk-pv-box hero"><div class="k">4등 이상 (11~14개)</div>' +
+        '<div class="v"><span class="before">' + riskPct2(opt.p4Now) + '</span><span class="arrow">→</span><span class="after">' + riskPct2(cand.p4After) + '</span><span class="delta">' + dP4Txt + '</span></div>' +
+        '<div class="s">' + escText(opt.metricName) + ' 확률 · 저장 ' + opt.nSlips + '장 → ' + (opt.nSlips + 1) + '장 · 3오답 이내 커버</div></div>' +
+      '<div class="rk-pv-box"><div class="k">1등 (14/14)</div>' +
+        '<div class="v"><span class="before">' + riskOneIn(opt.p1Now) + '</span><span class="arrow">→</span><span class="big">' + riskOneIn(cand.p1After) + '</span></div>' +
+        '<div class="s">1등 확률 ' + riskPct4(opt.p1Now) + ' → ' + riskPct4(cand.p1After) + '</div></div>' +
+      '<div class="rk-pv-box"><div class="k">기대 회수</div>' +
+        '<div class="v"><span class="plain">배당 집계 후 표시</span></div>' +
+        '<div class="s">1등 배당금·당첨자 수가 들어오면 계산해요</div></div>' +
+    '</div>' +
+    '<p class="rk-pv-line">' + line + '</p>' +
+    '<button type="button" class="rk-pv-btn" id="rkPvSave"' + (cand.dup ? ' disabled' : '') + '>+ 1장 저장 (1,000원)</button>' +
+  '</div>';
+}
+
+function riskDetailHTML(a) {
+  const p = a.prob;
+  const ok = p && (p.covModel != null || p.covMkt != null);
+  if (!ok) return '<div class="rk-prob-none" style="margin-top:10px;">이 회차는 모델·시장 확률 데이터가 없어 통과율은 계산하지 않아요.</div>';
+  const nGame = p.ids.length;
+  return '<details class="rk-det"><summary>세부 ' + nGame + '경기 통과율 보기</summary>' +
+    riskProbHTML(a) +
+    '<p class="rk-det-note">' + escText(a.probLabel) + ' 이 ' + nGame + '경기만 본 수치예요 · 14경기 전체 4등 이상 확률과는 달라요.</p>' +
+  '</details>';
+}
+
+/* '+ 1장 저장' — 미리보기 후보를 이 회차 저장 슬립 맨 끝에 1장 추가한다(기존 슬립 그대로) */
+function savePreviewSlip() {
+  const round = reviewRound == null ? roundNow() : reviewRound;
+  const list = savedSlips(round);
+  if (!list.length) { toast("저장 슬립이 없어요"); return false; }
+  const a = riskAnalysis(round, list);
+  const opt = a.opt;
+  if (!opt) { toast("확률 데이터가 없어 계산할 수 없어요"); return false; }
+  const cand = riskPreviewCandidate(a, opt);
+  if (!cand) return false;
+  if (cand.dup) { toast("이미 같은 14경기 조합이 저장돼 있어요"); return false; }
+  const picks = {}, src = {};
+  a.ms.forEach((m, i) => { picks[m.id] = [ORDER[cand.vec[i]]]; src[m.id] = "ai"; });
+  const sig = picksSig(picks);
+  if (list.some(s => picksSig(s.picks) === sig)) { toast("이미 같은 14경기 조합이 있어요"); return false; }
+  const keyTxt = riskCandText(a, cand);
+  const slip = {
+    id: newSlipId(), round: round, savedAt: new Date().toISOString(),
+    picks: picks, src: src, source: "mixed", origin: "hedge",
+    title: "1장 최적 · " + keyTxt, sourceLabel: "",
+    note: "1장 미리보기에서 저장 (전역 ΔP4 최적)",
+    games: a.ms.length, combos: 1, cost: COST_PER_COMBO
+  };
+  list.push(slip);
+  if (!writeSlips(round, list)) { toast("저장에 실패했어요"); return false; }
+  setSlipOpen(slip.id, false);
+  invalidateStats();
+  riskFlipSel = null;
+  toast("1장 추가 저장 · #" + list.length + " · 1조합 · " + COST_PER_COMBO.toLocaleString() + "원");
+  renderReview();
+  return true;
+}
+
 function riskCardHTML(round, slips) {
   if (!slips || !slips.length) return "";
   const a = riskAnalysis(round, slips);
   if (!a.n || !a.ms.length) return "";
-  const nGame = a.prob && a.prob.ids ? a.prob.ids.length : 0;
-  const sec2Meta = nGame ? ('이 ' + nGame + '경기 통과율 · ' + a.metricName + ' 기준') : '';
+  const opt = a.opt;
+  const sec2Meta = opt ? (opt.metricName + ' 기준 · 전역 ΔP4 최적') : (a.prob ? (a.metricName + ' 기준') : '');
   return '<section class="rk-card" aria-label="포트폴리오 리스크 진단">' +
     '<div class="rk-head"><h3>⚠️ 지금 장부 몰림 진단</h3><span class="rk-n">' + a.n + '장 · ' + round + '회차</span></div>' +
     riskWarnHTML(a) +
-    '<div class="rk-head rk-sec2"><h3>➕ 이게 빠져서 확률 UP</h3>' + (sec2Meta ? '<span class="rk-n">' + escText(sec2Meta) + '</span>' : '') + '</div>' +
-    riskProbHTML(a) + riskTuplesHTML(a) +
-    '<p class="rk-foot">몰린 경기 = 저장 슬립의 65% 이상이 같은 한쪽에 쏠린 경기 · 통과율 = 위 경기 결과가 저장 슬립에 덮일 확률(경기 독립 가정)</p>' +
+    '<div class="rk-head rk-sec2"><h3>➕ 1장 미리보기</h3>' + (sec2Meta ? '<span class="rk-n">' + escText(sec2Meta) + '</span>' : '') + '</div>' +
+    riskPreviewHTML(round, slips, a) +
+    riskDetailHTML(a) +
+    '<p class="rk-foot">1등 탈락 = 그 경기 오답 시 1등(14/14)만 탈락 · 4등은 3경기까지 오답 허용 · 4등 이상 확률 = 저장 슬립에서 3오답 이내인 결과가 덮일 확률(경기 독립 가정)</p>' +
   '</section>';
 }
 
