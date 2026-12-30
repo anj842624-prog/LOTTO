@@ -1370,6 +1370,7 @@
   .rrec.mk-val { border-left: 3px solid var(--gold); }
   .rrec.mk-long { border-left: 3px solid var(--mock); }
   .recnote { font-size: 9px; line-height: 1.75; color: var(--faint); background: var(--card); border: 1px dashed var(--line); border-radius: 11px; padding: 9px 11px; margin: 10px 0 4px; }
+  .recnote:empty { display: none; }
   .recnote b { color: var(--muted); }
   .recclosed { font-size: 9.5px; color: var(--faint); line-height: 1.7; }
   .recclosed b { color: var(--muted); font-family: var(--mono); }
@@ -1474,9 +1475,311 @@
   .pgbe b { font-family: var(--mono); font-weight: 800; color: var(--ink); }
   .pgbe .sub { display: block; margin-top: 1px; font-family: var(--mono); font-size: 8px; color: var(--faint); }
   .pgfoot { margin-top: 10px; padding-top: 7px; border-top: 1px dashed var(--line-soft); font-size: 8.5px; line-height: 1.55; color: var(--faint); }
+  /* ── ⬅️ 우하단 반투명 플로팅 뒤로가기 (2026-12-27) ──
+     하단 슬립바(.slipbar) 위로 자동 리프트 · 메인 루트(1번 회차 탭 · 승부식 · 상세 닫힘)에선 숨김.
+     z 85 = 장부 상세 시트(80) 위 · 슬립바(40) 위. */
+  .fab-back {
+    position: fixed; right: 16px; bottom: calc(env(safe-area-inset-bottom, 0px) + 74px); z-index: 85;
+    width: 46px; height: 46px; display: grid; place-items: center; padding: 0; border-radius: 50%;
+    border: 1px solid rgba(15, 23, 42, .12); background: transparent;
+    color: rgba(71, 85, 105, .35);
+    box-shadow: none; cursor: pointer; -webkit-tap-highlight-color: transparent;
+    opacity: 0; pointer-events: none; visibility: hidden;
+    transition: opacity .18s ease, background .12s ease, bottom .2s ease, visibility .18s;
+  }
+  .fab-back.on { opacity: 1; pointer-events: auto; visibility: visible; }
+  .fab-back:active { background: rgba(15, 23, 42, .16); border-color: rgba(15, 23, 42, .22); color: rgba(15, 23, 42, .70); transform: scale(.92); }
+  .fab-back:focus-visible { outline: 2px solid #fff; outline-offset: 2px; }
+  .fab-back svg { width: 20px; height: 20px; stroke: currentColor; stroke-width: 2.4; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+  @media (prefers-color-scheme: dark) {
+    .fab-back { background: transparent; border-color: rgba(255, 255, 255, .16); color: rgba(226, 232, 240, .40); }
+    .fab-back:active { background: rgba(255, 255, 255, .18); border-color: rgba(255, 255, 255, .28); color: rgba(255, 255, 255, .78); }
+  }
+</style>
+<link rel="stylesheet" href="sketch-overlay.css" />
+<style>
+  /* ✏️ 퀵노트·펜 오버레이 손잡이 위치 — 하단 바·뒤로가기 FAB 와 안 겹치게 위로 (2026-12-29) */
+  .so-panel{ bottom: calc(164px + env(safe-area-inset-bottom, 0px)); }
+</style>
+<style id="v2RedesignCss">
+  /* ═══════════════════════════════════════════════════════════════
+     v2 (2026-12-30) · 프로토 1·2단계 통합 대개편
+     ① 오늘의 박빙 ② 상세 분석 압축 ③ 리그 이니셜 배지 ④ 경기×슬립 채점표
+     ⑤ 장부 자동 생성(미구매→샀어요→대기→채점) ⑥ 기록식 금액·비과세 ⑦ AI 추천 슬림
+     ═══════════════════════════════════════════════════════════════ */
+  .lgsprite { position: absolute; width: 0; height: 0; overflow: hidden; }
+  .lgfb { display: inline-flex; align-items: center; justify-content: center; flex: none; min-width: 14px; height: 14px; padding: 0 2px; border-radius: 4px; background: var(--card-3); color: var(--muted); font-family: var(--mono); font-size: 6.5px; font-weight: 800; letter-spacing: -.02em; line-height: 1; }
+  .lgbadge.mini .lgfb { min-width: 12px; height: 13px; font-size: 6px; }
+  .lgmark .lgfb { min-width: 11px; height: 12px; font-size: 5.5px; padding: 0 1px; }
+
+  /* ① 오늘의 박빙 */
+  .bchip.tight .v { display: block; -webkit-line-clamp: unset; overflow: visible; }
+  .bchip.tight .btm { display: block; font-size: 10.5px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .bchip.tight .btp { display: flex; align-items: baseline; gap: 0; flex-wrap: nowrap; margin-top: 1px; font-family: var(--mono); letter-spacing: -.03em; }
+  .bchip.tight .btp i { font-style: normal; font-size: 7.5px; color: var(--faint); font-weight: 700; margin-left: 3px; }
+  .bchip.tight .btp b { font-size: 10px; font-weight: 800; letter-spacing: -.04em; }
+  .bchip.tight .btg { display: block; font-size: 8px; color: var(--muted); font-weight: 700; margin-top: 2px; letter-spacing: -.02em; line-height: 1.35; }
+
+  /* ② 상세 분석 압축 */
+  .dpick { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; margin-bottom: 7px; }
+  .dpick .cpick { font-size: 12px; font-weight: 800; letter-spacing: -.02em; }
+  .dpick .cpick b { font-family: var(--mono); color: var(--orange); }
+  .dpick .cflag { font-size: 8.5px; font-weight: 800; border-radius: 999px; padding: 2px 7px; }
+  .dpick .cflag.go { background: var(--orange-soft); color: var(--orange); }
+  .dpick .cflag.wait { background: var(--gold-soft); color: var(--gold); }
+  .dpick .cev { margin-left: auto; font-family: var(--mono); font-size: 10px; font-weight: 800; }
+  .dpick .cev.pos { color: var(--green); }
+  .dpick .cev.neg { color: var(--red); }
+  .dpick .dphc { font-family: var(--mono); font-size: 9px; color: var(--muted); }
+  .dsum { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; margin-bottom: 6px; }
+  .ds { background: var(--card-2); border-radius: 10px; padding: 7px 8px; min-width: 0; }
+  .ds .k { display: block; font-size: 8px; color: var(--faint); font-weight: 800; letter-spacing: -.01em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ds .v { display: block; font-family: var(--mono); font-size: 13px; font-weight: 800; letter-spacing: -.04em; margin-top: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ds .v b { color: var(--orange); }
+  .ds .s { display: block; font-size: 8px; color: var(--muted); margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dinterp { font-size: 10px; line-height: 1.5; color: var(--muted); background: var(--card-2); border-radius: 10px; padding: 7px 9px; margin-bottom: 8px; letter-spacing: -.02em; }
+  .dinterp b { color: var(--ink); margin-right: 5px; font-weight: 800; }
+  .dlinebox { border: 1px solid var(--line); border-radius: 12px; padding: 8px 9px; background: var(--card-2); margin-bottom: 8px; }
+  .dlhead { font-size: 9px; font-weight: 800; color: var(--muted); margin-bottom: 6px; }
+  .dlhead span { font-weight: 600; color: var(--faint); margin-left: 4px; }
+  .dlchips { display: flex; gap: 4px; flex-wrap: wrap; }
+  .dlchip { font-family: var(--mono); font-size: 9.5px; font-weight: 800; padding: 5px 7px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; min-height: 32px; }
+  .dlchip.cur { border-color: var(--orange); color: var(--orange); }
+  .dlchip.on { background: var(--orange); border-color: var(--orange); color: var(--on-brand); }
+  .dlres { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 7px; }
+  .dlres .dlc { font-size: 10px; color: var(--muted); }
+  .dlres .dlc i { font-style: normal; font-size: 8.5px; margin-right: 2px; }
+  .dlres .dlc b { font-family: var(--mono); font-size: 12px; color: var(--ink); letter-spacing: -.03em; }
+  .dlres .dlc.w b { color: var(--orange); }
+  .dlres .dlc.l b { color: var(--blue); }
+  .dlres .dlcond { margin-left: auto; font-size: 8.5px; color: var(--faint); }
+  .dlres .dlcond b { font-family: var(--mono); color: var(--muted); }
+  .dlbar { display: flex; height: 6px; border-radius: 999px; overflow: hidden; margin-top: 5px; background: var(--line-soft); }
+  .dlbar i.w { background: var(--orange); }
+  .dlbar i.d { background: var(--faint); opacity: .6; }
+  .dlbar i.l { background: var(--blue); }
+  .dlrule { font-size: 8.5px; color: var(--faint); margin-top: 5px; }
+  .dmore { border-top: 1px dashed var(--line); margin-top: 4px; padding-top: 4px; }
+  .dmore > summary { list-style: none; display: flex; align-items: center; gap: 6px; cursor: pointer; font-size: 10px; font-weight: 800; color: var(--orange); padding: 6px 0; min-height: 34px; }
+  .dmore > summary::-webkit-details-marker { display: none; }
+  .dmore > summary em { font-style: normal; font-weight: 600; font-size: 8.5px; color: var(--faint); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .dmore > summary .chev { font-size: 8px; transition: transform .16s; }
+  .dmore[open] > summary .chev { transform: rotate(180deg); }
+  .dmorebody { display: flex; flex-direction: column; gap: 8px; padding-top: 2px; }
+
+  /* ④ 경기 × 슬립 채점표 */
+  .mxwrap { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-sm); padding: 10px 9px 11px; margin-bottom: 10px; }
+  .mxempty { text-align: center; color: var(--faint); font-size: 11.5px; padding: 20px 10px; }
+  .mxempty b { display: block; color: var(--muted); font-size: 12.5px; margin-bottom: 4px; }
+  .mxempty .ladd { margin-top: 10px; }
+  .mxhs { display: flex; align-items: baseline; gap: 6px; flex-wrap: wrap; }
+  .mxhs b { font-size: 13px; letter-spacing: -.03em; }
+  .mxsm { font-family: var(--mono); font-size: 9px; color: var(--faint); letter-spacing: -.02em; }
+  .mxchips { display: flex; gap: 4px; overflow-x: auto; padding: 7px 0 4px; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+  .mxchips::-webkit-scrollbar { display: none; }
+  .mxchip { flex: none; font-family: var(--mono); font-size: 9.5px; font-weight: 800; padding: 6px 9px; border-radius: 999px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; min-height: 32px; white-space: nowrap; }
+  .mxchip i { font-style: normal; font-size: 8px; color: var(--faint); font-weight: 700; }
+  .mxchip.on { background: var(--ink); border-color: var(--ink); color: var(--paper); }
+  .mxchip.on i { color: var(--paper); opacity: .7; }
+  .mxchip.miss { border-color: var(--red); color: var(--red); }
+  .mxchip.hit { border-color: var(--green); color: var(--green); }
+  .mxalive, .mxallmiss { font-size: 9.5px; font-weight: 700; color: var(--muted); margin: 3px 0 7px; }
+  .mxalive b { font-family: var(--mono); color: var(--ink); }
+  .mxallmiss { color: var(--red); background: var(--red-soft); border-radius: 8px; padding: 6px 8px; }
+  .mxscroll { overflow-x: auto; -webkit-overflow-scrolling: touch; border: 1px solid var(--line-soft); border-radius: 10px; position: relative; }
+  .mxtab { border-collapse: separate; border-spacing: 0; width: max-content; min-width: 100%; font-size: 10px; }
+  .mxtab th, .mxtab td { border-bottom: 1px solid var(--line-soft); border-right: 1px solid var(--line-soft); padding: 4px 5px; vertical-align: middle; }
+  .mxtab tr:last-child th, .mxtab tr:last-child td { border-bottom: 0; }
+  .mxtab thead th { background: var(--card-2); }
+  .mxtab th.mxgame, .mxtab td.mxgame { position: sticky; left: 0; z-index: 3; background: var(--card); width: 104px; min-width: 104px; max-width: 104px; text-align: left; box-shadow: 1px 0 0 var(--line); }
+  .mxtab thead th.mxgame { z-index: 4; background: var(--card-2); }
+  .mxgh { font-weight: 700; }
+  .mxgn { display: block; font-family: var(--mono); font-size: 8px; color: var(--faint); letter-spacing: -.02em; }
+  .mxgt { display: block; font-size: 9.5px; font-weight: 800; letter-spacing: -.03em; line-height: 1.25; word-break: keep-all; }
+  .mxgt i { font-style: normal; font-size: 7.5px; color: var(--faint); margin: 0 2px; font-weight: 600; }
+  .mxsc { display: inline-block; font-family: var(--mono); font-size: 8.5px; font-weight: 800; color: var(--ink); background: var(--card-3); border-radius: 5px; padding: 0 4px; margin-top: 2px; }
+  .mxdir { display: inline-block; font-size: 7.5px; font-weight: 800; border-radius: 999px; padding: 1px 5px; margin-top: 2px; margin-left: 3px; }
+  .mxdir.red { background: var(--red-soft); color: var(--red); }
+  .mxdir.green { background: var(--green-soft); color: var(--green); }
+  .mxdir.neutral { background: var(--card-3); color: var(--faint); }
+  .mxtab thead th:not(.mxgame) { min-width: 58px; text-align: center; }
+  .mxtab .mxs { display: block; font-family: var(--mono); font-size: 10px; font-weight: 800; letter-spacing: -.02em; }
+  .mxtab .mxo { display: block; font-family: var(--mono); font-size: 8px; color: var(--muted); }
+  .mxtab .mxk { display: block; font-family: var(--mono); font-size: 7.5px; color: var(--faint); }
+  .mxtab .mxst { display: block; font-size: 7.5px; font-weight: 800; margin-top: 1px; }
+  .mxtab .mxst.miss { color: var(--red); }
+  .mxtab .mxst.hit { color: var(--green); }
+  .mxtab .mxst.wait { color: var(--gold); }
+  .mxtab .mxst.past { color: var(--faint); }
+  .mxcell { text-align: center; min-width: 58px; }
+  .mxcell .mxpk { display: block; font-weight: 800; font-size: 9.5px; letter-spacing: -.03em; line-height: 1.25; }
+  .mxcell .mxmk { display: block; font-size: 10px; font-weight: 800; line-height: 1.1; }
+  .mxcell.y { background: var(--green-soft); }
+  .mxcell.y .mxmk { color: var(--green); }
+  .mxcell.n { background: var(--red-soft); }
+  .mxcell.n .mxmk { color: var(--red); }
+  .mxcell.w { background: var(--card-2); }
+  .mxcell.w .mxmk { color: var(--gold); }
+  .mxcell.none { background: var(--card); color: var(--faint); }
+  .mxcell.none .mxno { opacity: .55; font-family: var(--mono); }
+  .mxlegend { display: flex; gap: 8px; flex-wrap: wrap; margin: 6px 1px 8px; font-size: 8px; color: var(--faint); }
+  .mxlegend span { display: inline-flex; align-items: center; gap: 3px; }
+  .mxl { font-style: normal; display: inline-flex; align-items: center; justify-content: center; width: 13px; height: 13px; border-radius: 4px; font-size: 8px; font-weight: 800; }
+  .mxl.y { background: var(--green-soft); color: var(--green); }
+  .mxl.n { background: var(--red-soft); color: var(--red); }
+  .mxl.w { background: var(--card-2); color: var(--gold); }
+  .mxl.none { background: var(--card-2); color: var(--faint); }
+  .mxslips { display: flex; flex-direction: column; gap: 5px; }
+  .mxsumc { display: block; width: 100%; text-align: left; border: 1px solid var(--line); border-radius: 10px; background: var(--card); padding: 7px 9px; cursor: pointer; }
+  .mxsumc.on { border-color: var(--orange); box-shadow: 0 0 0 1px var(--orange); }
+  .mxsumc .mxc-h { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; }
+  .mxsumc .mxs { font-family: var(--mono); font-size: 10px; font-weight: 800; }
+  .mxsumc .mxv { font-size: 9px; font-weight: 800; border-radius: 999px; padding: 1px 6px; }
+  .mxv.miss { background: var(--red-soft); color: var(--red); }
+  .mxv.hit { background: var(--green-soft); color: var(--green); }
+  .mxv.wait { background: var(--gold-soft); color: var(--gold); }
+  .mxv.past { background: var(--card-3); color: var(--faint); }
+  .mxsumc .mxc-s { font-size: 8.5px; color: var(--muted); }
+  .mxsumc .mxc-b { display: flex; align-items: baseline; gap: 8px; flex-wrap: wrap; margin-top: 3px; font-family: var(--mono); font-size: 9px; color: var(--muted); }
+  .mxsumc .mxc-p { margin-left: auto; }
+  .mxsumc .mxc-p b { color: var(--ink); font-size: 11px; font-weight: 800; }
+  .mxsumc .mxc-p i { font-style: normal; font-size: 8px; color: var(--faint); }
+  .sliphead { display: flex; align-items: baseline; gap: 6px; margin: 12px 2px 6px; }
+  .sliphead .t { font-size: 12px; font-weight: 800; letter-spacing: -.02em; }
+  .sliphead .n { font-size: 9px; color: var(--faint); }
+
+  /* ⑤ 장부 자동 기록 흐름 */
+  .ledflow { display: flex; align-items: center; gap: 4px; flex-wrap: wrap; background: var(--card); border: 1px solid var(--line); border-radius: var(--r); padding: 9px 10px; margin-bottom: 10px; }
+  .ledflow .lf { font-size: 9.5px; font-weight: 800; border-radius: 999px; padding: 3px 8px; background: var(--card-2); color: var(--muted); }
+  .ledflow .lf.on { background: var(--orange-soft); color: var(--orange); }
+  .ledflow i { font-style: normal; color: var(--faint); font-size: 9px; }
+  .ledflow .lfn { flex: 1 1 100%; font-size: 9px; color: var(--faint); line-height: 1.45; margin-top: 3px; }
+  .ledflow .lfn b { color: var(--muted); }
+  .lpend .lp-plan { color: var(--orange); font-weight: 800; }
+  .lrow .lright .lo.plan { color: var(--orange); font-size: 10.5px; }
+  .lbtns button.buyed { border-color: transparent; color: var(--on-brand); background: var(--orange); font-weight: 800; }
+  .ldb.plan { background: var(--orange-soft); color: var(--orange); }
+  .lman { font-size: 8px; font-weight: 800; color: var(--faint); background: var(--card-2); border-radius: 4px; padding: 1px 4px; }
+  .lstat.plan { background: var(--orange-soft); color: var(--orange); }
+  .lsedit { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin: 4px 0 10px; }
+  .lsedit label { display: flex; flex-direction: column; gap: 3px; font-size: 8.5px; font-weight: 800; color: var(--faint); min-width: 0; }
+  .lsedit label.wide { grid-column: 1 / -1; }
+  .lsedit input { font-family: var(--mono); font-size: 12px; font-weight: 700; color: var(--ink); background: var(--card-2); border: 1px solid var(--line); border-radius: 8px; padding: 7px 8px; min-height: 36px; width: 100%; }
+  .lsestate { grid-column: 1 / -1; display: flex; gap: 4px; }
+  .lsestate button { flex: 1 1 0; font-size: 10px; font-weight: 800; padding: 7px 4px; border-radius: 8px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; min-height: 36px; }
+  .lsestate button.on { background: var(--orange); border-color: var(--orange); color: var(--on-brand); }
+  .lsedact { grid-column: 1 / -1; display: flex; gap: 6px; }
+  .lsedact .btn { flex: 1 1 0; padding: 9px 8px; font-size: 11.5px; }
+
+  /* ⑥ 기록식 하단 바 · 금액 설정 시트 · 비과세 */
+  body.rec-mode #slipbar { display: none !important; }
+  .recbar { position: fixed; left: 0; right: 0; bottom: 0; z-index: 40; background: var(--bar); backdrop-filter: blur(14px) saturate(1.4); -webkit-backdrop-filter: blur(14px) saturate(1.4); border-top: 1px solid var(--line); padding: 8px 12px calc(8px + env(safe-area-inset-bottom)); }
+  .recbar[hidden] { display: none; }
+  .rcb-in { max-width: 1040px; margin: 0 auto; display: flex; flex-direction: column; gap: 5px; }
+  .rcb-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rcb-n { font-family: var(--mono); font-size: 10px; color: var(--muted); font-weight: 700; }
+  .rcb-n b { font-size: 15px; color: var(--orange); }
+  .rcb-sum { font-family: var(--mono); font-size: 11.5px; font-weight: 800; letter-spacing: -.03em; }
+  .rcb-set { margin-left: auto; font-size: 10.5px; font-weight: 800; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--orange); cursor: pointer; min-height: 36px; }
+  .rcb-clear { font-size: 10.5px; font-weight: 800; padding: 7px 9px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; min-height: 36px; }
+  .rcb-save { flex: 1 1 100%; padding: 10px 8px; font-size: 12px; border-radius: 12px; }
+  .rcb-pbt { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; font-family: var(--mono); font-size: 8.5px; color: var(--muted); }
+  .rcb-idle { font-family: var(--sans); font-size: 9px; color: var(--faint); }
+  .ptag { font-weight: 800; border-radius: 999px; padding: 2px 6px; font-size: 8.5px; font-family: var(--sans); }
+  .ptag.tf { background: var(--green-soft); color: var(--green); }
+  .ptag.tx { background: var(--red-soft); color: var(--red); }
+  .pbar { display: inline-block; width: 64px; height: 6px; border-radius: 999px; background: var(--line-soft); overflow: hidden; }
+  .pbar i { display: block; height: 100%; background: var(--orange); border-radius: 999px; }
+  .pbar i.over { background: var(--red); }
+  .pbar.big { display: block; width: 100%; height: 8px; margin: 5px 0 4px; }
+  .pnum { font-weight: 800; color: var(--ink); }
+  .pnote { font-family: var(--sans); font-size: 8px; color: var(--faint); }
+  .ramt-all { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 8px; }
+  .ramt-all .lbl { font-size: 9px; font-weight: 800; color: var(--faint); margin-right: 2px; }
+  .rpreset { font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 6px 10px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--muted); cursor: pointer; min-height: 34px; }
+  .ramt-sum { background: var(--card-2); border-radius: 12px; padding: 8px 10px; margin-bottom: 9px; }
+  .rs-row { display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
+  .rs-row b { font-family: var(--mono); font-size: 12px; letter-spacing: -.03em; }
+  .rs-row .pbtb { margin-left: auto; }
+  .rs-sub { font-size: 8.5px; color: var(--muted); line-height: 1.5; }
+  .rs-sub b { font-family: var(--mono); color: var(--ink); }
+  .ramt-list { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+  .ramt-row { border: 1px solid var(--line); border-radius: 11px; padding: 7px 9px; background: var(--card); }
+  .ramt-row.taxed { border-color: var(--red); }
+  .ramt-h { display: flex; align-items: center; gap: 5px; }
+  .ramt-h .gno { font-family: var(--mono); font-size: 8.5px; color: var(--faint); }
+  .ramt-h .ramt-t { font-size: 10.5px; font-weight: 800; letter-spacing: -.02em; flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .ramt-h .ramt-t i { font-style: normal; color: var(--faint); font-size: 8.5px; margin: 0 2px; }
+  .ramt-x { border: 0; background: none; color: var(--faint); font-size: 12px; cursor: pointer; padding: 6px; min-width: 30px; min-height: 30px; }
+  .ramt-p { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-top: 3px; }
+  .scoreb { font-family: var(--mono); font-size: 11px; font-weight: 800; background: var(--mock-soft); color: var(--mock); border-radius: 6px; padding: 1px 6px; }
+  .odb { font-family: var(--mono); font-size: 10px; font-weight: 700; color: var(--muted); }
+  .pbtb { font-size: 8.5px; font-weight: 800; border-radius: 999px; padding: 2px 6px; }
+  .pbtb.ok { background: var(--green-soft); color: var(--green); }
+  .pbtb.no { background: var(--red-soft); color: var(--red); }
+  .maxb { font-family: var(--mono); font-size: 8px; color: var(--faint); margin-left: auto; }
+  .ramt-c { display: flex; align-items: center; gap: 4px; margin-top: 6px; }
+  .ramt-c .rmi, .ramt-c .rpl { width: 38px; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card-2); font-size: 16px; font-weight: 800; color: var(--ink); cursor: pointer; }
+  .ramt-c input { flex: 1; min-width: 0; text-align: center; font-family: var(--mono); font-size: 14px; font-weight: 800; height: 36px; border-radius: 9px; border: 1px solid var(--line); background: var(--card); color: var(--ink); }
+  .ramt-r { font-size: 9px; color: var(--muted); margin-top: 4px; font-family: var(--mono); }
+  .ramt-r b { color: var(--ink); font-size: 10.5px; }
+  .ramt-b { font-size: 8px; color: var(--faint); margin-top: 2px; }
+  .pbttab { margin-top: 4px; border: 1px solid var(--line); border-radius: 11px; padding: 4px 8px 6px; }
+  .pbttab > summary { list-style: none; display: flex; align-items: center; cursor: pointer; font-size: 10px; font-weight: 800; color: var(--ink); padding: 6px 0; }
+  .pbttab > summary::-webkit-details-marker { display: none; }
+  .pbttab > summary .chev { margin-left: auto; font-size: 8px; color: var(--faint); }
+  .pbttab table { width: 100%; border-collapse: collapse; font-size: 8.5px; margin-top: 2px; }
+  .pbttab th { text-align: right; font-size: 8px; color: var(--faint); padding: 3px 2px; font-weight: 700; }
+  .pbttab td { text-align: right; font-family: var(--mono); padding: 3px 2px; border-top: 1px solid var(--line-soft); white-space: nowrap; }
+  .pbttab th:first-child, .pbttab td:first-child { text-align: left; }
+  .pbttab td.ok { color: var(--green); }
+  .pbttab td.no { color: var(--red); }
+  .pbttab .pbtnote { font-size: 8px; color: var(--faint); line-height: 1.5; margin-top: 4px; }
+  .ramt-foot { font-size: 8.5px; color: var(--faint); line-height: 1.5; margin-top: 9px; }
+  .ramt-foot b { color: var(--muted); }
+
+  /* ⑦ AI 추천 슬림 카드 */
+  .raicard { background: var(--card); border: 1px solid var(--line); border-radius: var(--r-sm); padding: 8px 9px; margin-bottom: 7px; box-shadow: var(--shadow-sm); }
+  .raicard.open { border-color: var(--orange); }
+  .raih { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; width: 100%; padding: 0; border: 0; background: none; text-align: left; cursor: pointer; }
+  .raih .gno { font-family: var(--mono); font-size: 9.5px; font-weight: 800; color: var(--muted); background: var(--card-2); border-radius: 6px; padding: 2px 5px; }
+  .raih .rait { font-size: 11.5px; font-weight: 800; letter-spacing: -.03em; flex: 1 1 auto; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+  .raih .rait i { font-style: normal; font-size: 8.5px; color: var(--faint); margin: 0 2px; }
+  .raih .raim { font-family: var(--mono); font-size: 8.5px; color: var(--muted); white-space: nowrap; }
+  .raih .raitags { flex: 1 1 100%; display: flex; gap: 4px; flex-wrap: wrap; }
+  .raitag { font-size: 8px; font-weight: 800; border-radius: 999px; padding: 1px 6px; }
+  .raitag.hot { background: var(--orange-soft); color: var(--orange); }
+  .raitag.gold { background: var(--gold-soft); color: var(--gold); }
+  .raichips { display: flex; gap: 5px; margin-top: 6px; }
+  .raichip { flex: 1 1 0; min-width: 0; display: flex; align-items: center; justify-content: center; gap: 4px; padding: 7px 4px; border-radius: 9px; border: 1px solid var(--line); background: var(--card-2); cursor: pointer; min-height: 38px; }
+  .raichip i { font-style: normal; font-size: 8px; font-weight: 800; color: var(--faint); }
+  .raichip b { font-family: var(--mono); font-size: 11px; font-weight: 800; letter-spacing: -.02em; }
+  .raichip span { font-family: var(--mono); font-size: 8.5px; color: var(--muted); }
+  .raichip.on { border-color: var(--orange); background: var(--orange-soft); }
+  .raichip.on i { color: var(--orange); }
+  .raibody { margin-top: 7px; border-top: 1px dashed var(--line); padding-top: 7px; }
+  .raibody .raih2 { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; margin-bottom: 5px; }
+  .raibody .rb { font-size: 8px; font-weight: 800; border-radius: 999px; padding: 1px 6px; background: var(--card-2); color: var(--muted); }
+  .raibody .pp { font-size: 8.5px; color: var(--muted); }
+  .raiev { list-style: none; margin: 0 0 7px; padding: 0; display: flex; flex-direction: column; gap: 3px; }
+  .raiev li { font-size: 9.5px; line-height: 1.45; color: var(--muted); padding-left: 11px; position: relative; letter-spacing: -.01em; }
+  .raiev li::before { position: absolute; left: 0; font-weight: 800; }
+  .raiev li.pro::before { content: '+'; color: var(--green); }
+  .raiev li.con::before { content: '−'; color: var(--red); }
+  .raiev li.con { color: var(--faint); }
+  .raiact { display: flex; gap: 5px; }
+  .raiact .btn { flex: 1 1 0; padding: 8px 5px; font-size: 10.5px; border-radius: 9px; }
+
+  @media (max-width: 420px) {
+    .ds .v { font-size: 12px; }
+    .bchip.tight .btp b { font-size: 10px; }
+    .mxtab th.mxgame, .mxtab td.mxgame { width: 96px; min-width: 96px; max-width: 96px; }
+  }
 </style>
 </head>
 <body>
+<!-- v2 · 자체 리그 이니셜 배지 sprite (인라인 <symbol> SVG · initLeagueSprite()가 채운다) -->
+<svg id="lgSprite" class="lgsprite" aria-hidden="true" focusable="false"></svg>
 <div class="wrap">
   <div class="apphead">
     <div class="ah-top">
@@ -1518,7 +1821,7 @@
   <div id="winBody1">
     <div class="banner" id="banner">
       <div class="bchip hot"><div class="k">최대 밸류</div><div class="v" id="bVal">—</div></div>
-      <div class="bchip cool"><div class="k">가장 위험한 경기</div><div class="v" id="bRisk">—</div></div>
+      <div class="bchip cool tight"><div class="k">오늘의 박빙</div><div class="v" id="bTight">—</div></div>
       <div class="bchip"><div class="k">오늘의 다득점</div><div class="v" id="bGoals">—</div></div>
     </div>
 
@@ -1599,7 +1902,7 @@
       <h2>🤖 기록식 AI 스코어 추천</h2>
       <span class="cnt" id="recAiMeta"></span>
     </div>
-    <div class="snote">해외·시장 배당에서 역산한 <b>기대득점(xG·포아송)</b>에 최근 폼·결장을 보정해 ① 주력 정배 ② 밸류 고배당 ③ 다득점·이변 한 방을 골랐어요. 각 카드의 <b>담기</b>를 누르면 1경기 단폴로 바로 조합에 들어가요.</div>
+    <div class="snote">해외·시장 배당에서 역산한 <b>기대득점(xG·포아송)</b>으로 경기당 카드 1장에 추천 3칩 — <b>정배 · 밸류 · 한방</b>을 골랐어요. 칩을 누르면 확인된 데이터 근거 2개와 반대 근거 1개가 펼쳐지고, 거기서 조합에 담거나 1경기 단폴로 저장해요.</div>
     <div id="recAi"></div>
     <div class="recnote" id="recAiNote"></div>
   </div>
@@ -1607,7 +1910,7 @@
 
   <section class="panel" id="p3">
     <div class="sechead">
-      <h2>🧾 내 조합 · 채점</h2>
+      <h2>🧾 내 조합 · 채점표</h2>
       <span class="cnt" id="slipCnt"></span>
       <div class="right"><button class="mini" id="goTab1">+ 새 조합</button></div>
     </div>
@@ -1617,16 +1920,20 @@
       <a class="btn orange" data-multicart="1" href="prompt:프로토 보드에서 체크한 조합들을 베트맨 장바구니에 한 번에 담아줘">🛒 선택한 조합 한 번에 카트담기</a>
     </div>
 
-    <!-- 🛡️ 포트폴리오 점검 — 현재 회차 저장 슬립 가드레일 4종 (① 배당대 막대 ② 경기 노출 히트맵 ③ 누적 손익 가드레일 ④ 승무패 77 교차 EV%) -->
+    <!-- v2 · 경기 × 슬립 채점표 (왼쪽 경기 열 고정 + 슬립 열 가로 스크롤) -->
+    <div class="mxwrap" id="mxWrap"></div>
+
+    <!-- 🛡️ 회차 예산 가드레일 — v2: 배당대 막대·히트맵·50/30/20 칩 제거, 예산 캡·손실 복구만 유지 -->
     <details class="pg" id="pfGuard" open>
       <summary class="pgsum">
-        <span class="pgt">🛡️ 포트폴리오 점검</span>
+        <span class="pgt">🛡️ 회차 예산 가드레일</span>
         <span class="pgm" id="pgMeta"></span>
         <span class="pgchev">▾</span>
       </summary>
       <div class="pgbody" id="pfBody"></div>
     </details>
 
+    <div class="sliphead"><span class="t">조합 카드</span><span class="n">✏️ 수정 · 삭제 · 🛒 카트 · 💳 구매 · 📒 장부</span></div>
     <div id="slips"></div>
     <div class="chkbar bottom" id="chkbarBottom" style="display:none">
       <a class="btn orange" data-multicart="1" href="prompt:프로토 보드에서 체크한 조합들을 베트맨 장바구니에 한 번에 담아줘">🛒 선택한 조합 한 번에 카트담기</a>
@@ -1638,6 +1945,9 @@
       <h2>📒 내 베팅 장부</h2>
       <span class="cnt" id="ledCnt"></span>
       <div class="right">
+        <button class="mini" id="ledExport" title="장부 JSON 파일로 내보내기">⬇ 내보내기</button>
+        <button class="mini" id="ledImport" title="장부 JSON 파일 가져오기">⬆ 가져오기</button>
+        <input type="file" id="ledImportFile" accept="application/json,.json" hidden>
         <button class="mini" id="ledSeed">📎 146회차 기록</button>
         <button class="mini" id="ledAll">전체 지우기</button>
       </div>
@@ -1671,28 +1981,19 @@
     <!-- 🧭 손익 복기 리포트 (proto_ledger 분석) -->
     <div class="rvwrap" id="ledReport"></div>
 
-    <div class="simcard">
-      <h3>➕ 기록 추가 <span style="font-weight:400;color:var(--faint);font-size:9.5px">적중·낙첨은 나중에 바꿀 수 있어요</span></h3>
-      <div class="lform">
-        <label>금액 (원)<input id="ledStake" type="number" inputmode="numeric" min="100" step="100" placeholder="10000"></label>
-        <label>총 배당<input id="ledOdds" type="number" inputmode="decimal" min="1" step="0.01" placeholder="4.38"></label>
-        <label class="wide">내용<input id="ledLabel" type="text" placeholder="예: 슈투트가르트 마핸 + 울버햄튼 마핸"></label>
-        <label>회차<input id="ledRoundIn" type="number" min="1" placeholder="147"></label>
-        <label>상태<select id="ledStatus"><option value="wait">대기 (아직 결과 전)</option><option value="hit">적중</option><option value="miss">낙첨</option></select></label>
-      </div>
-      <div class="ladd">
-        <button class="btn orange" id="ledAdd">기록 추가</button>
-        <button class="btn ghost" id="ledFromSel">지금 고른 조합으로 채우기</button>
-      </div>
+    <!-- v2 · 장부 자동 기록 흐름 (수동 입력 폼 제거) -->
+    <div class="ledflow" id="ledFlow" aria-label="장부 자동 기록 흐름">
+      <span class="lf on">조합 저장</span><i>→</i><span class="lf">미구매</span><i>→</i><span class="lf">샀어요</span><i>→</i><span class="lf">대기</span><i>→</i><span class="lf">채점</span>
+      <span class="lfn">조합·추천을 저장하면 장부에 <b>미구매</b>로 먼저 담기고, 베트맨에서 산 뒤 <b>[샀어요]</b>를 누르면 <b>대기 → 채점</b>으로 넘어가요. 성적·총 투자·회수·ROI는 <b>산 조합(구매분)</b>만 집계합니다.</span>
     </div>
 
     <div class="lhint" id="ledHint">
-      <b>아직 장부가 비어 있어요.</b> 베팅한 조합·금액·적중 여부를 적으면 총 투자금·회수금·순손익·수익률이 자동으로 쌓여요. 지난 <b>146회차 기록(14건 20,000원)</b>을 참고용으로 불러왔다가 원하면 지울 수 있어요.
-      <div class="ladd"><button class="btn ghost" id="ledSeed2">📎 146회차 14건 · 20,000원 불러오기</button></div>
+      <b>아직 산 조합이 없어요.</b> 🧾 조합 탭에서 조합을 저장하거나 🔀 추천 탭에서 조합을 저장하면 장부에 <b>미구매</b>로 먼저 담기고, 베트맨에서 산 뒤 <b>[샀어요]</b>를 누르면 대기 → 채점으로 넘어가요. 지난 <b>146회차 기록(14건, 20,000원)</b>은 참고용으로 불러왔다가 지울 수 있어요.
+      <div class="ladd"><button class="btn orange" id="ledGoTab1">🧾 조합 만들러 가기</button> <button class="btn ghost" id="ledSeed2">📎 146회차 14건 · 20,000원 불러오기</button></div>
     </div>
 
     <div id="ledList"></div>
-    <div class="lnote">장부는 이 미니앱에 저장돼 폰·PC에서 같은 내용을 봅니다. <b>카드를 누르면</b> 그 베팅의 선택 경기·픽·배당·실제 스코어와 주문번호가 <b>상세 시트</b>로 열려요. 손익·수익률은 <b>결과가 나온 기록(확정)</b>만으로 계산하고, 적중 여부를 직접 바꾸면 통계와 복기 리포트도 바로 다시 계산돼요. 회수금은 비과세·원천징수 22%를 반영한 세후 금액입니다.</div>
+    <div class="lnote">장부는 이 미니앱에 저장돼 폰·PC에서 같은 내용을 봅니다. <b>카드를 누르면</b> 선택 경기·픽·배당·결과와 함께 <b>금액·배당·상태·메모를 고치는 수정 시트</b>가 열려요. 손익·수익률은 <b>산 조합(구매분) 중 결과가 나온 기록(확정)</b>만으로 계산하고, 적중 여부를 바꾸면 통계와 복기 리포트도 바로 다시 계산돼요. 회수금은 비과세·원천징수 22%를 반영한 세후 금액입니다. ⬇ 내보내기·⬆ 가져오기로 장부 JSON 백업을 주고받을 수 있어요.</div>
   </section>
 
 </div>
@@ -1725,7 +2026,33 @@
     </div>
   </div>
 </div>
+<!-- 📝 기록식 전용 하단 바 (승부식 .slipbar 대신 기록식 모드에서만 보인다) -->
+<div class="recbar" id="recBar" hidden>
+  <div class="rcb-in">
+    <div class="rcb-row">
+      <span class="rcb-n"><b id="recSelN">0</b>개</span>
+      <span class="rcb-sum">총 <b id="recSelSum">0원</b></span>
+      <button type="button" class="rcb-set" id="recAmtBtn">💴 금액 설정</button>
+      <button type="button" class="rcb-clear" id="recClear">비우기</button>
+    </div>
+    <div class="rcb-pbt" id="recPbt"></div>
+    <button type="button" class="btn orange rcb-save" id="recSave" disabled>기록식 저장</button>
+  </div>
+</div>
+
+<!-- 💴 기록식 담은 스코어 금액 설정 시트 -->
+<div class="lsheet-wrap" id="recAmtWrap" hidden>
+  <div class="lsheet-scrim" data-raclose="1"></div>
+  <div class="lsheet" id="recAmtSheet" role="dialog" aria-modal="true" aria-label="기록식 금액 설정">
+    <div class="lsgrab"></div>
+    <div class="lstop"><h3>💴 담은 스코어 금액 설정</h3><button class="lsclose" data-raclose="1" aria-label="닫기">✕</button></div>
+    <div class="lsbody" id="recAmtBody"></div>
+  </div>
+</div>
+
 <div class="toast" id="toast"></div>
+<!-- ⬅️ 우하단 반투명 플로팅 뒤로가기 (2026-12-27) — 메인 루트면 숨김, 탭·모드·경기 상세·장부 상세가 열려 있을 때만 표시 -->
+<button type="button" class="fab-back" id="fab-back" aria-label="뒤로" aria-hidden="true" tabindex="-1"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.5 12H5M11 5.5L4.5 12 11 18.5"/></svg></button>
 
 <!-- 📒 장부 상세 시트 (카드를 누르면 아래에서 올라온다) -->
 <div class="lsheet-wrap" id="lsheetWrap" hidden>
@@ -1794,29 +2121,33 @@ function recIsClosed(m) {
 }
 function recOnlySel(t) { return !!(t && t.count && t.legs.every(l => l.mk === 'score')); }
 
-/* ═══════ 리그 마크 · 정식 리그명 ═══════
-   미니앱은 외부 이미지를 불러올 수 없어 리그 엠블럼을 인라인 SVG(방패·원형)로 그린다.
-   leagueBadge(코드, 데이터의 정식명) → 마크 + 정식 리그명 배지 HTML */
+/* ═══════ 리그 이니셜 배지 (자체 제작 · 인라인 <symbol> SVG) ═══════
+   공식 엠블럼은 상표라 쓰지 않고, 리그 고유 색 + 약어(EPL·K1·LAL·SER·BUN·UCL…)를
+   인라인 SVG <symbol> 로 한 번만 정의해 <use> 로 재사용한다(개당 ~0.3KB).
+   등록되지 않은 리그는 약어를 자동으로 만들어 중립 배지로 폴백한다. */
 const LEAGUE_MARKS = {
-  pl:   { c: 0, bg: '#3d0b57', bd: '#a855f7', fg: '#ffffff', t: 'PL' },
+  pl:   { c: 0, bg: '#3d0b57', bd: '#a855f7', fg: '#ffffff', t: 'EPL' },
   eq:   { c: 0, bg: '#10284b', bd: '#3b82f6', fg: '#dbeafe', t: 'CH' },
   fa:   { c: 0, bg: '#0b5d33', bd: '#7ee2a8', fg: '#ffffff', t: 'FA' },
+  jfa:  { c: 1, bg: '#bc002d', bd: '#ffffff', fg: '#ffffff', t: 'JFA' },
   efl:  { c: 0, bg: '#0b2a5b', bd: '#f5c542', fg: '#f5c542', t: 'EFL' },
+  cdf:  { c: 1, bg: '#0b2a6b', bd: '#f5c542', fg: '#ffffff', t: 'CDF' },
+  sci:  { c: 1, bg: '#111827', bd: '#22c55e', fg: '#86efac', t: 'SCI' },
+  acl:  { c: 1, bg: '#0f766e', bd: '#fde047', fg: '#fef9c3', t: 'ACL' },
   j1:   { c: 1, bg: '#e60012', bd: '#ffffff', fg: '#ffffff', t: 'J1' },
   j2:   { c: 1, bg: '#c8102e', bd: '#ffd400', fg: '#ffffff', t: 'J2' },
   al:   { c: 0, bg: '#062f4a', bd: '#00d6de', fg: '#7ff0f4', t: 'AL' },
   uecl: { c: 1, bg: '#06281f', bd: '#22c55e', fg: '#d1fae5', t: 'ECL' },
-  ucl:  { c: 1, bg: '#0a1b4d', bd: '#ffffff', fg: '#ffffff', t: '★' },
+  ucl:  { c: 1, bg: '#0a1b4d', bd: '#c7d2fe', fg: '#ffffff', t: 'UCL' },
   uel:  { c: 1, bg: '#f26522', bd: '#ffffff', fg: '#ffffff', t: 'UEL' },
   fic:  { c: 1, bg: '#8a6a12', bd: '#f5d273', fg: '#ffe9b0', t: 'IC' },
-  sa:   { c: 0, bg: '#0b2c6b', bd: '#93c5fd', fg: '#ffffff', t: 'A' },
-  lal:  { c: 0, bg: '#c8102e', bd: '#ffffff', fg: '#ffffff', t: 'L' },
-  bl:   { c: 0, bg: '#d20515', bd: '#ffffff', fg: '#ffffff', t: 'BL' },
+  sa:   { c: 0, bg: '#0b2c6b', bd: '#93c5fd', fg: '#ffffff', t: 'SER' },
+  lal:  { c: 0, bg: '#c8102e', bd: '#fde68a', fg: '#ffffff', t: 'LAL' },
+  bl:   { c: 0, bg: '#d20515', bd: '#ffffff', fg: '#ffffff', t: 'BUN' },
   l1:   { c: 0, bg: '#09184a', bd: '#00c26e', fg: '#ffffff', t: 'L1' },
-  ere:  { c: 0, bg: '#e85d04', bd: '#ffffff', fg: '#ffffff', t: 'ED' },
-  kl:   { c: 0, bg: '#c8102e', bd: '#1d4ed8', fg: '#ffffff', t: 'K' },
+  ere:  { c: 0, bg: '#e85d04', bd: '#ffffff', fg: '#ffffff', t: 'ERE' },
+  kl:   { c: 0, bg: '#c8102e', bd: '#1d4ed8', fg: '#ffffff', t: 'K1' },
   mls:  { c: 0, bg: '#001f5b', bd: '#c8102e', fg: '#ffffff', t: 'MLS' },
-  etc:  { c: 0, bg: '#5a6779', bd: '#cbd5e1', fg: '#ffffff', t: '·' },
 };
 const LEAGUE = {
   'PL': { n: '잉글랜드 프리미어리그', m: 'pl' },
@@ -1825,8 +2156,12 @@ const LEAGUE = {
   'CHAMP': { n: '잉글랜드 챔피언십', m: 'eq' },
   'EFL': { n: '잉글랜드 챔피언십', m: 'eq' },
   'FA컵': { n: '잉글랜드 FA컵', m: 'fa' },
-  '이탈리아 FA컵': { n: '이탈리아 FA컵', m: 'fa' },
   '잉글랜드 FA컵': { n: '잉글랜드 FA컵', m: 'fa' },
+  '이탈리아 FA컵': { n: '이탈리아 FA컵', m: 'fa' },
+  '일본 FA컵': { n: '일본 FA컵', m: 'jfa' },
+  '프랑스 FA컵': { n: '프랑스 FA컵', m: 'cdf' },
+  '이탈리아 슈퍼컵': { n: '이탈리아 슈퍼컵', m: 'sci' },
+  'AFC 챔피언스리그 엘리트': { n: 'AFC 챔피언스리그 엘리트', m: 'acl' },
   '리그컵': { n: '잉글랜드 EFL컵', m: 'efl' },
   '잉글랜드 리그컵': { n: '잉글랜드 EFL컵', m: 'efl' },
   '카라바오': { n: '잉글랜드 EFL컵', m: 'efl' },
@@ -1854,40 +2189,65 @@ const LEAGUE = {
   'K리그1': { n: '하나은행 K리그1', m: 'kl' },
   'MLS': { n: '미국 메이저리그사커', m: 'mls' },
 };
-function lgMark(kind) {
-  const k = LEAGUE_MARKS[kind] || LEAGUE_MARKS.etc;
-  const fs = k.t.length >= 3 ? 4.8 : (k.t.length === 2 ? 6.3 : 8.2);
+function lgSymbolHtml(key, k) {
+  const t = String(k.t || '');
+  const fs = t.length >= 3 ? 4.3 : (t.length === 2 ? 6.1 : 8.0);
   const shape = k.c
     ? '<circle cx="9" cy="10.5" r="8.3" fill="' + k.bg + '" stroke="' + k.bd + '" stroke-width="1"/>'
     : '<path d="M9 .9 16.7 3.2v7.3c0 4.9-7.7 9.3-7.7 9.3S1.3 15.4 1.3 10.5V3.2z" fill="' + k.bg + '" stroke="' + k.bd + '" stroke-width="1"/>';
-  return '<svg viewBox="0 0 18 21" aria-hidden="true" focusable="false">' + shape +
+  return '<symbol id="lg-' + key + '" viewBox="0 0 18 21">' + shape +
     '<text x="9" y="' + (10.5 + fs * 0.35).toFixed(1) + '" text-anchor="middle" font-size="' + fs +
-    '" font-weight="800" letter-spacing="-.3" fill="' + k.fg + '">' + esc(k.t) + '</text></svg>';
+    '" font-weight="800" letter-spacing="-.4" fill="' + k.fg + '">' + esc(t) + '</text></symbol>';
 }
-/* 코드 → { n: 정식 리그명, m: 마크 } · 데이터에 정식명(league)이 있으면 그쪽을 우선한다 */
+let lgSpriteBuilt = false;
+function initLeagueSprite() {
+  const sp = document.getElementById('lgSprite');
+  if (!sp || lgSpriteBuilt) return;
+  sp.innerHTML = Object.keys(LEAGUE_MARKS).map(k => lgSymbolHtml(k, LEAGUE_MARKS[k])).join('');
+  lgSpriteBuilt = true;
+}
+function lgInitials(code, hint) {
+  const src = String(code || hint || '').trim();
+  const latin = src.match(/[A-Za-z]+/g);
+  if (latin && latin.length) return latin.map(w => w[0]).join('').toUpperCase().slice(0, 3) || src.slice(0, 3).toUpperCase();
+  const words = src.split(/\s+/).filter(Boolean);
+  if (words.length > 1) return (words[0][0] + words[1][0] + (words[2] ? words[2][0] : '')).slice(0, 3);
+  return src.slice(0, 2) || 'LG';
+}
+function lgMark(kind, fb) {
+  if (!kind || !LEAGUE_MARKS[kind]) {
+    return '<span class="lgfb" aria-hidden="true">' + esc(String(fb || 'LG').slice(0, 3)) + '</span>';
+  }
+  return '<svg class="lgico" viewBox="0 0 18 21" aria-hidden="true" focusable="false"><use href="#lg-' + kind + '"></use></svg>';
+}
+/* 코드 → { n: 정식 리그명, m: 마크 키, fb: 미등록 리그 약어 } · 데이터에 정식명(league)이 있으면 그쪽을 우선한다 */
 function leagueMeta(code, hint) {
   const c = String(code == null ? '' : code).trim();
   const h = String(hint == null ? '' : hint).trim();
-  if (c === 'FA컵') return h.indexOf('이탈리아') >= 0
-    ? { n: '이탈리아 FA컵', m: 'fa' }
-    : { n: '잉글랜드 FA컵', m: 'fa' };
+  if (c === 'FA컵' || c === '일본 FA컵' || c === '프랑스 FA컵' || h.indexOf('FA컵') >= 0) {
+    if (c === '프랑스 FA컵' || h.indexOf('프랑스') >= 0) return LEAGUE['프랑스 FA컵'];
+    if (c === '일본 FA컵' || h.indexOf('일본') >= 0) return LEAGUE['일본 FA컵'];
+    if (h.indexOf('이탈리아') >= 0) return LEAGUE['이탈리아 FA컵'];
+    return LEAGUE['잉글랜드 FA컵'];
+  }
   const hit = LEAGUE[c];
   if (hit) return hit;
-  const byName = Object.keys(LEAGUE).map(k => LEAGUE[k]).filter(v => v.n === c)[0];
+  const byName = Object.keys(LEAGUE).map(k => LEAGUE[k]).filter(v => v.n === c || v.n === h)[0];
   if (byName) return byName;
-  return { n: h || c || '리그 미상', m: 'etc' };
+  return { n: h || c || '리그 미상', m: '', fb: lgInitials(c, h) };
 }
 function leagueName(code, hint) { return leagueMeta(code, hint).n; }
 function leagueBadge(code, hint, mini) {
   const t = leagueMeta(code, hint);
-  return '<span class="lgbadge' + (mini ? ' mini' : '') + '" title="' + esc(t.n) + '">' + lgMark(t.m) +
+  return '<span class="lgbadge' + (mini ? ' mini' : '') + '" title="' + esc(t.n) + '">' + lgMark(t.m, t.fb) +
     '<span class="nm">' + esc(t.n) + '</span></span>';
 }
 /* 마크만 (글자 없이) — 아주 좁은 칩 안에서 리그를 구분할 때 */
 function leagueMarkOnly(code, hint) {
   const t = leagueMeta(code, hint);
-  return '<span class="lgmark" title="' + esc(t.n) + '">' + lgMark(t.m) + '</span>';
+  return '<span class="lgmark" title="' + esc(t.n) + '">' + lgMark(t.m, t.fb) + '</span>';
 }
+initLeagueSprite();
 
 /* ── 프로토 승부식 환급금 세금 ──
    소득세법 §84(과세최저한): 권면 10만원 이하 + (개별 환급 10만원 이하 또는 100배 이하·200만원 이하) → 비과세
@@ -2286,8 +2646,32 @@ function startClock() {
 }
 
 /* ── banner ── */
+/* ── 최대잉여법(Largest Remainder) — 반올림 합이 101%가 되는 오차를 100%로 보정 ── */
+function lrPct(vals) {
+  const arr = (vals || []).map(v => Math.max(0, Number(v) || 0));
+  const tot = arr.reduce((a, b) => a + b, 0);
+  if (!(tot > 0)) return arr.map(() => 0);
+  const raw = arr.map(v => v / tot * 100);
+  const fl = raw.map(Math.floor);
+  const rem = 100 - fl.reduce((a, b) => a + b, 0);
+  const order = raw.map((v, i) => ({ i, f: v - fl[i] })).sort((a, b) => b.f - a.f || a.i - b.i);
+  for (let k = 0; k < rem; k++) fl[order[k % order.length].i]++;
+  return fl;
+}
+/* 오늘의 박빙 — 1·2위 확률 차(1X2)가 가장 작은 경기 */
+function tightMatch() {
+  let best = null;
+  openMatches().forEach(m => {
+    if (!m.model) return;
+    const arr = [Number(m.model.pH) || 0, Number(m.model.pD) || 0, Number(m.model.pA) || 0];
+    const s = arr.slice().sort((a, b) => b - a);
+    const gap = s[0] - s[1];
+    if (!best || gap < best.gap) best = { gap, m, arr };
+  });
+  return best;
+}
 function renderBanner() {
-  let best = null, risk = null, goals = null;
+  let best = null, goals = null;
   openMatches().forEach(m => {
     ['mo','hc','uo'].forEach(mk => {
       const picks = mk === 'uo' ? ['언더','오버'] : ['승','무','패'];
@@ -2297,15 +2681,22 @@ function renderBanner() {
         if (!best || r > best.r) best = { r, m, mk, pk };
       });
     });
-    const gap = Math.abs(m.model.pH - m.model.pA);
-    if (!risk || gap < risk.gap) risk = { gap, m };
     if (!goals || m.model.expTotal > goals.t) goals = { t: m.model.expTotal, m };
   });
   if (best) {
     const label = best.mk === 'uo' ? best.pk : (best.mk === 'hc' ? '핸디 ' + best.pk : best.pk);
     $('#bVal').innerHTML = esc(shortName(best.m.home)) + ' <span class="m">' + label + ' ×' + best.r.toFixed(2) + '</span>';
   }
-  if (risk) $('#bRisk').innerHTML = esc(shortName(risk.m.home)) + 'vs' + esc(shortName(risk.m.away)) + ' <span class="m">' + Math.round(risk.m.model.pH*100) + '·' + Math.round(risk.m.model.pD*100) + '·' + Math.round(risk.m.model.pA*100) + '</span>';
+  const tm = tightMatch();
+  const bt = $('#bTight');
+  if (bt && tm) {
+    const pm = lrPct(tm.arr);
+    const sorted = pm.slice().sort((a, b) => b - a);
+    const gapPct = sorted[0] - sorted[1];
+    bt.innerHTML = '<span class="btm">' + esc(shortName(tm.m.home)) + ' vs ' + esc(shortName(tm.m.away)) + '</span>' +
+      '<span class="btp"><i>승</i><b>' + pm[0] + '%</b><i>무</i><b>' + pm[1] + '%</b><i>패</i><b>' + pm[2] + '%</b></span>' +
+      '<span class="btg">' + (gapPct > 10 ? '1·2위 차 ' + gapPct + '%p · 뚜렷한 박빙은 없어요' : '1·2위 차 ' + gapPct + '%p · 세 결과 모두 열려 있어요') + '</span>';
+  } else if (bt) bt.textContent = '—';
   if (goals) $('#bGoals').innerHTML = esc(shortName(goals.m.home)) + 'vs' + esc(shortName(goals.m.away)) + ' <span class="m">' + goals.t.toFixed(1) + '골</span>';
 }
 function shortName(s) { return s.replace(/^J/, '').replace(/SC$/, '').slice(0, 7); }
@@ -2591,6 +2982,7 @@ function toggleDetail(no) {
   if (det) det.hidden = !open;
   if (btn) { btn.classList.toggle('on', open); btn.setAttribute('aria-expanded', open ? 'true' : 'false'); }
   syncExpandAll();
+  if (typeof fabSync === 'function') fabSync();
 }
 function syncExpandAll() {
   const b = $('#expandAll'); if (!b) return;
@@ -2631,12 +3023,24 @@ function legsToPayload(legs) {
     };
   });
 }
+/* 같은 경기(m)가 한 조합에 두 번 담겼는지 — 베트맨은 같은 경기 중복 베팅 불가 */
+function hasDupMatch(legs) {
+  const seen = new Set();
+  for (const l of (legs || [])) {
+    const k = String(l.m != null ? l.m : l.matchNo);
+    if (seen.has(k)) return true;
+    seen.add(k);
+  }
+  return false;
+}
+const DUP_MATCH_MSG = '같은 경기가 중복 선택돼 있어요 — 1개만 남겨 주세요';
 function saveCartRequest(action, legs, source, label, stake) {
   if (!DATA) { toast('데이터를 불러오는 중이에요 · 잠시 후 다시'); return false; }
   const asked = (legs || []).length;
   /* 마감·발매중단 픽은 장바구니/구매 요청에서 빠진다 */
   legs = (legs || []).filter(l => { const mm = matchByNo(l.m); return mm && !pickBlockReason(mm, l.mk, l.pick); });
   if (asked && legs.length < asked) toast('마감·발매중단 ' + (asked - legs.length) + '폴더는 빼고 담았어요');
+  if (hasDupMatch(legs)) { toast(DUP_MATCH_MSG); return false; }
   if (!legs.length) { toast('담을 수 있는 폴더가 없어요 · 마감된 경기는 제외됩니다'); return false; }
   const allRec = legs.every(l => l.mk === 'score');
   if (legs.length < (allRec ? 1 : 2)) { toast(allRec ? '기록식은 1경기 단폴부터 담을 수 있어요' : '2폴더 이상 골라 주세요'); return false; }
@@ -2730,15 +3134,18 @@ function togglePick(no, mk, pick) {
   }
   const key = no + '|' + mk;
   const cur = SEL[key];
-  let added = false;
+  let added = false, swapped = false;
   if (cur && cur.pick === pick) { delete SEL[key]; }
   else {
+    /* 같은 경기의 다른 마켓 픽이 이미 있으면 자동 교체 (베트맨은 같은 경기 중복 불가) */
+    Object.keys(SEL).forEach(k => { if (Number(SEL[k].m) === Number(no) && k !== key) { delete SEL[k]; swapped = true; } });
     const otherMatches = new Set(Object.keys(SEL).map(k => k.split('|')[0]));
     if (!SEL[key] && !otherMatches.has(String(no)) && otherMatches.size >= 10) { toast('폴더는 최대 10개까지예요'); return; }
     SEL[key] = { m: no, mk, pick, line: mk === 'hc' ? (m.odds.hc ? m.odds.hc.line : null) : (mk === 'uo' ? (m.odds.uo ? m.odds.uo.line : null) : null), odds: legOdds(m, mk, pick), p: legProb(m, mk, pick) };
     added = true;
   }
-  if (added && MYSTYLE && ((mk === 'uo' && pick === '언더') || !(Number(legOdds(m, mk, pick)) >= 1.5))) {
+  if (swapped) toast('같은 경기라 기존 픽을 바꿨어요 (베트맨 중복 불가)');
+  else if (added && MYSTYLE && ((mk === 'uo' && pick === '언더') || !(Number(legOdds(m, mk, pick)) >= 1.5))) {
     toast('내 스타일 밖 픽이에요 · ' + ((mk === 'uo' && pick === '언더') ? '언더' : '배당 1.50 미만') + ' (🎯로 끌 수 있어요)');
   }
   refreshCard(no);
@@ -2752,6 +3159,9 @@ function refreshCard(no) {
   old.replaceWith(matchCard(m));
 }
 function updateSlipBar() {
+  if (MODE === 'rec') { updateRecBar(); return; }
+  const rb0 = $('#recBar'); if (rb0) rb0.hidden = true;
+  const sb0 = $('#slipbar'); if (sb0) sb0.style.display = '';
   const t = selTotal();
   $('#scount').textContent = t.count;
   $('#stot').textContent = t.count ? '총 ' + t.odds.toFixed(2) + '배' : '총 —';
@@ -2818,6 +3228,7 @@ $('#clearSel').addEventListener('click', () => { SEL = {}; editSlipId = null; re
 $('#saveSlip').addEventListener('click', () => {
   const t = selTotal();
   const recOnly = recOnlySel(t);
+  if (hasDupMatch(t.legs)) { toast(DUP_MATCH_MSG); return; }
   if (t.count < (recOnly ? 1 : 2)) { toast(recOnly ? '스코어를 1개 이상 담아 주세요' : '2폴더 이상 골라 주세요'); return; }
   if (t.count > 10) { toast('폴더는 최대 10개예요'); return; }
   const stake = readStake();
@@ -2841,9 +3252,11 @@ $('#saveSlip').addEventListener('click', () => {
   if (editing) saved = saved.map(x => x.id === editing.id ? slip : x);
   else saved.unshift(slip);
   persistSaved();
+  const planE = ledgerPlanFromSlip(slip);
+  if (planE) renderLedger();
   editSlipId = null;
   SEL = {}; renderBoard(); renderSlips();
-  toast((editing ? '슬립을 고쳤어요' : '슬립에 저장했어요') + ' · ' + slip.legs.length + '폴더 ' + t.odds.toFixed(2) + '배');
+  toast((editing ? '슬립을 고쳤어요' : '슬립에 저장했어요') + ' · ' + slip.legs.length + '폴더 ' + t.odds.toFixed(2) + '배' + (planE ? ' · 장부에 미구매로 담음' : ''));
   switchTab(3);
 });
 $('#editDrop').addEventListener('click', () => {
@@ -2862,7 +3275,7 @@ function loadSlipForEdit(id) {
     s.legs.forEach(l => {
       const g = recGame(l.m);
       if (!g || recIsClosed(g) || (recItem(g, l.pick) || {}).blocked) return;
-      nx[l.m + '|score'] = { m: Number(l.m), mk: 'score', pick: l.pick, line: null, odds: legOdds(g, 'score', l.pick), p: legProb(g, 'score', l.pick) };
+      nx[Number(l.m) + '|score|' + l.pick] = { m: Number(l.m), mk: 'score', pick: l.pick, line: null, odds: legOdds(g, 'score', l.pick), p: legProb(g, 'score', l.pick), lg: g.lg || g.league, stake: Number(s.stake) || recStakeDefault() };
     });
     SEL = nx; editSlipId = s.id; $('#stake').value = String(s.stake);
     switchTab(1); renderRecord(); updateSlipBar();
@@ -2894,23 +3307,101 @@ function loadSlipForEdit(id) {
     (closedN ? ' (마감 ' + closedN + '경기 제외)' : '') + ' · 고친 뒤 수정 저장');
 }
 
-/* ── match detail (tab 1, inline) ── */
+/* ── match detail (tab 1, inline) — v2: 핵심 숫자 3개 + 한 줄 해석 먼저, 나머지는 접기 ── */
+let DLINE = {};   // 경기별 기준선 칩 선택값 (상세 분석)
+const DLINE_SET = [-2, -1, 0, 1, 2];
+function dLineInner(m, ln) {
+  const dm = distOf(m);
+  const r = ladderAt(dm, ln);
+  const hline = m.odds && m.odds.hc ? Number(m.odds.hc.line) : null;
+  const isCur = hline != null && Math.abs(ln - hline) < 1e-9;
+  const isInt = Math.abs(ln - Math.round(ln)) < 0.01;
+  const pm = lrPct([r.w, r.d, r.l]);
+  const chips = DLINE_SET.map(x =>
+    '<button type="button" class="dlchip' + (Math.abs(x - ln) < 1e-9 ? ' on' : '') + (hline != null && Math.abs(x - hline) < 1e-9 ? ' cur' : '') +
+    '" data-dl="' + x + '" data-dlm="' + m.no + '" aria-pressed="' + (Math.abs(x - ln) < 1e-9 ? 'true' : 'false') + '">H' + (x > 0 ? '+' : '') + x +
+    (hline != null && Math.abs(x - hline) < 1e-9 ? ' ●' : '') + '</button>').join('');
+  return '<div class="dlchips">' + chips + '</div>' +
+    '<div class="dlres">' +
+      '<span class="dlc w"><i>승</i><b>' + pm[0] + '%</b></span>' +
+      '<span class="dlc d"><i>무' + (isInt ? '·푸시' : '') + '</i><b>' + pm[1] + '%</b></span>' +
+      '<span class="dlc l"><i>패</i><b>' + pm[2] + '%</b></span>' +
+      (isInt ? '<span class="dlcond">푸시 제외 승률 <b>' + (r.cond == null ? '—' : pc(r.cond)) + '</b></span>' : '') +
+    '</div>' +
+    '<div class="dlbar"><i class="w" style="width:' + pm[0] + '%"></i><i class="d" style="width:' + pm[1] + '%"></i><i class="l" style="width:' + pm[2] + '%"></i></div>' +
+    '<div class="dlrule">' + hcRule(ln) + (isCur ? ' · 지금 발매 기준선' : ' · 모델 환산 참고선') + '</div>';
+}
+function renderDLine(no) {
+  const m = matchByNo(no);
+  const box = document.getElementById('dlbox-' + no);
+  if (!m || !box) return;
+  const ln = DLINE[no] == null ? 0 : DLINE[no];
+  box.innerHTML = '<div class="dlhead">기준선 <span>H = 홈 핸디캡 · 칩을 누르면 그 라인 확률만 바로 보여요</span></div>' + dLineInner(m, ln);
+}
+document.addEventListener('click', e => {
+  const lc = e.target.closest('.dlchip');
+  if (!lc) return;
+  const no = Number(lc.dataset.dlm), ln = Number(lc.dataset.dl);
+  if (!isFinite(no) || !isFinite(ln)) return;
+  DLINE[no] = ln;
+  renderDLine(no);
+});
+
 function detailInner(m) {
   const a = m.adv;
   const inner = el('div', 'inner');
   if (!a) { inner.appendChild(el('div', 'empty2', '이 경기는 심층 분석 데이터가 없습니다.')); return inner; }
-  const g = el('div', 'grid2');
   const nm = s => esc(shortName(s));
   const cm = a.commentary || null;
   const md = m.model;
-  const fchips = (s, small) => String(s || '').split('').map(c => '<span class="fch ' + c + (small ? ' sm' : '') + '">' + c + '</span>').join('');
-  const pc = p => (p == null ? '—' : (p * 100).toFixed(1) + '%');
-  const pp = (p, base) => (p == null ? '—' : (p >= 0 ? '+' : '') + ((p - (base || 0)) * 100).toFixed(1) + 'pp');
-
-  /* 0) 한 줄 결론 */
   const c = a.conf || {};
-  const b0 = el('div', 'box bx-wide concl');
   const noBet = !!c.noBet;
+
+  /* 0) 추천 픽 한 줄 */
+  const pickRow = el('div', 'dpick');
+  pickRow.innerHTML = '<span class="cpick">' + (c.mk ? pickLong(c) : '픽 없음') + '</span>' +
+    (noBet ? '<span class="cflag wait">관망 권장' + (c.oddsFiltered ? ' · 1.50 미만 제외' : '') + '</span>' : '<span class="cflag go">추천</span>') +
+    '<span class="cev ' + ((c.ev || 0) >= 0 ? 'pos' : 'neg') + '">EV ' + ((c.ev || 0) >= 0 ? '+' : '') + ((c.ev || 0) * 100).toFixed(1) + '%</span>' +
+    (c.mk === 'hc' && c.hcLine != null ? '<span class="dphc">핸디 ' + hcSym(c.hcLine) + '</span>' : '');
+  inner.appendChild(pickRow);
+
+  /* 1) 핵심 숫자 3개 */
+  const pH = Number(md.pH) || 0, pD = Number(md.pD) || 0, pA = Number(md.pA) || 0;
+  const topLbl = (pH >= pD && pH >= pA) ? '홈 승' : (pD >= pA ? '무승부' : '원정 승');
+  const topP = Math.max(pH, pD, pA);
+  const band = md.band || [];
+  const bandTxt = band.length ? ((band[0] > 0 ? '+' : '') + band[0] + ' ~ ' + (band[1] > 0 ? '+' : '') + band[1]) : '—';
+  const eD = Number(md.expD) || 0;
+  const dsum = el('div', 'dsum');
+  dsum.innerHTML =
+    '<div class="ds"><span class="k">기대 득실차</span><span class="v">' + (eD >= 0 ? '+' : '') + eD.toFixed(2) + '</span><span class="s">홈 기준</span></div>' +
+    '<div class="ds"><span class="k">가장 유력한 승무패</span><span class="v">' + topLbl + ' <b>' + Math.round(topP * 100) + '%</b></span><span class="s">승 ' + Math.round(pH * 100) + ' · 무 ' + Math.round(pD * 100) + ' · 패 ' + Math.round(pA * 100) + '</span></div>' +
+    '<div class="ds"><span class="k">80% 구간</span><span class="v">' + bandTxt + '</span><span class="s">득실차 · 표준편차 ' + (Number(md.sd) || 0).toFixed(2) + '</span></div>';
+  inner.appendChild(dsum);
+
+  /* 2) 한 줄 해석 — 데이터 규칙형 */
+  const ae = Math.abs(eD);
+  let interp;
+  if (ae < 0.3) interp = '홈·원정 차이가 작은 팽팽한 승부예요. 득실차 ' + bandTxt + ' 사이에 결과의 80%가 분포해 한 골 차·무승부로 흔들릴 수 있어요.';
+  else if (ae < 1) interp = (eD > 0 ? '홈' : '원정') + ' 쪽이 조금 앞서지만 한 골 차 승부 변동폭이 커요. 득실차 ' + bandTxt + ' 사이에 결과의 80%가 분포해요.';
+  else interp = (eD > 0 ? '홈' : '원정') + ' 우세가 뚜렷한 편이에요. 다만 득실차 ' + bandTxt + ' 범위에 80%가 분포해 이변 여지도 남아 있어요.';
+  inner.appendChild(el('div', 'dinterp', '<b>한 줄 해석</b>' + esc(interp)));
+
+  /* 3) 기준선 칩 — 현재 선택 라인 기준으로 즉시 필터 */
+  const hline = m.odds && m.odds.hc ? Number(m.odds.hc.line) : null;
+  if (DLINE[m.no] == null || DLINE_SET.indexOf(DLINE[m.no]) < 0) DLINE[m.no] = (hline != null && DLINE_SET.indexOf(hline) >= 0) ? hline : 0;
+  const dl = el('div', 'dlinebox');
+  dl.id = 'dlbox-' + m.no;
+  dl.innerHTML = '<div class="dlhead">기준선 <span>H = 홈 핸디캡 · 칩을 누르면 그 라인 확률만 바로 보여요</span></div>' + dLineInner(m, DLINE[m.no]);
+  inner.appendChild(dl);
+
+  /* 4) 나머지 세부는 접기 */
+  const det = el('details', 'dmore');
+  det.innerHTML = '<summary><span>자세히 보기</span><em>득실차 분포 · 핸디 확률표 · 라인 사다리 · 최근 폼 · 승부 포인트 · 해외 배당 · 모델 기준</em><span class="chev">▾</span></summary>';
+  const body = el('div', 'dmorebody');
+
+  /* 4-0) 결론 박스(전체) */
+  const b0 = el('div', 'box bx-wide concl');
   b0.innerHTML = '<div class="ctop">' +
     '<span class="cpick">' + (c.mk ? pickLong(c) : '픽 없음') + '</span>' +
     (noBet ? '<span class="cflag wait">관망 권장' + (c.oddsFiltered ? ' · 1.50 미만 제외' : '') + '</span>' : '<span class="cflag go">추천</span>') +
@@ -2919,27 +3410,25 @@ function detailInner(m) {
     '<div class="csub">모델 ' + pc(c.p) + ' · 마진 제거 시장 ' + pc(c.mktP) + ' · 배당 ' + (c.odds ? odd(c.odds) : '—') +
     (c.mk === 'hc' && c.hcLine != null ? ' · 핸디 ' + hcSym(c.hcLine) : '') + '</div>' +
     (a.rationale ? '<div class="crat">' + esc(a.rationale) + '</div>' : '');
-  g.appendChild(b0);
+  body.appendChild(b0);
 
-  /* 1) 핸디캡 전용 박스 */
-  if (a.hc) g.appendChild(hcBox(m, a.hc));
+  /* 4-1) 핸디캡 확률표 */
+  if (a.hc) body.appendChild(hcBox(m, a.hc));
+  /* 4-2) 득실차 분포 + 전체 라인 사다리 */
+  body.appendChild(distBox(m));
+  /* 4-3) 최근 폼 · 성적 */
+  body.appendChild(formBox(m));
 
-  /* 2) 득실차 분포 + 라인 사다리 */
-  g.appendChild(distBox(m));
-
-  /* 3) 최근 폼 · 성적 */
-  g.appendChild(formBox(m));
-
-  /* 4) 코멘터리 */
+  /* 4-4) 코멘터리 */
   if (cm && (cm.why || cm.how)) {
     const b = el('div', 'box bx-wide cmbox');
     b.appendChild(el('div', 'bt', '💬 승부 포인트'));
     if (cm.why) b.appendChild(el('div', 'cmline', '<span class="ck">왜</span><span>' + esc(cm.why) + '</span>'));
     if (cm.how) b.appendChild(el('div', 'cmline', '<span class="ck">어떻게</span><span>' + esc(cm.how) + '</span>'));
-    g.appendChild(b);
+    body.appendChild(b);
   }
 
-  /* 5) 해외 배당 비교 */
+  /* 4-5) 해외 배당 비교 */
   const oc = a.oddsCmp;
   if (oc) {
     const b = el('div', 'box bx-wide'); b.appendChild(el('div', 'bt', '해외 배당(DraftKings) vs 베트맨'));
@@ -2952,10 +3441,10 @@ function detailInner(m) {
     });
     h += '</table></div><div class="fine">해외 마진 ' + oc.margin + '% · +면 해외가 그 픽을 더 높게 봄</div>';
     b.appendChild(el('div', '', h));
-    g.appendChild(b);
+    body.appendChild(b);
   }
 
-  /* 6) 모델 · 기준 시각 */
+  /* 4-6) 모델 · 기준 시각 */
   const bm = el('div', 'box bx-wide');
   bm.appendChild(el('div', 'bt', '모델 · 기준 시각'));
   bm.appendChild(el('div', 'kv', '<span class="k">λ 홈·원정</span><span class="v">' + md.lh.toFixed(2) + ' : ' + md.la.toFixed(2) +
@@ -2964,16 +3453,18 @@ function detailInner(m) {
   bm.appendChild(el('div', 'kv', '<span class="k">기준</span><span class="v" style="font-family:var(--sans);font-size:10px">' +
     esc(fmtStamp(stampOf(DATA))) + ' · ' + esc(a.src || '') + '</span>'));
   bm.appendChild(el('div', 'fine', '모델 확률은 시장 배당에 팀 폼을 20% 반영해 적합한 값입니다. 적중을 보장하지 않습니다.'));
-  g.appendChild(bm);
+  body.appendChild(bm);
 
-  inner.appendChild(g);
+  /* 4-7) 부상 · 결장 */
   if (cm && cm.inj && (cm.inj.home || cm.inj.away)) {
     const b = el('div', 'box bx-wide');
     b.appendChild(el('div', 'bt', '🩹 부상 · 결장'));
     b.appendChild(el('div', 'ininj', '<span class="side h">' + nm(m.home) + '</span> ' + esc(cm.inj.home || '—')));
     b.appendChild(el('div', 'ininj', '<span class="side a">' + nm(m.away) + '</span> ' + esc(cm.inj.away || '—')));
-    inner.appendChild(b);
+    body.appendChild(b);
   }
+  det.appendChild(body);
+  inner.appendChild(det);
   return inner;
 }
 
@@ -3996,12 +4487,12 @@ function c5ToLedger(idx) {
     if (ledger.some(e => e.legs && sig(e.legs) === sg && Number(e.round) === Number(DATA.round))) return;
     addLedgerEntry({
       round: DATA.round, label: s.label, stake: s.stake, odds: Math.round(s.odds * 100) / 100,
-      status: 'wait', legs: map(s.legs), source: 'ai'
+      status: 'wait', legs: map(s.legs), source: 'ai', plan: true
     });
     added++;
   });
   switchTab(4);
-  toast(added ? added + '건을 장부에 넣었어요 · 결과는 자동 채점' : '이미 장부에 있는 조합이에요');
+  toast(added ? added + '건을 장부에 미구매로 넣었어요 · 샀으면 [🛒 샀어요]' : '이미 장부에 있는 조합이에요');
 }
 /* ── 💾 추천 조합 → 저장 슬립 (보험은 4장 · 일반은 1장) ── */
 function c5SlipLegs(legs) {
@@ -4029,12 +4520,16 @@ function c5SaveCombo(idx) {
   if (c5AlreadySaved(sig, C5_BASE_STAKE, '')) { toast('이미 저장된 조합이에요 · 🧾 내 조합에서 확인하세요'); return; }
   const odds = legs.reduce((a, l) => a * l.odds, 1);
   const label = c.label || c.name;
-  saved.unshift({
+  const sl = {
     id: 's' + Date.now(), ts: new Date().toISOString(), round: DATA.round,
     stake: C5_BASE_STAKE, legs: legs, label: label, source: 'ai'
-  });
-  persistSaved(); renderSlips();
-  toast('💾 ' + label + ' 저장했어요 · ' + legs.length + '폴더 ' + odds.toFixed(2) + '배 · ' + FMT(C5_BASE_STAKE) + '원');
+  };
+  saved.unshift(sl);
+  persistSaved();
+  const planE = ledgerPlanFromSlip(sl);
+  if (planE) renderLedger();
+  renderSlips();
+  toast('💾 ' + label + ' 저장했어요 · ' + legs.length + '폴더 ' + odds.toFixed(2) + '배 · ' + FMT(C5_BASE_STAKE) + '원' + (planE ? ' · 장부에 미구매로 담음' : ''));
 }
 /* 🛡️ 1경기 보험 → ABC · ABD · ACD · BCD 3폴더 4장을 각각 저장 (insGroup 메타) */
 function c5SaveInsCombo(c) {
@@ -4047,24 +4542,30 @@ function c5SaveInsCombo(c) {
     toast('마감·발매중단 폴더가 있어 4장을 다 저장할 수 없어요'); return;
   }
   let add = 0, dup = 0;
+  const addedSlips = [];
   /* 역순으로 넣어 ABC가 🧾 내 조합 맨 위에 오게 한다 */
   ready.slice().reverse().forEach((x, i) => {
     const legs = c5SlipLegs(x.live);
     const sig = c5SlipSig(legs);
     if (c5AlreadySaved(sig, stake, x.t.label)) { dup++; return; }
-    saved.unshift({
+    const sl = {
       id: 's' + (Date.now() + i), ts: new Date().toISOString(), round: DATA.round,
       stake: stake, legs: legs, insGroup: x.t.label, label: '🛡️ 보험 ' + x.t.label + ' · 3폴더', source: 'ai'
-    });
+    };
+    saved.unshift(sl);
+    addedSlips.push(sl);
     add++;
   });
   if (!add) {
     toast(dup ? '이미 저장된 보험 4장이에요 · 🧾 내 조합에서 확인하세요' : '저장할 수 있는 티켓이 없어요');
     return;
   }
-  persistSaved(); renderSlips();
+  persistSaved();
+  addedSlips.forEach(sl => ledgerPlanFromSlip(sl));
+  if (addedSlips.length) renderLedger();
+  renderSlips();
   toast('🛡️ 보험 ' + add + '장 저장 · 장당 ' + FMT(stake) + '원 · 세트 ' + FMT(stake * 4) + '원'
-    + (dup ? ' (이미 있던 ' + dup + '장 제외)' : ''));
+    + (dup ? ' (이미 있던 ' + dup + '장 제외)' : '') + ' · 장부에 미구매로 담음');
 }
 /* 보험 4장을 다건 카트 요청으로 */
 function c5InsCart(action, ci) {
@@ -4277,6 +4778,11 @@ function pfSaveCap(v) {
   try { localStorage.setItem(LS_ROUND_CAP, String(n)); } catch (e) {}
   return n;
 }
+/* ═══════════════════════════════════════════════════════════════
+   v2 (2026-12-30) · 조합 탭 개편
+   · renderPortfolio — ⛔ 배당대 막대·히트맵·50/30/20 칩 제거, ③ 예산 캡·손실 복구만 유지
+   · renderMatrix — 경기 × 슬립 채점표 (왼쪽 경기 열 고정 + 슬립 열 가로 스크롤)
+   ═══════════════════════════════════════════════════════════════ */
 function renderPortfolio() {
   const box = $('#pfBody'), meta = $('#pgMeta');
   if (!box || !DATA) return;
@@ -4287,55 +4793,19 @@ function renderPortfolio() {
   const netTxt = (tot.net > 0 ? '+' : tot.net < 0 ? '−' : '') + FMT(Math.abs(Math.round(tot.net))) + '원';
   if (meta) meta.textContent = DATA.round + '회차 ' + slips.length + '장 · ' + FMT(spend) + '원 · 누적 ' + netTxt;
   if (!slips.length) {
-    box.innerHTML = '<div class="pgempty">지금 ' + esc(String(DATA.round)) + '회차에 저장한 슬립이 없어요. 🧾 조합에서 조합을 저장하면 ① 배당대별 포트폴리오 · ② 경기 노출 히트맵 · ③ 누적 손익 가드레일 · ④ 승무패 77 교차 EV가 자동으로 계산돼요.</div>';
+    box.innerHTML = '<div class="pgempty">지금 ' + esc(String(DATA.round)) + '회차에 저장한 슬립이 없어요. 🧾 조합에서 조합을 저장하면 위 채점표와 함께 회차 예산 캡·손실 복구 배수가 채워져요.</div>';
     return;
   }
-  /* ① 배당대별 포트폴리오 막대 */
-  const bk = { low: { n: 0, st: 0 }, mid: { n: 0, st: 0 }, long: { n: 0, st: 0 }, lot: { n: 0, st: 0 } };
-  slips.forEach(s => { const k = pfBucketOf(pfOddsOf(s)); bk[k].n++; bk[k].st += Number(s.stake) || 0; });
-  const bar = PF_BUCKETS.map(b => {
-    const pct = bk[b.k].n / slips.length * 100;
-    return pct > 0 ? '<i class="' + b.k + '" style="width:' + pct.toFixed(1) + '%"></i>' : '';
-  }).join('');
-  const legHtml = PF_BUCKETS.map(b => {
-    const x = bk[b.k];
-    return '<div class="pgleg' + (x.n ? '' : ' zero') + '"><span class="dot ' + b.k + '"></span>' +
-      '<span class="k">' + b.nm + ' <i>' + b.rng + '</i></span>' +
-      '<span class="v">' + x.n + '장 · ' + FMT(x.st) + '원</span></div>';
-  }).join('');
-  const gapFlag = bk.mid.n === 0
-    ? '<span class="pgwarn">⚠️ 5~20배 중배당 안전판 0장</span>'
-    : '<span class="pgok">✓ 5~20배 중배당 ' + bk.mid.n + '장</span>';
-  const s1 = '<div class="pgsec">' +
-    '<div class="pgsh"><b>① 배당대별 포트폴리오</b><span class="pgn">' + DATA.round + '회차 저장 슬립 ' + slips.length + '장</span></div>' +
-    '<div class="pgbar" role="img" aria-label="배당대 구성 · 저 ' + bk.low.n + '장 · 중 ' + bk.mid.n + '장 · 롱샷 ' + bk.long.n + '장 · 복권 ' + bk.lot.n + '장">' + bar + '</div>' +
-    '<div class="pglegs">' + legHtml + '</div>' +
-    '<div class="pgflags">' + gapFlag + '</div>' +
-    '</div>';
-  /* ② 경기 노출 히트맵 */
-  const expo = pfExposure(slips);
-  const hot = expo.filter(r => r.status !== 'neutral');
-  const rest = expo.filter(r => r.status === 'neutral');
-  const same2 = rest.filter(r => r.n >= 2).length;
-  const one = rest.length - same2;
-  const s2 = '<div class="pgsec">' +
-    '<div class="pgsh"><b>② 경기 노출 히트맵 · 방향 구분</b><span class="pgn">노출 ' + expo.length + '경기</span></div>' +
-    '<div class="pghlegend"><span class="it"><i class="r"></i>같은 방향 3장↑ 동시 탈락 위험</span><span class="it"><i class="g"></i>방향 엇갈림(헤지)</span><span class="it"><i class="n"></i>1~2장 노출</span></div>' +
-    hot.map(pfHrow).join('') +
-    (rest.length ? '<details class="pgmore"><summary>그 외 노출 ' + rest.length + '경기 · 같은 방향 2장 ' + same2 + ' · 단일 1장 ' + one + '</summary>' +
-      '<div class="pgmorebody">' + rest.map(pfHrow).join('') + '</div></details>' : '') +
-    '</div>';
-  /* ③ 누적 손익 가드레일 */
+  const bk = { low: { st: 0 }, mid: { st: 0 }, long: { st: 0 }, lot: { st: 0 } };
+  slips.forEach(s => { const k = pfBucketOf(pfOddsOf(s)); bk[k].st += Number(s.stake) || 0; });
+  /* ③ 누적 손익 가드레일 — 회차 예산 캡 · 손실 복구 배수 */
   const over = spend > cap;
   const capPct = cap > 0 ? Math.min(100, spend / cap * 100) : 100;
   const capPctTxt = cap > 0 ? Math.round(spend / cap * 100) + '%' : '—';
-  const aSafe = Math.round(cap * 0.5), aLong = Math.round(cap * 0.3), aLot = Math.max(0, cap - aSafe - aLong);
-  const pSafe = spend ? Math.round((bk.low.st + bk.mid.st) / spend * 100) : 0;
-  const pLong = spend ? Math.round(bk.long.st / spend * 100) : 0;
-  const pLot = spend ? Math.max(0, 100 - pSafe - pLong) : 0;
   const need = (tot.net < 0 && spend > 0) ? (Math.abs(tot.net) + spend) / spend : null;
+  const boughtN = tot.n - (tot.planN || 0);
   const s3 = '<div class="pgsec">' +
-    '<div class="pgsh"><b>③ 누적 손익 가드레일</b><span class="pgn">장부 ' + tot.n + '건</span></div>' +
+    '<div class="pgsh"><b>③ 누적 손익 가드레일</b><span class="pgn">장부 ' + boughtN + '건</span></div>' +
     '<div class="pgled"><span class="pgnet ' + (tot.net < 0 ? 'n' : tot.net > 0 ? 'p' : '') + '">' + netTxt + '</span>' +
       '<span class="pgsub">누적 순손익 · 적중 ' + tot.hit + ' · 낙첨 ' + tot.miss + (tot.wait ? ' · 대기 ' + tot.wait : '') + '</span></div>' +
     '<div class="pgcap">' +
@@ -4348,15 +4818,13 @@ function renderPortfolio() {
       (over ? '<span class="rest over">⚠️ 캡 초과 +' + FMT(spend - cap) + '원</span>'
             : '<span class="rest">남은 <b>' + FMT(Math.max(0, cap - spend)) + '원</b></span>') +
     '</div>' +
-    '<div class="pgalloc"><span class="pgallocchip">💡 안전판 50% / 롱샷 30% / 복권 20%</span>' +
-      '<span class="now">→ ' + FMT(aSafe) + ' · ' + FMT(aLong) + ' · ' + FMT(aLot) + '원 · 현재 안전판 ' + pSafe + '% · 롱샷 ' + pLong + '% · 복권 ' + pLot + '%</span></div>' +
     (need != null
       ? '<div class="pgbe">⛳ 손실 복구엔 현재 회차 합계 <b>' + FMT(spend) + '원</b> 대비 <b>~' + need.toFixed(1) + '배</b> 필요' +
         '<span class="sub">누적 ' + netTxt + ' + 이번 회차 ' + FMT(spend) + '원 = ' + FMT(Math.abs(Math.round(tot.net)) + spend) + '원 → 적중 1장이 이 금액 이상 환수해야 본전</span></div>'
       : '<div class="pgbe">⛳ 누적 ' + netTxt + ' · 지금은 손실 복구 배수 계산 없음</div>') +
     '</div>';
-  const foot = '<div class="pgfoot">EV% = <b>승무패 77회차</b>(' + WDL77_AT + ' 기준) 모델확률 × 이 회차 배당 − 1 · 겹치는 경기의 1X2(승무패) 픽만 표시(핸디·U/O 제외) · 초록 EV ≥ 0% / 노랑 EV &lt; 0% · 배당대 저 1~5배 · 중 5~20배 · 롱샷 20~100배 · 복권 100배+ · 예산 캡은 이 미니앱의 localStorage(proto_round_budget_cap)에 저장돼요.</div>';
-  box.innerHTML = s1 + s2 + s3 + foot;
+  const foot = '<div class="pgfoot">예산 캡은 이 미니앱의 localStorage(proto_round_budget_cap)에 저장돼요.</div>';
+  box.innerHTML = s3 + foot;
   const capIn = box.querySelector('#pfCap');
   if (capIn) capIn.addEventListener('change', () => {
     if (capIn.value === '' || !Number.isFinite(Number(capIn.value)) || Number(capIn.value) < 0) { renderPortfolio(); return; }
@@ -4370,6 +4838,142 @@ function renderPortfolio() {
     renderPortfolio();
   }));
 }
+
+/* ═══════════════════════════════════════════════════════════════
+   v2 · 경기 × 슬립 채점표 — 데이터 헬퍼 먼저, UI는 그 뒤
+   ═══════════════════════════════════════════════════════════════ */
+let mxSel = 'all';   // 'all' | slip.id
+function mxRoundSlips() {
+  if (!DATA) return [];
+  return (saved || []).filter(s => Number(s.round) === Number(DATA.round) && !pfIsRecordSlip(s));
+}
+/* 셀 코드: 일반 승/무/패 · 핸디 H+1 승 · 언오버 U2.5/O2.5 · 스코어 1-1 */
+function mxCode(leg) {
+  if (!leg) return '';
+  if (leg.mk === 'score') return String(leg.pick);
+  if (leg.mk === 'hc') {
+    const n = Number(leg.line) || 0;
+    return 'H' + (n > 0 ? '+' : '') + (Math.round(n) === n ? n.toFixed(0) : n.toFixed(1)) + ' ' + leg.pick;
+  }
+  if (leg.mk === 'uo') {
+    const n = Number(leg.line) || 0;
+    return (leg.pick === '오버' ? 'O' : 'U') + n.toFixed(1);
+  }
+  return leg.pick;
+}
+function mxLong(leg) {
+  if (!leg) return '';
+  if (leg.mk === 'hc') return '핸디 ' + (Number(leg.line) > 0 ? '+' : '') + Number(leg.line).toFixed(1) + ' ' + leg.pick;
+  if (leg.mk === 'uo') return '언더오버 ' + Number(leg.line).toFixed(1) + ' ' + leg.pick;
+  if (leg.mk === 'score') return '스코어 ' + leg.pick;
+  return '일반 ' + leg.pick;
+}
+/* 슬립별 판정: 낙첨 확정 / 적중 / 대기 / 지난 회차 — 다른 표현 없이 이 말만 쓴다 */
+function mxVerdict(ev) {
+  const g = ev.g;
+  if (ev.roundStale) return { k: 'past', t: '지난 회차', s: '' };
+  if (g.miss > 0) {
+    const rest = g.pending ? ' · ' + g.pending + '경기 남음' : '';
+    return { k: 'miss', t: '낙첨 확정', s: g.miss === 1 ? '1개 빗나감' + rest : g.miss + '개 빗나감' + rest };
+  }
+  if (g.pending === 0) return { k: 'hit', t: '적중', s: '전 경기 적중' };
+  return { k: 'wait', t: '대기', s: (g.hit ? g.hit + '경기 적중 · ' : '') + g.pending + '경기 결과 전' };
+}
+/* 경기 행의 '같은 방향/헷지' — 배당대 막대·히트맵 대신 한 줄 태그로 흡수 */
+function mxExpo(items) {
+  if (!items || items.length < 2) return null;
+  const byDir = new Map();
+  items.forEach(o => { const d = pfLegDir(o.leg); byDir.set(d, (byDir.get(d) || 0) + 1); });
+  let mx = 0;
+  byDir.forEach(v => { if (v > mx) mx = v; });
+  if (mx >= 3) return { k: 'red', t: '같은 방향 ' + mx + '장', tip: '같은 방향 폴더 ' + mx + '장 — 이 경기가 틀리면 함께 낙첨해요' };
+  if (byDir.size >= 2) return { k: 'green', t: '헷지 ' + items.length + '장', tip: '방향이 엇갈린 폴더 ' + byDir.size + '종 — 한 경기로 전부 무너지진 않아요' };
+  return { k: 'neutral', t: '같은 방향 ' + mx + '장', tip: '같은 방향 폴더 ' + mx + '장' };
+}
+function renderMatrix() {
+  const w = $('#mxWrap');
+  if (!w || !DATA) return;
+  const slips = mxRoundSlips();
+  if (!slips.length) {
+    w.innerHTML = '<div class="mxempty"><b>이번 회차 저장 조합이 없어요</b>🧾 조합을 저장하면 경기 × 슬립 채점표가 여기에 그려져요.<div class="ladd"><button type="button" class="btn orange" data-mxgo="1">🧾 조합 만들러 가기</button></div></div>';
+    return;
+  }
+  const infos = slips.map(s => {
+    const ev = slipEval(s);
+    const odds = pfOddsOf(s);
+    const stake = Number(s.stake) || 0;
+    const tx = taxOf(stake, odds);
+    return { s: s, ev: ev, odds: odds, stake: stake, tx: tx, v: mxVerdict(ev), idx: saved.length - saved.indexOf(s) };
+  });
+  if (mxSel !== 'all' && !infos.some(x => x.s.id === mxSel)) mxSel = 'all';
+  const shown = mxSel === 'all' ? infos : infos.filter(x => x.s.id === mxSel);
+  /* 경기 행 — 보여 줄 슬립의 폴더를 경기번호 순으로 */
+  const map = new Map();
+  shown.forEach(x => (x.s.legs || []).forEach(l => {
+    const k = Number(l.m);
+    if (!map.has(k)) map.set(k, { no: k, m: matchByNo(k), legs: [] });
+    map.get(k).legs.push({ leg: l, info: x });
+  }));
+  const rows = Array.from(map.values()).sort((a, b) => a.no - b.no);
+  const totalStake = infos.reduce((a, x) => a + x.stake, 0);
+  const exposed = new Set();
+  infos.forEach(x => (x.s.legs || []).forEach(l => exposed.add(Number(l.m))));
+  const chips = '<button type="button" class="mxchip' + (mxSel === 'all' ? ' on' : '') + '" data-mxsel="all">전체 <b>' + infos.length + '</b></button>' +
+    infos.map(x => '<button type="button" class="mxchip ' + x.v.k + (mxSel === x.s.id ? ' on' : '') + '" data-mxsel="' + esc(x.s.id) + '">#' + x.idx + ' <i>' + x.odds.toFixed(2) + '배</i></button>').join('');
+  const thead = '<tr><th class="mxgame mxth">경기</th>' + shown.map(x =>
+    '<th class="mxth" data-mxcol="' + esc(x.s.id) + '"><span class="mxs">#' + x.idx + '</span><span class="mxo">' + (x.odds >= 1000 ? FMT(Math.round(x.odds)) : x.odds.toFixed(2)) + '배</span>' +
+    '<span class="mxst ' + x.v.k + '">' + x.v.t + '</span>' + (x.stake !== 1000 ? '<span class="mxk">' + FMT(x.stake) + '원</span>' : '') + '</th>').join('') + '</tr>';
+  const tbody = rows.map(r => {
+    const mm = r.m || {};
+    const ex = mxExpo(r.legs);
+    const res = mm && mm.score && mm.score.length === 2 ? mm.score[0] + '-' + mm.score[1] : '';
+    const gcell = '<th class="mxgame mxgh" scope="row"><span class="mxgn">' + r.no + '</span>' +
+      '<span class="mxgt">' + esc(shortName(mm.home || '?')) + '<i>v</i>' + esc(shortName(mm.away || '?')) + '</span>' +
+      (res ? '<span class="mxsc">' + esc(res) + '</span>' : '') +
+      (ex ? '<span class="mxdir ' + ex.k + '" title="' + esc(ex.tip) + '">' + ex.t + '</span>' : '') + '</th>';
+    const cells = shown.map(x => {
+      const hit = r.legs.find(o => o.info === x);
+      if (!hit) return '<td class="mxcell none"><span class="mxno">—</span></td>';
+      const leg = hit.leg;
+      const m = matchByNo(leg.m);
+      const rr = m ? legResult(m, leg) : null;
+      const ok = rr == null ? null : (rr === leg.pick);
+      const cls = ok === true ? 'y' : ok === false ? 'n' : 'w';
+      const ic = ok === true ? '✓' : ok === false ? '✕' : '⏱';
+      return '<td class="mxcell ' + cls + '" title="' + esc(mxLong(leg)) + ' · ' + odd(leg.odds) + '배"><span class="mxpk">' + esc(mxCode(leg)) + '</span><span class="mxmk">' + ic + '</span></td>';
+    }).join('');
+    return '<tr>' + gcell + cells + '</tr>';
+  }).join('');
+  /* 하단 요약 — 적중 수 대신 슬립별 판정 + 예상/확정 환급액 */
+  const sumHtml = infos.map(x => {
+    const tx = x.tx;
+    const payTxt = x.v.k === 'hit' ? '확정 환급 <b>' + FMT(tx.net) + '원</b> ' + (tx.tax ? '<i>세후 · ' + tx.rate + '% 차감</i>' : '<i>비과세</i>')
+      : x.v.k === 'miss' ? '확정 환급 <b>0원</b>'
+        : x.v.k === 'past' ? '지난 회차'
+          : '예상 환급 <b>' + FMT(tx.net) + '원</b> ' + (tx.tax ? '<i>세후 · ' + tx.rate + '% 차감</i>' : '<i>비과세</i>');
+    return '<button type="button" class="mxsumc ' + x.v.k + (mxSel === x.s.id ? ' on' : '') + '" data-mxsel="' + esc(x.s.id) + '">' +
+      '<span class="mxc-h"><span class="mxs">#' + x.idx + '</span><span class="mxv ' + x.v.k + '">' + x.v.t + '</span><span class="mxc-s">' + esc(x.v.s) + '</span></span>' +
+      '<span class="mxc-b"><span>' + FMT(x.stake) + '원 · ' + x.s.legs.length + '폴더 · ' + (x.odds >= 1000 ? FMT(Math.round(x.odds)) : x.odds.toFixed(2)) + '배</span>' +
+      '<span class="mxc-p">' + payTxt + '</span></span></button>';
+  }).join('');
+  const alive = infos.filter(x => x.v.k === 'wait' || x.v.k === 'hit').length;
+  const allMiss = infos.length > 0 && alive === 0 && infos.every(x => x.v.k === 'miss');
+  w.innerHTML = '<div class="mxhead">' +
+      '<div class="mxhs"><b>경기 × 슬립 채점표</b><span class="mxsm">' + esc(String(DATA.round)) + '회차 저장 ' + infos.length + '장 · ' + FMT(totalStake) + '원 · 노출 ' + exposed.size + '경기</span></div>' +
+      '<div class="mxchips">' + chips + '</div>' +
+    '</div>' +
+    (allMiss ? '<div class="mxallmiss">이번 회차 저장 조합 ' + infos.length + '장 <b>모두 빗나갔어요</b> — 낙첨 확정</div>'
+      : '<div class="mxalive">대기·적중 <b>' + alive + '</b>장 · 낙첨 확정 <b>' + (infos.length - alive) + '</b>장</div>') +
+    '<div class="mxscroll"><table class="mxtab" aria-label="경기 × 슬립 채점표"><thead>' + thead + '</thead><tbody>' + tbody + '</tbody></table></div>' +
+    '<div class="mxlegend"><span><i class="mxl y">✓</i> 적중</span><span><i class="mxl n">✕</i> 미적중</span><span><i class="mxl w">⏱</i> 결과 전</span><span><i class="mxl none">—</i> 이 조합에 안 담음</span></div>' +
+    '<div class="mxslips">' + sumHtml + '</div>';
+}
+document.addEventListener('click', e => {
+  const ms = e.target.closest('[data-mxsel]');
+  if (ms) { mxSel = ms.dataset.mxsel || 'all'; renderMatrix(); return; }
+  const mg = e.target.closest('[data-mxgo]');
+  if (mg) { switchTab(1); return; }
+});
 
 function legResult(m, leg) {
   if (!m) return null;
@@ -4518,6 +5122,7 @@ function slipCardEl(s, i, ev) {
 }
 function renderSlips() {
   renderPortfolio();
+  renderMatrix();
   const w = $('#slips'); w.innerHTML = '';
   const evals = new Map();
   saved.forEach(s => evals.set(s.id, slipEval(s)));
@@ -4628,6 +5233,7 @@ function saveMultiCartRequest(action) {
     };
   }).filter(x => x.legs.length >= 2);
   if (!slips.length) { toast('선택한 조합이 모두 마감됐거나 2폴더가 안 돼요'); return false; }
+  if (live.some(s => hasDupMatch(s.legs.filter(l => { const m = matchByNo(l.m); return m && !pickBlockReason(m, l.mk, l.pick); })))) { toast(DUP_MATCH_MSG); return false; }
   const cutN = live.reduce((a, s) => a + s.legs.filter(l => { const m = matchByNo(l.m); return !m || pickBlockReason(m, l.mk, l.pick); }).length, 0);
   if (skipped) picks.forEach(s => { if (!evals.get(s.id).valid) slipChecks.delete(s.id); });
   const payload = {
@@ -4714,7 +5320,10 @@ function ledProgress(e) {
 }
 /* 상태 판정 — 폴더 하나라도 미적중이면 그 순간 낙첨(조기 낙첨), 다 적중이면 적중, 남았으면 대기.
    사용자가 직접 확정해 둔 기록(manual)은 남은 폴더가 있어도 그 상태를 지킨다. */
+/* ── v2 · 장부 상태 — 미구매(plan) → [샀어요] → 대기 → 채점. 기존 기록(필드 없음)은 구매분으로 본다 ── */
+function ledIsPlan(e) { return !!(e && (e.plan === true || e.bought === false)); }
 function ledStatus(e) {
+  if (ledIsPlan(e)) return 'plan';
   const p = ledProgress(e);
   if (!p.total) return e.status || 'wait';
   /* 📝 기록식은 점수 픽마다 따로 사는 투표라 하나라도 맞으면 그 픽만큼 적중(같은 장의 다른 픽 미적중은 그 픽만 낙첨) */
@@ -4733,8 +5342,10 @@ function ledPayout(e) {
 }
 function ledTotals() {
   let stake = 0, ret = 0, hit = 0, miss = 0, wait = 0, sStake = 0, wStake = 0, hitStake = 0, missStake = 0;
+  let planN = 0, planStake = 0;
   ledger.forEach(e => {
     const st = Number(e.stake) || 0;
+    if (ledIsPlan(e)) { planN++; planStake += st; return; }   // 미구매는 성적·투자·회수·ROI에서 빠진다
     stake += st;
     const s = ledStatus(e);
     if (s === 'hit') { hit++; ret += ledPayout(e); sStake += st; hitStake += st; }
@@ -4743,7 +5354,7 @@ function ledTotals() {
   });
   const net = ret - sStake;   // 손익은 결과가 나온 기록만 (대기는 아직 손익이 아니다)
   return { stake, ret, net, roi: sStake ? net / sStake * 100 : 0, hit, miss, wait, n: ledger.length,
-    sStake, wStake, hitStake, missStake };
+    boughtN: ledger.length - planN, planN, planStake, sStake, wStake, hitStake, missStake };
 }
 function ledDate(ts) {
   const d = new Date(ts);
@@ -4840,9 +5451,10 @@ function srcTendency(p) {
 function renderLedVs() {
   const w = $('#ledVs');
   if (!w) return;
-  if (!ledger.length) { w.innerHTML = ''; return; }
-  const mine = srcProfile(ledger.filter(e => ledSrcOf(e) === 'mine'));
-  const ai = srcProfile(ledger.filter(e => ledSrcOf(e) === 'ai'));
+  const act = ledger.filter(e => !ledIsPlan(e));
+  if (!act.length) { w.innerHTML = ''; return; }
+  const mine = srcProfile(act.filter(e => ledSrcOf(e) === 'mine'));
+  const ai = srcProfile(act.filter(e => ledSrcOf(e) === 'ai'));
   const pct = v => (v == null ? '—' : Math.round(v * 100) + '%');
   const tot = mine.legs || 1;
   const types = RV_TYPES.map(k => ({ k: k, n: (mine.type[k] || 0) }));
@@ -4886,7 +5498,7 @@ function renderLedVs() {
     if (dl) note = '폴더 적중률은 ' + dl + ' 차이예요 · 표본이 적을수록 흔들리니 확정이 아니라 참고로 보세요.';
   }
   w.innerHTML = '<div class="receipt vscard">' +
-    '<div class="vs-head"><span class="t">🙋 내 픽 vs 🤖 추천</span><span class="n">장부 ' + ledger.length + '건 중 내 픽 ' + mine.n + ' · 추천 ' + ai.n + '</span></div>' +
+    '<div class="vs-head"><span class="t">🙋 내 픽 vs 🤖 추천</span><span class="n">산 기록 ' + act.length + '건 중 내 픽 ' + mine.n + ' · 추천 ' + ai.n + '</span></div>' +
     meBlock +
     '<div class="vstab">' +
       '<div class="vh"><span class="k">맞대결</span><span>🙋 내 픽</span><span>🤖 추천</span></div>' +
@@ -4926,7 +5538,9 @@ function renderLedgerInner() {
         : '확정된 기록이 아직 없어요 · 대기 ' + tot.wait + '건 ' + FMT(tot.wStake) + '원은 결과가 나오면 손익에 반영돼요';
   }
   const lp = $('#ledPend');
-  if (lp) lp.innerHTML = '';
+  if (lp) lp.innerHTML = tot.planN
+    ? '<span class="lp-plan">🛒 미구매 ' + tot.planN + '건 · ' + FMT(tot.planStake) + '원</span> — 베트맨에서 사신 뒤 <b>[샀어요]</b>를 누르면 대기→채점으로 집계돼요.'
+    : '';
   /* 최근 적중 흐름 — 오래된 것 → 최신 12건 */
   const fl = $('#ledFlows');
   if (fl) {
@@ -4944,7 +5558,7 @@ function renderLedgerInner() {
   }
   const hint = $('#ledHint');
   if (hint) hint.style.display = ledger.length ? 'none' : '';
-  if ($('#ledCnt')) $('#ledCnt').textContent = ledger.length ? ledger.length + '건 기록' : '';
+  if ($('#ledCnt')) $('#ledCnt').textContent = ledger.length ? ledger.length + '건' + (tot.planN ? ' · 미구매 ' + tot.planN : '') : '';
 
   const list = $('#ledList');
   if (!list) return;
@@ -4962,23 +5576,26 @@ function renderLedgerInner() {
   let idx = sorted.length;
   const blocks = days.map((k, di) => {
     const items = groups.get(k);
-    const agg = { hit: 0, miss: 0, wait: 0, stake: 0, settled: 0, ret: 0 };
+    const agg = { hit: 0, miss: 0, wait: 0, stake: 0, settled: 0, ret: 0, plan: 0 };
     items.forEach(e => {
       const s = ledStatus(e), st = Number(e.stake) || 0;
+      if (s === 'plan') { agg.plan++; return; }   // 미구매는 투자·성적에 안 들어감
       agg.stake += st;
       if (s === 'hit') { agg.hit++; agg.ret += ledPayout(e); agg.settled += st; }
       else if (s === 'miss') { agg.miss++; agg.settled += st; }
       else agg.wait++;
     });
     const dayNet = agg.ret - agg.settled;
-    const open = ledDayOpen[k] !== undefined ? ledDayOpen[k] : (di < 2 || agg.wait > 0);
-    const sum = agg.wait
-      ? (agg.wait ? '<span class="ldb wait">대기 ' + agg.wait + '</span>' : '') +
+    const open = ledDayOpen[k] !== undefined ? ledDayOpen[k] : (di < 2 || agg.wait > 0 || agg.plan > 0);
+    const sum = (agg.wait || agg.plan || agg.hit || agg.miss)
+      ? (agg.plan ? '<span class="ldb plan">미구매 ' + agg.plan + '</span>' : '') +
+        (agg.wait ? '<span class="ldb wait">대기 ' + agg.wait + '</span>' : '') +
         (agg.hit ? '<span class="ldb hit">적중 ' + agg.hit + '</span>' : '') +
         (agg.miss ? '<span class="ldb miss">낙첨 ' + agg.miss + '</span>' : '')
       : '<span class="ldb ' + (dayNet > 0 ? 'hit' : dayNet < 0 ? 'miss' : 'zero') + '">' + (dayNet ? sgnWon(dayNet) : '±0원') + '</span>';
     const rows = items.map(e => {
       const s = ledStatus(e), p = ledProgress(e), pay = ledPayout(e), st = Number(e.stake) || 0;
+      const isPlan = s === 'plan';
       const early = s === 'miss' && p.miss > 0 && p.pend > 0;
       const meta = [
         e.round ? e.round + '회차' : '',
@@ -4986,7 +5603,8 @@ function renderLedgerInner() {
         FMT(st) + '원',
       ].filter(Boolean).join(' · ');
       let right = '<div class="lo">—</div><div class="lp">' + (p.total ? '진행 ' + p.hit + '/' + p.total : '결과 전') + '</div>';
-      if (s === 'hit') right = '<div class="lo" style="color:var(--green)">+' + FMT(pay) + '</div><div class="lp">세후 회수</div>';
+      if (isPlan) right = '<div class="lo plan">미구매</div><div class="lp">아직 안 샀어요</div>';
+      else if (s === 'hit') right = '<div class="lo" style="color:var(--green)">+' + FMT(pay) + '</div><div class="lp">세후 회수</div>';
       else if (s === 'miss') right = '<div class="lo" style="color:var(--red)">-' + FMT(st) + '</div><div class="lp">' + (early ? p.miss + '폴더 미적중' : '낙첨') + '</div>';
       let prog = '';
       if (p.total) {
@@ -5001,26 +5619,29 @@ function renderLedgerInner() {
         prog += '<span>' + p.hit + '/' + p.total + ' 적중' + (p.pend && !p.miss ? ' · ' + p.pend + ' 남음' : '') + '</span>';
         if (p.miss) prog += '<span class="learly">✕ ' + p.miss + (ledIsRec(e) ? '픽' : '폴더') + ' 미적중' + (early ? ' · 조기 낙첨' : '') + '</span>';
         else if (manualFixed) prog += '<span class="lman">수동 ' + (e.status === 'hit' ? '적중' : '낙첨') + '</span>';
+        if (isPlan) prog += '<span class="lman">미구매</span>';
         prog += '</div>';
       }
       const no = String(idx--).padStart(2, '0');
-      return '<div class="lrow tap" data-ledge="' + esc(e.id) + '" title="누르면 경기·픽·결과 상세">' +
+      const btns = isPlan
+        ? '<button class="buyed" data-lbuy="' + esc(e.id) + '">🛒 샀어요</button>' +
+          '<button class="del" data-ldel="' + esc(e.id) + '">✕ 지우기</button>'
+        : '<button data-lset="hit" data-lid="' + esc(e.id) + '"' + (s === 'hit' ? ' class="on"' : '') + '>적중</button>' +
+          '<button data-lset="miss" data-lid="' + esc(e.id) + '"' + (s === 'miss' ? ' class="on"' : '') + '>낙첨</button>' +
+          '<button data-lset="wait" data-lid="' + esc(e.id) + '"' + (s === 'wait' ? ' class="on"' : '') + '>대기</button>' +
+          '<button class="del" data-ldel="' + esc(e.id) + '">✕ 지우기</button>';
+      return '<div class="lrow tap' + (isPlan ? ' planrow' : '') + '" data-ledge="' + esc(e.id) + '" title="누르면 경기·픽·결과·수정 시트">' +
         '<span class="lno">' + no + '</span>' +
         '<div class="lmain"><div class="lt">' + ledSrcBadge(e) + ' ' + esc(e.label || '기록') +
         (e.hint ? ' <span class="lstat wait">참고</span>' : '') + '</div><div class="lm">' + meta + '</div>' + prog + '</div>' +
         '<div class="lright">' + right + '</div>' +
         '<span class="lchev">›</span>' +
-        '<div class="lbtns">' +
-        '<button data-lset="hit" data-lid="' + esc(e.id) + '"' + (s === 'hit' ? ' class="on"' : '') + '>적중</button>' +
-        '<button data-lset="miss" data-lid="' + esc(e.id) + '"' + (s === 'miss' ? ' class="on"' : '') + '>낙첨</button>' +
-        '<button data-lset="wait" data-lid="' + esc(e.id) + '"' + (s === 'wait' ? ' class="on"' : '') + '>대기</button>' +
-        '<button class="del" data-ldel="' + esc(e.id) + '">✕ 지우기</button>' +
-        '</div></div>';
+        '<div class="lbtns">' + btns + '</div></div>';
     }).join('');
     return '<div class="lday">' +
       '<button class="ldhead" data-ledday="' + esc(k) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
       '<span class="lddate">📅 ' + esc(ledDayLabel(items[0].ts)) + '</span>' +
-      '<span class="ldmeta">' + items.length + '건 · 투자 ' + FMT(agg.stake) + '원</span>' +
+      '<span class="ldmeta">' + items.length + '건 · 투자 ' + FMT(agg.stake) + '원' + (agg.plan ? ' · 미구매 ' + agg.plan : '') + '</span>' +
       sum + '<span class="ldcar">' + (open ? '▾' : '▴') + '</span></button>' +
       '<div class="ldbody"' + (open ? '' : ' hidden') + '>' + rows + '</div></div>';
   });
@@ -5112,7 +5733,8 @@ function openLedSheet(id) {
   const net = (s === 'wait') ? null : pay - st;
   const legs = Array.isArray(e.legs) ? e.legs : [];
   const betmanId = /^betman:/.test(String(e.id || '')) ? String(e.id).slice(7) : '';
-  const badge = '<span class="lstat ' + s + '">' + (s === 'hit' ? '적중' : s === 'miss' ? '낙첨' : '대기') + '</span>';
+  const badge = '<span class="lstat ' + s + '">' + (s === 'hit' ? '적중' : s === 'miss' ? '낙첨' : s === 'plan' ? '미구매' : '대기') + '</span>';
+  const nowState = s === 'plan' ? 'plan' : (s === 'hit' || s === 'miss' ? (e.manual || pr.hit + pr.miss === 0 ? s : s) : 'wait');
 
   const cell = (k, v, cls, sub) =>
     '<div class="lscell"><div class="k">' + k + '</div><div class="v ' + (cls || '') + '">' + v + '</div>' +
@@ -5180,6 +5802,19 @@ function openLedSheet(id) {
     '<span class="tm">' + ledSheetDate(e.ts) + ' 기록</span></div>' +
     '<div style="font-size:12px;font-weight:800;letter-spacing:-.03em;line-height:1.4;margin:0 0 9px">' + esc(e.label || '기록') + '</div>' +
     grid + legBlock + noteBlock +
+    /* v2 · 항목 탭 시 간단한 수정 시트 (금액·배당·상태·메모) */
+    '<div class="lssec">수정<span class="hint3">금액 · 배당 · 상태 · 메모</span></div>' +
+    '<div class="lsedit" data-lsedit="' + esc(e.id) + '">' +
+      '<label>금액 (원)<input id="lsEdStake" type="number" inputmode="numeric" min="100" step="100" value="' + st + '"></label>' +
+      '<label>총 배당<input id="lsEdOdds" type="number" inputmode="decimal" min="0" step="0.01" value="' + (od > 0 ? od : '') + '" placeholder="기록식은 비워둠"></label>' +
+      '<label class="wide">메모<input id="lsEdNote" type="text" maxlength="200" value="' + esc(e.note || '') + '" placeholder="예: 베트맨 구매 확인"></label>' +
+      '<div class="lsestate" role="group" aria-label="상태">' +
+        [['plan', '미구매'], ['wait', '대기'], ['hit', '적중'], ['miss', '낙첨']].map(([k, t]) =>
+          '<button type="button" data-lsedst="' + k + '"' + (nowState === k ? ' class="on"' : '') + '>' + t + '</button>').join('') +
+      '</div>' +
+      '<div class="lsedact"><button type="button" class="btn orange" data-lsave="' + esc(e.id) + '">저장</button>' +
+        '<button type="button" class="btn ghost" data-ldelsheet="' + esc(e.id) + '">기록 삭제</button></div>' +
+    '</div>' +
     (ledIsRec(e)
       ? '<div class="lsfoot">장부에 저장된 값 그대로예요. 📝 기록식은 점수 픽마다 따로 사는 투표라 맞힌 픽의 실제 환급금만 반영해요. 회수금은 비과세·22% 원천징수 반영 세후입니다.</div>'
       : '<div class="lsfoot">장부에 저장된 값 그대로예요. 결과는 저장된 회차 경기의 스코어로 채점하고, <b>폴더 하나라도 미적중이면 그 순간 낙첨(조기 낙첨)</b>이에요. 회수금은 비과세·22% 원천징수 반영 세후입니다.</div>');
@@ -5187,11 +5822,13 @@ function openLedSheet(id) {
   wrap.hidden = false;
   document.body.classList.add('lsopen');
   body.scrollTop = 0;
+  if (typeof fabSync === 'function') fabSync();
 }
 function closeLedSheet() {
   const wrap = $('#lsheetWrap');
   if (wrap) wrap.hidden = true;
   document.body.classList.remove('lsopen');
+  if (typeof fabSync === 'function') fabSync();
 }
 document.addEventListener('click', ev => {
   if (ev.target.closest('[data-lclose]')) { closeLedSheet(); return; }
@@ -5234,45 +5871,74 @@ function seedLedger146() {
   });
   toast('146회차 참고 기록을 넣었어요 · ✕로 지울 수 있어요');
 }
-function ledgerFromSel() {
-  const t = selTotal();
-  if (!t.count) { toast('1번 탭에서 폴더를 먼저 골라 주세요'); return; }
-  ledDraftLegs = t.legs.map(l => ({ m: l.m, mk: l.mk, line: l.line, pick: l.pick, odds: l.odds, lg: (matchByNo(l.m) || {}).lg || '' }));
-  $('#ledStake').value = String(readStake());
-  $('#ledOdds').value = t.odds.toFixed(2);
-  $('#ledLabel').value = t.legs.slice(0, 3).map(l => {
-    const m = matchByNo(l.m);
-    return (m ? shortName(m.home) : '#' + l.m) + ' ' + (l.mk === 'uo' ? l.pick : l.mk === 'hc' ? '핸디' + l.pick : l.pick);
-  }).join(' + ') + (t.count > 3 ? ' 외 ' + (t.count - 3) : '');
-  if (DATA) $('#ledRoundIn').value = String(DATA.round);
-  $('#ledStatus').value = 'wait';
-  ledDraftSource = ckSrcNow();
-  toast('지금 고른 ' + t.count + '폴더를 채웠어요 · 기록 추가를 누르세요 (결과 자동 채점)');
+/* (v2: 장부 수동 입력 폼·ledgerFromSel 제거 — 조합 저장 시 자동으로 미구매 항목이 생긴다) */
+/* ── v2 · 슬립 저장 → 장부에 '미구매'로 자동 생성 (중복 방지) ── */
+function ledgerSlipSig(legs) { return (legs || []).map(l => l.m + '|' + l.mk + '|' + l.pick).sort().join(','); }
+function ledgerPlanFromSlip(s) {
+  if (!s) return null;
+  const round = s.round != null && s.round !== '' ? s.round : (DATA ? DATA.round : 0);
+  const odds = (s.legs || []).reduce((a, l) => a * Number(l.odds || 0), 1);
+  const sig = ledgerSlipSig(s.legs);
+  if (ledger.some(e => (e.slipId && e.slipId === s.id) || (e.legs && ledgerSlipSig(e.legs) === sig && Number(e.round) === Number(round)))) return null;
+  const recS = s.tag === 'record' || (s.legs || []).every(l => l.mk === 'score');
+  const e = {
+    id: 'L' + Date.now() + Math.floor(Math.random() * 1000),
+    ts: new Date().toISOString(),
+    round: round,
+    label: s.label || (recS ? '기록식 ' + s.legs.length + '경기' : '저장 조합 ' + s.legs.length + '폴더 ' + odds.toFixed(2) + '배'),
+    stake: Number(s.stake) || 1000,
+    odds: Math.round(odds * 100) / 100,
+    status: 'wait',
+    tag: recS ? 'record' : undefined,
+    legs: (s.legs || []).map(l => ({ m: l.m, mk: l.mk, line: l.line, pick: l.pick, odds: l.odds, lg: l.lg || (matchByNo(l.m) || {}).lg || '' })),
+    source: s.source === 'ai' ? 'ai' : 'mine',
+    slipId: s.id,
+    plan: true,
+  };
+  ledger.unshift(e);
+  persistLedger();
+  return e;
 }
 function ledgerFromSlip(id) {
   const s = saved.find(x => x.id === id);
   if (!s) return;
-  const g = gradeSlip(s);
-  const odds = s.legs.reduce((a, l) => a * l.odds, 1);
-  const status = g.pending ? 'wait' : (g.miss === 0 ? 'hit' : 'miss');
-  const sig = s.legs.map(l => l.m + '|' + l.mk + '|' + l.pick).join(',');
-  if (ledger.some(e => e.legs && e.legs.map(l => l.m + '|' + l.mk + '|' + l.pick).join(',') === sig && Number(e.round) === Number(s.round))) {
-    toast('이 조합은 이미 장부에 있어요');
-    return;
-  }
-  const recS = s.tag === 'record' || (s.legs || []).every(l => l.mk === 'score');
-  addLedgerEntry({
-    round: s.round || (recS && REC ? REC.round : (DATA ? DATA.round : 0)),
-    label: recS
-      ? '프로토 기록식 ' + s.legs.length + '경기 · ' + s.legs.map(l => l.pick).join('·') + ' · ' + (s.legs.length > 1 ? odds.toFixed(2) + '배' : odd(odds) + '배')
-      : '저장 조합 ' + s.legs.length + '폴더 ' + odds.toFixed(2) + '배',
-    stake: Number(s.stake) || 1000, odds, status,
-    tag: recS ? 'record' : undefined,
-    legs: s.legs.map(l => ({ m: l.m, mk: l.mk, line: l.line, pick: l.pick, odds: l.odds, lg: (matchByNo(l.m) || {}).lg || '' })),
-    source: s.source === 'ai' ? 'ai' : 'mine',
-  });
+  const e = ledgerPlanFromSlip(s);
+  if (!e) { toast('이 조합은 이미 장부에 있어요'); switchTab(4); return; }
+  renderLedger();
   switchTab(4);
-  toast('장부에 기록했어요 · ' + (status === 'hit' ? '적중 ' + won(taxOf(s.stake, odds).net) : status === 'miss' ? '낙첨' : '결과 대기'));
+  toast('장부에 미구매로 담았어요 · 베트맨에서 샀으면 [🛒 샀어요]를 눌러 주세요');
+}
+
+/* ── v2 · 장부 내보내기 / 가져오기 (JSON 백업) ── */
+function ledgerExportBackup() {
+  try {
+    const payload = { app: '프로토', kind: 'proto_ledger_backup', exportedAt: new Date().toISOString(), count: ledger.length, ledger: ledger };
+    const blob = new Blob([JSON.stringify(payload, null, 1)], { type: 'application/json' });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = 'proto_ledger_' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '.json';
+    document.body.appendChild(a); a.click(); a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 4000);
+    toast('장부 ' + ledger.length + '건을 JSON 파일로 내보냈어요');
+  } catch (err) { toast('내보내기에 실패했어요'); }
+}
+function applyLedgerImport(txt) {
+  let obj;
+  try { obj = JSON.parse(String(txt || '')); } catch (e) { toast('JSON 파일을 읽지 못했어요'); return; }
+  const arr = Array.isArray(obj) ? obj : (obj && Array.isArray(obj.ledger) ? obj.ledger : null);
+  if (!arr) { toast('장부 백업 파일(ledger 배열)이 아니에요'); return; }
+  let add = 0, skip = 0;
+  const ids = new Set(ledger.map(e => String(e.id)));
+  arr.forEach(e => {
+    if (!e || typeof e !== 'object') { skip++; return; }
+    const id = String(e.id || ('L' + Date.now() + Math.floor(Math.random() * 100000)));
+    if (ids.has(id)) { skip++; return; }
+    ledger.unshift(Object.assign({}, e, { id: id }));
+    ids.add(id); add++;
+  });
+  if (add) { persistLedger(); renderLedger(); }
+  toast(add ? add + '건을 가져왔어요' + (skip ? ' · 이미 있는 ' + skip + '건 제외' : '') : '새로 가져올 기록이 없어요 (이미 있는 ' + skip + '건)');
 }
 
 
@@ -5305,7 +5971,7 @@ function reviewData() {
   const travel = [];
   let noLegSettled = 0;
   const add = (o, k) => (o[k] = o[k] || { n: 0, decided: 0, hits: 0, net: 0, pend: 0, stake: 0, ret: 0 });
-  ledger.slice().sort((a, b) => new Date(a.ts) - new Date(b.ts)).forEach(e => {
+  ledger.filter(e => !ledIsPlan(e)).slice().sort((a, b) => new Date(a.ts) - new Date(b.ts)).forEach(e => {
     const st = ledStatus(e), stake = Number(e.stake) || 0;
     const isS = st === 'hit' || st === 'miss';
     const ret = st === 'hit' ? ledPayout(e) : 0;
@@ -5411,7 +6077,7 @@ function rvCurveSvg(travel) {
 function renderReviewReport() {
   const w = $('#ledReport');
   if (!w) return;
-  if (!ledger.length) { w.innerHTML = ''; return; }
+  if (!ledger.some(e => !ledIsPlan(e))) { w.innerHTML = ''; return; }
   const R = reviewData(), t = R.tot, ins = rvInsight(R);
   const bands = RV_BANDS.filter(k => R.B[k]);
   const folds = RV_FOLDS.filter(k => R.F[k]);
@@ -5453,7 +6119,7 @@ function renderReviewReport() {
       '</div>';
   }).join('');
   const noLegNote = R.noLegSettled ? R.noLegSettled + '건은 폴더 정보가 없어 배당대·베팅 종류 표에서 빠졌어요(손익 합계에는 포함).' : '';
-  const noLegAll = ledger.filter(e => !(e.legs && e.legs.length)).length;
+  const noLegAll = ledger.filter(e => !ledIsPlan(e) && !(e.legs && e.legs.length)).length;
   w.innerHTML = '<div class="receipt" style="padding-top:8px">' +
     '<div class="rvhead"><span class="t">🧭 손익 복기 리포트</span><span class="n">확정 ' + t.settled + ' · 대기 ' + t.pend + '</span></div>' +
     '<div class="rvins"><span class="big">' + ins.main + '</span><span class="sub">' + ins.sub + '</span></div>' +
@@ -5480,8 +6146,235 @@ function leftLabel(left) {
 const recShort = l => l === '기타홈승' ? '기타승' : l === '기타홈패' ? '기타패' : l === '기타무' ? '기타무' : String(l);
 const recOddsTxt = o => Number(o) >= 900 ? '—' : odd(o);
 
+/* ═══════════════════════════════════════════════════════════════
+   v2 (2026-12-30) · 기록식 금액·비과세 개편
+   · 그리드는 체크(선택) 전용 — 스코어를 여러 개 고를 수 있고, 픽마다 금액을 따로 가진다
+   · 하단 바: N개 · 총 금액 [금액 설정] → 금액 설정 시트(일괄 프리셋 + 개별 −/＋)
+   · 비과세 N/N건 + 10만원 게이지 + 100배/200만원 경계 여유 + 비과세 한도 안내표
+   ═══════════════════════════════════════════════════════════════ */
+const LS_REC_STAKE = 'proto_rec_stake';
+function recStakeDefault() {
+  try { const v = Number(localStorage.getItem(LS_REC_STAKE)); if (v >= 100) return v; } catch (e) {}
+  return 1000;
+}
+function recSelLegs() { return Object.values(SEL || {}).filter(l => l && l.mk === 'score'); }
+function recTotals() {
+  const legs = recSelLegs();
+  let stake = 0, pbtN = 0, ret = 0, net = 0, tax = 0;
+  legs.forEach(l => {
+    const st = Math.max(0, Math.round(Number(l.stake) || 0));
+    const tx = taxOf(st, l.odds);
+    stake += st; ret += tx.ret; net += tx.net; tax += tx.tax;
+    if (st > 0 && tx.pbt) pbtN++;
+  });
+  return { legs: legs, n: legs.length, stake: stake, pbtN: pbtN, ret: ret, net: net, tax: tax };
+}
+/* 배당별 비과세 최대 금액 — 100배 이하: min(10만, 200만/배당) · 100배 초과: 10만/배당 */
+function pbtMaxStake(odds) {
+  const od = Number(odds) || 0;
+  if (!(od > 0)) return 0;
+  return Math.max(0, Math.min(100000, Math.floor((od <= 100 ? 2000000 : 100000) / od)));
+}
+function updateRecBar() {
+  const bar = $('#slipbar'), rb = $('#recBar');
+  if (MODE !== 'rec') {
+    if (rb) rb.hidden = true;
+    if (bar) bar.style.display = '';
+    if (typeof fabLift === 'function') fabLift();
+    return;
+  }
+  if (bar) bar.style.display = 'none';
+  if (rb) rb.hidden = false;
+  const t = recTotals();
+  if ($('#recSelN')) $('#recSelN').textContent = t.n;
+  if ($('#recSelSum')) $('#recSelSum').textContent = FMT(t.stake) + '원';
+  const sv = $('#recSave');
+  if (sv) { sv.disabled = !t.n; sv.textContent = t.n ? '기록식 저장 · ' + t.n + '장' : '기록식 저장'; }
+  const pb = $('#recPbt');
+  if (pb) {
+    if (!t.n) pb.innerHTML = '<span class="rcb-idle">스코어를 누르면 담겨요 · 금액은 [💴 금액 설정]에서 정해요</span>';
+    else {
+      const over = t.stake > 100000;
+      const pctv = Math.min(100, t.stake / 100000 * 100);
+      pb.innerHTML = '<span class="ptag ' + (t.pbtN === t.n ? 'tf' : 'tx') + '">' + (t.pbtN === t.n ? '✅ 비과세 ' + t.pbtN + '/' + t.n + '건' : '⚠ 비과세 ' + t.pbtN + '/' + t.n + '건') + '</span>' +
+        '<span class="pbar"><i class="' + (over ? 'over' : '') + '" style="width:' + pctv.toFixed(1) + '%"></i></span>' +
+        '<span class="pnum">' + FMT(t.stake) + ' / 100,000원</span>' +
+        '<span class="pnote">' + (over ? '10만원까지 +' + FMT(t.stake - 100000) + '원 초과' : '10만원까지 ' + FMT(100000 - t.stake) + '원 여유') + ' · 예상 환급 ' + FMT(t.ret) + '원' + (t.tax ? ' (세금 ' + FMT(t.tax) + '원 차감)' : '') + '</span>';
+    }
+  }
+  startClock();
+  if (typeof fabLift === 'function') fabLift();
+}
+function closeRecAmt() {
+  const wrap = $('#recAmtWrap');
+  if (wrap) wrap.hidden = true;
+  document.body.classList.remove('lsopen');
+  if (typeof fabSync === 'function') fabSync();
+}
+function recPbtTableHtml() {
+  const cases = [
+    { o: 20, label: '20배 이하' },
+    { o: 25, label: '25배' },
+    { o: 50, label: '50배' },
+    { o: 100, label: '100배' },
+    { o: 150, label: '150배' },
+    { o: 300, label: '300배' },
+  ];
+  const rows = cases.map(c => {
+    const maxS = pbtMaxStake(c.o);
+    const txMax = taxOf(maxS, c.o);
+    const tx1k = taxOf(1000, c.o);
+    const cell1 = tx1k.pbt ? '<td class="ok">비과세 → ' + FMT(tx1k.net) + '원</td>' : '<td class="no">과세 ' + tx1k.rate + '% → ' + FMT(tx1k.net) + '원</td>';
+    return '<tr><td>' + c.label + '</td><td>' + FMT(maxS) + '원</td><td>' + FMT(txMax.ret) + '원</td>' + cell1 + '</tr>';
+  }).join('');
+  const exOk = taxOf(80000, 25);
+  const exNg = taxOf(81000, 25);
+  return '<details class="pbttab"><summary>📋 비과세 한도 안내표 <span class="chev">▾</span></summary>' +
+    '<table><tr><th>배당</th><th>비과세 최대 금액</th><th>그때 환급금</th><th>1,000원 살 때</th></tr>' + rows + '</table>' +
+    '<div class="pbtnote">권면 10만원 이하 + (환급 10만원 이하 또는 100배 이하·200만원 이하) = 비과세 · 넘으면 (환급금−투표권금액)×22%(3억 초과분 33%).<br>' +
+    '예: 25배 80,000원 → 환급 ' + FMT(exOk.ret) + '원 그대로 비과세 / 81,000원이면 세금 ' + FMT(exNg.tax) + '원을 빼고 실수령 ' + FMT(exNg.net) + '원. 배당이 클수록 비과세 한도가 급격히 줄어요(150배는 1,000원도 과세).</div>' +
+    '</details>';
+}
+function renderRecAmtSheet() {
+  const body = $('#recAmtBody');
+  if (!body) return;
+  const t = recTotals();
+  const presets = [1000, 2000, 5000, 10000];
+  const rows = t.legs.slice().sort((a, b) => Number(a.m) - Number(b.m)).map(l => {
+    const g = recGame(l.m) || {};
+    const st = Math.max(0, Math.round(Number(l.stake) || 0));
+    const tx = taxOf(st, l.odds);
+    const odds = Number(l.odds) || 0;
+    const maxS = pbtMaxStake(odds);
+    const retMax = Math.round(st * odds);
+    let bound;
+    if (odds <= 100) {
+      const room = 2000000 - retMax;
+      bound = room >= 0 ? '100배 이하 ✓ · 200만원까지 여유 ' + FMT(room) + '원' : '⚠ 200만원 초과 +' + FMT(-room) + '원 → 과세';
+    } else {
+      const room = 100000 - retMax;
+      bound = room >= 0 ? '100배 초과 → 환급 10만원 이하 비과세 (' + FMT(room) + '원 여유)' : '⚠ 100배 초과 + 환급 10만원 초과 → 과세 22%';
+    }
+    const key = l.m + '|score|' + l.pick;
+    return '<div class="ramt-row' + (tx.pbt ? '' : ' taxed') + '" data-ramt="' + esc(key) + '">' +
+      '<div class="ramt-h"><span class="gno">' + (g.no || l.m) + '</span>' +
+        '<span class="ramt-t">' + esc(g.home || '') + ' <i>vs</i> ' + esc(g.away || '') + '</span>' +
+        '<button type="button" class="ramt-x" data-rarm="' + esc(key) + '" aria-label="빼기">✕</button></div>' +
+      '<div class="ramt-p"><span class="scoreb">' + esc(recShort(l.pick)) + '</span><span class="odb">' + odd(odds) + '배</span>' +
+        '<span class="pbtb ' + (tx.pbt ? 'ok' : 'no') + '">' + (tx.pbt ? '비과세' : '과세 ' + tx.rate + '%') + '</span>' +
+        '<span class="maxb">비과세 최대 ' + FMT(maxS) + '원</span></div>' +
+      '<div class="ramt-c"><button type="button" class="rmi" data-rstep="-1" data-rleg="' + esc(key) + '" aria-label="금액 빼기">−</button>' +
+        '<input type="number" inputmode="numeric" min="100" step="100" value="' + st + '" data-ramtin="' + esc(key) + '" aria-label="금액">' +
+        '<button type="button" class="rpl" data-rstep="1" data-rleg="' + esc(key) + '" aria-label="금액 더하기">+</button></div>' +
+      '<div class="ramt-r">' + (tx.pbt ? '적중 시 <b>' + FMT(tx.net) + '원</b> · 비과세' : '적중 시 <b>' + FMT(tx.net) + '원</b> · 세금 ' + FMT(tx.tax) + '원(' + tx.rate + '%)') + '</div>' +
+      '<div class="ramt-b">' + bound + '</div>' +
+      '</div>';
+  }).join('');
+  const over = t.stake > 100000;
+  const pctv = Math.min(100, t.stake / 100000 * 100);
+  body.innerHTML =
+    '<div class="ramt-all"><span class="lbl">전부 같은 금액</span>' +
+      presets.map(v => '<button type="button" class="rpreset" data-rall="' + v + '">' + FMT(v) + '</button>').join('') + '</div>' +
+    '<div class="ramt-sum">' +
+      '<div class="rs-row"><b>' + t.n + '개 · 총 ' + FMT(t.stake) + '원</b><span class="pbtb ' + (t.pbtN === t.n ? 'ok' : 'no') + '">비과세 ' + t.pbtN + '/' + t.n + '건</span></div>' +
+      '<div class="pbar big"><i class="' + (over ? 'over' : '') + '" style="width:' + pctv.toFixed(1) + '%"></i></div>' +
+      '<div class="rs-sub">10만원 게이지 ' + FMT(t.stake) + ' / 100,000원 · ' + (over ? '+' + FMT(t.stake - 100000) + '원 초과' : FMT(100000 - t.stake) + '원 남음') +
+      ' · 예상 환급 <b>' + FMT(t.ret) + '원</b>' + (t.tax ? ' (세금 ' + FMT(t.tax) + '원 차감 → 실수령 ' + FMT(t.net) + '원)' : ' (전액 비과세)') + '</div>' +
+    '</div>' +
+    '<div class="ramt-list">' + (rows || '<div class="ramt-foot">담은 스코어가 없어요.</div>') + '</div>' +
+    recPbtTableHtml() +
+    '<div class="ramt-foot">금액은 100원 단위로 조절돼요. 적중 시 환급금·세금은 <b>예상</b> 값이며, 실제 지급 때 비과세·원천징수(22%)가 적용돼요.</div>';
+}
+function openRecAmt() {
+  if (!recSelLegs().length) { toast('스코어를 먼저 담아 주세요'); return; }
+  const wrap = $('#recAmtWrap');
+  if (!wrap) return;
+  renderRecAmtSheet();
+  wrap.hidden = false;
+  document.body.classList.add('lsopen');
+  if (typeof fabSync === 'function') fabSync();
+}
+function saveRecSlips() {
+  if (!REC) { toast('기록식 데이터를 불러오는 중이에요'); return; }
+  const keys = Object.keys(SEL).filter(k => SEL[k].mk === 'score');
+  if (!keys.length) { toast('스코어를 먼저 담아 주세요'); return; }
+  const live = keys.map(k => SEL[k]).filter(l => { const g = recGame(l.m); return g && !pickBlockReason(g, 'score', l.pick); });
+  if (!live.length) { toast('담은 스코어가 모두 마감·발매차단됐어요'); return; }
+  const editing = editSlipId ? saved.find(x => x.id === editSlipId) : null;
+  const made = [];
+  live.forEach((l, i) => {
+    const g = recGame(l.m) || {};
+    made.push({
+      id: (editing && live.length === 1) ? editing.id : ('s' + (Date.now() + i)),
+      ts: new Date().toISOString(), round: REC.round,
+      stake: Math.max(100, Math.round(Number(l.stake) || 1000)),
+      tag: 'record', source: 'mine',
+      label: '기록식 ' + g.home + ' vs ' + g.away + ' ' + l.pick + ' ' + odd(l.odds) + '배',
+      legs: [{ m: Number(l.m), mk: 'score', line: null, pick: l.pick, odds: Number(l.odds), p: Number(l.p), lg: g.lg || g.league }],
+    });
+  });
+  if (editing) {
+    saved = saved.filter(x => x.id !== editing.id);
+    saved = made.concat(saved);
+  } else {
+    made.slice().reverse().forEach(s => saved.unshift(s));
+  }
+  persistSaved();
+  let planN = 0;
+  made.forEach(sl => { if (ledgerPlanFromSlip(sl)) planN++; });
+  editSlipId = null;
+  SEL = {};
+  updateRecChips(); updateRecBar(); renderSlips(); renderLedger();
+  toast('🧾 기록식 ' + made.length + '장 저장 · 총 ' + FMT(made.reduce((a, s) => a + s.stake, 0)) + '원' + (planN ? ' · 장부에 미구매로 담았어요' : ''));
+  switchTab(3);
+}
+document.addEventListener('click', e => {
+  const ra = e.target.closest('[data-raclose]');
+  if (ra) { closeRecAmt(); return; }
+  const pres = e.target.closest('[data-rall]');
+  if (pres) {
+    const v = Number(pres.dataset.rall) || 1000;
+    recSelLegs().forEach(l => { l.stake = v; });
+    try { localStorage.setItem(LS_REC_STAKE, String(v)); } catch (err) {}
+    updateRecBar(); renderRecAmtSheet();
+    return;
+  }
+  const stp = e.target.closest('[data-rstep]');
+  if (stp) {
+    const l = SEL[stp.dataset.rleg];
+    if (!l) return;
+    const cur = Math.max(100, Math.round(Number(l.stake) || 0));
+    const dir = Number(stp.dataset.rstep) < 0 ? -1 : 1;
+    l.stake = Math.max(100, cur + dir * 1000);
+    try { localStorage.setItem(LS_REC_STAKE, String(l.stake)); } catch (err) {}
+    updateRecBar(); renderRecAmtSheet();
+    return;
+  }
+  const rm = e.target.closest('[data-rarm]');
+  if (rm) {
+    delete SEL[rm.dataset.rarm];
+    updateRecChips(); updateRecBar();
+    if (recSelLegs().length) renderRecAmtSheet(); else closeRecAmt();
+  }
+});
+document.addEventListener('change', e => {
+  const inp = e.target.closest('[data-ramtin]');
+  if (!inp) return;
+  const l = SEL[inp.dataset.ramtin];
+  if (!l) return;
+  const raw = parseInt(String(inp.value || '').replace(/[^\d]/g, ''), 10) || 0;
+  const v = Math.max(100, Math.round(raw / 100) * 100);
+  l.stake = v;
+  try { localStorage.setItem(LS_REC_STAKE, String(v)); } catch (err) {}
+  updateRecBar(); renderRecAmtSheet();
+});
+$('#recAmtBtn').addEventListener('click', openRecAmt);
+$('#recSave').addEventListener('click', saveRecSlips);
+$('#recClear').addEventListener('click', () => { SEL = {}; updateRecChips(); updateRecBar(); toast('담은 스코어를 비웠어요'); });
+
 /* ── 모드 전환 (🎯 승부식 ↔ 📝 기록식) ── */
 function applyMode(m, quiet) {
+  const prevF = { tab: curTab, mode: MODE };
   MODE = (m === 'rec') ? 'rec' : 'win';
   try { sessionStorage.setItem('proto_mode', MODE); } catch (e) {}
   document.querySelectorAll('#modeSw .msw').forEach(b => {
@@ -5519,8 +6412,10 @@ function applyMode(m, quiet) {
   } else if (DATA) {
     renderBoard();
   }
+  document.body.classList.toggle('rec-mode', MODE === 'rec');
   updateSlipBar();
   startClock();
+  if (!quiet) fabRecordView(prevF); else fabSync();
 }
 
 /* ── 기록식 화면 ── */
@@ -5600,7 +6495,7 @@ function recGrid(g, closed) {
       list = top.concat(extra).sort((a, b) => Number(b.p) - Number(a.p));
     }
     const chips = list.map(i => {
-      const on = SEL[g.no + '|score'] && SEL[g.no + '|score'].pick === i.pick;
+      const on = !!SEL[g.no + '|score|' + i.pick];
       const isRes = !!(g.score && g.score.length === 2 && i.pick === (g.score[0] + '-' + g.score[1]));
       const cls = 'sc' + (i.blocked ? ' blk' : '') + (low && low.pick === i.pick ? ' low' : '') + (ai.indexOf(i.pick) >= 0 ? ' ai' : '') + (isRes ? ' res' : '') + (on ? ' on' : '');
       return '<button type="button" class="' + cls + '" data-sc="' + g.no + '|' + esc(i.pick) + '"' + (i.blocked || closed ? ' disabled' : '') +
@@ -5638,41 +6533,116 @@ function recAnalysis(g) {
     '</div></details>';
 }
 
+/* ── v2 (2026-12-30) · 기록식 AI 추천 슬림 카드 — 경기당 1카드 + 추천 3칩(정배·밸류·한방)
+   칩을 누르면 확인된 데이터 기반 근거 2개 + 반대 근거 1개가 아코디언으로 열린다.
+   과장 표현(확실·강추) 금지 · 앱에 없는 데이터는 문장에 넣지 않는다. ── */
+let RECAI_OPEN = '';   // 'gameNo|role' — 한 번에 하나만 펼침
+function recOneIn(p) {
+  const v = Number(p);
+  if (!(v > 0)) return '';
+  const n = Math.round(1 / v);
+  return n >= 2 ? ('약 ' + FMT(n) + '번에 1번') : '';
+}
+function recAiEvidence(g, role, p) {
+  const md = g.model || {};
+  const pp = Number(p.p) || 0, odds = Number(p.odds) || 0, mktP = Number(p.mktP) || 0;
+  const ev = pp * odds;
+  const val = Number(p.val) || 0;
+  const pros = [], con = [];
+  const pctS = (pp * 100).toFixed(1) + '%';
+  const mktS = (mktP * 100).toFixed(1) + '%';
+  const one = recOneIn(pp);
+  if (role === 'main') {
+    pros.push('모델 ' + pctS + ' · 시장 ' + mktS + ' · 배당 ' + odd(odds) + (val > 1.005 ? ' (' + val.toFixed(2) + '배 저평가)' : ''));
+    if (md.top) pros.push('예상 스코어 ' + md.top + ' · 총 ' + Number(md.total || 0).toFixed(2) + '골 · 오버 2.5 ' + pc(md.pOver25));
+    con.push(ev >= 1 ? '기대환수(EV) ' + ev.toFixed(2) + ' · 적중 확률 ' + pctS + (one ? ' (' + one + ')' : '')
+      : '기대환수(EV) ' + ev.toFixed(2) + ' — 1보다 작아 장기 기대는 원금 아래예요 (적중 확률 ' + pctS + ')');
+  } else if (role === 'value') {
+    pros.push('모델 ' + pctS + ' vs 시장 ' + mktS + (val > 1.005 ? ' · ' + val.toFixed(2) + '배 저평가' : ''));
+    pros.push('배당 ' + odd(odds) + ' · 기대환수(EV) ' + ev.toFixed(2));
+    con.push('적중 확률 ' + pctS + (one ? ' (' + one + ')' : '') + ' — 빗나갈 가능성이 더 커요');
+  } else {
+    pros.push('모델 ' + pctS + ' · 배당 ' + odd(odds) + ' · 기대환수(EV) ' + ev.toFixed(2));
+    if (md.total != null) pros.push('예상 총득점 ' + Number(md.total).toFixed(2) + '골 · 4골 이상(오버 3.5) ' + pc(md.pOver35));
+    con.push('적중 확률 ' + pctS + (one ? ' (' + one + ')' : '') + ' — 한 방 시나리오라 자주 맞지 않아요');
+  }
+  return { pros: pros.slice(0, 2), con: con[0] };
+}
+function recAiSyncOpen() {
+  document.querySelectorAll('#recAi .raicard').forEach(card => {
+    const gno = card.dataset.raig;
+    const open = !!RECAI_OPEN && RECAI_OPEN.split('|')[0] === gno;
+    card.classList.toggle('open', open);
+    card.querySelectorAll('.raibody').forEach(b => { b.hidden = !(open && b.dataset.rai === RECAI_OPEN); });
+    card.querySelectorAll('.raichip').forEach(ch => {
+      const on = open && (gno + '|' + ch.dataset.rairole) === RECAI_OPEN;
+      ch.classList.toggle('on', on);
+      ch.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  });
+}
 function renderRecAi(games) {
   const box = $('#recAi');
   if (!box) return;
-  if (!REC || !games.length) { box.innerHTML = '<div class="empty"><b>지금은 추천할 발매중 경기가 없어요</b>' + (REC ? '이번 ' + REC.round + '회차는 마감됐어요 · 다음 회차가 열리면 스코어 추천 3종을 만들어 드릴게요.' : '발매중인 기록식 경기가 열리면 여기에 카드가 나와요.') + '</div>'; if ($('#recAiMeta')) $('#recAiMeta').textContent = ''; return; }
-  const roles = [['main', '① 주력 정배', 'mk-main'], ['value', '② 밸류 고배당', 'mk-val'], ['long', '③ 다득점 · 이변 한 방', 'mk-long']];
-  box.innerHTML = games.map(g =>
-    '<div class="rhead" style="padding:6px 2px 4px"><span class="gno">' + g.no + '</span>' + leagueBadge(g.lg, g.league, true) +
-    '<span class="m">' + esc(g.home) + ' vs ' + esc(g.away) + '</span></div>' +
-    roles.map(([role, label, cls]) => {
-      const p = (g.picks || {})[role];
+  if (!REC || !games.length) { box.innerHTML = '<div class="empty"><b>지금은 추천할 발매중 경기가 없어요</b>' + (REC ? '이번 ' + REC.round + '회차는 마감됐어요 · 다음 회차가 열리면 스코어 추천 3칩을 만들어 드릴게요.' : '발매중인 기록식 경기가 열리면 여기에 카드가 나와요.') + '</div>'; if ($('#recAiMeta')) $('#recAiMeta').textContent = ''; return; }
+  const roles = [['main', '정배'], ['value', '밸류'], ['long', '한방']];
+  box.innerHTML = games.map(g => {
+    const md = g.model || {};
+    const pk = g.picks || {};
+    const total = Number(md.total) || 0;
+    const maxOdds = Math.max(0, ...['main', 'value', 'long'].map(r => Number((pk[r] || {}).odds) || 0));
+    const tags = [];
+    if (total >= 3.0) tags.push('<span class="raitag hot">⚽ 기대 ' + total.toFixed(2) + '골</span>');
+    if (maxOdds >= 15) tags.push('<span class="raitag gold">💎 최대 ' + (maxOdds >= 100 ? FMT(Math.round(maxOdds)) : maxOdds.toFixed(1)) + '배</span>');
+    const chips = roles.map(([role, short]) => {
+      const p = pk[role];
       if (!p) return '';
-      const resTxt = p.res === '승' ? esc(g.home) + ' 승' : p.res === '무' ? '무승부' : esc(g.away) + ' 승';
-      const val = (p.val && role !== 'main') ? ' · <b>저평가 ' + Number(p.val).toFixed(2) + '배</b>' : '';
-      return '<div class="rrec ' + cls + '">' +
-        '<div class="rh"><span class="rb ' + role + '">' + label + '</span><span class="gm">' + esc(g.home) + ' · ' + esc(g.away) + '</span></div>' +
-        '<div class="big"><span class="score">' + esc(p.pick) + '</span><span class="od">' + odd(p.odds) + '배</span>' +
-        '<span class="pp">모델 ' + pc(p.p) + ' · 시장 ' + pc(p.mktP) + val + '</span></div>' +
-        '<div class="why"><b>' + resTxt + '</b> · ' + esc(p.why || '') + '</div>' +
-        '<div class="act"><button type="button" class="btn ghost" data-recadd="' + g.no + '|' + esc(p.pick) + '">🧾 조합에 담기</button>' +
+      return '<button type="button" class="raichip ' + role + '" data-rairole="' + role + '" data-raig="' + g.no + '" aria-pressed="false">' +
+        '<i>' + short + '</i><b>' + esc(p.pick) + '</b><span>' + odd(p.odds) + '</span></button>';
+    }).join('');
+    const bodies = roles.map(([role, short]) => {
+      const p = pk[role];
+      if (!p) return '';
+      const evd = recAiEvidence(g, role, p);
+      return '<div class="raibody ' + role + '" data-rai="' + g.no + '|' + role + '" hidden>' +
+        '<div class="raih2"><span class="rb">' + short + '</span><span class="scoreb">' + esc(p.pick) + '</span><span class="odb">' + odd(p.odds) + '배</span>' +
+        '<span class="pp">모델 ' + pc(p.p) + ' · 시장 ' + pc(p.mktP) + '</span></div>' +
+        '<ul class="raiev">' + evd.pros.map(t => '<li class="pro">' + esc(t) + '</li>').join('') + '<li class="con">' + esc(evd.con) + '</li></ul>' +
+        '<div class="raiact"><button type="button" class="btn ghost" data-recadd="' + g.no + '|' + esc(p.pick) + '">🧾 조합에 담기</button>' +
         '<button type="button" class="btn orange" data-recsave="' + g.no + '|' + esc(p.pick) + '">💾 1경기 단폴 저장</button></div>' +
         '</div>';
-    }).join('')
-  ).join('');
-  if ($('#recAiMeta')) $('#recAiMeta').textContent = games.length + '경기 · ' + (games.length * 3) + '추천';
+    }).join('');
+    return '<div class="raicard" data-raig="' + g.no + '">' +
+      '<button type="button" class="raih" data-raitog="' + g.no + '" aria-label="' + esc(g.home + ' vs ' + g.away + ' 추천 근거 열기') + '">' +
+        '<span class="gno">' + g.no + '</span>' + leagueBadge(g.lg, g.league, true) +
+        '<span class="rait">' + esc(g.home) + ' <i>vs</i> ' + esc(g.away) + '</span>' +
+        '<span class="raim">예상 ' + esc(md.top || '—') + ' · ' + total.toFixed(2) + '골</span>' +
+      '</button>' +
+      (tags.length ? '<div class="raitags">' + tags.join('') + '</div>' : '') +
+      '<div class="raichips">' + chips + '</div>' +
+      bodies +
+      '</div>';
+  }).join('');
+  if ($('#recAiMeta')) $('#recAiMeta').textContent = games.length + '경기 · 카드당 추천 3칩(정배·밸류·한방) · 칩을 누르면 근거가 열려요';
+  if ($('#recAiNote')) $('#recAiNote').innerHTML = '<b>근거</b> · 앱에 있는 데이터(모델 확률 · 시장 내재확률 · 배당 · 기대득점)만으로 만들었어요. 적중을 보장하는 표현은 쓰지 않았고, 배당은 변동될 수 있어요.';
+  recAiSyncOpen();
 }
+document.addEventListener('click', e => {
+  const tg = e.target.closest('[data-raitog]');
+  if (tg) { const k = tg.dataset.raitog + '|main'; RECAI_OPEN = (RECAI_OPEN === k) ? '' : k; recAiSyncOpen(); return; }
+  const ch = e.target.closest('[data-rairole]');
+  if (ch) { const k = ch.dataset.raig + '|' + ch.dataset.rairole; RECAI_OPEN = (RECAI_OPEN === k) ? '' : k; recAiSyncOpen(); return; }
+});
 
 function updateRecChips() {
   document.querySelectorAll('#recCards .sc[data-sc]').forEach(b => {
     const parts = b.dataset.sc.split('|');
-    const cur = SEL[parts[0] + '|score'];
-    b.classList.toggle('on', !!(cur && cur.pick === parts[1]));
+    b.classList.toggle('on', !!SEL[parts[0] + '|score|' + parts[1]]);
+    b.setAttribute('aria-pressed', SEL[parts[0] + '|score|' + parts[1]] ? 'true' : 'false');
   });
 }
 
-/* 스코어 담기 / 빼기 */
+/* 스코어 담기 / 빼기 — v2: 그리드는 체크 전용(여러 스코어 선택 가능 · 픽마다 금액은 SEL[].stake) */
 function toggleRecPick(no, pick, forceAdd) {
   const g = recGame(no);
   if (!g) { toast('지금 목록에 없는 경기예요'); return; }
@@ -5685,16 +6655,16 @@ function toggleRecPick(no, pick, forceAdd) {
     SEL = {};
     toast('승부식 픽 ' + mixed.length + '개를 비우고 기록식으로 바꿨어요');
   }
-  const key = Number(no) + '|score';
+  const key = Number(no) + '|score|' + pick;
   const cur = SEL[key];
-  if (cur && cur.pick === pick) {
+  if (cur) {
     if (forceAdd) { toast('이미 담겨 있어요 · ' + recShort(pick) + ' ' + odd(it.odds) + '배'); return; }
     delete SEL[key];
+    toast('뺐어요 · ' + recShort(pick) + ' ' + odd(it.odds) + '배');
   } else {
-    const gamesSel = new Set(Object.keys(SEL).map(k => k.split('|')[0]));
-    if (!cur && !gamesSel.has(String(no)) && gamesSel.size >= 10) { toast('경기는 최대 10개까지 담을 수 있어요'); return; }
-    SEL[key] = { m: Number(no), mk: 'score', pick, line: null, odds: Number(it.odds), p: Number(it.p), lg: g.lg || g.league };
-    toast('🧾 ' + recShort(pick) + ' ' + odd(it.odds) + '배 담았어요 · ' + g.home + ' vs ' + g.away);
+    if (Object.keys(SEL).length >= 30) { toast('스코어는 최대 30개까지 담을 수 있어요'); return; }
+    SEL[key] = { m: Number(no), mk: 'score', pick: pick, line: null, odds: Number(it.odds), p: Number(it.p), lg: g.lg || g.league, stake: recStakeDefault() };
+    toast('✓ ' + recShort(pick) + ' ' + odd(it.odds) + '배 담았어요 · ' + g.home + ' vs ' + g.away);
   }
   updateRecChips();
   updateSlipBar();
@@ -5716,12 +6686,15 @@ function recQuickSave(no, pick) {
   };
   saved.unshift(slip);
   persistSaved();
+  const planE = ledgerPlanFromSlip(slip);
+  if (planE) renderLedger();
   renderSlips();
-  toast('🧾 조합에 저장 · ' + pick + ' ' + odd(it.odds) + '배 · ' + FMT(stake) + '원 (📝 기록식)');
+  toast('🧾 조합에 저장 · ' + pick + ' ' + odd(it.odds) + '배 · ' + FMT(stake) + '원 (📝 기록식)' + (planE ? ' · 장부에 미구매로 담음' : ''));
 }
 
 /* ── tabs / misc ── */
 function switchTab(n) {
+  const prevF = { tab: curTab, mode: MODE };
   curTab = n;
   document.querySelectorAll('.tab').forEach(t => t.classList.toggle('on', Number(t.dataset.tab) === n));
   document.querySelectorAll('.panel').forEach(p => p.classList.toggle('on', p.id === 'p' + n));
@@ -5729,6 +6702,7 @@ function switchTab(n) {
   if (n === 3 && DATA) renderSlips();   // 마감 시각·지난 경기 표시를 열 때마다 새로
   if (n === 4) renderLedger();
   window.scrollTo({ top: 0, behavior: 'smooth' });
+  fabRecordView(prevF);
 }
 document.querySelectorAll('.tab').forEach(t => t.addEventListener('click', () => switchTab(Number(t.dataset.tab))));
 document.querySelectorAll('#modeSw .msw').forEach(b => b.addEventListener('click', () => applyMode(b.dataset.mode)));
@@ -5747,28 +6721,19 @@ document.addEventListener('click', e => {
 $('#goTab1').addEventListener('click', () => switchTab(1));
 if ($('#recAll')) $('#recAll').addEventListener('click', () => { RECALL = !RECALL; renderRecord(); });
 
-/* ── 📒 장부 입력 · 상태 변경 ── */
+/* ── 📒 장부 — v2: 수동 폼 제거 · 상태 변경 · 샀어요 · 수정 시트 · 내보내기/가져오기 ── */
 $('#ledSeed').addEventListener('click', seedLedger146);
 $('#ledSeed2').addEventListener('click', seedLedger146);
-$('#ledFromSel').addEventListener('click', ledgerFromSel);
-$('#ledAdd').addEventListener('click', () => {
-  const stake = parseInt(String($('#ledStake').value || '').replace(/[^\d]/g, ''), 10);
-  const odds = parseFloat($('#ledOdds').value);
-  const label = ($('#ledLabel').value || '').trim();
-  const round = parseInt($('#ledRoundIn').value, 10) || (DATA ? DATA.round : 0);
-  const status = $('#ledStatus').value;
-  if (!stake || stake <= 0) { toast('금액을 입력해 주세요'); return; }
-  if (!odds || odds < 1) { toast('총 배당을 1 이상으로 입력해 주세요'); return; }
-  addLedgerEntry({
-    round, label: label || ('수동 기록 ' + FMT(stake) + '원'), stake, odds, status,
-    manual: status !== 'wait', legs: ledDraftLegs, source: ledDraftSource,
-  });
-  ledDraftLegs = null;
-  ledDraftSource = 'mine';
-  $('#ledStake').value = ''; $('#ledOdds').value = ''; $('#ledLabel').value = '';
-  $('#ledStatus').value = 'wait';
-  toast('장부에 기록했어요 · ' + FMT(stake) + '원 @' + odds.toFixed(2) + ' · ' +
-    (status === 'hit' ? '적중 ' + won(taxOf(stake, odds).net) : status === 'miss' ? '낙첨' : '결과 대기'));
+if ($('#ledGoTab1')) $('#ledGoTab1').addEventListener('click', () => switchTab(1));
+if ($('#ledExport')) $('#ledExport').addEventListener('click', ledgerExportBackup);
+if ($('#ledImport')) $('#ledImport').addEventListener('click', () => { const f = $('#ledImportFile'); if (f) { f.value = ''; f.click(); } });
+if ($('#ledImportFile')) $('#ledImportFile').addEventListener('change', ev => {
+  const file = ev.target.files && ev.target.files[0];
+  if (!file) return;
+  const rd = new FileReader();
+  rd.onload = () => applyLedgerImport(String(rd.result || ''));
+  rd.onerror = () => toast('파일을 읽지 못했어요');
+  rd.readAsText(file, 'utf-8');
 });
 let ledArmAll = 0;
 $('#ledAll').addEventListener('click', () => {
@@ -5786,11 +6751,22 @@ $('#ledAll').addEventListener('click', () => {
 document.addEventListener('click', e => {
   const sb = e.target.closest('[data-ledgerslip]');
   if (sb) { ledgerFromSlip(sb.dataset.ledgerslip); return; }
+  /* [🐛 샀어요] 미구매 → 대기(집계 시작) */
+  const by = e.target.closest('[data-lbuy]');
+  if (by) {
+    const en = ledger.find(x => x.id === by.dataset.lbuy);
+    if (!en) return;
+    en.plan = false; delete en.plan; en.boughtAt = new Date().toISOString();
+    persistLedger(); renderLedger();
+    toast('샀어요 표시 · 이제 대기 → 채점으로 집계돼요');
+    return;
+  }
   const st = e.target.closest('[data-lset]');
   if (st) {
     const en = ledger.find(x => x.id === st.dataset.lid);
     if (!en) return;
     en.status = st.dataset.lset; en.manual = true;
+    if (en.plan) { en.plan = false; delete en.plan; }
     persistLedger(); renderLedger();
     toast('적중 여부를 ' + (en.status === 'hit' ? '적중' : en.status === 'miss' ? '낙첨' : '대기') + '으로 바꿨어요');
     return;
@@ -5799,6 +6775,45 @@ document.addEventListener('click', e => {
   if (dl) {
     ledger = ledger.filter(x => x.id !== dl.dataset.ldel);
     persistLedger(); renderLedger();
+    toast('기록을 지웠어요');
+    return;
+  }
+  /* 수정 시트 — 상태 버튼(로컬 선택) / 저장 / 삭제 */
+  const stb = e.target.closest('[data-lsedst]');
+  if (stb) {
+    const box = stb.closest('.lsedit');
+    if (box) box.querySelectorAll('[data-lsedst]').forEach(b => b.classList.toggle('on', b === stb));
+    return;
+  }
+  const sv = e.target.closest('[data-lsave]');
+  if (sv) {
+    const e2 = ledger.find(x => x.id === sv.dataset.lsave);
+    const box = sv.closest('.lsedit');
+    if (!e2 || !box) return;
+    const stake = parseInt(String((box.querySelector('#lsEdStake') || {}).value || '').replace(/[^\d]/g, ''), 10);
+    const oddsIn = parseFloat((box.querySelector('#lsEdOdds') || {}).value);
+    const note = String((box.querySelector('#lsEdNote') || {}).value || '').trim();
+    if (!stake || stake < 100) { toast('금액을 100원 이상으로 적어 주세요'); return; }
+    if (((box.querySelector('#lsEdOdds') || {}).value || '') !== '' && !(isFinite(oddsIn) && oddsIn >= 0)) { toast('총 배당을 숫자로 적어 주세요'); return; }
+    e2.stake = stake;
+    if (isFinite(oddsIn) && oddsIn > 0) e2.odds = oddsIn;
+    if (note) e2.note = note; else delete e2.note;
+    const on = box.querySelector('[data-lsedst].on');
+    const ns = on ? on.dataset.lsedst : ledStatus(e2);
+    if (ns === 'plan') { e2.plan = true; delete e2.manual; }
+    else {
+      e2.plan = false; delete e2.plan;
+      if (ns === 'wait') { e2.status = 'wait'; delete e2.manual; }
+      else { e2.status = ns; e2.manual = true; }
+    }
+    persistLedger(); renderLedger(); openLedSheet(e2.id);
+    toast('기록을 고쳤어요 · ' + FMT(stake) + '원' + (ns === 'plan' ? ' · 미구매' : ns === 'hit' ? ' · 적중' : ns === 'miss' ? ' · 낙첨' : ' · 대기'));
+    return;
+  }
+  const dls = e.target.closest('[data-ldelsheet]');
+  if (dls) {
+    ledger = ledger.filter(x => x.id !== dls.dataset.ldelsheet);
+    persistLedger(); closeLedSheet(); renderLedger();
     toast('기록을 지웠어요');
   }
 });
@@ -5916,7 +6931,100 @@ function toast(msg) {
 }
 document.addEventListener('visibilitychange', () => { if (!document.hidden && DATA) loadData(); });
 
+/* ── ⬅️ 우하단 반투명 플로팅 뒤로가기 (2026-12-27) ──
+   · 하단 슬립바(.slipbar) 높이만큼 위로 자동 리프트(top/bottom)
+   · 메인 루트(1번 회차 탭 · 승부식 · 펼친 상세 없음)에선 숨김
+   · 누르면 장부 상세 시트 → 펼친 경기 상세 → 이전 탭/모드 순서대로 한 단계씩 복귀 */
+var FSTACK = [];
+var FREADY = false;
+var FAPPLY = false;
+function fabLift() {
+  var fb = $('#fab-back');
+  if (!fb) return;
+  var rb = $('#recBar');
+  var bar = (MODE === 'rec' && rb && !rb.hidden) ? rb : $('#slipbar');
+  if (bar && bar.offsetHeight) fb.style.bottom = (bar.offsetHeight + 10) + 'px';
+}
+function fabSync() {
+  var fb = $('#fab-back');
+  if (!fb) return;
+  fabLift();
+  var lw = $('#lsheetWrap');
+  var lsheetOpen = !!(lw && !lw.hidden);
+  var raw = $('#recAmtWrap');
+  var recAmtOpen = !!(raw && !raw.hidden);
+  var detailOpen = curTab === 1 && MODE === 'win' && OPEN.size > 0;
+  var viewAway = curTab !== 1 || MODE !== 'win';
+  var show = lsheetOpen || recAmtOpen || detailOpen || viewAway || FSTACK.length > 0;
+  fb.classList.toggle('on', show);
+  fb.setAttribute('aria-hidden', show ? 'false' : 'true');
+  fb.tabIndex = show ? 0 : -1;
+}
+function fabRecordView(prev) {
+  if (!FREADY || FAPPLY) return;
+  var cur = { tab: curTab, mode: MODE };
+  if (prev.tab === cur.tab && prev.mode === cur.mode) { fabSync(); return; }
+  if (cur.tab === 1 && cur.mode === 'win') { FSTACK = []; fabSync(); return; }
+  var top = FSTACK.length ? FSTACK[FSTACK.length - 1] : null;
+  if (top && top.tab === cur.tab && top.mode === cur.mode) { FSTACK.pop(); fabSync(); return; }
+  FSTACK.push(prev);
+  fabSync();
+}
+function fabBack() {
+  var lw = $('#lsheetWrap');
+  if (lw && !lw.hidden) { closeLedSheet(); fabSync(); return; }
+  var raw = $('#recAmtWrap');
+  if (raw && !raw.hidden) { closeRecAmt(); fabSync(); return; }
+  if (curTab === 1 && MODE === 'win' && OPEN.size > 0) {
+    var arr = Array.from(OPEN);
+    toggleDetail(arr[arr.length - 1]);
+    fabSync();
+    return;
+  }
+  if (FSTACK.length) {
+    var snap = FSTACK.pop();
+    FAPPLY = true;
+    try {
+      if (snap.mode !== MODE) applyMode(snap.mode, true);
+      if (snap.tab !== curTab) switchTab(snap.tab);
+    } finally { FAPPLY = false; }
+    fabSync();
+    return;
+  }
+  fabSync();
+}
+(function () {
+  var fb = $('#fab-back');
+  if (fb) fb.addEventListener('click', fabBack);
+  var bar = $('#slipbar');
+  if (bar && typeof ResizeObserver !== 'undefined') {
+    try { new ResizeObserver(function () { fabLift(); }).observe(bar); } catch (e) {}
+  }
+  var rb2 = $('#recBar');
+  if (rb2 && typeof ResizeObserver !== 'undefined') {
+    try { new ResizeObserver(function () { fabLift(); }).observe(rb2); } catch (e) {}
+  }
+})();
+
 loadData();
+setTimeout(function () { FREADY = true; fabSync(); }, 0);
 </script>
+
+<!-- ✏️ 화면 표시(펜+메모 오버레이) — 손잡이·오버레이 UI 는 sketch-overlay.js 가 그린다.
+     보내기 성공 뒤 아래 정적 prompt: 링크를 눌러 진숙이에게 알린다 (target 없음). -->
+<a id="sketchPromptLink" class="so-prompt-link" href="prompt:프로토 화면에서 ✏️ 표시 보냈어! 저장된 스케치 확인해 줘" aria-hidden="true" tabindex="-1">프로토 화면 표시 보냄</a>
+<script>
+/* ✏️ 화면 표시·퀵노트 오버레이 — 앱 이름·현재 탭을 읽어 메모·표시를 화면별로 묶는다 (2026-12-29) */
+window.SKETCH_OVERLAY_META = function () {
+  var m = document.querySelector('#modeSw .msw.on');
+  var t = document.querySelector('#tabs .tab.on');
+  var mode = m ? (m.getAttribute('data-mode') || '') : '';
+  var modeLabel = m ? ((m.querySelector('b') || m).textContent || '').trim() : '';
+  var tab = t ? (t.getAttribute('data-tab') || '') : '';
+  var tabLabel = t ? (t.textContent || '').replace(/^\s*\d+/, '').trim() : '';
+  return { app: '프로토', tab: mode + (tab ? ':' + tab : ''), tabLabel: [modeLabel, tabLabel].filter(Boolean).join(' · '), subtab: '', subtabLabel: '' };
+};
+</script>
+<script src="sketch-overlay.js" defer></script>
 </body>
 </html>
