@@ -923,20 +923,31 @@
   .lday { border-bottom: 1px dashed var(--line); }
   .lday:last-child { border-bottom: 0; }
   .ldhead {
-    width: 100%; display: flex; align-items: center; gap: 6px; flex-wrap: wrap;
-    border: 0; background: none; cursor: pointer; padding: 9px 0 7px; text-align: left;
-    border-top: 1px solid var(--line-soft); margin-top: 2px;
+    width: 100%; display: flex; align-items: center; gap: 8px;
+    border: 0; background: none; cursor: pointer; padding: 10px 2px; text-align: left;
+    border-top: 1px solid var(--line-soft); margin-top: 2px; min-height: 46px;
   }
   .lday:first-child .ldhead { border-top: 0; }
-  .ldhead .lddate { font-size: 11px; font-weight: 800; letter-spacing: -.03em; white-space: nowrap; }
-  .ldhead .ldmeta { font-family: var(--mono); font-size: 9px; color: var(--faint); white-space: nowrap; letter-spacing: -.02em; }
-  .ldhead .ldcar { margin-left: auto; font-size: 9px; color: var(--faint); }
+  .ldhead:active { background: var(--card-2); border-radius: 10px; }
+  .ldhead .ldmain { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+  .ldhead .ldtop { display: flex; align-items: center; gap: 5px; min-width: 0; }
+  .ldhead .lddate { font-size: 12.5px; font-weight: 900; letter-spacing: -.03em; white-space: nowrap; }
+  .ldhead .ldmeta { font-family: var(--mono); font-size: 8.5px; font-weight: 700; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.02em; }
+  .ldhead .ldsum { display: flex; align-items: baseline; gap: 6px; font-family: var(--mono); font-size: 9px; color: var(--muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; letter-spacing: -.02em; font-feature-settings: "tnum"; }
+  .ldhead .ldsum b { font-weight: 800; color: var(--ink-2); }
+  .ldhead .ldsum .p, .ldhead .ldsum .p b { color: var(--green); }
+  .ldhead .ldsum .n, .ldhead .ldsum .n b { color: var(--red); }
+  .ldhead .ldcar { margin-left: auto; flex: none; font-size: 10px; color: var(--faint); }
+  .ldbody { padding: 0 0 4px; }
   .ldb { font-size: 8.5px; font-weight: 800; padding: 1.5px 5px; border-radius: 5px; white-space: nowrap; }
   .ldb.wait { background: var(--card-2); color: var(--muted); border: 1px solid var(--line); }
   .ldb.hit { background: var(--green-soft); color: var(--green); }
   .ldb.miss { background: var(--red-soft); color: var(--red); }
   .ldb.zero { background: var(--card-2); color: var(--muted); }
   .ldbody[hidden] { display: none; }
+  .lfchip.plan { border-style: dashed; }
+  .lfchip.plan.on { border-style: solid; background: var(--orange-soft); border-color: var(--orange); color: var(--orange); box-shadow: none; }
+  .lfchip.plan.on b { color: var(--orange); opacity: 1; }
   .lrow .lmain .lprog { display: flex; align-items: center; gap: 3px; flex-wrap: wrap; margin-top: 4px; row-gap: 3px; }
   .lprog i {
     font-style: normal; font-family: var(--mono); font-size: 8px; line-height: 1;
@@ -1240,6 +1251,9 @@
   .lsnote b { color: var(--ink); }
   .lsnote.early { border-color: var(--red); border-style: solid; color: var(--red); background: var(--red-soft); }
   .lsnote.early b { color: var(--red); }
+  .lssumbox { background: var(--orange-soft); border: 1px solid var(--orange); border-radius: 12px; padding: 11px 12px; margin: 0 0 10px; font-size: 11.5px; font-weight: 700; line-height: 1.65; color: var(--ink); letter-spacing: -.01em; word-break: keep-all; overflow-wrap: anywhere; }
+  .lssumbox .k { display: block; font-size: 8.5px; font-weight: 800; color: var(--orange); letter-spacing: .02em; margin-bottom: 4px; }
+  .lssumbox .ord { display: block; margin-top: 5px; font-family: var(--mono); font-size: 9px; font-weight: 700; color: var(--muted); }
   .lsfoot { font-size: 9px; color: var(--faint); line-height: 1.6; margin-top: 12px; }
   body.lsopen { overflow: hidden; }
 
@@ -2023,22 +2037,15 @@
     <div class="sechead">
       <h2>📒 내 베팅 장부</h2>
       <span class="cnt" id="ledCnt"></span>
-      <div class="right">
-        <button class="mini" id="ledExport" title="장부 JSON 파일로 내보내기">⬇ 내보내기</button>
-        <button class="mini" id="ledImport" title="장부 JSON 파일 가져오기">⬆ 가져오기</button>
-        <input type="file" id="ledImportFile" accept="application/json,.json" hidden>
-        <button class="mini" id="ledSeed">📎 146회차 기록</button>
-        <button class="mini" id="ledAll">전체 지우기</button>
-      </div>
     </div>
 
     <!-- A안 · 상태 필터 — 현재 모드(승부식/기록식) 기준 건수 -->
     <div class="lfilter" id="ledFilter" role="group" aria-label="장부 상태 필터">
       <button type="button" class="lfchip on" data-lf="all" aria-pressed="true">전체 <b>0</b></button>
-      <button type="button" class="lfchip" data-lf="plan" aria-pressed="false">미구매 <b>0</b></button>
       <button type="button" class="lfchip" data-lf="wait" aria-pressed="false">대기 <b>0</b></button>
       <button type="button" class="lfchip" data-lf="hit" aria-pressed="false">적중 <b>0</b></button>
       <button type="button" class="lfchip" data-lf="miss" aria-pressed="false">낙첨 <b>0</b></button>
+      <button type="button" class="lfchip plan" data-lf="plan" aria-pressed="false">🛒 미구매 <b>0</b></button>
     </div>
 
     <div class="receipt" id="ledTop">
@@ -2068,11 +2075,11 @@
 
     <div class="lhint" id="ledHint">
       <span id="ledHintText"><b>아직 승부식 장부가 없어요.</b> 🧾 조합 탭에서 조합을 저장하면 장부에 <b>미구매</b>로 먼저 담기고, 베트맨에서 산 뒤 <b>[샀어요]</b>를 누르면 대기 → 채점으로 넘어가요.</span>
-      <div class="ladd"><button class="btn orange" id="ledGoTab1">🧾 조합 만들러 가기</button> <button class="btn ghost" id="ledSeed2">📎 146회차 14건 · 20,000원 불러오기</button></div>
+      <div class="ladd"><button class="btn orange" id="ledGoTab1">🧾 조합 만들러 가기</button></div>
     </div>
 
     <div id="ledList"></div>
-    <div class="lnote">장부는 이 미니앱에 저장돼 폰·PC에서 같은 내용을 봅니다. <b>카드를 누르면</b> 선택 경기·픽·배당·결과와 함께 <b>금액·배당·상태·메모를 고치는 상세 시트</b>가 열려요. 손익·수익률은 <b>산 조합(구매분) 중 결과가 나온 기록(확정)</b>만으로 계산하고, 적중 여부를 바꾸면 통계와 복기 리포트도 바로 다시 계산돼요. 회수금은 비과세·원천징수 22%를 반영한 세후 금액입니다. ⬇ 내보내기·⬆ 가져오기로 장부 JSON 백업을 주고받을 수 있어요.</div>
+    <div class="lnote">장부는 이 미니앱에 저장돼 폰·PC에서 같은 내용을 봅니다. <b>카드를 누르면</b> 선택 경기·픽·배당·결과와 함께 <b>금액·배당·상태·메모를 고치는 상세 시트</b>가 열려요. 손익·수익률은 <b>산 조합(구매분) 중 결과가 나온 기록(확정)</b>만으로 계산하고, 적중 여부를 바꾸면 통계와 복기 리포트도 바로 다시 계산돼요. 회수금은 비과세·원천징수 22%를 반영한 세후 금액입니다. 기록은 <b>회차별로 접고 펼쳐</b> 볼 수 있고, <b>미구매 조합은 🛒 미구매 칩</b>에서 따로 봐요.</div>
   </section>
 
 </div>
@@ -5943,10 +5950,11 @@ function renderLedgerInner() {
   const rg = $('#ledRound');
   if (rg) rg.textContent = (MODE === 'rec' ? '기록식' : '승부식') + ' ' + (modeRoundNo() != null ? modeRoundNo() : '—') + '회차';
   const tot = ledTotals();
+  const bought = (ledger || []).filter(e => !ledIsPlan(e));
   if ($('#ledIn')) {
     $('#ledIn').textContent = won(tot.stake);
     $('#ledOut').textContent = won(tot.ret);
-    $('#ledNet').textContent = (tot.hit + tot.miss) ? sgnWon(tot.net) : (ledger.length ? '—' : '0원');
+    $('#ledNet').textContent = (tot.hit + tot.miss) ? sgnWon(tot.net) : (bought.length ? '—' : '0원');
     $('#ledNet').className = 'v ' + (tot.net > 0 ? 'p' : tot.net < 0 ? 'n' : '');
     $('#ledRoi').textContent = tot.sStake ? (tot.roi > 0 ? '+' : '') + tot.roi.toFixed(1) + '%' : '—';
     $('#ledRoi').className = 'v ' + (tot.roi > 0 ? 'p' : tot.roi < 0 ? 'n' : '');
@@ -5959,20 +5967,19 @@ function renderLedgerInner() {
   if (roiSub) roiSub.innerHTML = '확정 ' + (tot.hit + tot.miss) + '건 중 ' + tot.hit + '적중';
   const calc = $('#ledCalc');
   if (calc) {
-    calc.innerHTML = !ledger.length ? ''
+    calc.innerHTML = !bought.length ? ''
       : (tot.hit + tot.miss)
         ? '순손익 = 총 회수금 ' + FMT(tot.ret) + '원 − 확정 투자금 ' + FMT(tot.sStake) + '원 = <b class="' + (tot.net > 0 ? 'p' : tot.net < 0 ? 'n' : '') + '">' + sgnWon(tot.net) + '</b>' +
           (tot.wStake ? ' <span class="u">대기 ' + tot.wait + '건 ' + FMT(tot.wStake) + '원은 결과가 나오면 확정 투자금에 더해져요</span>' : '')
         : '확정된 기록이 아직 없어요 · 대기 ' + tot.wait + '건 ' + FMT(tot.wStake) + '원은 결과가 나오면 손익에 반영돼요';
   }
+  /* 미구매(plan)는 집계·흐름에서 빼고 🛒 미구매 칩에서만 본다 */
   const lp = $('#ledPend');
-  if (lp) lp.innerHTML = tot.planN
-    ? '<span class="lp-plan">🛒 미구매 ' + tot.planN + '건 · ' + FMT(tot.planStake) + '원</span> — 카드를 눌러 상세에서 <b>[샀어요]</b>를 누르면 대기→채점으로 집계돼요.'
-    : '';
-  /* 최근 적중 흐름 — 오래된 것 → 최신 12건 */
+  if (lp) lp.innerHTML = '';
+  /* 최근 적중 흐름 — 오래된 것 → 최신 12건 (실구매만) */
   const fl = $('#ledFlows');
   if (fl) {
-    const recent = ledger.slice().sort((a, b) => new Date(a.ts) - new Date(b.ts)).slice(-12);
+    const recent = bought.slice().sort((a, b) => new Date(a.ts) - new Date(b.ts)).slice(-12);
     let h = '<span class="lk">최근 흐름</span>';
     if (!recent.length) h += '<span class="lflow p">·</span><span class="lhit">기록을 넣으면 여기에 쌓여요</span>';
     else {
@@ -5985,27 +5992,73 @@ function renderLedgerInner() {
     fl.innerHTML = h;
   }
   const hint = $('#ledHint');
-  if (hint) hint.style.display = ledger.length ? 'none' : '';
-  if ($('#ledCnt')) $('#ledCnt').textContent = ledger.length ? (MODE === 'rec' ? '기록식 ' : '승부식 ') + ledger.length + '건' : '';
+  if (hint) hint.style.display = bought.length ? 'none' : '';
+  if ($('#ledCnt')) $('#ledCnt').textContent = bought.length ? (MODE === 'rec' ? '기록식 ' : '승부식 ') + bought.length + '건' : '';
 
   const list = $('#ledList');
   if (!list) return;
-  if (!ledger.length) { list.innerHTML = ''; return; }
+  const modeAll = ledger || [];
+  const planN = modeAll.filter(ledIsPlan).length;
+  if (!bought.length && !planN) { list.innerHTML = ''; return; }
 
-  /* A안 — 날짜 구분선만 얇게 두고 한 줄 요약 카드로 나열 (최신순) */
-  const listArr = (ledFilter === 'all' ? ledger : ledger.filter(e => ledStatus(e) === ledFilter))
+  /* 기본 목록은 실구매(적중·낙첨·대기)만 — 미구매(plan)는 🛒 미구매 칩에서 따로 본다 */
+  const listArr = (ledFilter === 'plan' ? modeAll.filter(ledIsPlan)
+    : ledFilter === 'all' ? bought
+    : bought.filter(e => ledStatus(e) === ledFilter))
     .slice().sort((a, b) => new Date(b.ts) - new Date(a.ts));
   if (!listArr.length) {
-    const lbl = ledFilter === 'plan' ? '미구매' : ledFilter === 'wait' ? '대기' : ledFilter === 'hit' ? '적중' : '낙첨';
-    list.innerHTML = '<div class="rvempty" style="text-align:center;padding:16px 2px">' + lbl + ' 상태의 ' + (MODE === 'rec' ? '기록식' : '승부식') + ' 장부 기록이 없어요</div>';
+    const lbl = ledFilter === 'wait' ? '대기' : ledFilter === 'hit' ? '적중' : ledFilter === 'miss' ? '낙첨' : '미구매';
+    list.innerHTML = '<div class="rvempty" style="text-align:center;padding:16px 2px">' +
+      (ledFilter === 'all'
+        ? '아직 실구매 ' + (MODE === 'rec' ? '기록식' : '승부식') + ' 장부 기록이 없어요' + (planN ? ' · 미구매 ' + planN + '건은 🛒 미구매 칩에서 볼 수 있어요' : '')
+        : lbl + ' 상태의 ' + (MODE === 'rec' ? '기록식' : '승부식') + ' 장부 기록이 없어요') + '</div>';
     return;
   }
-  let html = '<div class="ucmeta">기록 ' + listArr.length + '건 · 최신순 · 카드를 누르면 상세 ›</div>';
-  let lastDay = '';
+  const planView = ledFilter === 'plan';
+  let html = '<div class="ucmeta">' + (planView ? '미구매 ' : '기록 ') + listArr.length + '건 · 최신순 · 카드를 누르면 상세 ›</div>';
+
+  /* 회차별 여닫이(아코디언) — 최신 회차 2개만 기본 펼침, 헤더에 건수·투자/회수·손익 요약 */
+  const groups = [], gmap = {};
   listArr.forEach(e => {
-    const dk = ledDayKey(e.ts);
-    if (dk !== lastDay) { lastDay = dk; html += '<div class="ucday">📅 ' + esc(ledDayLabel(e.ts)) + '</div>'; }
-    html += ledgerCardHtml(e);
+    const hasRound = e.round != null && e.round !== '';
+    const key = hasRound ? 'R' + e.round + (ledIsRec(e) ? '-rec' : '') : 'D' + ledDayKey(e.ts);
+    let g = gmap[key];
+    if (!g) { g = gmap[key] = { key: key, round: hasRound ? e.round : null, items: [], minTs: null, maxTs: -Infinity }; groups.push(g); }
+    g.items.push(e);
+    const t = new Date(e.ts).getTime();
+    if (!isNaN(t)) { if (g.minTs == null || t < g.minTs) g.minTs = t; if (t > g.maxTs) g.maxTs = t; }
+  });
+  groups.sort((a, b) => b.maxTs - a.maxTs);
+
+  groups.forEach((g, gi) => {
+    const gt = ledTotals(g.items);
+    const open = Object.prototype.hasOwnProperty.call(ledDayOpen, g.key) ? !!ledDayOpen[g.key] : gi < 2;
+    const dayTxt = g.minTs == null ? '날짜 미상'
+      : ledDate(g.minTs) === ledDate(g.maxTs) ? ledDayLabel(g.minTs) : ledDate(g.minTs) + '~' + ledDate(g.maxTs);
+    const title = g.round != null ? g.round + '회차' : '날짜별';
+    let sumHtml;
+    if (planView) {
+      sumHtml = '<span>미구매 <b>' + g.items.length + '</b>건</span><span>조합금액 <b>' + FMT(gt.planStake) + '원</b></span>';
+    } else {
+      const settledN = gt.hit + gt.miss;
+      const netCls = settledN ? (gt.net > 0 ? 'p' : gt.net < 0 ? 'n' : '') : '';
+      sumHtml = '<span>투자 <b>' + FMT(gt.stake) + '</b></span>' +
+        '<span>회수 <b>' + FMT(gt.ret) + '</b></span>' +
+        '<span class="' + netCls + '">손익 <b>' + (settledN ? sgnWon(gt.net) : '—') + '</b></span>';
+    }
+    const metaTxt = g.items.length + '건 · ' + dayTxt + (planView ? '' : ' · 적' + gt.hit + ' 낙' + gt.miss + (gt.wait ? ' 대기' + gt.wait : ''));
+    html += '<div class="lday">' +
+      '<button type="button" class="ldhead" data-ledday="' + esc(g.key) + '" aria-expanded="' + (open ? 'true' : 'false') + '">' +
+        '<span class="ldmain">' +
+          '<span class="ldtop"><span class="lddate">' + esc(String(title)) + '</span>' +
+            '<span class="ldmeta">' + esc(metaTxt) + '</span></span>' +
+          '<span class="ldsum">' + sumHtml + '</span>' +
+        '</span>' +
+        '<span class="ldcar">' + (open ? '▾' : '▸') + '</span>' +
+      '</button>' +
+      '<div class="ldbody"' + (open ? '' : ' hidden') + '>';
+    g.items.forEach(e => { html += ledgerCardHtml(e); });
+    html += '</div></div>';
   });
   list.innerHTML = html;
 }
@@ -6014,8 +6067,10 @@ function renderLedger() {
   renderPortfolio();
   const keep = ledger;
   const modeAll = keep.filter(ledgerInMode);
-  const counts = { all: modeAll.length, plan: 0, wait: 0, hit: 0, miss: 0 };
-  modeAll.forEach(e => { const st = ledStatus(e); if (counts[st] != null) counts[st]++; });
+  const boughtAll = modeAll.filter(e => !ledIsPlan(e));
+  const planAll = modeAll.filter(ledIsPlan);
+  const counts = { all: boughtAll.length, wait: 0, hit: 0, miss: 0, plan: planAll.length };
+  boughtAll.forEach(e => { const st = ledStatus(e); if (counts[st] != null) counts[st]++; });
   if (!(ledFilter in counts)) ledFilter = 'all';
   document.querySelectorAll('#ledFilter .lfchip').forEach(b => {
     const f = b.dataset.lf, on = f === ledFilter;
@@ -6035,13 +6090,14 @@ function renderLedger() {
   const allT = ledTotals(keep);
   const note = $('#ledModeNote');
   if (note) {
-    const wN = keep.filter(e => !ledIsRec(e)).length, rN = keep.filter(ledIsRec).length;
+    const allBought = keep.filter(e => !ledIsPlan(e));
+    const wN = allBought.filter(e => !ledIsRec(e)).length, rN = allBought.filter(ledIsRec).length;
     note.textContent = '전체 합산 참고 · 승부식 ' + wN + '건 + 기록식 ' + rN + '건 · 투자 ' + won(allT.stake) + ' · 회수 ' + won(allT.ret) +
       ' · 순손익 ' + ((allT.hit + allT.miss) ? sgnWon(allT.net) : '—');
   }
   const hint = $('#ledHint');
   if (hint) {
-    hint.style.display = modeAll.length ? 'none' : '';
+    hint.style.display = boughtAll.length ? 'none' : '';
     const ht = $('#ledHintText');
     if (ht) ht.innerHTML = MODE === 'rec'
       ? '<b>아직 기록식 장부가 없어요.</b> 📝 스코어 탭에서 스코어를 담아 저장하면 장부에 <b>미구매</b>로 담기고, 베트맨에서 산 뒤 <b>[샀어요]</b>를 누르면 대기 → 채점으로 넘어가요.'
@@ -6142,6 +6198,7 @@ function openLedSheet(id) {
     '</div>';
 
   let legBlock = '';
+  let sumBlock = '';
   if (legs.length) {
     const settled = (s === 'hit' || s === 'miss');
     const rows = detailLegRowsHtml(pr.rows.map(r => ({ l: r.l, leg: r.l, m: r.m, res: r.res, ok: r.ok, sc: r.sc, same: r.same })), ledIsRec(e), settled);
@@ -6149,29 +6206,37 @@ function openLedSheet(id) {
     legBlock = '<div class="lssec">선택 경기<span class="hint3">' + legs.length + (ledIsRec(e) ? '픽' : '폴더') + ' · 배당·스코어·픽 결과</span></div>' + rows +
       (early ? '<div class="lsnote early"><b>조기 낙첨</b> — ' + pr.miss + (ledIsRec(e) ? '픽' : '폴더') + '가 미적중이라 남은 ' + pr.pend + '경기 결과와 상관없이 낙첨이에요.</div>' : '');
   } else {
-    legBlock = '<div class="lssec">선택 경기<span class="hint3">상세 미수집</span></div>' +
-      '<div class="lsnote"><b>요약 기록</b> — 이 건은 베트맨 구매내역에서 금액·배당만 받아 적어 경기별 폴더가 저장되지 않았어요.' +
-      (e.hint === '146' ? ' 146회차 14건을 한 줄로 묶은 참고 기록입니다.' : '') +
-      ' 경기·픽까지 보려면 카드의 <b>⋯ → 체크리스트에 채우기</b>로 다시 넣거나, 구매내역에서 폴더를 채워 주세요.</div>';
+    /* 경기별 폴더가 없는 옛 요약 기록 — 복잡한 안내 대신 메모(실제 픽·예상금액)를 최상단 요약 박스로 */
+    const lines = [];
+    if (e.note) lines.push(esc(e.note));
+    if (e.hint === '146') lines.push('<b>146회차 14건 (12.09 6건 + 12.10 8건) · 20,000원</b> 참고 기록');
+    if (lines.length) {
+      sumBlock = '<div class="lssumbox"><span class="k">📝 메모에 적힌 실제 픽 · 예상금액</span>' + lines.join('<br>') +
+        (betmanId ? '<span class="ord">주문번호 ' + esc(betmanId) + '</span>' : '') + '</div>';
+    }
   }
 
-  const noteBlock = (e.note || e.hint === '146' || betmanId)
-    ? '<div class="lssec">메모 · 주문<span class="hint3">' + (betmanId ? '베트맨 자동연동' : '기록 메모') + '</span></div>' +
-      '<div class="lsnote">' +
-      (e.note ? '<div>' + esc(e.note) + '</div>' : '') +
-      (e.hint === '146' ? '<div><b>146회차 14건 (12.09 6건 + 12.10 8건) · 20,000원</b> 참고 기록</div>' : '') +
-      (betmanId ? '<div>주문번호 <b style="font-family:var(--mono)">' + esc(betmanId) + '</b></div>' : '') +
-      (pr.pend && legs.length ? '<div>진행 ' + pr.hit + '/' + pr.total + ' ' + (ledIsRec(e) ? '픽' : '폴더') + ' 채점됨 · ' + pr.pend + ' 남음</div>' : '') +
-      '</div>'
-    : (pr.pend && legs.length
-      ? '<div class="lssec">진행</div><div class="lsnote">' + pr.hit + '/' + pr.total + ' ' + (ledIsRec(e) ? '픽' : '폴더') + ' 채점됨 · ' + pr.pend + ' 결과 전</div>'
+  const noteBlock = legs.length
+    ? ((e.note || e.hint === '146' || betmanId)
+      ? '<div class="lssec">메모 · 주문<span class="hint3">' + (betmanId ? '베트맨 자동연동' : '기록 메모') + '</span></div>' +
+        '<div class="lsnote">' +
+        (e.note ? '<div>' + esc(e.note) + '</div>' : '') +
+        (e.hint === '146' ? '<div><b>146회차 14건 (12.09 6건 + 12.10 8건) · 20,000원</b> 참고 기록</div>' : '') +
+        (betmanId ? '<div>주문번호 <b style="font-family:var(--mono)">' + esc(betmanId) + '</b></div>' : '') +
+        (pr.pend && legs.length ? '<div>진행 ' + pr.hit + '/' + pr.total + ' ' + (ledIsRec(e) ? '픽' : '폴더') + ' 채점됨 · ' + pr.pend + ' 남음</div>' : '') +
+        '</div>'
+      : (pr.pend && legs.length
+        ? '<div class="lssec">진행</div><div class="lsnote">' + pr.hit + '/' + pr.total + ' ' + (ledIsRec(e) ? '픽' : '폴더') + ' 채점됨 · ' + pr.pend + ' 결과 전</div>'
+        : ''))
+    : (!sumBlock && betmanId
+      ? '<div class="lssec">주문<span class="hint3">베트맨 자동연동</span></div><div class="lsnote">주문번호 <b style="font-family:var(--mono)">' + esc(betmanId) + '</b></div>'
       : '');
 
   body.innerHTML = '<div class="lsmeta">' + badge + ledSrcBadge(e) +
     (e.round ? '<span class="rnd">' + e.round + '회차</span>' : '') +
     '<span class="tm">' + ledSheetDate(e.ts) + ' 기록</span></div>' +
     '<div class="lsnext">' + (legs.length ? (() => { const l = legs[0]; const m = matchByNo(l.m) || {}; const txt = l.mk === 'score' ? String(l.pick) : mxCode(l); const tm = l.team || (m.home && m.away ? m.home + ' vs ' + m.away : String(e.label || '기록')); return '<span class="ucpick' + (l.mk === 'score' ? '' : ' win') + '">' + esc(txt) + '</span><span class="ucteam">' + esc(tm) + '</span>' + (legs.length > 1 ? '<span class="ucextra">외 ' + (legs.length - 1) + '경기</span>' : ''); })() : '<span class="ucteam">' + esc(e.label || '기록') + '</span>') + '</div>' +
-    grid + legBlock + noteBlock +
+    sumBlock + grid + legBlock + noteBlock +
     (s === 'plan' ? '<div class="lsact"><button type="button" class="btn orange" data-lbuy="' + esc(e.id) + '">🛒 샀어요 · 장부에 집계</button></div>' : '') +
     /* v2 · 항목 탭 시 간단한 수정 시트 (금액·배당·상태·메모) */
     '<div class="lssec">수정<span class="hint3">금액 · 배당 · 상태 · 메모</span></div>' +
@@ -6262,7 +6327,7 @@ document.addEventListener('click', ev => {
     if (body) body.hidden = !open;
     day.setAttribute('aria-expanded', open ? 'true' : 'false');
     const car = day.querySelector('.ldcar');
-    if (car) car.textContent = open ? '▾' : '▴';
+    if (car) car.textContent = open ? '▾' : '▸';
     return;
   }
   const row = ev.target.closest('[data-ledge]');
@@ -7268,33 +7333,8 @@ document.addEventListener('click', e => {
 $('#goTab1').addEventListener('click', () => switchTab(1));
 if ($('#recAll')) $('#recAll').addEventListener('click', () => { RECALL = !RECALL; renderRecord(); });
 
-/* ── 📒 장부 — v2: 수동 폼 제거 · 상태 변경 · 샀어요 · 수정 시트 · 내보내기/가져오기 ── */
-$('#ledSeed').addEventListener('click', seedLedger146);
-$('#ledSeed2').addEventListener('click', seedLedger146);
+/* ── 📒 장부 — 상단 수동 버튼(내보내기·가져오기·146회차 기록·전체 지우기) 제거: 서버+Supabase 자동 저장 ── */
 if ($('#ledGoTab1')) $('#ledGoTab1').addEventListener('click', () => switchTab(1));
-if ($('#ledExport')) $('#ledExport').addEventListener('click', ledgerExportBackup);
-if ($('#ledImport')) $('#ledImport').addEventListener('click', () => { const f = $('#ledImportFile'); if (f) { f.value = ''; f.click(); } });
-if ($('#ledImportFile')) $('#ledImportFile').addEventListener('change', ev => {
-  const file = ev.target.files && ev.target.files[0];
-  if (!file) return;
-  const rd = new FileReader();
-  rd.onload = () => applyLedgerImport(String(rd.result || ''));
-  rd.onerror = () => toast('파일을 읽지 못했어요');
-  rd.readAsText(file, 'utf-8');
-});
-let ledArmAll = 0;
-$('#ledAll').addEventListener('click', () => {
-  if (!ledger.length) { toast('장부가 비어 있어요'); return; }
-  if (ledArmAll) {
-    ledArmAll = 0; ledger = []; persistLedger(); ledFilter = 'all'; renderLedger();
-    $('#ledAll').textContent = '전체 지우기';
-    toast('장부를 모두 지웠어요');
-    return;
-  }
-  ledArmAll = 1;
-  $('#ledAll').textContent = '한 번 더 누르면 지움';
-  setTimeout(() => { if (ledArmAll) { ledArmAll = 0; $('#ledAll').textContent = '전체 지우기'; } }, 4000);
-});
 document.addEventListener('click', e => {
   const sb = e.target.closest('[data-ledgerslip]');
   if (sb) { ledgerFromSlip(sb.dataset.ledgerslip); return; }
