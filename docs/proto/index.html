@@ -2231,10 +2231,21 @@ const fmtStamp = s => s ? String(s).replace(/\s*KST\s*$/, '').replace(/-/g, '.')
 const stampOf = d => d ? (d.updatedAt || d.updated || '') : '';
 const odd = v => Number(v).toFixed(2);
 const matchByNo = n => ((DATA && DATA.matches) ? DATA.matches.find(m => m.no === Number(n)) : null) || recGame(n);
+/* 🗂 지난 기록식 회차 결과 — 현재 회차 데이터(REC.games)에서 빠진 종료 경기의 공식 90분 최종 스코어.
+   '안 산 조합 · 결과 복기'와 미구매(plan) 장부의 가상 채점(hit/miss)에만 쓴다.
+   · 6487 브리즈번 로어 vs 퍼스 글로리 (2026-12-30 17:40 KST · A리그, 모튼데일리 스타디움) = 1-3 (공식 확정) */
+const REC_PAST_GAMES = {
+  6487: { no: 6487, league: '호주 A리그', home: '브리즈번 로어', away: '퍼스 글로리', score: [1, 3], closed: true }
+};
+/* 기록식 스코어 36항목 중 정확 스코어 33개(나머지 3개는 기타홈승·기타무·기타홈패 버킷) — items 없는 지난 회차 경기 채점용 */
+const REC_SCORE_KEYS = ['1-0','2-0','2-1','3-0','3-1','3-2','4-0','4-1','4-2','4-3','5-0','5-1','5-2','5-3','0-0','1-1','2-2','3-3','4-4','0-1','0-2','1-2','0-3','1-3','2-3','0-4','1-4','2-4','3-4','0-5','1-5','2-5','3-5'];
 /* 📝 기록식 경기 조회 — 승부식 번호(1~121)와 겹치지 않는 6300번대 */
 function recGame(no) {
-  if (!REC || !REC.games) return null;
-  return REC.games.find(g => Number(g.no) === Number(no)) || null;
+  if (REC && REC.games) {
+    const g = REC.games.find(x => Number(x.no) === Number(no));
+    if (g) return g;
+  }
+  return REC_PAST_GAMES[Number(no)] || null;
 }
 function recItem(m, pick) {
   if (!m || !m.items) return null;
@@ -5167,7 +5178,8 @@ function legResult(m, leg) {
     if (!m.score) return null;
     const h = Number(m.score[0]), a = Number(m.score[1]);
     const key = h + '-' + a;
-    const listed = (m.items || []).some(i => i.pick === key);
+    /* 지난 회차 경기(REC_PAST_GAMES)는 items 가 없어 표준 스코어 33항목으로 판정한다 */
+    const listed = (m.items && m.items.length) ? m.items.some(i => i.pick === key) : REC_SCORE_KEYS.indexOf(key) >= 0;
     if (listed) return key;
     return h > a ? '기타홈승' : h === a ? '기타무' : '기타홈패';
   }
@@ -5923,9 +5935,11 @@ function ledgerCardHtml(e) {
   const prog = p.total
     ? '<div class="uc-prog"><span class="dots">' + dots + '</span><span>' + p.hit + '/' + p.total + ' 적중' + (p.pend ? ' · ' + p.pend + ' 남음' : '') + '</span></div>'
     : '';
+  /* 미구매(plan)라도 경기가 다 끝나 가상 채점이 확정되면 결과를 보여준다(집계에는 안 들어감) */
+  const pGrade = isPlan && p.total && !p.pend ? ((ledIsRec(e) ? p.hit > 0 : p.miss === 0) ? 'hit' : 'miss') : '';
   const stateTxt = isPlan ? '미구매' : s === 'hit' ? '적중' : s === 'miss' ? '낙첨' : '대기';
   const stateCls = isPlan ? 'plan' : s;
-  const subTxt = isPlan ? '아직 안 샀어요'
+  const subTxt = isPlan ? (pGrade === 'hit' ? '가상 적중' : pGrade === 'miss' ? '가상 낙첨 · 0원' : '아직 안 샀어요')
     : s === 'hit' ? '+' + FMT(pay) + '원'
     : s === 'miss' ? '0원'
     : (Number(e.odds) > 0 ? '예상 ' + FMT(taxOf(st, e.odds).net) + '원' : '결과 전');
