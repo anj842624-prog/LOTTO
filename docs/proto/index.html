@@ -1854,6 +1854,62 @@
   .crest svg { width: 100%; height: 100%; display: block; }
   .crest text { font-family: var(--sans); font-weight: 800; font-size: 7.4px; letter-spacing: -.04em; fill: #fff; stroke: rgba(0, 0, 0, .3); stroke-width: 1.5px; paint-order: stroke; }
   #ledFlows { display: none; }
+  /* ═══════ 🧾 채점 탭 · 경기 × 슬립 한눈에 채점 매트릭스 (승무패 채점 스타일 · 2027-01-01) ═══════ */
+  .sx-card { background: var(--card); border: 1px solid var(--line); border-radius: var(--r); box-shadow: var(--shadow-sm); min-width: 0; overflow: hidden; margin: 0 0 10px; }
+  .sx-foldhead { display: grid; grid-template-columns: minmax(0,1fr) auto auto; align-items: center; gap: 6px; width: 100%; padding: 11px 10px 11px 12px; border: 0; background: none; color: inherit; font-family: inherit; text-align: left; cursor: pointer; min-height: 44px; }
+  .sx-foldhead:active { background: var(--card-2); }
+  .sx-foldhead .sx-ft { font-size: 12.5px; font-weight: 800; letter-spacing: -.035em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .sx-foldhead .sx-fm { font-family: var(--mono); font-size: 8.5px; font-weight: 800; color: var(--faint); white-space: nowrap; letter-spacing: -.03em; text-align: right; }
+  .sx-foldhead .sx-fm.alive { color: var(--green); }
+  .sx-foldhead .sx-fm.dead { color: var(--red); }
+  .sx-foldhead .sx-fc { font-size: 10px; font-weight: 800; color: var(--muted); white-space: nowrap; }
+  .sx-foldbody { display: none; padding: 0 9px 10px; }
+  .sx-card.open .sx-foldbody { display: block; }
+  .sx-sub { margin-top: 0; padding-top: 7px; border-top: 1px dashed var(--line); font-size: 9.5px; color: var(--muted); line-height: 1.45; }
+  .sx-sub .rnd { font-family: var(--mono); font-size: 8.5px; font-weight: 800; color: var(--muted); }
+  .sx-sub .dot-o { color: var(--green); font-weight: 800; }
+  .sx-sub .dot-x { color: var(--red); font-weight: 800; }
+  .sx-chips { display: flex; gap: 5px; overflow-x: auto; padding: 6px 1px 3px; scrollbar-width: none; min-width: 0; }
+  .sx-chips::-webkit-scrollbar { display: none; }
+  .sx-chip { flex: none; border: 1px solid var(--line); background: var(--card); color: var(--muted); font-family: var(--mono); font-size: 10px; font-weight: 800; padding: 5px 10px; border-radius: 999px; cursor: pointer; letter-spacing: -.02em; min-height: 30px; white-space: nowrap; }
+  .sx-chip i { font-style: normal; font-weight: 700; color: var(--faint); margin-left: 2px; }
+  .sx-chip.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+  .sx-chip.on i { color: var(--paper); opacity: .7; }
+  .sx-meta { display: flex; flex-wrap: wrap; gap: 3px 7px; margin: 5px 2px 0; font-family: var(--mono); font-size: 9px; color: var(--faint); letter-spacing: -.02em; }
+  .sx-meta .alive { color: var(--green); font-weight: 800; }
+  .sx-meta .dead { color: var(--red); font-weight: 800; }
+  .sx-mwrap { overflow-x: auto; margin-top: 7px; min-width: 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .sx-mwrap::-webkit-scrollbar { display: none; }
+  .sx-matrix { min-width: 0; }
+  .sx-mrow { display: grid; align-items: center; gap: 2px; padding: 3px 1px; border-bottom: 1px solid var(--line); min-height: 27px; }
+  .sx-mrow.head { min-height: 22px; padding: 0 1px 3px; }
+  .sx-mrow.head .h { font-family: var(--mono); font-size: 9px; font-weight: 800; color: var(--muted); text-align: center; white-space: nowrap; }
+  .sx-mrow.head .h.g { text-align: left; padding-left: 2px; }
+  .sx-mrow .g { min-width: 0; display: flex; align-items: center; gap: 3px; padding-left: 1px; }
+  .sx-mrow .no { font-family: var(--mono); font-size: 9.5px; font-weight: 800; color: var(--muted); flex: none; }
+  .sx-mrow .tm { font-size: 11px; font-weight: 700; letter-spacing: -.035em; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; min-width: 0; }
+  .sx-mrow.ko { background: var(--red-soft); border-radius: 6px; border-bottom-color: transparent; margin: 1px 0; padding-left: 2px; padding-right: 2px; }
+  .sx-mrow.ko .tm { color: var(--red); }
+  .sx-ko { flex: none; font-size: 7.5px; font-weight: 800; padding: 1px 4px; border-radius: 4px; background: var(--red); color: #fff; letter-spacing: -.01em; }
+  .sx-res { display: inline-block; font-size: 8.5px; font-weight: 800; padding: 2px 0; width: 30px; border-radius: 5px; text-align: center; line-height: 1.25; font-family: var(--mono); }
+  .sx-res.w { background: var(--orange-soft); color: var(--orange); }
+  .sx-res.d { background: var(--card-3); color: var(--muted); }
+  .sx-res.l { background: var(--red-soft); color: var(--red); }
+  .sx-o, .sx-x, .sx-none { width: 19px; height: 19px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 9.5px; font-weight: 800; line-height: 1; margin: 0 auto; flex: none; }
+  .sx-o { background: var(--orange); color: #fff; }
+  .sx-x { background: var(--red-soft); color: var(--red); }
+  .sx-none { background: var(--card-2); color: var(--faint); }
+  .sx-cellbtn { border: 0; background: none; padding: 0; margin: 0; cursor: pointer; display: flex; justify-content: center; align-items: center; min-height: 24px; min-width: 0; font-family: inherit; }
+  .sx-cellbtn:active .sx-o, .sx-cellbtn:active .sx-x { transform: scale(.88); }
+  .sx-mrow.head .sx-cellbtn { min-height: 20px; width: 100%; }
+  .sx-colfixed { text-align: center; }
+  .sx-mrow.total { border-bottom: 0; border-top: 1px solid var(--line); margin-top: 1px; padding-top: 5px; min-height: 28px; }
+  .sx-mrow.total .lab { font-size: 10.5px; font-weight: 800; color: var(--ink); text-align: left; padding-left: 2px; white-space: nowrap; }
+  .sx-mrow.total .val { font-family: var(--mono); font-size: 11px; font-weight: 800; text-align: center; color: var(--ink); font-feature-settings: "tnum"; }
+  .sx-mrow.total .val.best { color: var(--green); }
+  .sx-empty { text-align: center; padding: 16px 8px 18px; font-size: 11px; color: var(--muted); line-height: 1.55; }
+  .sx-empty b { color: var(--ink); }
+
   .c5leg .overlap { font-style: normal; font-family: var(--mono); font-size: 7.5px; font-weight: 800; padding: 1px 5px; border-radius: 999px; background: var(--gold-soft); color: var(--gold); border: 1px solid rgba(180, 83, 9, .25); margin-left: 3px; white-space: nowrap; }
 
   @media (max-width: 420px) {
@@ -1898,7 +1954,7 @@
   <nav class="tabs" id="tabs">
     <button class="tab on" data-tab="1"><span class="n">1</span><span id="t1">🎯 회차</span></button>
     <button class="tab" data-tab="2"><span class="n">2</span><span id="t2">🔀 추천</span></button>
-    <button class="tab" data-tab="3"><span class="n">3</span>🧾 조합</button>
+    <button class="tab" data-tab="3"><span class="n">3</span>🧾 채점</button>
     <button class="tab" data-tab="4"><span class="n">4</span>📒 장부</button>
   </nav>
   </div>
@@ -1960,7 +2016,7 @@
       <span class="cnt" id="recCnt"></span>
       <div class="right"><button class="mini" id="recAll" aria-pressed="true">주요 스코어만 접기</button></div>
     </div>
-    <div class="snote" id="recHint">베트맨에서 고를 수 있는 <b>스코어 36항목(승 15 · 무 6 · 패 15)</b>을 처음부터 그대로 다 보여드려요. 스코어를 누르면 <b>🧾 조합</b>에 담기고, 기록식은 <b>1경기 단폴</b>도 저장·구매할 수 있어요 · <b>취소선</b>은 베트맨 발매차단 항목이에요.</div>
+    <div class="snote" id="recHint">베트맨에서 고를 수 있는 <b>스코어 36항목(승 15 · 무 6 · 패 15)</b>을 처음부터 그대로 다 보여드려요. 스코어를 누르면 체크리스트에 담기고, 기록식은 <b>1경기 단폴</b>도 채점에 저장·구매할 수 있어요 · <b>취소선</b>은 베트맨 발매차단 항목이에요.</div>
     <div id="recCards"></div>
     <div class="recnote" id="recNote"></div>
   </div>
@@ -1979,7 +2035,7 @@
     </div>
     <div class="c5jump" id="c5jump" hidden></div>
     <div id="combos"></div>
-    <div class="foot">6가지 방식은 <b>'적중률을 올려주는 6가지 전략'이 아니라, 오늘 어떤 위험을 살지 고르는 기준</b>입니다. 상단 <b>6방식 칩</b>으로 방식을 바꾸면 그 방식의 <b>1~5번 조합이 아래로 주르륵 펼쳐져</b> 한눈에 비교되고, <b>1~5번 빠른 점프</b> 칩으로 바로 내려갈 수 있습니다. 방식마다 <b>서로 다른 알고리즘 조합</b>(확률 최상·배당 확대·리그 분산·차선 등)이고, 폴더가 겹치면 카드에 <b>①·② 표시</b>가 붙습니다(같은 경기가 틀리면 두 조합이 같이 낙첨). 모든 폴더는 <b>배당 1.50 이상 · 언더 제외 · 경기당 1폴더</b>이고, 모든 폴더 아래에 <b>시장 내재확률 vs 모델 확률·λ·정배 대비 기대환수</b>를 적었습니다.<br><b>💾 저장</b> · 카드 아래 <b>💾 조합에 저장</b>을 누르면 체크리스트를 거치지 않고 바로 <b>🧾 내 조합</b>에 1,000원으로 담깁니다. <b>🛡️ 1경기 보험</b>은 <b>💾 조합에 4장 저장</b>으로 ABC·ABD·ACD·BCD 네 장(장당 500원 또는 1,000원)이 한 번에 들어가고, <b>🧾 내 조합</b>에서 <b>🛡️ 1경기 보험</b> 배지로 구분됩니다.<br><b>💥 1만배</b> · 8~10폴더(승부식 1장 한도 10폴더)로 총배당 5,000~20,000배를 노리는 조합입니다. 1,000원이 1,000만 원이 되는 대신 확률은 <b>10,000번 중 1번</b> 수준이라 재미·이벤트용이고, 적중 시 <b>세후 실수령액(22% 원천징수)</b>을 빨간 배지로 적었습니다.<br><b>읽는 법</b> · 손익분기 적중확률은 <b>1÷총배당</b>(2폴더 5.52배면 18.1%)이라, 그보다 낮은 확률은 모델이 맞아도 기대환수가 원금 아래입니다. <b>모델 기대</b>는 적중 확률 × 배당 × 1,000원입니다. <b>딱 1경기 틀림</b>은 다폴더의 정상 모습이라(6폴더는 1경기 차가 전부 적중보다 10배 흔합니다) 지표로만 보세요.<br><b>세금</b> · 적중 배당 100배 초과 또는 환급 10만원 초과 구간은 (환급금−투표권금액)×22%가 원천징수되어 <b>세후 실수령액</b>을 빨간 배지로 함께 적었습니다(권면 10만원 이하·100배 이하·200만원 이하는 비과세).<br><b>⚠ 여기는 '오늘 조건에서 가장 나은 조합'입니다.</b> 조건을 만족하는 조합이 없으면 비워 두고, 폴더 확률 하한·배당 구간을 완화했을 때는 <b>노란 배지</b>로 그 사실을 적었습니다. 5방식의 실제 값은 방식별 적중률을 <b>5~10회차 쌓아 판정</b>하는 데 있습니다.</div>
+    <div class="foot">6가지 방식은 <b>'적중률을 올려주는 6가지 전략'이 아니라, 오늘 어떤 위험을 살지 고르는 기준</b>입니다. 상단 <b>6방식 칩</b>으로 방식을 바꾸면 그 방식의 <b>1~5번 조합이 아래로 주르륵 펼쳐져</b> 한눈에 비교되고, <b>1~5번 빠른 점프</b> 칩으로 바로 내려갈 수 있습니다. 방식마다 <b>서로 다른 알고리즘 조합</b>(확률 최상·배당 확대·리그 분산·차선 등)이고, 폴더가 겹치면 카드에 <b>①·② 표시</b>가 붙습니다(같은 경기가 틀리면 두 조합이 같이 낙첨). 모든 폴더는 <b>배당 1.50 이상 · 언더 제외 · 경기당 1폴더</b>이고, 모든 폴더 아래에 <b>시장 내재확률 vs 모델 확률·λ·정배 대비 기대환수</b>를 적었습니다.<br><b>💾 저장</b> · 카드 아래 <b>💾 채점에 저장</b>을 누르면 체크리스트를 거치지 않고 바로 <b>🧾 채점</b>(장부 원본의 미구매)에 1,000원으로 담깁니다. <b>🛡️ 1경기 보험</b>은 <b>💾 채점에 4장 저장</b>으로 ABC·ABD·ACD·BCD 네 장(장당 500원 또는 1,000원)이 한 번에 들어가고, <b>🧾 채점</b>에서 <b>🛡️ 보험</b> 배지로 구분됩니다.<br><b>💥 1만배</b> · 8~10폴더(승부식 1장 한도 10폴더)로 총배당 5,000~20,000배를 노리는 조합입니다. 1,000원이 1,000만 원이 되는 대신 확률은 <b>10,000번 중 1번</b> 수준이라 재미·이벤트용이고, 적중 시 <b>세후 실수령액(22% 원천징수)</b>을 빨간 배지로 적었습니다.<br><b>읽는 법</b> · 손익분기 적중확률은 <b>1÷총배당</b>(2폴더 5.52배면 18.1%)이라, 그보다 낮은 확률은 모델이 맞아도 기대환수가 원금 아래입니다. <b>모델 기대</b>는 적중 확률 × 배당 × 1,000원입니다. <b>딱 1경기 틀림</b>은 다폴더의 정상 모습이라(6폴더는 1경기 차가 전부 적중보다 10배 흔합니다) 지표로만 보세요.<br><b>세금</b> · 적중 배당 100배 초과 또는 환급 10만원 초과 구간은 (환급금−투표권금액)×22%가 원천징수되어 <b>세후 실수령액</b>을 빨간 배지로 함께 적었습니다(권면 10만원 이하·100배 이하·200만원 이하는 비과세).<br><b>⚠ 여기는 '오늘 조건에서 가장 나은 조합'입니다.</b> 조건을 만족하는 조합이 없으면 비워 두고, 폴더 확률 하한·배당 구간을 완화했을 때는 <b>노란 배지</b>로 그 사실을 적었습니다. 5방식의 실제 값은 방식별 적중률을 <b>5~10회차 쌓아 판정</b>하는 데 있습니다.</div>
     </div><!-- /winBody2 -->
 
   <!-- 📝 기록식 ② AI 스코어 추천 -->
@@ -1996,11 +2052,22 @@
 
   <section class="panel" id="p3">
     <div class="sechead">
-      <h2>🧾 내 조합 · 미구매</h2>
-      <span class="cnt" id="slipCnt"></span>
+      <h2>🧾 채점</h2>
+      <span class="cnt" id="scoreCnt"></span>
       <div class="right"><button class="mini" id="goTab1">+ 새 조합</button></div>
     </div>
-    <div class="slipnote" id="slipModeNote"></div>
+    <div class="slipnote" id="scoreModeNote"></div>
+
+    <!-- 🧾 채점 필터 칩: 전체 | 실구매 | 미구매 -->
+    <div class="lfilter scorefilter" id="scoreFilter" role="group" aria-label="채점 필터">
+      <button type="button" class="lfchip on" data-sf="all" aria-pressed="true">전체 <b>0</b></button>
+      <button type="button" class="lfchip" data-sf="bought" aria-pressed="false">실구매 <b>0</b></button>
+      <button type="button" class="lfchip plan" data-sf="plan" aria-pressed="false">미구매 <b>0</b></button>
+    </div>
+
+    <!-- 🧾 승무패 채점처럼 경기 × 슬립 한눈에 채점 매트릭스 -->
+    <div id="scoreMx"></div>
+
     <div class="chkbar" id="chkbar" style="display:none">
       <label class="chkall"><input type="checkbox" id="chkAll">전체 선택</label>
       <span class="sel" id="chkSelCnt">0개 선택</span>
@@ -2010,11 +2077,17 @@
       </div>
     </div>
 
-    <!-- v2 · 경기 × 슬립 채점표 (왼쪽 경기 열 고정 + 슬립 열 가로 스크롤) -->
-    <div class="mxwrap" id="mxWrap"></div>
+    <!-- 🧾 채점 카드 — 베팅 가능 · 미구매 / 안 산 조합 · 결과 복기 / 실구매 채점 -->
+    <div id="slips"></div>
+    <div class="chkbar bottom" id="chkbarBottom" style="display:none">
+      <div class="chkacts">
+        <a class="btn ghost" data-multicart="cart" href="prompt:프로토 보드에서 체크한 조합들을 베트맨 장바구니에 한 번에 담아줘">🛒 선택한 조합 한 번에 카트담기</a>
+        <a class="btn orange" data-multicart="buy" href="prompt:프로토 보드에서 체크한 조합들을 베트맨에서 바로 구매해줘">💳 선택한 조합 구매해 줘</a>
+      </div>
+    </div>
 
-    <!-- 🛡️ 회차 예산 가드레일 — v2: 배당대 막대·히트맵·50/30/20 칩 제거, 예산 캡·손실 복구만 유지 -->
-    <details class="pg" id="pfGuard" open>
+    <!-- 🛡️ 회차 예산 가드레일 — 채점 탭 맨 아래 접힘 (기본 접힘) -->
+    <details class="pg" id="pfGuard">
       <summary class="pgsum">
         <span class="pgt">🛡️ 회차 예산 가드레일</span>
         <span class="pgm" id="pgMeta"></span>
@@ -2023,14 +2096,7 @@
       <div class="pgbody" id="pfBody"></div>
     </details>
 
-    <div class="sliphead"><span class="t">미구매 조합 카드 · 결과 복기</span><span class="n">누르면 상세 · 체크 → 🛒 장바구니 / 💳 구매</span></div>
-    <div id="slips"></div>
-    <div class="chkbar bottom" id="chkbarBottom" style="display:none">
-      <div class="chkacts">
-        <a class="btn ghost" data-multicart="cart" href="prompt:프로토 보드에서 체크한 조합들을 베트맨 장바구니에 한 번에 담아줘">🛒 선택한 조합 한 번에 카트담기</a>
-        <a class="btn orange" data-multicart="buy" href="prompt:프로토 보드에서 체크한 조합들을 베트맨에서 바로 구매해줘">💳 선택한 조합 구매해 줘</a>
-      </div>
-    </div>
+    <div class="lnote">🧾 채점은 장부 원본(<b>proto_ledger</b>)을 <b>읽기만</b> 해서 보여줘요. 초록 <b>✓ 적중</b> · 빨강 <b>✕ 오답</b> · <b>· 대기</b> — 장부의 손익·회수율에는 <b>실구매</b>만 들어가고 <b>미구매</b>는 섞이지 않아요.</div>
   </section>
 
   <section class="panel" id="p4">
@@ -2074,7 +2140,7 @@
     <div class="ledallnote" id="ledModeNote"></div>
 
     <div class="lhint" id="ledHint">
-      <span id="ledHintText"><b>아직 승부식 장부가 없어요.</b> 🧾 조합 탭에서 조합을 저장하면 장부에 <b>미구매</b>로 먼저 담기고, 베트맨에서 산 뒤 <b>[샀어요]</b>를 누르면 대기 → 채점으로 넘어가요.</span>
+      <span id="ledHintText"><b>아직 승부식 장부가 없어요.</b> 🧾 채점 탭에서 조합을 저장하면 장부에 <b>미구매</b>로 먼저 담기고, 베트맨에서 산 뒤 <b>[샀어요]</b>를 누르면 대기 → 채점으로 넘어가요.</span>
       <div class="ladd"><button class="btn orange" id="ledGoTab1">🧾 조합 만들러 가기</button></div>
     </div>
 
@@ -2168,7 +2234,9 @@ let saved = [];
 let curTab = 1;
 let boardFilter = 'none';   // 'none' | 'conf' | 'val' | 'ou' | 'dark' | 'mine'
 let editSlipId = null;      // ✏️ 수정으로 불러온 저장 슬립 id (있으면 '수정 저장')
-let slipChecks = new Set(); // 내 조합 탭에서 체크한 슬립 id
+let slipChecks = new Set(); // 옛 조합 탭 체크(호환용)
+let scoreFilter = 'all';   // 🧾 채점 필터: 'all' | 'bought' | 'plan'
+let scoreChecks = new Set(); // 🧾 채점 탭 체크 — proto_ledger plan 항목 id 또는 ledger에 없는 옛 슬립 id
 let pastOpen = false;       // ⛔ 마감·낙첨 지난 조합 여닫이 펼침 상태 (탭 이동·삭제 후 다시 그려도 유지)
 let MYSTYLE = false;        // 🎯 내 스타일 (1.50↑ · 언더 제외)
 let soonOnly = false;       // ⚡ 미시작 경기만
@@ -3387,14 +3455,14 @@ $('#saveSlip').addEventListener('click', () => {
     slip.legs.forEach(l => { const gg = recGame(l.m); if (gg) l.lg = gg.lg || gg.league; });
     slip.label = '기록식 ' + slip.legs.map(l => { const gg = recGame(l.m); return (gg ? shortName(gg.home) : l.m) + ' ' + l.pick; }).join(' · ');
   }
-  if (editing) saved = saved.map(x => x.id === editing.id ? slip : x);
-  else saved.unshift(slip);
-  persistSaved();
+  /* 🧾 단일 원본(proto_ledger) — 새 슬립은 proto_saved_slips 에 따로 쓰지 않고 plan:true 1건으로만 저장(중복 차단) */
   const planE = ledgerPlanFromSlip(slip);
   if (planE) renderLedger();
   editSlipId = null;
-  SEL = {}; renderBoard(); renderSlips();
-  toast((editing ? '슬립을 고쳤어요' : '슬립에 저장했어요') + ' · ' + slip.legs.length + '폴더 ' + t.odds.toFixed(2) + '배' + (planE ? ' · 장부에 미구매로 담음' : ''));
+  SEL = {}; renderBoard(); renderSlips(); updateRecBar();
+  toast(planE
+    ? (editing ? '슬립을 고쳤어요' : '🧾 채점에 저장했어요') + ' · ' + slip.legs.length + '폴더 ' + t.odds.toFixed(2) + '배 · ' + FMT(stake) + '원'
+    : '이미 채점에 있는 조합이에요 · 중복으로 담지 않았어요');
   switchTab(3);
 });
 $('#editDrop').addEventListener('click', () => {
@@ -4361,8 +4429,8 @@ function c5LegRow(l, sec, dupMap) {
 /* 카드 액션: 💾 저장 + 담기·구매 + ⋯(채우기·장부) */
 function c5Acts(idx, sec, ins) {
   const save = ins
-    ? '<div class="c5saverow"><button class="btn c5save ins" data-c5save="' + idx + '">💾 조합에 4장 저장<i>장당 ' + FMT(c5InsStake) + '원 · 세트 ' + FMT(c5InsStake * 4) + '원</i></button></div>'
-    : '<div class="c5saverow"><button class="btn c5save" data-c5save="' + idx + '">💾 조합에 저장<i>' + FMT(C5_BASE_STAKE) + '원</i></button></div>';
+    ? '<div class="c5saverow"><button class="btn c5save ins" data-c5save="' + idx + '">💾 채점에 4장 저장<i>장당 ' + FMT(c5InsStake) + '원 · 세트 ' + FMT(c5InsStake * 4) + '원</i></button></div>'
+    : '<div class="c5saverow"><button class="btn c5save" data-c5save="' + idx + '">💾 채점에 저장<i>' + FMT(C5_BASE_STAKE) + '원</i></button></div>';
   const cart = ins
     ? '<a class="btn ghost" data-ins="cart" data-ci="' + idx + '" href="prompt:프로토 보드에서 1경기 보험 4장을 베트맨 장바구니에 담아줘">🛒 4장 담기</a>' +
       '<a class="btn orange" data-ins="buy" data-ci="' + idx + '" href="prompt:프로토 보드에서 1경기 보험 4장을 베트맨에서 바로 구매해줘">💳 구매</a>'
@@ -4661,20 +4729,17 @@ function c5SaveCombo(idx) {
   const live = c.legs.filter(l => { const m = matchByNo(l.m); return m && !pickBlockReason(m, l.mk, l.pick); });
   if (live.length < 2) { toast('마감·발매중단 폴더가 있어 저장할 수 없어요'); return; }
   const legs = c5SlipLegs(live);
-  const sig = c5SlipSig(legs);
-  if (c5AlreadySaved(sig, C5_BASE_STAKE, '')) { toast('이미 저장된 조합이에요 · 🧾 내 조합에서 확인하세요'); return; }
   const odds = legs.reduce((a, l) => a * l.odds, 1);
   const label = c.label || c.name;
   const sl = {
     id: 's' + Date.now(), ts: new Date().toISOString(), round: DATA.round,
     stake: C5_BASE_STAKE, legs: legs, label: label, source: 'ai'
   };
-  saved.unshift(sl);
-  persistSaved();
+  /* 🧾 단일 원본 — proto_ledger plan:true 1건으로만 저장 (proto_saved_slips 에 따로 안 씀) */
   const planE = ledgerPlanFromSlip(sl);
-  if (planE) renderLedger();
-  renderSlips();
-  toast('💾 ' + label + ' 저장했어요 · ' + legs.length + '폴더 ' + odds.toFixed(2) + '배 · ' + FMT(C5_BASE_STAKE) + '원' + (planE ? ' · 장부에 미구매로 담음' : ''));
+  if (!planE) { toast('이미 채점에 있는 조합이에요 · 중복으로 담지 않았어요'); return; }
+  renderLedger(); renderSlips();
+  toast('🧾 채점에 저장했어요 · ' + label + ' · ' + legs.length + '폴더 ' + odds.toFixed(2) + '배 · ' + FMT(C5_BASE_STAKE) + '원');
 }
 /* 🛡️ 1경기 보험 → ABC · ABD · ACD · BCD 3폴더 4장을 각각 저장 (insGroup 메타) */
 function c5SaveInsCombo(c) {
@@ -4688,29 +4753,25 @@ function c5SaveInsCombo(c) {
   }
   let add = 0, dup = 0;
   const addedSlips = [];
-  /* 역순으로 넣어 ABC가 🧾 내 조합 맨 위에 오게 한다 */
+  /* 역순으로 넣어 ABC가 🧾 채점 맨 위에 오게 한다 — 🧾 단일 원본(proto_ledger plan)으로만 저장 */
   ready.slice().reverse().forEach((x, i) => {
     const legs = c5SlipLegs(x.live);
-    const sig = c5SlipSig(legs);
-    if (c5AlreadySaved(sig, stake, x.t.label)) { dup++; return; }
     const sl = {
       id: 's' + (Date.now() + i), ts: new Date().toISOString(), round: DATA.round,
       stake: stake, legs: legs, insGroup: x.t.label, label: '🛡️ 보험 ' + x.t.label + ' · 3폴더', source: 'ai'
     };
-    saved.unshift(sl);
-    addedSlips.push(sl);
+    const planE = ledgerPlanFromSlip(sl);
+    if (!planE) { dup++; return; }
+    addedSlips.push(planE);
     add++;
   });
   if (!add) {
-    toast(dup ? '이미 저장된 보험 4장이에요 · 🧾 내 조합에서 확인하세요' : '저장할 수 있는 티켓이 없어요');
+    toast(dup ? '이미 채점에 있는 보험 4장이에요 · 중복으로 담지 않았어요' : '저장할 수 있는 티켓이 없어요');
     return;
   }
-  persistSaved();
-  addedSlips.forEach(sl => ledgerPlanFromSlip(sl));
-  if (addedSlips.length) renderLedger();
-  renderSlips();
+  renderLedger(); renderSlips();
   toast('🛡️ 보험 ' + add + '장 저장 · 장당 ' + FMT(stake) + '원 · 세트 ' + FMT(stake * 4) + '원'
-    + (dup ? ' (이미 있던 ' + dup + '장 제외)' : '') + ' · 장부에 미구매로 담음');
+    + (dup ? ' (이미 있던 ' + dup + '장 제외)' : '') + ' · 채점에 담았어요');
 }
 /* 보험 4장을 다건 카트 요청으로 */
 function c5InsCart(action, ci) {
@@ -4884,9 +4945,10 @@ function modeSlipList() { return (saved || []).filter(slipInMode); }
 function unpurchasedSlipList() { return modeSlipList().filter(s => !slipMatchedPurchased(s)); }
 function pfIsRecordSlip(s) { return isRecordSlip(s); }
 function pfRoundSlips() {
+  /* 🧾 4탭 단일화 — 미구매 원본은 proto_ledger 의 plan 항목(현재 모드·현재 회차) */
   const r = modeRoundNo();
   if (r == null) return [];
-  return unpurchasedSlipList().filter(s => Number(s.round) === r);
+  return (ledger || []).filter(e => ledgerInMode(e) && ledIsPlan(e) && Number(e.round) === r && (e.legs || []).length);
 }
 /* 폴더의 '방향' — 핸디캡은 결과 방향으로 정규화해 같은 방향 겹침을 센다
    mo 승→H · 무→D · 패→A / 핸디-1 승·무→H(홈 2골차+·1골차 승) · 핸디-1 패→AD / 핸디+1 승→HD · 무·패→A */
@@ -4983,7 +5045,7 @@ function renderPortfolio() {
   const netTxt = (tot.net > 0 ? '+' : tot.net < 0 ? '−' : '') + FMT(Math.abs(Math.round(tot.net))) + '원';
   if (meta) meta.textContent = rnd + '회차 미구매 ' + slips.length + '장 · ' + FMT(spend) + '원 · 누적 ' + netTxt;
   if (!slips.length) {
-    box.innerHTML = '<div class="pgempty">지금 ' + esc(String(rnd)) + '회차에 담아 둔 미구매 조합이 없어요. 🧾 조합에서 조합을 저장하면 위 채점표와 함께 회차 예산 캡·손실 복구 배수가 채워져요.</div>';
+    box.innerHTML = '<div class="pgempty">지금 ' + esc(String(rnd)) + '회차에 담아 둔 미구매 조합이 없어요. 🧾 1번 탭에서 조합을 저장하면 채점표와 함께 회차 예산 캡·손실 복구 배수가 채워져요.</div>';
     return;
   }
   const bk = { low: { st: 0 }, mid: { st: 0 }, long: { st: 0 }, lot: { st: 0 } };
@@ -5081,95 +5143,146 @@ function mxExpo(items) {
   if (byDir.size >= 2) return { k: 'green', t: '헷지 ' + items.length + '장', tip: '방향이 엇갈린 폴더 ' + byDir.size + '종 — 한 경기로 전부 무너지진 않아요' };
   return { k: 'neutral', t: '같은 방향 ' + mx + '장', tip: '같은 방향 폴더 ' + mx + '장' };
 }
+/* ═══════ 🧾 경기 × 슬립 한눈에 채점 매트릭스 (승무패 채점 스타일 · 2027-01-01) ═══════ */
+let sxRound = null;    // 선택 회차 (null = 자동: 현재 회차 → 최신 회차)
+let sxOpen = true;     // 매트릭스 펼침 (기본 펼침)
+function sxRoundCols(round, filter) {
+  const cols = [];
+  (ledger || []).filter(ledgerInMode).forEach(e => {
+    if (!(e.legs && e.legs.length)) return;
+    if (Number(e.round) !== Number(round)) return;
+    const plan = ledIsPlan(e);
+    if (filter === 'plan' && !plan) return;
+    if (filter === 'bought' && plan) return;
+    const p = ledProgress(e);
+    const rowsMap = {};
+    p.rows.forEach(r => { rowsMap[Number(r.l.m)] = r; });
+    cols.push({ kind: 'led', id: e.id, ts: e.ts, stake: Number(e.stake) || 0, legs: e.legs, rowsMap: rowsMap, rec: ledIsRec(e), e: e });
+  });
+  if (filter !== 'bought') {
+    legacySavedSlips().forEach(s => {
+      if (Number(s.round) !== Number(round)) return;
+      const g = gradeSlip(s);
+      const rowsMap = {};
+      g.rows.forEach(r => { rowsMap[Number(r.leg.m)] = { l: r.leg, m: r.m, ok: r.ok, res: r.res }; });
+      cols.push({ kind: 'slip', id: s.id, ts: s.ts, stake: Number(s.stake) || 0, legs: s.legs, rowsMap: rowsMap, rec: isRecordSlip(s), s: s });
+    });
+  }
+  cols.sort((a, b) => new Date(a.ts) - new Date(b.ts));
+  return cols;
+}
+function sxRounds(filter) {
+  const set = new Set();
+  (ledger || []).filter(ledgerInMode).forEach(e => {
+    if (!(e.legs && e.legs.length) || e.round == null || e.round === '') return;
+    const plan = ledIsPlan(e);
+    if (filter === 'plan' && !plan) return;
+    if (filter === 'bought' && plan) return;
+    set.add(Number(e.round));
+  });
+  if (filter !== 'bought') legacySavedSlips().forEach(s => { if (s.round != null && s.round !== '') set.add(Number(s.round)); });
+  const cur = modeRoundNo();
+  const arr = [...set].filter(n => Number.isFinite(n));
+  arr.sort((a, b) => {
+    const ac = cur != null && a === Number(cur), bc = cur != null && b === Number(cur);
+    if (ac !== bc) return ac ? -1 : 1;
+    return b - a;
+  });
+  return arr;
+}
+function sxOpenItem(kind, id) {
+  if (kind === 'led') openLedSheet(id); else openSlipSheet(id);
+}
 function renderMatrix() {
-  const w = $('#mxWrap');
-  if (!w) return;
-  const rnd = modeRoundNo();
-  if (rnd == null) return;
-  const slips = mxRoundSlips();
-  if (!slips.length) {
-    const recM = MODE === 'rec';
-    w.innerHTML = '<div class="mxempty"><b>이번 회차 미구매 ' + (recM ? '스코어 조합' : '조합') + '이 없어요</b>' +
-      (recM ? '📝 스코어 탭에서 스코어를 담아 기록식 저장하면 여기에 채점표가 그려져요.' : '🧾 조합을 저장하면 경기 × 슬립 채점표가 여기에 그려져요.') +
-      '<div class="ladd"><button type="button" class="btn orange" data-mxgo="1">' + (recM ? '📝 스코어 고르러 가기' : '🧾 조합 만들러 가기') + '</button></div></div>';
+  const w = $('#scoreMx'); if (!w) return;
+  const filter = scoreFilter;
+  const rounds = sxRounds(filter);
+  if (sxRound == null || rounds.indexOf(Number(sxRound)) < 0) sxRound = rounds.length ? rounds[0] : null;
+  const cols = sxRound == null ? [] : sxRoundCols(sxRound, filter);
+  if (!cols.length) {
+    w.innerHTML = '<div class="sx-card"><div class="sx-empty"><b>이번 조건에 채점할 조합이 없어요</b><br>' +
+      (MODE === 'rec' ? '📝 스코어 탭에서 스코어를 담아 저장하면 여기에 채점표가 그려져요.' : '🎯 1번 탭에서 조합을 골라 <b>슬립 저장</b>을 누르면 여기에 경기 × 슬립 채점표가 그려져요.') +
+      '</div></div>';
     return;
   }
-  const pool = unpurchasedSlipList();
-  const infos = slips.map(s => {
-    const ev = slipEval(s);
-    const odds = pfOddsOf(s);
-    const stake = Number(s.stake) || 0;
-    const tx = taxOf(stake, odds);
-    return { s: s, ev: ev, odds: odds, stake: stake, tx: tx, v: mxVerdict(ev), idx: pool.length - pool.indexOf(s) };
+  const n = cols.length;
+  const colsCss = n <= 7
+    ? 'grid-template-columns:minmax(84px,1fr) 32px repeat(' + n + ',minmax(20px,1fr));'
+    : 'grid-template-columns:minmax(84px,1fr) 32px repeat(' + n + ',24px);min-width:' + (112 + 32 + 24 * n + 2 * (n + 1)) + 'px;';
+  /* 경기 행 — 보여 줄 슬립들의 폴더를 경기번호 순으로 합친다 */
+  const rowMap = new Map();
+  cols.forEach((c, ci) => {
+    Object.keys(c.rowsMap).forEach(k => {
+      const no = Number(k);
+      const r = c.rowsMap[k];
+      if (!rowMap.has(no)) rowMap.set(no, { no: no, m: r.m || matchByNo(no), cells: new Array(n).fill(null) });
+      rowMap.get(no).cells[ci] = r;
+    });
   });
-  if (mxSel !== 'all' && !infos.some(x => x.s.id === mxSel)) mxSel = 'all';
-  const shown = mxSel === 'all' ? infos : infos.filter(x => x.s.id === mxSel);
-  /* 경기 행 — 보여 줄 슬립의 폴더를 경기번호 순으로 */
-  const map = new Map();
-  shown.forEach(x => (x.s.legs || []).forEach(l => {
-    const k = Number(l.m);
-    if (!map.has(k)) map.set(k, { no: k, m: matchByNo(k), legs: [] });
-    map.get(k).legs.push({ leg: l, info: x });
-  }));
-  const rows = Array.from(map.values()).sort((a, b) => a.no - b.no);
-  const totalStake = infos.reduce((a, x) => a + x.stake, 0);
-  const exposed = new Set();
-  infos.forEach(x => (x.s.legs || []).forEach(l => exposed.add(Number(l.m))));
-  const chips = '<button type="button" class="mxchip' + (mxSel === 'all' ? ' on' : '') + '" data-mxsel="all">전체 <b>' + infos.length + '</b></button>' +
-    infos.map(x => '<button type="button" class="mxchip ' + x.v.k + (mxSel === x.s.id ? ' on' : '') + '" data-mxsel="' + esc(x.s.id) + '">#' + x.idx + ' <i>' + x.odds.toFixed(2) + '배</i></button>').join('');
-  const thead = '<tr><th class="mxgame mxth">경기</th>' + shown.map(x =>
-    '<th class="mxth" data-mxcol="' + esc(x.s.id) + '"><span class="mxs">#' + x.idx + '</span><span class="mxo">' + (x.odds >= 1000 ? FMT(Math.round(x.odds)) : x.odds.toFixed(2)) + '배</span>' +
-    '<span class="mxst ' + x.v.k + '">' + x.v.t + '</span>' + (x.stake !== 1000 ? '<span class="mxk">' + FMT(x.stake) + '원</span>' : '') + '</th>').join('') + '</tr>';
-  const tbody = rows.map(r => {
-    const mm = r.m || {};
-    const ex = MODE === 'rec' ? null : mxExpo(r.legs);
-    const res = mm && mm.score && mm.score.length === 2 ? mm.score[0] + '-' + mm.score[1] : '';
-    const gcell = '<th class="mxgame mxgh" scope="row"><span class="mxgn">' + r.no + '</span>' +
-      '<span class="mxgt">' + esc(shortName(mm.home || '?')) + '<i>v</i>' + esc(shortName(mm.away || '?')) + '</span>' +
-      (res ? '<span class="mxsc">' + esc(res) + '</span>' : '') +
-      (ex ? '<span class="mxdir ' + ex.k + '" title="' + esc(ex.tip) + '">' + ex.t + '</span>' : '') + '</th>';
-    const cells = shown.map(x => {
-      const hit = r.legs.find(o => o.info === x);
-      if (!hit) return '<td class="mxcell none"><span class="mxno">—</span></td>';
-      const leg = hit.leg;
-      const m = matchByNo(leg.m);
-      const rr = m ? legResult(m, leg) : null;
-      const ok = rr == null ? null : (rr === leg.pick);
-      const cls = ok === true ? 'y' : ok === false ? 'n' : 'w';
-      const ic = ok === true ? '✓' : ok === false ? '✕' : '⏱';
-      return '<td class="mxcell ' + cls + '" title="' + esc(mxLong(leg)) + ' · ' + odd(leg.odds) + '배"><span class="mxpk">' + esc(mxCode(leg)) + '</span><span class="mxmk">' + ic + '</span></td>';
-    }).join('');
-    return '<tr>' + gcell + cells + '</tr>';
-  }).join('');
-  /* 하단 요약 — 적중 수 대신 슬립별 판정 + 예상/확정 환급액 */
-  const sumHtml = infos.map(x => {
-    const tx = x.tx;
-    const payTxt = x.v.k === 'hit' ? '확정 환급 <b>' + FMT(tx.net) + '원</b> ' + (tx.tax ? '<i>세후 · ' + tx.rate + '% 차감</i>' : '<i>비과세</i>')
-      : x.v.k === 'miss' ? '확정 환급 <b>0원</b>'
-        : x.v.k === 'past' ? '지난 회차'
-          : '예상 환급 <b>' + FMT(tx.net) + '원</b> ' + (tx.tax ? '<i>세후 · ' + tx.rate + '% 차감</i>' : '<i>비과세</i>');
-    return '<button type="button" class="mxsumc ' + x.v.k + (mxSel === x.s.id ? ' on' : '') + '" data-mxsel="' + esc(x.s.id) + '">' +
-      '<span class="mxc-h"><span class="mxs">#' + x.idx + '</span><span class="mxv ' + x.v.k + '">' + x.v.t + '</span><span class="mxc-s">' + esc(x.v.s) + '</span></span>' +
-      '<span class="mxc-b"><span>' + FMT(x.stake) + '원 · ' + x.s.legs.length + '폴더 · ' + (x.odds >= 1000 ? FMT(Math.round(x.odds)) : x.odds.toFixed(2)) + '배</span>' +
-      '<span class="mxc-p">' + payTxt + '</span></span></button>';
-  }).join('');
-  const alive = infos.filter(x => x.v.k === 'wait' || x.v.k === 'hit').length;
-  const allMiss = infos.length > 0 && alive === 0 && infos.every(x => x.v.k === 'miss');
-  w.innerHTML = '<div class="mxhead">' +
-      '<div class="mxhs"><b>' + (MODE === 'rec' ? '스코어 × 미구매 채점표' : '경기 × 슬립 채점표') + '</b><span class="mxsm">' + esc(String(rnd)) + '회차 미구매 ' + infos.length + '장 · ' + FMT(totalStake) + '원 · 노출 ' + exposed.size + (MODE === 'rec' ? '경기' : '경기') + '</span></div>' +
-      '<div class="mxchips">' + chips + '</div>' +
-    '</div>' +
-    (allMiss ? '<div class="mxallmiss">이번 회차 미구매 조합 ' + infos.length + '장 <b>모두 빗나갔어요</b> — 가상 채점 낙첨</div>'
-      : '<div class="mxalive">대기·적중 <b>' + alive + '</b>장 · 낙첨 확정 <b>' + (infos.length - alive) + '</b>장</div>') +
-    '<div class="mxscroll"><table class="mxtab" aria-label="경기 × 슬립 채점표"><thead>' + thead + '</thead><tbody>' + tbody + '</tbody></table></div>' +
-    '<div class="mxlegend"><span><i class="mxl y">✓</i> 적중</span><span><i class="mxl n">✕</i> 미적중</span><span><i class="mxl w">⏱</i> 결과 전</span><span><i class="mxl none">—</i> 이 조합에 안 담음</span></div>' +
-    '<div class="mxslips">' + sumHtml + '</div>';
+  const rows = [...rowMap.values()].sort((a, b) => a.no - b.no);
+  const foldN = rows.reduce((a, r) => a + r.cells.filter(Boolean).length, 0);
+  const cost = cols.reduce((a, c) => a + c.stake, 0);
+  const aliveN = cols.filter(c => Object.values(c.rowsMap).every(r => r.ok !== false)).length;
+  let bestIdx = -1, bestV = -1;
+  cols.forEach((c, i) => { const v = Object.values(c.rowsMap).filter(r => r.ok === true).length; if (v > bestV) { bestV = v; bestIdx = i; } });
+  const escQ = t => esc(String(t == null ? '' : t)).replace(/"/g, '&quot;');
+  const h0 = '<div class="sx-card' + (sxOpen ? ' open' : '') + '">' +
+    '<button type="button" class="sx-foldhead" id="sxFold" aria-expanded="' + (sxOpen ? 'true' : 'false') + '">' +
+      '<span class="sx-ft">' + rows.length + '경기 × ' + n + '장 한눈에 채점</span>' +
+      '<span class="sx-fm ' + (aliveN > 0 ? 'alive' : 'dead') + '">생존 슬립 ' + aliveN + '/' + n + ' · ' + FMT(cost) + '원</span>' +
+      '<span class="sx-fc">' + (sxOpen ? '접기 ▴' : '펼치기 ▾') + '</span>' +
+    '</button>' +
+    '<div class="sx-foldbody">' +
+      '<div class="sx-sub"><span class="rnd">' + esc(String(sxRound)) + '회차</span> · <span class="dot-o">초록 ✓</span> = 적중 · <span class="dot-x">빨강 ✕</span> = 오답 · 연빨강 줄 = <b>전멸</b>(담은 슬립 전체 오답) · 셀 탭 = 상세</div>' +
+      '<div class="sx-chips" role="tablist" aria-label="회차 선택">' +
+        rounds.map(r => '<button type="button" class="sx-chip' + (Number(r) === Number(sxRound) ? ' on' : '') + '" data-sxround="' + r + '" role="tab" aria-selected="' + (Number(r) === Number(sxRound)) + '">' + r + '회차 <i>' + sxRoundCols(r, filter).length + '장</i></button>').join('') +
+      '</div>' +
+      '<div class="sx-meta"><span>슬립 ' + n + '장</span><span>폴더 ' + foldN + '개</span><span>' + FMT(cost) + '원</span>' +
+        '<span class="' + (aliveN > 0 ? 'alive' : 'dead') + '">생존 슬립 ' + aliveN + '/' + n + (aliveN === 0 ? ' · 전멸' : '') + '</span></div>' +
+      '<div class="sx-mwrap"><div class="sx-matrix">' +
+        '<div class="sx-mrow head" style="' + colsCss + '"><div class="h g">경기</div><div class="h">결과</div>' +
+          cols.map((c, i) => '<button type="button" class="h sx-cellbtn" data-sxopen="' + c.kind + ':' + esc(c.id) + '" title="' + escQ('#' + (i + 1) + ' · ' + FMT(c.stake) + '원 · ' + c.legs.length + '폴더') + '">#' + (i + 1) + '</button>').join('') +
+        '</div>';
+  let body = '';
+  rows.forEach(row => {
+    const sc = row.m && row.m.score && row.m.score.length === 2 ? row.m.score : null;
+    let pickedN = 0, hitN = 0, missN = 0, pendN = 0;
+    row.cells.forEach(r => { if (!r) return; pickedN++; if (r.ok === true) hitN++; else if (r.ok === false) missN++; else pendN++; });
+    const ko = pickedN > 0 && hitN === 0 && missN > 0 && pendN === 0;
+    const resHtml = sc
+      ? '<span class="sx-res ' + (sc[0] > sc[1] ? 'w' : sc[0] === sc[1] ? 'd' : 'l') + '">' + sc[0] + '-' + sc[1] + '</span>'
+      : '<span class="sx-none">·</span>';
+    const tm = row.m ? shortName(row.m.home || '') : ('경기 ' + row.no);
+    body += '<div class="sx-mrow data' + (ko ? ' ko' : '') + '" style="' + colsCss + '" data-row="' + row.no + '">' +
+      '<div class="g"><span class="no">' + String(row.no).padStart(2, '0') + '</span><span class="tm">' + esc(tm) + '</span>' + (ko ? '<span class="sx-ko">전멸</span>' : '') + '</div>' +
+      '<div class="sx-colfixed">' + resHtml + '</div>' +
+      cols.map((c, ci) => {
+        const r = row.cells[ci];
+        if (!r) return '<div class="sx-colfixed"><span class="sx-none">–</span></div>';
+        const mk = r.ok === true ? '<span class="sx-o">✓</span>' : r.ok === false ? '<span class="sx-x">✕</span>' : '<span class="sx-none">·</span>';
+        const m2 = r.m || row.m;
+        const title = '#' + (ci + 1) + ' · ' + (m2 ? (m2.home + ' vs ' + m2.away + ' · ') : '') + mxLong(r.l) + ' · ' + odd(r.l.odds) + '배';
+        return '<button type="button" class="sx-cellbtn" data-sxopen="' + c.kind + ':' + esc(c.id) + '" title="' + escQ(title) + '">' + mk + '</button>';
+      }).join('') +
+    '</div>';
+  });
+  body += '<div class="sx-mrow total" style="' + colsCss + '"><div class="lab" style="grid-column:1 / span 2;">적중 수</div>' +
+    cols.map((c, i) => '<div class="val' + (i === bestIdx ? ' best' : '') + '">' + Object.values(c.rowsMap).filter(r => r.ok === true).length + '</div>').join('') +
+    '</div>';
+  w.innerHTML = h0 + body + '</div></div></div></div>';
 }
 document.addEventListener('click', e => {
-  const ms = e.target.closest('[data-mxsel]');
-  if (ms) { mxSel = ms.dataset.mxsel || 'all'; renderMatrix(); return; }
-  const mg = e.target.closest('[data-mxgo]');
-  if (mg) { switchTab(1); return; }
+  const fl = e.target.closest('#sxFold');
+  if (fl) { sxOpen = !sxOpen; renderMatrix(); return; }
+  const rc = e.target.closest('[data-sxround]');
+  if (rc) { sxRound = Number(rc.dataset.sxround); renderMatrix(); return; }
+  const op = e.target.closest('[data-sxopen]');
+  if (op) {
+    const v = String(op.dataset.sxopen || '');
+    const p = v.indexOf(':');
+    if (p > 0) sxOpenItem(v.slice(0, p), v.slice(p + 1));
+    return;
+  }
 });
 
 function legResult(m, leg) {
@@ -5348,7 +5461,7 @@ function slipRowCard(s, i, ev) {
   const stake = Number(s.stake) || 0;
   const tx = taxOf(stake, odds);
   const state = slipGradeState(g, legs);
-  const checked = ev.valid && slipChecks.has(s.id);
+  const checked = ev.valid && scoreChecks.has(s.id);
   const rec = isRecordSlip(s);
   const dots = g.rows.slice(0, 14).map(r => {
     const cls = r.ok === true ? 'y' : r.ok === false ? 'n' : 'p';
@@ -5373,49 +5486,200 @@ function slipRowCard(s, i, ev) {
     '<span class="uchevs">›</span>' +
   '</div>';
 }
+/* ═══════════════════════════════════════════════════════════════════════
+   🧾 채점 탭 (2027-01-01 · 4탭 통일) — 단일 원본 proto_ledger 를 읽기만 해서
+   · 상단 필터: 전체 | 실구매 | 미구매
+   · 승무패 채점처럼 경기 × 슬립 한눈에 채점 매트릭스 (renderMatrix)
+   · 카드마다 경기별 ✓ 적중 / ✕ 오답 / · 대기 뱃지 줄 + 생존 여부
+   · 새 저장은 proto_ledger 의 plan:true 1건으로만 (proto_saved_slips 는 보존·하위호환)
+   ═══════════════════════════════════════════════════════════════════════ */
+/* 옛 proto_saved_slips 슬립이 proto_ledger(미구매 plan 포함)에 같은 조합으로 이미 있으면 UI에서 숨긴다(중복 표시 방지) */
+function slipHasLedger(s) {
+  if (!s) return false;
+  const rec = isRecordSlip(s);
+  const sig = ledgerSlipSig(s.legs), osig = ledgerLegOddsSig(s.legs);
+  const st = Number(s.stake) || 0, rnd = Number(s.round);
+  for (const e of (ledger || [])) {
+    if (ledIsRec(e) !== rec) continue;
+    if (e.slipId && e.slipId === s.id) return true;
+    if (Number(e.round) !== rnd || !(e.legs && e.legs.length)) continue;
+    if ((Number(e.stake) || 0) !== st) continue;
+    if (ledgerSlipSig(e.legs) === sig || ledgerLegOddsSig(e.legs) === osig) return true;
+  }
+  /* 기록식 — 스코어 경기번호(m)가 경기 고유번호라 회차 표기가 달라도(앱 143 vs 베트맨 144) 같은 스코어 픽이 원본에 있으면 같은 조합 */
+  if (rec) {
+    for (const e of (ledger || [])) {
+      if (!ledIsRec(e)) continue;
+      for (const sl of (s.legs || [])) {
+        if (!sl || sl.mk !== 'score') continue;
+        const hit = (e.legs || []).some(l => l && l.mk === 'score' && Number(l.m) === Number(sl.m) && String(l.pick) === String(sl.pick) &&
+          (!Number(l.odds) || !Number(sl.odds) || Math.abs(Number(l.odds) - Number(sl.odds)) < 0.01));
+        if (hit) return true;
+      }
+    }
+  }
+  return false;
+}
+function legacySavedSlips() { return (saved || []).filter(slipInMode).filter(s => !slipHasLedger(s)); }
+/* 미구매(plan) 원본 한 건이 지금 베팅 가능한 유효 조합인지 — slipEval 과 같은 기준을 장부 항목에 적용 */
+function ledgerPlanEval(e) {
+  const legs = Array.isArray(e && e.legs) ? e.legs : [];
+  const g = ledProgress(e);
+  const isRec = ledIsRec(e);
+  const curRound = isRec ? (REC ? REC.round : null) : (DATA ? DATA.round : null);
+  const hasRound = e && e.round != null && e.round !== '';
+  const roundStale = !hasRound || (curRound != null && Number(e.round) !== Number(curRound));
+  let closed = 0, blocked = 0, missing = 0;
+  legs.forEach(l => {
+    const m = matchByNo(l.m);
+    if (!m) { missing++; return; }
+    const shut = (l.mk === 'score') ? recIsClosed(m) : isMatchClosed(m);
+    if (shut) { closed++; return; }
+    if (pickBlockReason(m, l.mk, l.pick)) blocked++;
+  });
+  const miss = roundStale ? 0 : g.miss;
+  const valid = legs.length > 0 && !roundStale && closed === 0 && blocked === 0 && missing === 0 && miss === 0;
+  return { g: g, isRec: isRec, roundStale: roundStale, closed: closed, blocked: blocked, missing: missing, miss: miss, valid: valid };
+}
+function scoreGameState(g, rec) {
+  if (rec) { if (g.hit > 0) return 'hit'; if (g.miss > 0) return 'miss'; return 'wait'; }
+  if (g.miss > 0) return 'miss';
+  if (g.total && !g.pend) return 'hit';
+  return 'wait';
+}
+function scoreOddsTxt(od) { return od >= 1000 ? FMT(Math.round(od)) + '배' : od.toFixed(2) + '배'; }
+/* 채점 카드 — 미구매(plan) 원본 한 건 (경기별 ✓/✕/· 뱃지 줄 포함) */
+function scorePlanCard(e, ev) {
+  const legs = Array.isArray(e.legs) ? e.legs : [];
+  const p = ledProgress(e);
+  const rec = ledIsRec(e), src = ledSrcOf(e), st = Number(e.stake) || 0;
+  const odds = legs.reduce((a, l) => a * Number(l.odds || 0), 1) || Number(e.odds) || 0;
+  const tx = taxOf(st, odds);
+  const checked = ev.valid && scoreChecks.has(e.id);
+  const state = scoreGameState(p, rec);
+  const stateTxt = state === 'hit' ? '적중' : state === 'miss' ? '낙첨' : '대기';
+  const subTxt = state === 'hit' ? '+' + FMT(tx.net) + '원' : state === 'miss' ? '0원' : '예상 ' + FMT(tx.net) + '원';
+  let pick = '', team = '';
+  if (legs.length) {
+    const l = legs[0], m = matchByNo(l.m) || {};
+    pick = '<span class="ucpick' + (l.mk === 'score' ? '' : ' win') + '">' + esc(l.mk === 'score' ? String(l.pick) : mxCode(l)) + '</span>';
+    const tm = l.team || (m.home && m.away ? m.home + ' vs ' + m.away : null);
+    team = '<span class="ucteam">' + esc(tm || e.label || '조합') + '</span>' +
+      (legs.length > 1 ? '<span class="ucextra">외 ' + (legs.length - 1) + '경기</span>' : '');
+  } else {
+    team = '<span class="ucteam">' + esc(e.label || '조합') + '</span>';
+  }
+  const dots = p.rows.slice(0, 14).map(r => {
+    const cls = r.ok === true ? 'y' : r.ok === false ? 'n' : 'p';
+    return '<i class="' + cls + '">' + (r.ok === true ? '✓' : r.ok === false ? '✕' : '·') + '</i>';
+  }).join('');
+  const prog = p.total
+    ? '<div class="uc-prog"><span class="dots">' + dots + '</span><span>' + p.hit + '/' + p.total + ' 적중' + (p.pend ? ' · ' + p.pend + ' 남음' : '') + '</span></div>'
+    : '';
+  return '<div class="ucard' + (checked ? ' picked' : '') + '" data-usrc="ledger" data-uid="' + esc(e.id) + '" title="눌러서 상세 보기">' +
+    '<div class="uc-main">' +
+      '<div class="uc-badges">' +
+        (ev.valid ? '<input type="checkbox" class="pickchk" data-chk="' + esc(e.id) + '"' + (checked ? ' checked' : '') + ' aria-label="조합 선택">' : '') +
+        '<span class="ubadge ' + (rec ? 'rec' : 'win') + '">' + (rec ? '📝 기록식' : '🎯 승부식') + '</span>' +
+        '<span class="ledsrc ' + (src === 'ai' ? 'ai' : 'mine') + '">' + (src === 'ai' ? '🤖 추천' : '🙋 내 픽') + '</span>' +
+        (e.insGroup ? '<span class="ubadge unsold">🛡️ 보험 ' + esc(e.insGroup) + '</span>' : '') +
+        (ev.valid ? '<span class="ubadge unsold">미구매</span>' : '<span class="ubadge unsold">안 산 조합 · 결과 복기</span>') +
+      '</div>' +
+      '<div class="uc-title">' + pick + team + '</div>' +
+      '<div class="uc-meta">' + (e.round ? e.round + '회차' : '회차 —') + ' · ' + scoreOddsTxt(odds) + ' · ' + FMT(st) + '원</div>' +
+      prog +
+    '</div>' +
+    '<div class="uc-side"><span class="ustat ' + state + '">' + stateTxt + '</span><span class="ucsub' + (state === 'hit' ? ' hit' : '') + '">' + subTxt + '</span></div>' +
+    '<span class="uchevs">›</span>' +
+  '</div>';
+}
+function scoreValidItems() {
+  const out = [];
+  (ledger || []).filter(ledgerInMode).filter(ledIsPlan).forEach(e => {
+    const ev = ledgerPlanEval(e);
+    if (ev.valid) out.push({ kind: 'led', id: e.id, ts: e.ts, stake: Number(e.stake) || 0, ev: ev, e: e });
+  });
+  legacySavedSlips().forEach(s => {
+    const ev = slipEval(s);
+    if (ev.valid) out.push({ kind: 'slip', id: s.id, ts: s.ts, stake: Number(s.stake) || 0, ev: ev, s: s });
+  });
+  out.sort((a, b) => new Date(a.ts) - new Date(b.ts));
+  return out;
+}
+function scoreItemById(id) {
+  if (!id) return null;
+  const e = (ledger || []).find(x => x.id === id && ledIsPlan(x));
+  if (e) return { kind: 'led', id: e.id, ts: e.ts, stake: Number(e.stake) || 0, ev: ledgerPlanEval(e), e: e };
+  const s = (saved || []).find(x => x.id === id && slipInMode(x));
+  if (s) return { kind: 'slip', id: s.id, ts: s.ts, stake: Number(s.stake) || 0, ev: slipEval(s), s: s };
+  return null;
+}
 function renderSlips() {
   renderPortfolio();
   renderMatrix();
   const w = $('#slips'); if (!w) return;
-  w.innerHTML = '';
-  const modeAll = modeSlipList();
-  const view = unpurchasedSlipList();
-  const soldN = modeAll.length - view.length;
-  const evals = new Map(view.map(s => [s.id, slipEval(s)]));
-  slipChecks = new Set([...slipChecks].filter(id => evals.has(id) && evals.get(id).valid));
-  const validIdx = [], pastIdx = [];
-  view.forEach((s, i) => (evals.get(s.id).valid ? validIdx : pastIdx).push(i));
-  const sn = $('#slipModeNote');
-  if (sn) sn.innerHTML = '<b>미구매 ' + view.length + '건</b> · 결과 복기용 ' + (soldN ? '(구매분 ' + soldN + '건은 장부)' : '(구매분은 장부)') +
+  const modeAll = (ledger || []).filter(ledgerInMode);
+  const planAll = modeAll.filter(ledIsPlan);
+  const boughtAll = modeAll.filter(e => !ledIsPlan(e));
+  const legacyAll = legacySavedSlips();
+  const cnt = { all: boughtAll.length + planAll.length + legacyAll.length, bought: boughtAll.length, plan: planAll.length + legacyAll.length };
+  document.querySelectorAll('#scoreFilter .lfchip').forEach(b => {
+    const f = b.dataset.sf, on = f === scoreFilter;
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    const bb = b.querySelector('b');
+    if (bb) bb.textContent = cnt[f] != null ? cnt[f] : 0;
+  });
+  const planItems = planAll.map(e => ({ kind: 'led', id: e.id, ts: e.ts, stake: Number(e.stake) || 0, e: e, ev: ledgerPlanEval(e) }))
+    .concat(legacyAll.map(s => ({ kind: 'slip', id: s.id, ts: s.ts, stake: Number(s.stake) || 0, s: s, ev: slipEval(s) })));
+  planItems.sort((a, b) => new Date(b.ts) - new Date(a.ts));
+  const planValid = planItems.filter(it => it.ev.valid);
+  const planPast = planItems.filter(it => !it.ev.valid);
+  const boughtItems = boughtAll.slice().sort((a, b) => new Date(b.ts) - new Date(a.ts));
+  if ($('#scoreCnt')) $('#scoreCnt').textContent = (MODE === 'rec' ? '기록식' : '승부식') + ' ' + cnt.all + '건 · 실구매 ' + cnt.bought + ' · 미구매 ' + cnt.plan;
+  const sn = $('#scoreModeNote');
+  if (sn) sn.innerHTML = '<b>원본 proto_ledger</b> · 실구매 ' + cnt.bought + '건 · 미구매 ' + cnt.plan + '건' +
     ' <button type="button" class="slipnote-go" data-gotab4="1">장부 보기 ›</button>';
-  if ($('#slipCnt')) $('#slipCnt').textContent = view.length
-    ? (validIdx.length + '건 베팅 가능' + (pastIdx.length ? ' · ' + pastIdx.length + '건 복기' : '')) : '';
-  if (!view.length) {
-    w.innerHTML = '<div class="empty"><b>담아 둔 미구매 조합이 없어요</b>구매한 내역은 장부에서 확인해 주세요.' +
-      '<div class="ladd"><button type="button" class="btn orange" data-gotab4="1">📒 장부 보러 가기</button></div></div>';
-    syncCheckUI();
-    return;
+  const html = [];
+  const cardOf = it => it.kind === 'led' ? scorePlanCard(it.e, it.ev) : slipRowCard(it.s, 0, it.ev);
+  if (scoreFilter === 'all' || scoreFilter === 'plan') {
+    if (planValid.length) {
+      html.push('<div class="ucsep"><span>🛒 베팅 가능 · 미구매 ' + planValid.length + '건</span><span class="dim">체크 → 한 번에 장바구니 담기 / 구매</span></div>');
+      planValid.forEach(it => html.push(cardOf(it)));
+    }
+    if (planPast.length) {
+      html.push('<div class="ucsep past"><span>🗂 안 산 조합 · 결과 복기 ' + planPast.length + '건</span><span class="dim">' + planPast.length + '건 · 가상 채점</span></div>');
+      planPast.forEach(it => html.push(cardOf(it)));
+    }
+    if (!planItems.length) {
+      html.push('<div class="empty"><b>미구매 조합이 없어요</b>1번 탭에서 조합을 골라 <b>슬립 저장</b>을 누르면 채점 원본(proto_ledger)에 미구매로 담겨요.' +
+        '<div class="ladd"><button type="button" class="btn orange" data-gotab1="1">🎯 조합 만들러 가기</button></div></div>');
+    }
   }
-  if (validIdx.length) {
-    w.appendChild(el('div', 'ucsep', '<span>🛒 베팅 가능 · 미구매 ' + validIdx.length + '건</span><span class="dim">체크 → 한 번에 장바구니 담기 / 구매</span>'));
-    validIdx.forEach(i => w.insertAdjacentHTML('beforeend', slipRowCard(view[i], i, evals.get(view[i].id))));
+  if (scoreFilter === 'all' || scoreFilter === 'bought') {
+    if (boughtItems.length) {
+      const bH = boughtItems.filter(e => ledStatus(e) === 'hit').length;
+      const bM = boughtItems.filter(e => ledStatus(e) === 'miss').length;
+      const bW = boughtItems.filter(e => ledStatus(e) === 'wait').length;
+      html.push('<div class="ucsep"><span>💰 실구매 · 채점 ' + boughtItems.length + '건</span><span class="dim">적중 ' + bH + ' · 낙첨 ' + bM + (bW ? ' · 대기 ' + bW : '') + '</span></div>');
+      boughtItems.forEach(e => html.push(ledgerCardHtml(e)));
+    } else if (scoreFilter === 'bought') {
+      html.push('<div class="empty"><b>실구매 채점 기록이 없어요</b>구매한 조합은 장부에 실구매로 들어오면 여기에 ✓/✕로 채점돼요.</div>');
+    }
   }
-  if (pastIdx.length) {
-    w.appendChild(el('div', 'ucsep past', '<span>🗂 안 산 조합 · 결과 복기</span><span class="dim">' + pastIdx.length + '건 · 가상 채점</span>'));
-    pastIdx.forEach(i => w.insertAdjacentHTML('beforeend', slipRowCard(view[i], i, evals.get(view[i].id))));
-  }
+  w.innerHTML = html.join('');
   syncCheckUI();
 }
-/* 내 조합 선택 상태(전체 선택 · 선택 개수 · 합계 금액 · 바 표시) — 선택 대상은 현재 모드의 미구매 유효 조합만 */
+/* 채점 선택 상태(전체 선택 · 선택 개수 · 합계 금액 · 바 표시) — 대상은 현재 모드의 베팅 가능한 미구매 원본만 */
 function syncCheckUI() {
-  const view = unpurchasedSlipList();
-  const validIds = view.filter(s => slipEval(s).valid).map(s => s.id);
-  slipChecks = new Set([...slipChecks].filter(id => validIds.indexOf(id) >= 0));
-  const picked = view.filter(s => slipChecks.has(s.id));
+  const valid = scoreValidItems();
+  const validIds = new Set(valid.map(it => it.id));
+  scoreChecks = new Set([...scoreChecks].filter(id => validIds.has(id)));
+  const picked = valid.filter(it => scoreChecks.has(it.id));
   const n = picked.length;
-  const sum = picked.reduce((a, s) => a + (Number(s.stake) || 0), 0);
+  const sum = picked.reduce((a, it) => a + (Number(it.stake) || 0), 0);
   const bar = $('#chkbar'), bottom = $('#chkbarBottom');
-  const hasValid = validIds.length > 0;
+  const hasValid = valid.length > 0;
   if (bar) bar.style.display = hasValid ? '' : 'none';
   if (bottom) bottom.style.display = hasValid ? '' : 'none';
   const cnt = $('#chkSelCnt');
@@ -5428,29 +5692,36 @@ function syncCheckUI() {
   });
   const all = $('#chkAll');
   if (all) {
-    all.checked = hasValid && n === validIds.length;
-    all.indeterminate = n > 0 && n < validIds.length;
+    all.checked = hasValid && n === valid.length;
+    all.indeterminate = n > 0 && n < valid.length;
     all.disabled = !hasValid;
-    all.title = hasValid ? '지금 베팅 가능한 유효 조합 ' + validIds.length + '건만 선택해요' : '선택할 유효 조합이 없어요';
+    all.title = hasValid ? '지금 베팅 가능한 유효 조합 ' + valid.length + '건만 선택해요' : '선택할 유효 조합이 없어요';
   }
 }
 $('#chkAll').addEventListener('change', () => {
   const on = $('#chkAll').checked;
-  const view = unpurchasedSlipList();
-  slipChecks.clear();
-  if (on) view.forEach(s => { if (slipEval(s).valid) slipChecks.add(s.id); });
+  const valid = scoreValidItems();
+  if (on) valid.forEach(it => scoreChecks.add(it.id)); else scoreChecks.clear();
   document.querySelectorAll('#slips [data-chk]').forEach(c => {
-    c.checked = slipChecks.has(c.dataset.chk);
+    c.checked = scoreChecks.has(c.dataset.chk);
     const card = c.closest('.ucard'); if (card) card.classList.toggle('picked', c.checked);
   });
   syncCheckUI();
-  const nPast = view.filter(s => !slipEval(s).valid).length;
-  if (on && nPast) toast('유효 조합 ' + slipChecks.size + '개만 선택했어요 · 마감·낙첨 ' + nPast + '건은 제외');
+});
+/* 채점 필터 칩: 전체 | 실구매 | 미구매 */
+document.addEventListener('click', ev => {
+  const sf = ev.target.closest('#scoreFilter .lfchip');
+  if (!sf) return;
+  scoreFilter = sf.dataset.sf || 'all';
+  sxRound = null;
+  renderSlips();
 });
 /* 카드 탭 → 상세 시트 · 체크박스 · 장부 보기 */
 document.addEventListener('click', e => {
   const g4 = e.target.closest('[data-gotab4]');
   if (g4) { closeLedSheet(); switchTab(4); return; }
+  const g1 = e.target.closest('[data-gotab1]');
+  if (g1) { switchTab(1); return; }
   const card = e.target.closest('.ucard');
   if (!card) return;
   if (e.target.closest('.pickchk') || e.target.closest('a') || e.target.closest('button')) return;
@@ -5460,12 +5731,12 @@ document.addEventListener('click', e => {
 document.addEventListener('change', e => {
   const cb = e.target.closest('.pickchk[data-chk]');
   if (!cb) return;
-  const sl = saved.find(x => x.id === cb.dataset.chk);
-  if (!sl || !slipEval(sl).valid) {
-    cb.checked = false; slipChecks.delete(cb.dataset.chk);
+  const it = scoreItemById(cb.dataset.chk);
+  if (!it || !it.ev || !it.ev.valid) {
+    cb.checked = false; scoreChecks.delete(cb.dataset.chk);
     toast('마감·낙첨 지난 조합은 선택할 수 없어요');
   }
-  else if (cb.checked) slipChecks.add(cb.dataset.chk); else slipChecks.delete(cb.dataset.chk);
+  else if (cb.checked) scoreChecks.add(cb.dataset.chk); else scoreChecks.delete(cb.dataset.chk);
   const card = cb.closest('.ucard'); if (card) card.classList.toggle('picked', cb.checked);
   syncCheckUI();
 });
@@ -5476,6 +5747,7 @@ document.addEventListener('click', e => {
     if (!en) { toast('장부에 옮기지 못했어요'); return; }
     closeLedSheet();
     renderSlips();
+    renderLedger();
     switchTab(4);
     toast('🛒 샀어요 · 장부로 옮겼어요 — 장부에서 결과를 확인하세요');
     return;
@@ -5493,64 +5765,61 @@ function markSlipBought(id) {
   const st = Number(s.stake) || 0, rnd = Number(s.round);
   let e = ledger.find(x => x.slipId === id) ||
     ledger.find(x => ledIsPlan(x) && ledIsRec(x) === rec && Number(x.round) === rnd && (Number(x.stake) || 0) === st &&
+      x.legs && (ledgerSlipSig(x.legs) === sig || ledgerLegOddsSig(x.legs) === osig)) ||
+    ledger.find(x => !ledIsPlan(x) && ledIsRec(x) === rec && Number(x.round) === rnd && (Number(x.stake) || 0) === st &&
       x.legs && (ledgerSlipSig(x.legs) === sig || ledgerLegOddsSig(x.legs) === osig));
-  if (!e) e = ledgerPlanFromSlip(s);
-  if (!e) return null;
-  delete e.plan; e.boughtAt = new Date().toISOString();
+  if (!e) {
+    const made = ledgerPlanFromSlip(s);
+    if (!made) return null;
+    e = made;
+  }
   if (!e.slipId) e.slipId = s.id;
+  if (ledIsPlan(e)) { delete e.plan; e.boughtAt = new Date().toISOString(); }
   persistLedger();
   return e;
 }
-/* 여러 슬립을 한 번에 카트담기/구매 요청으로 (proto_cart_request에 다건 페이로드) */
+/* 여러 조합을 한 번에 카트담기/구매 요청으로 (proto_cart_request에 다건 페이로드) — 원본은 proto_ledger plan + 옛 슬립 */
 function saveMultiCartRequest(action) {
   if (!DATA) { toast('데이터를 불러오는 중이에요 · 잠시 후 다시'); return false; }
-  const picks = saved.filter(s => slipChecks.has(s.id));
+  const valid = scoreValidItems();
+  const picks = valid.filter(it => scoreChecks.has(it.id));
   if (!picks.length) { toast('담을 조합을 먼저 체크해 주세요'); return false; }
-  /* 체크된 것 중 지금 베팅 가능한 유효 조합만 담는다 (마감·낙첨 지난 조합은 자동 제외) */
-  const evals = new Map(picks.map(s => [s.id, slipEval(s)]));
-  const live = picks.filter(s => evals.get(s.id).valid);
-  const skipped = picks.length - live.length;
-  if (!live.length) {
-    slipChecks.clear(); renderSlips();
-    toast('체크한 ' + picks.length + '개 조합이 모두 마감·낙첨 지났어요 · 유효한 조합만 담을 수 있어요');
-    return false;
-  }
-  const pool = unpurchasedSlipList();
-  const slips = live.map(s => {
-    const okLegs = s.legs.filter(l => { const m = matchByNo(l.m); return m && !pickBlockReason(m, l.mk, l.pick); });
-    const odds = okLegs.reduce((a, l) => a * l.odds, 1);
-    const isRec = isRecordSlip(s);
-    return {
-      label: (isRec ? '기록식 스코어 ' : '저장 슬립 #') + (isRec ? okLegs.map(l => l.pick).join('·') : (pool.length - pool.indexOf(s))) + ' · ' + okLegs.length + (isRec ? '픽' : '폴더'),
-      stake: s.stake,
+  const slips = [];
+  picks.forEach(it => {
+    const srcLegs = it.kind === 'led' ? (it.e.legs || []) : (it.s.legs || []);
+    const okLegs = srcLegs.filter(l => { const m = matchByNo(l.m); return m && !pickBlockReason(m, l.mk, l.pick); });
+    const odds = okLegs.reduce((a, l) => a * Number(l.odds || 0), 1);
+    const isRec = it.kind === 'led' ? ledIsRec(it.e) : isRecordSlip(it.s);
+    slips.push({
+      label: (isRec ? '기록식 스코어 ' : '저장 슬립 #') + (isRec ? okLegs.map(l => l.pick).join('·') : (valid.length - valid.indexOf(it))) + ' · ' + okLegs.length + (isRec ? '픽' : '폴더'),
+      stake: it.stake,
       totalOdds: Math.round(odds * 100) / 100,
-      estReturn: Math.round(s.stake * odds),
+      estReturn: Math.round(it.stake * odds),
       legs: legsToPayload(okLegs),
-      dropped: s.legs.length - okLegs.length,
-    };
-  }).filter(x => x.legs.length >= 2 || (x.legs.length === 1 && x.legs[0].market === 'score'));
-  if (!slips.length) { toast('선택한 조합이 모두 마감됐거나 담을 수 없는 조합이에요'); return false; }
-  if (live.some(s => hasDupMatch(s.legs.filter(l => { const m = matchByNo(l.m); return m && !pickBlockReason(m, l.mk, l.pick); })))) { toast(DUP_MATCH_MSG); return false; }
-  const cutN = live.reduce((a, s) => a + s.legs.filter(l => { const m = matchByNo(l.m); return !m || pickBlockReason(m, l.mk, l.pick); }).length, 0);
-  if (skipped) picks.forEach(s => { if (!evals.get(s.id).valid) slipChecks.delete(s.id); });
-  const allRec = slips.every(x => x.legs.every(l => l.market === 'score'));
+      dropped: srcLegs.length - okLegs.length,
+    });
+  });
+  const usable = slips.filter(x => x.legs.length >= 2 || (x.legs.length === 1 && x.legs[0].market === 'score'));
+  if (!usable.length) { toast('선택한 조합이 모두 마감됐거나 담을 수 없는 조합이에요'); return false; }
+  if (usable.some(x => hasDupMatch(x.legs))) { toast(DUP_MATCH_MSG); return false; }
+  const cutN = usable.reduce((a, s) => a + (Number(s.dropped) || 0), 0);
+  const allRec = usable.every(x => x.legs.every(l => l.market === 'score'));
   const payload = {
     action: action === 'buy' ? 'buy' : 'cart',
     scope: 'multi',
     round: allRec && REC ? REC.round : DATA.round,
-    count: slips.length,
-    totalStake: slips.reduce((a, x) => a + x.stake, 0),
-    totalEst: slips.reduce((a, x) => a + x.estReturn, 0),
-    slips,
+    count: usable.length,
+    totalStake: usable.reduce((a, x) => a + x.stake, 0),
+    totalEst: usable.reduce((a, x) => a + x.estReturn, 0),
+    slips: usable,
     source: allRec ? 'record_saved_slips' : 'saved_slips',
     ts: new Date().toISOString(),
   };
   try { localStorage.setItem(LS_CART, JSON.stringify(payload)); }
   catch (err) { toast('요청을 저장하지 못했어요'); return false; }
   const what = action === 'buy' ? '구매' : '카트담기';
-  if (skipped) toast('유효 조합 ' + slips.length + '개만 ' + what + ' 요청 담았어요 · 마감·낙첨 ' + skipped + '개 제외');
-  else if (cutN) toast('마감·발매중단 ' + cutN + '폴더는 빼고 담았어요');
-  else toast(slips.length + '개 조합 ' + what + ' 요청 담았어요 · 잠시만 기다려 주세요');
+  if (cutN) toast('마감·발매중단 ' + cutN + '폴더는 빼고 ' + usable.length + '개 조합 ' + what + ' 요청 담았어요');
+  else toast(usable.length + '개 조합 ' + what + ' 요청 담았어요 · 잠시만 기다려 주세요');
   return true;
 }
 document.addEventListener('click', e => {
@@ -6115,8 +6384,10 @@ function renderLedger() {
     const ht = $('#ledHintText');
     if (ht) ht.innerHTML = MODE === 'rec'
       ? '<b>아직 기록식 장부가 없어요.</b> 📝 스코어 탭에서 스코어를 담아 저장하면 장부에 <b>미구매</b>로 담기고, 베트맨에서 산 뒤 <b>[샀어요]</b>를 누르면 대기 → 채점으로 넘어가요.'
-      : '<b>아직 승부식 장부가 없어요.</b> 🧾 조합 탭에서 조합을 저장하면 장부에 <b>미구매</b>로 먼저 담기고, 베트맨에서 산 뒤 <b>[샀어요]</b>를 누르면 대기 → 채점으로 넘어가요.';
+      : '<b>아직 승부식 장부가 없어요.</b> 🧾 채점 탭에서 조합을 저장하면 장부에 <b>미구매</b>로 먼저 담기고, 베트맨에서 산 뒤 <b>[샀어요]</b>를 누르면 대기 → 채점으로 넘어가요.';
   }
+  /* 🧾 채점 탭(3번)도 같은 proto_ledger 원본을 읽으므로 장부가 바뀔 때마다 함께 새로 그린다 */
+  try { renderSlips(); } catch (e) {}
 }
 document.addEventListener('click', ev => {
   const chip = ev.target.closest('#ledFilter .lfchip');
@@ -6372,14 +6643,24 @@ function seedLedger146() {
   toast('146회차 참고 기록을 넣었어요 · ✕로 지울 수 있어요');
 }
 /* (v2: 장부 수동 입력 폼·ledgerFromSel 제거 — 조합 저장 시 자동으로 미구매 항목이 생긴다) */
-/* ── v2 · 슬립 저장 → 장부에 '미구매'로 자동 생성 (중복 방지) ── */
+/* ── v2 · 슬립 저장 → proto_ledger 에 '미구매(plan:true)' 1건으로만 (단일 원본 · 중복 원천 차단) ── */
 function ledgerSlipSig(legs) { return (legs || []).map(l => l.m + '|' + l.mk + '|' + l.pick).sort().join(','); }
+/* 같은 slipId 또는 같은 회차·같은 픽·같은 금액 조합이 이미 proto_ledger(실구매·미구매 모두)에 있으면 중복 */
+function ledgerHasDup(round, legs, stake, slipId) {
+  const sig = ledgerSlipSig(legs), st = Number(stake) || 0, rnd = Number(round);
+  return (ledger || []).some(e => {
+    if (slipId && e.slipId && e.slipId === slipId) return true;
+    if (!(e.legs && e.legs.length)) return false;
+    if (Number(e.round) !== rnd) return false;
+    if ((Number(e.stake) || 0) !== st) return false;
+    return ledgerSlipSig(e.legs) === sig;
+  });
+}
 function ledgerPlanFromSlip(s) {
   if (!s) return null;
   const round = s.round != null && s.round !== '' ? s.round : (DATA ? DATA.round : 0);
   const odds = (s.legs || []).reduce((a, l) => a * Number(l.odds || 0), 1);
-  const sig = ledgerSlipSig(s.legs);
-  if (ledger.some(e => (e.slipId && e.slipId === s.id) || (e.legs && ledgerSlipSig(e.legs) === sig && Number(e.round) === Number(round)))) return null;
+  if (ledgerHasDup(round, s.legs, s.stake, s.id)) return null;
   const recS = s.tag === 'record' || (s.legs || []).every(l => l.mk === 'score');
   const e = {
     id: 'L' + Date.now() + Math.floor(Math.random() * 1000),
@@ -6395,6 +6676,7 @@ function ledgerPlanFromSlip(s) {
     slipId: s.id,
     plan: true,
   };
+  if (s.insGroup) e.insGroup = s.insGroup;
   ledger.unshift(e);
   persistLedger();
   return e;
@@ -6930,20 +7212,16 @@ function saveRecSlips() {
       legs: [{ m: Number(l.m), mk: 'score', line: null, pick: l.pick, odds: Number(l.odds), p: Number(l.p), lg: g.lg || g.league }],
     });
   });
-  if (editing) {
-    saved = saved.filter(x => x.id !== editing.id);
-    saved = made.concat(saved);
-  } else {
-    made.slice().reverse().forEach(s => saved.unshift(s));
-  }
-  persistSaved();
+  /* 🧾 단일 원본 — 새 기록식 저장도 proto_ledger plan:true 1건으로만 (proto_saved_slips 에 따로 안 씀 · 중복 차단) */
   let planN = 0;
-  made.forEach(sl => { if (ledgerPlanFromSlip(sl)) planN++; });
+  made.slice().reverse().forEach(sl => { if (ledgerPlanFromSlip(sl)) planN++; });
   editSlipId = null;
   SEL = {};
   updateRecChips(); updateRecBar(); renderSlips(); renderLedger();
-  toast('🧾 기록식 ' + made.length + '장 저장 · 총 ' + FMT(made.reduce((a, s) => a + s.stake, 0)) + '원' + (planN ? ' · 장부에 미구매로 담았어요' : ''));
-  switchTab(3);
+  toast(planN
+    ? '🧾 기록식 ' + planN + '장 저장 · 총 ' + FMT(made.reduce((a, s) => a + s.stake, 0)) + '원 · 채점에 담았어요'
+    : '이미 채점에 있는 기록식 조합이에요 · 중복으로 담지 않았어요');
+  if (planN) switchTab(3);
 }
 document.addEventListener('click', e => {
   const ra = e.target.closest('[data-raclose]');
@@ -7310,12 +7588,12 @@ function recQuickSave(no, pick) {
     label: '기록식 ' + g.home + ' vs ' + g.away + ' ' + pick + ' ' + odd(it.odds) + '배',
     legs: [{ m: Number(no), mk: 'score', line: null, pick, odds: Number(it.odds), p: Number(it.p), lg: g.lg || g.league }],
   };
-  saved.unshift(slip);
-  persistSaved();
+  /* 🧾 단일 원본 — proto_ledger plan:true 1건으로만 */
   const planE = ledgerPlanFromSlip(slip);
-  if (planE) renderLedger();
-  renderSlips();
-  toast('🧾 조합에 저장 · ' + pick + ' ' + odd(it.odds) + '배 · ' + FMT(stake) + '원 (📝 기록식)' + (planE ? ' · 장부에 미구매로 담음' : ''));
+  if (planE) { renderLedger(); renderSlips(); }
+  toast(planE
+    ? '🧾 채점에 저장 · ' + pick + ' ' + odd(it.odds) + '배 · ' + FMT(stake) + '원 (📝 기록식)'
+    : '이미 채점에 있는 스코어예요 · 중복으로 담지 않았어요');
 }
 
 /* ── tabs / misc ── */
