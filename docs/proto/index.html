@@ -3591,7 +3591,7 @@ function loadSlipForEdit(id) {
     s.legs.forEach(l => {
       const g = recGame(l.m);
       if (!g || recIsClosed(g) || (recItem(g, l.pick) || {}).blocked) return;
-      nx[Number(l.m) + '|score|' + l.pick] = { m: Number(l.m), mk: 'score', pick: l.pick, line: null, odds: legOdds(g, 'score', l.pick), p: legProb(g, 'score', l.pick), lg: g.lg || g.league, stake: Number(s.stake) || recStakeDefault() };
+      nx[Number(l.m) + '|score|' + l.pick] = { m: Number(l.m), mk: 'score', pick: l.pick, line: null, odds: legOdds(g, 'score', l.pick), p: legProb(g, 'score', l.pick), lg: g.lg || g.league, stake: Number(s.stake) || recStakeDefault(legOdds(g, 'score', l.pick)) };
     });
     SEL = nx; editSlipId = s.id; $('#stake').value = String(s.stake);
     switchTab(1); renderRecord(); updateSlipBar();
@@ -5525,7 +5525,8 @@ function renderScoreWin(w) {
   const rounds = [...rset.keys()].sort(roundSortDesc);
   if (sxRound == null || rounds.indexOf(Number(sxRound)) < 0) sxRound = rounds.length ? rounds[0] : null;
   if (sxRound == null) { w.innerHTML = scEmptyHtml(); return; }
-  const items = all.filter(it => Number(it.round) === Number(sxRound)).sort((a, b) => new Date(a.ts) - new Date(b.ts));
+  /* 2027-01-02 · 최신 구매/저장이 위로 — 같은 회차 안에서 ts 내림차순 (#1 = 가장 최근) */
+  const items = all.filter(it => Number(it.round) === Number(sxRound)).sort((a, b) => new Date(b.ts) - new Date(a.ts));
   const n = items.length;
   const cost = items.reduce((a, it) => a + it.stake, 0);
   const hitN = items.filter(it => it.k === 'hit').length;
@@ -5574,7 +5575,8 @@ function renderScoreRec(w) {
   const rounds = [...byRound.keys()].sort(roundSortDesc);
   let list = '';
   rounds.forEach(r => {
-    const full = byRound.get(r).slice().sort((a, b) => new Date(a.ts) - new Date(b.ts));
+    /* 2027-01-02 · 최신 구매/저장이 위로 — 회차 그룹 안에서 ts 내림차순 (#1 = 가장 최근) */
+    const full = byRound.get(r).slice().sort((a, b) => new Date(b.ts) - new Date(a.ts));
     const arr = rcVerdict === 'all' ? full : full.filter(it => it.k === rcVerdict);
     if (!arr.length) return;
     const hh = arr.filter(it => it.k === 'hit'), ww = arr.filter(it => it.k === 'wait');
@@ -7355,9 +7357,14 @@ const recOddsTxt = o => Number(o) >= 900 ? '—' : odd(o);
    · 비과세 N/N건 + 10만원 게이지 + 100배/200만원 경계 여유 + 비과세 한도 안내표
    ═══════════════════════════════════════════════════════════════ */
 const LS_REC_STAKE = 'proto_rec_stake';
-function recStakeDefault() {
-  try { const v = Number(localStorage.getItem(LS_REC_STAKE)); if (v >= 100) return v; } catch (e) {}
-  return 1000;
+/* 2027-01-02 · 새 스코어 기본 금액은 항상 500원 고정 — 단, 그 배당의 비과세 최대 금액(pbtMaxStake)이
+   500원보다 작으면 그 금액으로 자동 내림(최소 100원). 예) 450배 → 200원, 30배 → 500원 */
+function recStakeDefault(odds) {
+  const base = 500;
+  const od = Number(odds) || 0;
+  const mx = od > 0 ? pbtMaxStake(od) : 0;
+  if (mx > 0 && mx < base) return Math.max(100, mx);
+  return base;
 }
 function recSelLegs() { return Object.values(SEL || {}).filter(l => l && l.mk === 'score'); }
 function recTotals() {
@@ -7882,7 +7889,7 @@ function toggleRecPick(no, pick, forceAdd) {
     toast('뺐어요 · ' + recShort(pick) + ' ' + odd(it.odds) + '배');
   } else {
     if (Object.keys(SEL).length >= 30) { toast('스코어는 최대 30개까지 담을 수 있어요'); return; }
-    SEL[key] = { m: Number(no), mk: 'score', pick: pick, line: null, odds: Number(it.odds), p: Number(it.p), lg: g.lg || g.league, stake: recStakeDefault() };
+    SEL[key] = { m: Number(no), mk: 'score', pick: pick, line: null, odds: Number(it.odds), p: Number(it.p), lg: g.lg || g.league, stake: recStakeDefault(it.odds) };
     toast('✓ ' + recShort(pick) + ' ' + odd(it.odds) + '배 담았어요 · ' + g.home + ' vs ' + g.away);
   }
   updateRecChips();
